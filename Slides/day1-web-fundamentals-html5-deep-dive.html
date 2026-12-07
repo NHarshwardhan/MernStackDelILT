@@ -1,0 +1,2589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAY 1 · Web Fundamentals &amp; HTML5 Deep Dive | MERN Stack ILT</title>
+<meta name="description" content="Day 1 of the MERN Stack ILT: full stack development, MERN architecture, local development setup, semantic HTML5, forms, SEO and accessibility.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN SYSTEM
+   ============================================================ */
+:root{
+  --ink:#26343b;
+  --ink-soft:#53636c;
+  --paper:#fafbfc;
+  --paper-2:#eef3f6;
+  --surface:#ffffff;
+  --stage:#1d272e;
+  --stage-2:#2b3942;
+  --teal:#0694d1;
+  --teal-d:#05709d;
+  --teal-l:#e7f5fb;
+  --coral:#df8438;
+  --coral-l:#fdf0e3;
+  --amber:#dca128;
+  --amber-l:#fcf3d9;
+  --green:#2e8a60;
+  --green-l:#e4f3eb;
+  --red:#bd463f;
+  --red-l:#f9e6e4;
+  --blue:#3d6db2;
+  --blue-l:#e7eefb;
+  --line:#dce4e9;
+  --muted:#7a8790;
+  --shadow:0 26px 70px rgba(0,0,0,.46),0 5px 16px rgba(0,0,0,.18);
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'Space Grotesk',var(--font-body);
+  --font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --font-hand:'Caveat',cursive;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html,body{font-size:16px}
+body{
+  font-family:var(--font-body);
+  background:var(--stage);
+  background-image:radial-gradient(1200px 650px at 52% -12%,#2a3b46 0%,transparent 62%),radial-gradient(900px 600px at 100% 100%,rgba(6,148,209,.12),transparent 65%);
+  color:var(--ink);
+  overflow:hidden;
+  height:100vh;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible,.opt:focus-visible{
+  outline:3px solid rgba(6,148,209,.55);
+  outline-offset:2px;
+}
+::selection{background:rgba(6,148,209,.2)}
+
+#deck{position:relative;height:100vh;width:100vw;overflow:hidden}
+.slide{position:absolute;inset:0;display:none;padding:16px 20px 64px;align-items:flex-start;justify-content:center}
+.slide.active{display:flex;animation:slideIn .42s cubic-bezier(.2,.8,.25,1)}
+@keyframes slideIn{from{opacity:0;transform:translateY(14px) scale(.994)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+.sheet{
+  position:relative;width:min(1680px,100%);height:100%;
+  background:#fff;
+  background-image:
+    radial-gradient(rgba(6,148,209,.095) 1px,transparent 1px),
+    radial-gradient(780px 460px at 92% 0%,rgba(6,148,209,.065),transparent 70%),
+    linear-gradient(180deg,#fff 0%,var(--paper) 100%);
+  background-size:22px 22px,100% 100%,100% 100%;
+  border-radius:22px;box-shadow:var(--shadow);overflow:hidden;
+  display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.62);
+}
+.sheet::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;z-index:2;background:linear-gradient(90deg,var(--teal) 0%,var(--teal) 78%,var(--amber) 78%,var(--coral) 100%)}
+.sheet-inner{
+  flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;
+  padding:25px 38px 20px;font-size:15px;line-height:1.6;
+  scrollbar-width:thin;scrollbar-color:#b9c8d2 transparent;
+  scrollbar-gutter:stable;
+}
+.sheet-inner::-webkit-scrollbar{width:8px}
+.sheet-inner::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b9c8d2,#9fb2be);border-radius:8px}
+.sheet-foot{
+  position:relative;flex:0 0 42px;width:100%;height:42px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 30px;border-top:1px solid var(--line);background:rgba(250,251,252,.92);
+  backdrop-filter:blur(5px);font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.035em;z-index:3;
+}
+.sheet-foot .brand{display:flex;align-items:center;gap:9px}
+.brand-mark{
+  width:20px;height:20px;border-radius:6px;display:grid;place-items:center;
+  background:var(--ink);color:#fff;font-family:var(--font-head);font-size:11px;font-weight:700;
+  box-shadow:0 2px 5px rgba(24,36,48,.18)
+}
+.page-num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sheet-foot .foot-right{display:flex;align-items:center;gap:14px}
+.foot-logo{display:block;height:16px;width:auto;opacity:.92}
+.slide.title .sheet-foot .foot-logo,.slide.divider .sheet-foot .foot-logo{background:#fff;border-radius:4px;padding:3px 5px;height:22px;opacity:1}
+
+/* Koenig logo on dark cover / closing slides */
+.partner-logo{
+  position:absolute;top:28px;right:36px;z-index:6;display:flex;align-items:center;
+  background:#fff;border-radius:12px;padding:9px 14px;box-shadow:0 10px 26px rgba(0,0,0,.3)
+}
+.partner-logo img{display:block;height:30px;width:auto}
+
+/* ============================================================
+   TYPE & HEADERS
+   ============================================================ */
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.13;margin:0;letter-spacing:-.015em}
+h1{font-size:clamp(38px,5.2vw,66px);letter-spacing:-.03em}
+h2{font-size:clamp(24px,2.65vw,34px)}
+h3{font-size:17px}
+h4{font-size:14.5px}
+p{line-height:1.6}
+strong{color:var(--ink);font-weight:700}
+.kicker{
+  display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;
+  letter-spacing:.15em;text-transform:uppercase;color:var(--teal);
+  background:var(--teal-l);padding:6px 12px;border-radius:100px;margin-bottom:11px
+}
+.kicker .dot{width:6px;height:6px;border-radius:50%;background:var(--teal)}
+.head-row{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:16px;flex-wrap:wrap}
+.head-row h2{position:relative;padding-bottom:10px;font-size:clamp(24px,2.55vw,33px)}
+.head-row h2::after{content:"";position:absolute;left:0;bottom:0;width:48px;height:3px;border-radius:100px;background:linear-gradient(90deg,var(--teal),var(--amber))}
+.subtitle{font-size:14.5px;color:var(--ink-soft);margin:7px 0 0;max-width:940px;line-height:1.5}
+.lead{font-size:15.5px;line-height:1.65;color:var(--ink-soft)}
+.num{
+  font-family:var(--font-head);font-size:11.5px;font-weight:700;color:var(--muted);
+  border:1px solid var(--line);border-radius:100px;padding:5px 11px;background:linear-gradient(180deg,#fff,var(--paper-2));
+  box-shadow:0 2px 6px rgba(24,36,48,.05);white-space:nowrap
+}
+.hl{background:linear-gradient(transparent 62%,rgba(220,161,40,.32) 62%);font-weight:700}
+.hl-teal{background:linear-gradient(transparent 62%,rgba(6,148,209,.18) 62%);font-weight:700}
+code.inline{
+  font-family:var(--font-mono);font-size:.88em;background:var(--paper-2);border:1px solid var(--line);
+  padding:1px 6px;border-radius:6px;color:var(--teal-d);white-space:nowrap
+}
+.mono{font-family:var(--font-mono)}
+.muted{color:var(--muted)}
+.center{text-align:center}
+.spacer{height:14px}
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.split-wide{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(300px,.78fr);gap:18px;align-items:start}
+.split-code{display:grid;grid-template-columns:minmax(0,1.34fr) minmax(280px,.66fr);gap:18px;align-items:start}
+.span2{grid-column:1 / -1}
+
+/* ============================================================
+   COMPONENTS
+   ============================================================ */
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;
+  box-shadow:0 2px 0 rgba(24,36,48,.03),0 7px 18px rgba(24,36,48,.04);
+  transition:transform .2s,box-shadow .2s,border-color .2s;
+  position:relative;overflow:hidden
+}
+.card::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,var(--teal),#8ad4f0,var(--amber));opacity:.72}
+.card.hoverable{cursor:pointer}
+.card.hoverable:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(24,36,48,.11);border-color:#c9d8d5}
+.card .ico{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  font-size:15px;font-weight:800;margin-bottom:10px;background:var(--teal-l);color:var(--teal-d);
+  font-family:var(--font-head)
+}
+.card h3{font-size:16.5px;margin-bottom:5px}
+.card p{font-size:13.5px;color:var(--ink-soft);margin:0;line-height:1.55}
+
+.bullets{list-style:none;padding:0;margin:8px 0;display:grid;gap:7px}
+.bullets li{position:relative;padding:5px 9px 5px 28px;font-size:14px;color:var(--ink-soft);line-height:1.52;border-radius:8px}
+.bullets li::before{content:"";position:absolute;left:10px;top:12px;width:8px;height:8px;border-radius:3px;background:var(--teal);transform:rotate(45deg)}
+.bullets.coral li::before{background:var(--coral)}
+.bullets.amber li::before{background:var(--amber)}
+.bullets.green li::before{background:var(--green)}
+.bullets.two-col{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
+.bullets li.done{color:var(--muted);text-decoration:line-through;opacity:.72}
+.bullets li.done::before{background:var(--green);transform:rotate(45deg) scale(1.15)}
+
+.callout{
+  border-left:4px solid var(--teal);background:var(--teal-l);border-radius:0 11px 11px 0;
+  padding:11px 15px;font-size:14px;color:#175c7c;line-height:1.55
+}
+.callout.coral{border-color:var(--coral);background:var(--coral-l);color:#874028}
+.callout.amber{border-color:var(--amber);background:var(--amber-l);color:#795615}
+.callout.green{border-color:var(--green);background:var(--green-l);color:#1d5f43}
+.callout strong{color:inherit}
+.section-band{
+  display:inline-flex;align-items:center;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--teal-d);background:var(--teal-l);border-left:4px solid var(--teal);border-radius:7px;
+  padding:7px 11px;margin-bottom:10px;line-height:1.4
+}
+.subhead{
+  font-size:13px;font-weight:750;color:var(--teal-d);border-left:3px solid var(--teal);
+  background:linear-gradient(90deg,rgba(231,245,251,.85),transparent);
+  border-radius:0 8px 8px 0;padding:5px 0 5px 11px;margin:13px 0 7px;line-height:1.35
+}
+.mini-head{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{background:var(--paper-2);border:1px solid var(--line);border-radius:100px;padding:5px 10px;font-size:11.5px;font-weight:650;color:var(--ink-soft)}
+.chip.teal{background:var(--teal-l);border-color:#bfe3f1;color:var(--teal-d)}
+.chip.coral{background:var(--coral-l);border-color:#f0cbb4;color:#984823}
+.chip.amber{background:var(--amber-l);border-color:#ecd39a;color:#7e5a13}
+.chip.green{background:var(--green-l);border-color:#bfe0cf;color:var(--green)}
+.bignum{font-family:var(--font-head);font-size:38px;font-weight:800;color:var(--teal);line-height:1}
+
+/* ============================================================
+   TABLES
+   ============================================================ */
+table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;border:1px solid var(--line);border-radius:11px;overflow:hidden;box-shadow:0 5px 16px rgba(24,36,48,.04)}
+table.tbl th{background:linear-gradient(90deg,var(--ink),#3a4a55);color:#fff;text-align:left;padding:9px 11px;font-weight:650;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
+table.tbl td{border-bottom:1px solid var(--line);padding:8px 11px;vertical-align:top;line-height:1.48}
+table.tbl tbody tr:last-child td{border-bottom:none}
+table.tbl tbody tr:nth-child(even) td{background:rgba(238,243,246,.62)}
+table.tbl td:first-child{font-weight:650;color:var(--ink)}
+table.tbl code{font-family:var(--font-mono);font-size:11.5px;color:var(--teal-d)}
+table.tbl.compact td{padding:7px 10px;font-size:12.5px}
+table.tbl.compact th{padding:8px 10px}
+
+/* ============================================================
+   CODE
+   ============================================================ */
+.code-wrap{position:relative;margin:8px 0 0;border-radius:9px;box-shadow:0 9px 20px rgba(0,0,0,.14)}
+.code-head{
+  display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#2b3a45,var(--stage-2));
+  color:#a9b6c2;padding:7px 11px;border-radius:9px 9px 0 0;font-size:11.5px;font-family:var(--font-mono)
+}
+.code-head .file{color:#79cdf5}
+.copy-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#cfd8e0;border-radius:6px;padding:3px 9px;font-size:10.5px;transition:.2s}
+.copy-btn:hover{background:var(--teal);border-color:var(--teal);color:#fff}
+pre{
+  margin:0;background:#0f1720;color:#dbe4ec;border-radius:0 0 9px 9px;padding:12px 14px;
+  overflow:auto;font-family:var(--font-mono);font-size:12px;line-height:1.62;white-space:pre-wrap;word-break:break-word;
+  border-top:1px solid #1b2833;scrollbar-width:thin;scrollbar-color:#465662 transparent
+}
+pre.small{font-size:10.8px;line-height:1.52;max-height:548px}
+pre.tiny{font-size:10.1px;line-height:1.45;max-height:552px}
+pre .c{color:#6f8193;font-style:italic}
+pre .k{color:#c792ea}
+pre .s{color:#c3e88d}
+pre .f{color:#82aaff}
+pre .n{color:#f78c6c}
+pre .muted-code{color:#8a9bab}
+.code-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.panel{border-radius:12px;padding:12px 14px;border:1px solid}
+.panel.bad{background:var(--red-l);border-color:#f0c4c0}
+.panel.good{background:var(--green-l);border-color:#bfe0cf}
+.panel .tag{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;display:inline-flex;gap:6px;align-items:center;margin-bottom:7px}
+.panel.bad .tag{color:var(--red)}
+.panel.good .tag{color:var(--green)}
+.panel .note{font-size:12.5px;color:var(--ink-soft);margin-top:7px;line-height:1.5}
+
+/* ============================================================
+   IMAGES
+   ============================================================ */
+.illus-frame{
+  background:linear-gradient(180deg,#fff,var(--paper-2));border:1px solid var(--line);
+  border-radius:13px;padding:9px;box-shadow:0 8px 22px rgba(24,36,48,.07);text-align:center
+}
+.illus{display:block;width:100%;max-height:255px;margin:0 auto;border:1px solid var(--line);border-radius:10px;background:#fff;object-fit:contain;cursor:zoom-in;transition:transform .2s,box-shadow .2s}
+.illus:hover{transform:scale(1.012);box-shadow:0 12px 26px rgba(24,36,48,.16)}
+.illus-cap{font-size:11px;color:var(--ink-soft);text-align:center;margin-top:5px;line-height:1.4;font-weight:600}
+.illus-tall{max-height:355px}
+.illus-wide{max-height:295px}
+
+/* ============================================================
+   TITLE & DIVIDERS
+   ============================================================ */
+.slide.title .sheet,.slide.divider .sheet{background:var(--ink);border-color:#2a3947;background-image:none}
+.slide.title .sheet::before{background:linear-gradient(90deg,var(--teal),#8ad4f0 52%,var(--amber) 78%,var(--coral))}
+.slide.divider .sheet::before{background:linear-gradient(90deg,var(--teal),#8ad4f0)}
+.slide.title .sheet-inner{
+  display:flex;align-items:center;overflow:hidden;
+  background-image:radial-gradient(760px 540px at 84% 30%,rgba(6,148,209,.31),transparent 70%),radial-gradient(560px 430px at 6% 100%,rgba(224,132,56,.15),transparent 70%);
+  padding:44px 52px 38px
+}
+.title-grid{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(350px,.86fr);gap:48px;align-items:center;width:100%}
+.title-badge{display:inline-flex;gap:10px;align-items:center;color:#8fd4f5;font-weight:700;letter-spacing:.17em;font-size:12px;text-transform:uppercase;margin-bottom:18px}
+.title-badge .ln{width:34px;height:2px;background:var(--amber)}
+.slide.title h1{color:#fff;max-width:900px;font-size:clamp(40px,5.4vw,72px)}
+.slide.title h1 .em{color:#69c6f2}
+.slide.title .sub{color:#b7c4cf;font-size:17px;margin-top:18px;max-width:680px;line-height:1.6}
+.slide.title .meta{display:flex;gap:9px;margin-top:24px;flex-wrap:wrap}
+.slide.title .meta .m{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:100px;padding:7px 13px;color:#d6e0e7;font-size:12.5px;font-weight:600}
+.slide.title .sheet-foot,.slide.divider .sheet-foot{background:transparent;border-color:#2a3947;color:#7d8b98}
+.slide.title .brand-mark,.slide.divider .brand-mark{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.14)}
+
+.hero-stack{display:grid;gap:12px;perspective:1100px;width:min(415px,100%);margin-left:auto}
+.hero-layer{
+  display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:15px;
+  background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.06));
+  border:1px solid rgba(255,255,255,.18);box-shadow:0 18px 38px rgba(0,0,0,.25);
+  transform:rotateY(-7deg) rotateX(2deg);backdrop-filter:blur(6px)
+}
+.hero-layer:nth-child(2){margin-left:24px}
+.hero-layer:nth-child(3){margin-left:48px}
+.hero-layer .hl-ico{
+  width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;
+  font-family:var(--font-head);font-size:17px;font-weight:800;color:#fff;background:rgba(6,148,209,.9)
+}
+.hero-layer:nth-child(2) .hl-ico{background:rgba(220,161,40,.92);color:#2b2b1b}
+.hero-layer:nth-child(3) .hl-ico{background:rgba(46,138,96,.94)}
+.hero-layer .hl-k{font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#8fd4f5;margin-bottom:2px}
+.hero-layer .hl-t{font-family:var(--font-head);font-size:17px;font-weight:700;color:#fff;line-height:1.2}
+.hero-layer .hl-s{font-size:11.5px;color:#a8b8c4;margin-top:2px}
+.hero-stack-note{margin:12px 4px 0 auto;max-width:365px;color:#8fa2b0;font-size:11.5px;line-height:1.5;text-align:right}
+.hero-stack-wrap{width:100%}
+
+.slide.divider .sheet-inner{
+  position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+  background-image:radial-gradient(650px 430px at 84% 42%,rgba(6,148,209,.3),transparent 70%);
+  padding:54px 58px;overflow:hidden
+}
+.slide.divider h2{color:#fff;font-size:clamp(38px,5.8vw,70px);letter-spacing:-.035em;max-width:900px}
+.slide.divider .kicker{background:rgba(255,255,255,.1);color:#8fd4f5}
+.slide.divider .subtitle{color:#9fb0bd;font-size:16.5px;max-width:720px;margin-top:12px}
+.slide.divider .big-index{position:absolute;right:46px;top:45px;font-family:var(--font-head);font-size:190px;font-weight:700;color:rgba(255,255,255,.05);line-height:1;pointer-events:none}
+.divider-topics{display:flex;gap:7px;flex-wrap:wrap;margin-top:22px}
+.divider-topics span{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#c5d2dc;border-radius:100px;padding:7px 12px;font-size:12px;font-weight:600}
+
+/* ============================================================
+   SPECIAL LAYOUTS
+   ============================================================ */
+.flow-rail{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
+.flow-node{
+  flex:1 0 122px;background:linear-gradient(180deg,#fff,var(--paper-2));border:1px solid var(--line);
+  border-radius:11px;padding:10px 10px 9px;text-align:left;transition:.18s;border-top:3px solid var(--teal);
+  color:var(--ink);box-shadow:0 2px 6px rgba(24,36,48,.04)
+}
+.flow-node:hover{border-color:#b9d8e5;transform:translateY(-2px)}
+.flow-node .fn-num{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:7px;background:var(--teal-l);color:var(--teal-d);font-family:var(--font-head);font-size:10.5px;font-weight:800;margin-bottom:6px}
+.flow-node .fn-t{display:block;font-family:var(--font-head);font-size:11.5px;font-weight:700;line-height:1.28}
+.flow-node.active-step{background:var(--teal-l);border-color:var(--teal);box-shadow:0 0 0 3px rgba(6,148,209,.13)}
+.flow-node.active-step .fn-num{background:var(--teal);color:#fff}
+.flow-detail{
+  background:linear-gradient(135deg,#fff,#f2f8fb);border:1px solid var(--line);border-radius:14px;
+  padding:17px 18px;margin-top:10px;box-shadow:0 7px 18px rgba(24,36,48,.05)
+}
+.flow-detail .fd-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.flow-detail .fd-k{font-size:10.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--teal-d)}
+.flow-detail h3{font-size:18px;color:var(--ink);margin-bottom:5px}
+.flow-detail p{font-size:13.5px;color:var(--ink-soft);margin:0;line-height:1.5}
+.flow-detail code{font-family:var(--font-mono);font-size:11.5px;color:var(--teal-d);background:#fff;border:1px solid var(--line);border-radius:6px;padding:3px 7px;display:inline-block;margin-top:8px}
+.flow-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:8px 13px;font-size:12.5px;font-weight:700;transition:.18s}
+.btn:hover{border-color:var(--teal);background:var(--teal-l);transform:translateY(-1px)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.primary:hover{background:var(--teal-d);border-color:var(--teal-d)}
+
+.role-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.role-card{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:14px;min-height:140px}
+.role-card .rk{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.role-card h3{font-size:16px;margin-bottom:5px}
+.role-card p{margin:0;font-size:12.5px;color:var(--ink-soft);line-height:1.5}
+.role-card.front{border-top:3px solid var(--teal)}
+.role-card.back{border-top:3px solid var(--amber)}
+.role-card.db{border-top:3px solid var(--green)}
+.role-card .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+.role-card .tags span{font-size:10.5px;font-weight:650;padding:3px 7px;border-radius:100px;background:var(--paper-2);color:var(--ink-soft);border:1px solid var(--line)}
+.request-path{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:10px}
+.path-node{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;text-align:center;font-size:11.5px;font-weight:700;box-shadow:0 2px 6px rgba(24,36,48,.04)}
+.path-node .pn-s{display:block;font-size:9.5px;color:var(--muted);font-weight:600;margin-top:2px}
+.path-arr{color:var(--coral);font-weight:800;font-size:16px}
+
+.tech-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tech-card{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:13px;display:flex;gap:12px;align-items:flex-start}
+.tech-mark{
+  width:40px;height:40px;border-radius:11px;flex:none;display:grid;place-items:center;
+  font-family:var(--font-head);font-size:19px;font-weight:800;color:#fff;
+  background:#2e8a60;box-shadow:0 5px 12px rgba(24,36,48,.13)
+}
+.tech-card.express .tech-mark{background:#4a5963}
+.tech-card.react .tech-mark{background:var(--teal)}
+.tech-card.node .tech-mark{background:#4b8b3b}
+.tech-card h3{font-size:15.5px;margin-bottom:3px}
+.tech-card p{font-size:12.5px;color:var(--ink-soft);margin:0;line-height:1.45}
+.tech-card .tech-role{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-d);background:var(--teal-l);border-radius:100px;padding:2px 7px;margin-bottom:4px}
+
+.scenario-card{background:linear-gradient(160deg,#fff,#f1f8fb);border:1px solid var(--line);border-radius:14px;padding:16px}
+.scenario-card .sc-title{display:flex;align-items:center;gap:8px;font-family:var(--font-head);font-weight:800;font-size:16px;margin-bottom:9px}
+.scenario-card .sc-title .badge-s{width:25px;height:25px;border-radius:8px;background:var(--amber-l);color:#7e5a13;display:grid;place-items:center;font-size:11px}
+.scenario-row{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:12.5px;line-height:1.45}
+.scenario-row:last-child{border-bottom:none}
+.scenario-row b{min-width:74px;color:var(--teal-d);font-family:var(--font-head);font-size:12px}
+.scenario-row span{color:var(--ink-soft)}
+
+.terminal{border-radius:10px;overflow:hidden;background:#0f1720;box-shadow:0 9px 20px rgba(0,0,0,.15)}
+.terminal-bar{display:flex;align-items:center;gap:6px;background:#26333d;padding:8px 12px}
+.terminal-bar .t-dot{width:8px;height:8px;border-radius:50%;background:#ff6b6b;opacity:.8}
+.terminal-bar .t-dot:nth-child(2){background:#f6c14f}
+.terminal-bar .t-dot:nth-child(3){background:#48c78e}
+.terminal-bar .t-title{margin-left:8px;font-family:var(--font-mono);font-size:10.5px;color:#9fb0bd}
+.terminal-body{padding:13px 15px;font-family:var(--font-mono);font-size:12px;line-height:1.75;color:#dbe4ec}
+.terminal-line{display:block;white-space:pre-wrap}
+.t-prompt{color:#79cdf5}
+.t-out{color:#c3e88d}
+.t-dim{color:#7d8b98}
+.t-coral{color:#f2a06b}
+
+.tool-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:8px}
+.tool-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;position:relative}
+.tool-card .tool-ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;margin:0 auto 7px;background:var(--teal-l);color:var(--teal-d);font-family:var(--font-head);font-weight:800;font-size:14px}
+.tool-card:nth-child(2) .tool-ico{background:var(--amber-l);color:#7e5a13}
+.tool-card:nth-child(3) .tool-ico{background:var(--coral-l);color:#984823}
+.tool-card:nth-child(4) .tool-ico{background:var(--green-l);color:var(--green)}
+.tool-card .tool-name{font-family:var(--font-head);font-size:13.5px;font-weight:700}
+.tool-card .tool-role{font-size:10.5px;color:var(--muted);margin-top:2px}
+.tool-chain{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:11px;font-size:12px;color:var(--ink-soft)}
+.tool-chain span{padding:6px 10px;border-radius:100px;background:var(--paper-2);border:1px solid var(--line);font-weight:650}
+.tool-chain i{font-style:normal;color:var(--coral);font-weight:800}
+
+.wireframe{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 8px 20px rgba(24,36,48,.06)}
+.wf-bar{display:flex;align-items:center;gap:5px;padding:4px 3px 9px}
+.wf-bar span{width:7px;height:7px;border-radius:50%;background:#dbe4e9}
+.wf-bar span:first-child{background:#efb5ae}
+.wf-bar span:nth-child(2){background:#ecd39a}
+.wf-bar span:nth-child(3){background:#bfe0cf}
+.wf-page{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fbfcfd}
+.wf-header{background:var(--ink);color:#fff;padding:10px 13px;font-family:var(--font-head);font-size:12px;display:flex;justify-content:space-between;align-items:center}
+.wf-header .wf-logo{font-size:11px;font-weight:800;letter-spacing:.1em;color:#8fd4f5}
+.wf-nav{display:flex;gap:6px;font-size:9px;color:#c2ced7}
+.wf-nav span{padding:3px 6px;border:1px solid rgba(255,255,255,.16);border-radius:4px}
+.wf-main{display:grid;grid-template-columns:1.3fr .7fr;gap:7px;padding:7px}
+.wf-hero{background:linear-gradient(135deg,var(--teal-l),#fff);border:1px solid #d6eaf3;border-radius:6px;padding:11px}
+.wf-hero .wf-line{height:5px;border-radius:5px;background:#c8dce6;margin:6px 0;width:90%}
+.wf-hero .wf-line.short{width:60%}
+.wf-hero .wf-line.title{height:9px;background:var(--teal);width:75%;margin-bottom:9px}
+.wf-side{background:var(--paper-2);border:1px solid var(--line);border-radius:6px;padding:8px;display:grid;gap:5px}
+.wf-side div{height:20px;border-radius:4px;background:#fff;border:1px solid #e3eaee}
+.wf-footer{background:var(--paper-2);border-top:1px solid var(--line);padding:7px 11px;font-size:8.5px;color:var(--muted);display:flex;justify-content:space-between}
+.wf-label{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.layer-cards{display:grid;gap:7px}
+.layer-card{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.layer-card .lc-n{width:25px;height:25px;border-radius:7px;display:grid;place-items:center;font-family:var(--font-head);font-size:11px;font-weight:800;background:var(--teal-l);color:var(--teal-d)}
+.layer-card:nth-child(2) .lc-n{background:var(--amber-l);color:#7e5a13}
+.layer-card:nth-child(3) .lc-n{background:var(--coral-l);color:#984823}
+.layer-card b{font-size:12.5px;display:block;line-height:1.2}
+.layer-card span{font-size:11px;color:var(--muted);line-height:1.35}
+
+.cmd-table td:first-child{text-align:center;width:48px}
+.checkbox{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;position:relative}
+.checkbox input{appearance:none;width:18px;height:18px;border:2px solid #c5d2da;border-radius:5px;background:#fff;cursor:pointer;margin:0;transition:.15s}
+.checkbox input:checked{background:var(--green);border-color:var(--green)}
+.checkbox input:checked::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800}
+.env-progress{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800;color:var(--teal-d);background:var(--teal-l);border:1px solid #bfe3f1;border-radius:100px;padding:5px 11px}
+.env-progress .pulse-dot{width:6px;height:6px;border-radius:50%;background:var(--teal)}
+.cmd-table tr.row-done td{background:var(--green-l)!important;color:var(--green)}
+.cmd-table tr.row-done td:first-child{color:var(--green)}
+
+.serp{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px 18px;box-shadow:0 8px 22px rgba(24,36,48,.06)}
+.serp .serp-url{font-size:11.5px;color:#4f7a4a;margin-bottom:3px;word-break:break-all}
+.serp .serp-title{font-size:18px;line-height:1.25;color:#1a4f9c;margin-bottom:3px;font-weight:600}
+.serp .serp-desc{font-size:12.5px;line-height:1.5;color:#4e5e67}
+.serp .serp-query{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--ink);border:1px solid var(--line);background:var(--paper);border-radius:100px;padding:5px 10px;margin-bottom:12px}
+.serp .serp-query .q-ico{width:16px;height:16px;border:2px solid var(--teal);border-radius:50%;position:relative;display:inline-block}
+.serp .serp-query .q-ico::after{content:"";position:absolute;width:2px;height:6px;background:var(--teal);right:-3px;bottom:-3px;transform:rotate(-45deg);border-radius:2px}
+
+.seo-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 13px}
+.seo-card .seo-k{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--teal-d);margin-bottom:5px}
+.seo-card h3{font-size:14.5px;margin-bottom:4px}
+.seo-card p{font-size:12px;color:var(--ink-soft);margin:0 0 7px;line-height:1.45}
+.seo-card code{display:block;background:var(--paper-2);border:1px solid var(--line);border-radius:6px;padding:5px 7px;font-family:var(--font-mono);font-size:10.5px;color:var(--teal-d);white-space:pre-wrap;word-break:break-word}
+
+.a11y-card{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:15px;border-top:3px solid var(--teal)}
+.a11y-card:nth-child(2){border-top-color:var(--amber)}
+.a11y-card:nth-child(3){border-top-color:var(--coral)}
+.a11y-card h3{font-size:16px;margin-bottom:5px}
+.a11y-card p{font-size:13px;color:var(--ink-soft);margin:0;line-height:1.5}
+.a11y-card .ico{background:var(--paper-2);color:var(--ink);font-family:var(--font-head);font-size:12px;font-weight:800}
+
+.example-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.example-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px}
+.example-card h3{font-size:14px;margin-bottom:5px}
+.example-card p{font-size:12px;color:var(--ink-soft);margin:0 0 7px;line-height:1.45}
+.mini-code{background:#0f1720;color:#dbe4ec;border-radius:7px;padding:8px 9px;font-family:var(--font-mono);font-size:10px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.mini-code .tag{color:#82aaff}
+.mini-code .attr{color:#f78c6c}
+.mini-code .str{color:#c3e88d}
+
+.aria-demo{background:linear-gradient(150deg,#fff,#eff8fc);border:1px solid var(--line);border-radius:13px;padding:14px;margin-top:10px}
+.aria-demo .demo-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.demo-btn{border:1px solid var(--teal);background:var(--teal);color:#fff;border-radius:9px;padding:8px 12px;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:7px}
+.demo-btn:hover{background:var(--teal-d)}
+.demo-btn .burger{font-size:14px}
+.demo-menu{list-style:none;margin:9px 0 0;padding:7px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 7px 16px rgba(24,36,48,.07);display:grid;gap:3px}
+.demo-menu[hidden]{display:none}
+.demo-menu li{padding:7px 9px;border-radius:6px;font-size:12px;color:var(--ink-soft)}
+.demo-menu li:hover{background:var(--teal-l);color:var(--teal-d)}
+.demo-state{font-family:var(--font-mono);font-size:11px;color:var(--teal-d);background:#fff;border:1px solid var(--line);border-radius:7px;padding:5px 8px;white-space:nowrap}
+.demo-note{font-size:11.5px;color:var(--ink-soft);margin:8px 0 0;line-height:1.45}
+
+.practice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.practice-item{display:flex;align-items:flex-start;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 11px;font-size:12.5px;line-height:1.45;color:var(--ink-soft);transition:.18s;cursor:pointer}
+.practice-item:hover{border-color:var(--teal);background:var(--teal-l)}
+.practice-item .p-n{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--teal-l);color:var(--teal-d);font-family:var(--font-head);font-size:10px;font-weight:800}
+.practice-item.done{background:var(--green-l);border-color:#bfe0cf;color:var(--green)}
+.practice-item.done .p-n{background:var(--green);color:#fff}
+.practice-item .p-txt b{color:var(--ink);font-weight:700}
+.why-card{background:linear-gradient(160deg,#fff,#f1f8fb);border:1px solid var(--line);border-radius:12px;padding:13px}
+.why-card h3{font-size:14px;margin-bottom:4px}
+.why-card p{font-size:12.5px;color:var(--ink-soft);margin:0;line-height:1.45}
+
+.quiz-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.quiz-q{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:11px 12px}
+.quiz-q .q{font-size:12.2px;font-weight:750;line-height:1.4;margin-bottom:7px;display:flex;gap:6px;align-items:flex-start}
+.qnum{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--teal);color:#fff;font-family:var(--font-head);font-size:10px;font-weight:800;flex:none;margin-top:1px}
+.opts{display:grid;gap:4px}
+.opt{border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:11.5px;cursor:pointer;transition:.16s;background:var(--paper);color:var(--ink-soft);line-height:1.35}
+.opt:hover{border-color:var(--teal);background:var(--teal-l);color:var(--ink)}
+.opt.correct{background:var(--green-l);border-color:var(--green);color:var(--green);font-weight:700}
+.opt.wrong{background:var(--red-l);border-color:var(--red);color:var(--red)}
+.opt.locked{cursor:default}
+.opt.locked:hover{border-color:var(--line);background:var(--paper)}
+.expl{display:none;margin-top:7px;font-size:11px;color:var(--ink-soft);border-left:3px solid var(--amber);padding-left:8px;line-height:1.4}
+.expl.show{display:block;animation:fadeIn .25s}
+.quiz-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;flex-wrap:wrap}
+.quiz-score{font-family:var(--font-head);font-size:13px;font-weight:800;color:var(--teal-d);background:var(--teal-l);border:1px solid #bfe3f1;border-radius:100px;padding:7px 13px;font-variant-numeric:tabular-nums}
+.quiz-hint{font-size:11.5px;color:var(--muted)}
+
+.recap-table td:first-child{width:30%}
+.recap-table td:last-child{color:var(--ink-soft)}
+.action-card{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 11px}
+.action-card .a-n{width:25px;height:25px;border-radius:8px;display:grid;place-items:center;background:var(--teal-l);color:var(--teal-d);font-family:var(--font-head);font-size:11px;font-weight:800;flex:none}
+.action-card b{display:block;font-size:12.5px;line-height:1.3;margin-bottom:2px}
+.action-card span{font-size:11.5px;color:var(--ink-soft);line-height:1.4}
+
+.closing-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:48px;align-items:center;width:100%}
+.closing-check{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:rgba(6,148,209,.14);border:1px solid rgba(138,212,240,.4);margin:0 auto;box-shadow:0 0 0 18px rgba(6,148,209,.06)}
+.closing-check span{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:var(--teal);color:#fff;font-size:34px;box-shadow:0 12px 28px rgba(6,148,209,.35)}
+.closing-list{display:grid;gap:9px;margin-top:18px}
+.closing-item{display:flex;align-items:flex-start;gap:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);border-radius:11px;padding:11px 13px;color:#c9d6df;font-size:13px;line-height:1.45}
+.closing-item .ci-n{color:#8fd4f5;font-family:var(--font-head);font-weight:800;font-size:11px;margin-top:2px}
+.closing-item b{color:#fff;display:block;font-size:13.5px;margin-bottom:2px}
+.closing-item span{color:#aabac6;font-size:12.5px}
+.slide.title .closing-sub{color:#b7c4cf;font-size:16px;margin-top:14px;max-width:600px;line-height:1.6}
+
+/* ============================================================
+   NAVIGATION DOCK
+   ============================================================ */
+.dock{
+  position:fixed;bottom:13px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;z-index:50;
+  background:rgba(17,24,31,.9);border:1px solid rgba(255,255,255,.12);padding:7px 11px;border-radius:100px;
+  backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.38);max-width:calc(100vw - 20px)
+}
+.nav-btn{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-size:16px;display:grid;place-items:center;transition:.2s;flex:none}
+.nav-btn:hover{background:var(--teal);border-color:var(--teal);transform:translateY(-1px)}
+.nav-btn:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.progress-track{width:min(29vw,250px);height:5px;background:rgba(255,255,255,.15);border-radius:100px;overflow:hidden;flex:none}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),#8ad4f0);border-radius:100px;transition:width .35s ease}
+.dock-count{color:#cfd8e0;font-size:12px;font-variant-numeric:tabular-nums;min-width:58px;text-align:center;font-weight:650}
+.dots{display:flex;gap:4px;align-items:center;max-width:min(25vw,220px);overflow:hidden;flex:none}
+.dot-btn{width:6px;height:6px;border-radius:50%;border:none;background:rgba(255,255,255,.25);padding:0;transition:.2s;flex:0 0 auto}
+.dot-btn:hover{background:#fff;transform:scale(1.3)}
+.dot-btn.active{background:var(--amber);width:18px;border-radius:100px}
+.hint-key{color:#7d8b98;font-size:10.5px;padding:0 3px;white-space:nowrap}
+.kbd{font-family:var(--font-mono);font-size:9.5px;border:1px solid rgba(255,255,255,.25);border-bottom-width:2px;border-radius:4px;padding:1px 4px;color:#cfd8e0}
+@media(max-width:980px){.hint-key{display:none}.dots{display:none}}
+@media(max-width:600px){.progress-track{width:110px}.dock-count{min-width:50px;font-size:11px}}
+
+/* ============================================================
+   ANIMATION
+   ============================================================ */
+.reveal{opacity:0;transform:translateY(13px);transition:opacity .48s ease,transform .48s cubic-bezier(.2,.8,.25,1)}
+.slide.active .reveal{opacity:1;transform:none}
+.slide.active .reveal:nth-child(1){transition-delay:.03s}
+.slide.active .reveal:nth-child(2){transition-delay:.08s}
+.slide.active .reveal:nth-child(3){transition-delay:.13s}
+.slide.active .reveal:nth-child(4){transition-delay:.18s}
+.slide.active .reveal:nth-child(5){transition-delay:.23s}
+.slide.active .reveal:nth-child(6){transition-delay:.28s}
+.slide.active .card,.slide.active .tech-card,.slide.active .role-card,.slide.active .a11y-card,.slide.active .illus-frame,.slide.active .scenario-card,.slide.active .serp,.slide.active .terminal,.slide.active .code-wrap,.slide.active .flow-detail,.slide.active .quiz-q,.slide.active .seo-card,.slide.active .example-card{
+  animation:cardRise .45s cubic-bezier(.2,.8,.25,1) both
+}
+@keyframes cardRise{from{opacity:0;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none}
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:1180px){
+  .title-grid{grid-template-columns:1fr;gap:26px}
+  .hero-stack{display:none}
+  .slide.title .sheet-inner{padding:34px 40px}
+  .slide.divider .sheet-inner{padding:44px 46px}
+  .split-wide,.split-code{grid-template-columns:1fr}
+  .code-pair{grid-template-columns:1fr}
+  .quiz-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .example-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:900px){
+  .slide{padding:10px 10px 60px}
+  .sheet{border-radius:15px}
+  .sheet-inner{padding:20px 22px 16px}
+  .sheet-foot{padding:0 18px;font-size:10.5px}
+  .g3,.g4,.role-grid,.example-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tech-grid{grid-template-columns:1fr}
+  .bullets.two-col{grid-template-columns:1fr}
+  .practice-grid{grid-template-columns:1fr}
+  .two-col{grid-template-columns:1fr}
+  .closing-hero{grid-template-columns:1fr;gap:24px}
+  .slide.title h1{font-size:clamp(36px,8vw,60px)}
+  .partner-logo{top:16px;right:18px;padding:6px 10px;border-radius:9px}
+  .partner-logo img{height:22px}
+  .foot-logo{height:14px}
+}
+@media(max-width:640px){
+  .slide{padding:7px 7px 58px}
+  .sheet-inner{padding:17px 15px 12px;font-size:14px}
+  .g2,.g3,.g4,.role-grid,.tech-grid,.quiz-grid,.example-grid{grid-template-columns:1fr}
+  .head-row{display:block}
+  .head-row .num{margin-top:7px;display:inline-block}
+  .sheet-foot{padding:0 13px;height:36px;flex-basis:36px}
+  .slide.divider .big-index{font-size:105px;right:16px;top:20px}
+  .slide.divider .sheet-inner,.slide.title .sheet-inner{padding:28px 22px}
+  .partner-logo{display:none}
+  .partner-logo img{height:18px}
+  .sheet-foot .foot-right{gap:10px}
+  .foot-logo{height:12px}
+  .tool-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .serp .serp-title{font-size:16px}
+  .hint-key{display:none}
+  pre.small,pre.tiny{max-height:360px}
+  .illus{max-height:215px}
+}
+
+/* ============================================================
+   PRINT
+   ============================================================ */
+@media print{
+  body{overflow:visible;background:#fff;height:auto}
+  #deck{height:auto}
+  .slide{display:flex!important;position:relative;page-break-after:always;height:100vh;padding:0}
+  .dock{display:none}
+  .sheet{box-shadow:none;border-radius:0;width:100%}
+  .sheet-inner{overflow:visible}
+}
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- 01 TITLE -->
+<section class="slide title active" aria-label="Title slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="partner-logo"><img src="assets/koenig-logo.svg" alt="Koenig Solutions"></div>
+      <div class="title-grid">
+        <div>
+          <div class="reveal"><div class="title-badge"><span class="ln"></span> MERN STACK · INSTRUCTOR-LED TRAINING</div></div>
+          <div class="reveal"><h1>Web Fundamentals<br><span class="em">&amp; HTML5 Deep Dive</span></h1></div>
+          <div class="reveal"><p class="sub">Build the foundation for full-stack development: how the web fits together, how MERN works, and how to write semantic, search-friendly and accessible HTML5.</p></div>
+          <div class="reveal">
+            <div class="meta">
+              <span class="m">◈ Full stack &amp; MERN</span>
+              <span class="m">◈ Local setup</span>
+              <span class="m">◈ Semantic HTML5</span>
+              <span class="m">◈ Forms, SEO &amp; ARIA</span>
+            </div>
+          </div>
+        </div>
+        <div class="reveal">
+          <div class="hero-stack-wrap">
+            <div class="hero-stack" aria-hidden="true">
+              <div class="hero-layer">
+                <div class="hl-ico">F</div>
+                <div><div class="hl-k">Layer 01 · Interface</div><div class="hl-t">Frontend</div><div class="hl-s">HTML · CSS · JavaScript · React</div></div>
+              </div>
+              <div class="hero-layer">
+                <div class="hl-ico">B</div>
+                <div><div class="hl-k">Layer 02 · Logic</div><div class="hl-t">Backend</div><div class="hl-s">Node.js · Express APIs · Auth</div></div>
+              </div>
+              <div class="hero-layer">
+                <div class="hl-ico">D</div>
+                <div><div class="hl-k">Layer 03 · Memory</div><div class="hl-t">Database</div><div class="hl-s">MongoDB · collections · documents</div></div>
+              </div>
+            </div>
+            <div class="hero-stack-note">One application. Three responsibilities. One language across the stack.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 02 ROADMAP -->
+<section class="slide" aria-label="Today's roadmap">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Roadmap</span><h2>What we will cover today</h2><p class="subtitle">Six connected sections. Click any card to jump straight to that part of the deck.</p></div>
+        <span class="num">00 · AGENDA</span>
+      </div>
+      <div class="grid g3 reveal">
+        <div class="card hoverable" data-goto="4"><div class="ico">01</div><h3>Full stack &amp; MERN</h3><p>Frontend, backend, database — and how MongoDB, Express, React and Node work together.</p></div>
+        <div class="card hoverable" data-goto="10"><div class="ico" style="background:var(--blue-l);color:var(--blue)">02</div><h3>Local environment</h3><p>Install and verify Node.js, npm, Git and Visual Studio Code.</p></div>
+        <div class="card hoverable" data-goto="17"><div class="ico" style="background:var(--amber-l);color:#7e5a13">03</div><h3>Semantic HTML5</h3><p>Meaningful page structure, document outline and HTML best practices.</p></div>
+        <div class="card hoverable" data-goto="22"><div class="ico" style="background:var(--coral-l);color:#984823">04</div><h3>Forms &amp; attributes</h3><p>Collect user input and apply browser-level validation with HTML attributes.</p></div>
+        <div class="card hoverable" data-goto="28"><div class="ico" style="background:var(--green-l);color:var(--green)">05</div><h3>SEO with HTML</h3><p>Help search engines understand titles, descriptions, headings and images.</p></div>
+        <div class="card hoverable" data-goto="32"><div class="ico" style="background:var(--paper-2);color:var(--ink)">06</div><h3>Accessibility &amp; ARIA</h3><p>Build interfaces that work with keyboards, screen readers and assistive technology.</p></div>
+      </div>
+      <div class="callout teal reveal" style="margin-top:12px"><strong>The through-line:</strong> every layer of a modern application starts with well-structured, understandable HTML.</div>
+      <div class="chips reveal" style="margin-top:10px">
+        <span class="chip teal">Full Stack</span><span class="chip">MERN</span><span class="chip amber">HTML5</span><span class="chip coral">Forms</span><span class="chip green">SEO</span><span class="chip">ARIA</span>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 03 DIVIDER -->
+<section class="slide divider" aria-label="Section 1: Full stack development and MERN">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <span class="big-index">01</span>
+      <div class="kicker">Section 01</div>
+      <h2>Full Stack Development<br>&amp; the MERN Stack</h2>
+      <p class="subtitle">What it means to build both sides of a web application — and why MongoDB, Express, React and Node are often used together.</p>
+      <div class="divider-topics"><span>Frontend</span><span>Backend</span><span>Database</span><span>MERN</span><span>Request flow</span></div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 04 FULL STACK -->
+<section class="slide" aria-label="What is full stack development">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 1.1 · Definition</span><h2>What is Full Stack Development?</h2><p class="subtitle">Full Stack Development means developing both the frontend and backend of a web application.</p></div>
+        <span class="num">01 · OVERVIEW</span>
+      </div>
+      <div class="role-grid reveal">
+        <div class="role-card front">
+          <div class="rk">Layer 01</div><h3>Frontend</h3>
+          <p>The part of the application users can see and interact with.</p>
+          <div class="tags"><span>UI</span><span>Layout</span><span>Interaction</span></div>
+        </div>
+        <div class="role-card back">
+          <div class="rk">Layer 02</div><h3>Backend</h3>
+          <p>Handles business logic, authentication, requests and application processing.</p>
+          <div class="tags"><span>APIs</span><span>Auth</span><span>Logic</span></div>
+        </div>
+        <div class="role-card db">
+          <div class="rk">Layer 03</div><h3>Database</h3>
+          <p>Stores application data such as users, products, orders and payments.</p>
+          <div class="tags"><span>Records</span><span>Relations</span><span>Persistence</span></div>
+        </div>
+      </div>
+      <div class="two-col reveal" style="margin-top:13px">
+        <div class="illus-frame">
+          <img class="illus illus-tall" src="assets/full-stack-development.png" alt="Illustration of the frontend, backend and database layers that make up a full stack application">
+          <div class="illus-cap">Frontend, backend and database — the three major parts of a web application</div>
+        </div>
+        <div>
+          <div class="subhead">A useful mental model</div>
+          <ul class="bullets">
+            <li><strong>Frontend asks:</strong> what should the user see and do?</li>
+            <li><strong>Backend decides:</strong> what is allowed, what happens next, and what data is returned?</li>
+            <li><strong>Database remembers:</strong> what should still be there tomorrow?</li>
+          </ul>
+          <div class="callout teal" style="margin-top:9px"><strong>Full stack</strong> means you can work across all three layers — not that every project uses only one technology.</div>
+          <div class="callout amber" style="margin-top:8px">Think of a restaurant: the <strong>frontend</strong> is the dining experience, the <strong>backend</strong> is the kitchen, and the <strong>database</strong> is the storeroom.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 05 SHOPPING EXAMPLE -->
+<section class="slide" aria-label="Online shopping example">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 1.2 · Example</span><h2>Online shopping: one feature, three layers</h2><p class="subtitle">Consider an online shopping website. Every visible action is supported by the backend and database.</p></div>
+        <span class="num">01 · SHOPPING APP</span>
+      </div>
+      <div class="role-grid reveal">
+        <div class="role-card front">
+          <div class="rk">What the customer sees</div><h3>Frontend</h3>
+          <p>Displays products, images, search boxes and shopping carts.</p>
+          <div class="tags"><span>Product cards</span><span>Search</span><span>Cart</span></div>
+        </div>
+        <div class="role-card back">
+          <div class="rk">What the application does</div><h3>Backend</h3>
+          <p>Processes login, orders, payments and product requests.</p>
+          <div class="tags"><span>Login</span><span>Orders</span><span>Payments</span></div>
+        </div>
+        <div class="role-card db">
+          <div class="rk">What the business remembers</div><h3>Database</h3>
+          <p>Stores customer information, product details and order history.</p>
+          <div class="tags"><span>Customers</span><span>Products</span><span>Orders</span></div>
+        </div>
+      </div>
+      <div class="two-col reveal" style="margin-top:13px">
+        <div>
+          <div class="subhead">Follow one product search</div>
+          <div class="request-path">
+            <div class="path-node">Search box<span class="pn-s">frontend</span></div><span class="path-arr">→</span>
+            <div class="path-node">GET /api/products<span class="pn-s">Express API</span></div><span class="path-arr">→</span>
+            <div class="path-node">products<span class="pn-s">MongoDB collection</span></div><span class="path-arr">→</span>
+            <div class="path-node">Results<span class="pn-s">React UI</span></div>
+          </div>
+          <div class="callout teal" style="margin-top:11px">The customer experiences one smooth search. Behind it, the request crosses several layers.</div>
+        </div>
+        <div>
+          <div class="subhead">Why separate responsibilities?</div>
+          <ul class="bullets">
+            <li>Each layer can evolve without rewriting everything else.</li>
+            <li>Security rules stay on the server, not in the browser.</li>
+            <li>Data can outlive a single page or device.</li>
+            <li>Teams can work on different layers in parallel.</li>
+          </ul>
+          <div class="callout coral" style="margin-top:8px">The frontend is visible, but it is <strong>not</strong> the place to trust for security or permanent data.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 06 MERN -->
+<section class="slide" aria-label="What is the MERN stack">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 1.3 · The stack</span><h2>What is the MERN Stack?</h2><p class="subtitle">MERN is a popular technology stack used to develop full-stack web applications.</p></div>
+        <span class="num">01 · MERN</span>
+      </div>
+      <div class="split-wide reveal">
+        <div class="illus-frame" style="align-self:stretch;display:flex;flex-direction:column;justify-content:center">
+          <img class="illus illus-wide" src="assets/mern-stack.png" alt="Illustration of the MongoDB, Express.js, React.js and Node.js technologies that form the MERN stack">
+          <div class="illus-cap">Four technologies, one JavaScript-centred stack</div>
+        </div>
+        <div class="tech-grid">
+          <div class="tech-card">
+            <div class="tech-mark">M</div><div><span class="tech-role">Database</span><h3>MongoDB</h3><p>Stores application data as flexible documents.</p></div>
+          </div>
+          <div class="tech-card express">
+            <div class="tech-mark">E</div><div><span class="tech-role">Backend framework</span><h3>Express.js</h3><p>Builds APIs and handles server-side requests.</p></div>
+          </div>
+          <div class="tech-card react">
+            <div class="tech-mark">R</div><div><span class="tech-role">Frontend library</span><h3>React.js</h3><p>Builds reusable, interactive user interfaces.</p></div>
+          </div>
+          <div class="tech-card node">
+            <div class="tech-mark">N</div><div><span class="tech-role">JavaScript runtime</span><h3>Node.js</h3><p>Executes JavaScript outside the browser.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="callout teal reveal" style="margin-top:11px"><strong>MERN is a combination, not a single product.</strong> MongoDB provides persistence, Express and Node provide the backend, and React provides the user interface.</div>
+      <div class="chips reveal" style="margin-top:9px"><span class="chip green">Document database</span><span class="chip">API layer</span><span class="chip teal">Component UI</span><span class="chip amber">JavaScript runtime</span></div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 07 MERN FLOW -->
+<section class="slide" aria-label="How MERN works together">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 1.4 · Request journey</span><h2>How MERN works together</h2><p class="subtitle">Follow a login request from the React interface to MongoDB and back. Click a step or play the sequence.</p></div>
+        <span class="num">01 · FLOW</span>
+      </div>
+      <div class="flow-rail reveal" id="mernFlowRail" role="group" aria-label="Seven steps of a MERN login request">
+        <button class="flow-node" type="button"><span class="fn-num">1</span><span class="fn-t">Open React app</span></button>
+        <button class="flow-node" type="button"><span class="fn-num">2</span><span class="fn-t">Click Login</span></button>
+        <button class="flow-node" type="button"><span class="fn-num">3</span><span class="fn-t">Request Express</span></button>
+        <button class="flow-node" type="button"><span class="fn-num">4</span><span class="fn-t">Node.js processes</span></button>
+        <button class="flow-node" type="button"><span class="fn-num">5</span><span class="fn-t">MongoDB verifies</span></button>
+        <button class="flow-node" type="button"><span class="fn-num">6</span><span class="fn-t">Response sent</span></button>
+        <button class="flow-node" type="button"><span class="fn-num">7</span><span class="fn-t">React displays</span></button>
+      </div>
+      <div class="flow-detail reveal" aria-live="polite">
+        <div class="fd-top"><span class="fd-k" id="flowKind">Frontend</span><span class="chip teal">Step <span id="flowStepHint">1 of 7</span></span></div>
+        <h3 id="flowTitle">1. User opens the React application</h3>
+        <p id="flowDesc">The browser loads the React application. React renders the interface — product page, login screen or dashboard.</p>
+        <code id="flowCode">React DOM → UI</code>
+      </div>
+      <div class="flow-actions reveal">
+        <button class="btn primary" id="flowPlay" type="button">▶ Play sequence</button>
+        <button class="btn" id="flowReset" type="button">↺ Reset</button>
+        <span class="chip">Click any step above to inspect it</span>
+      </div>
+      <div class="callout coral reveal" style="margin-top:10px"><strong>Important:</strong> React does not talk to MongoDB directly. The frontend communicates with Express APIs; Express and Node.js handle database access.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 08 MERN WHY + SCENARIO -->
+<section class="slide" aria-label="Why MERN is useful and an industry scenario">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 1.5 · Value</span><h2>Why is MERN useful?</h2><p class="subtitle">A consistent language across the stack, reusable UI components and flexible data storage.</p></div>
+        <span class="num">01 · WHY MERN</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <ul class="bullets">
+            <li>JavaScript can be used across the <strong>frontend and backend</strong>.</li>
+            <li>Supports modern web application development.</li>
+            <li>Provides reusable components through <strong>React</strong>.</li>
+            <li>MongoDB supports flexible, document-based data storage.</li>
+            <li>Suitable for developing scalable applications.</li>
+          </ul>
+          <div class="callout teal" style="margin-top:9px"><strong>One language, one mental model:</strong> developers can move between client and server code without switching programming languages.</div>
+          <div class="callout amber" style="margin-top:8px">MERN is popular, but it is not the only valid stack. Choose technology based on the problem, team and constraints.</div>
+        </div>
+        <div class="scenario-card">
+          <div class="sc-title"><span class="badge-s">★</span> Industry scenario</div>
+          <p style="font-size:13px;color:var(--ink-soft);margin:0 0 8px">An organisation wants to develop an <strong>employee management system</strong>.</p>
+          <div class="scenario-row"><b>React</b><span>Displays employee records and the management interface.</span></div>
+          <div class="scenario-row"><b>Express</b><span>Handles employee-related APIs such as create, read, update and delete.</span></div>
+          <div class="scenario-row"><b>Node.js</b><span>Executes the backend operations that power those APIs.</span></div>
+          <div class="scenario-row"><b>MongoDB</b><span>Stores employee information in document collections.</span></div>
+        </div>
+      </div>
+      <div class="grid g3 reveal" style="margin-top:11px">
+        <div class="card"><div class="ico">↻</div><h3>Reuse</h3><p>React components can be reused across screens and features.</p></div>
+        <div class="card"><div class="ico" style="background:var(--amber-l);color:#7e5a13">⇄</div><h3>Share</h3><p>JSON is a natural fit for JavaScript on both sides of the API.</p></div>
+        <div class="card"><div class="ico" style="background:var(--green-l);color:var(--green)">↗</div><h3>Scale</h3><p>Separate layers can grow independently as the product grows.</p></div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 09 DIVIDER -->
+<section class="slide divider" aria-label="Section 2: Setting up the local development environment">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <span class="big-index">02</span>
+      <div class="kicker">Section 02</div>
+      <h2>Setting Up Your Local<br>Development Environment</h2>
+      <p class="subtitle">The tools you need before writing a single line of MERN code — and how to verify that they are ready.</p>
+      <div class="divider-topics"><span>Node.js</span><span>npm</span><span>Git</span><span>VS Code</span><span>Verification</span></div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 10 DEV ENVIRONMENT -->
+<section class="slide" aria-label="What is a development environment">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 2.1 · Foundations</span><h2>What is a Development Environment?</h2><p class="subtitle">A collection of software tools required to write, execute, test and manage application code.</p></div>
+        <span class="num">02 · TOOLKIT</span>
+      </div>
+      <div class="callout reveal"><strong>Before developing a MERN application,</strong> students must install the following tools. Each tool has a different job — together they form a complete local workflow.</div>
+      <div class="tool-row reveal">
+        <div class="tool-card"><div class="tool-ico">N</div><div class="tool-name">Node.js</div><div class="tool-role">Executes JavaScript outside the browser</div></div>
+        <div class="tool-card"><div class="tool-ico">npm</div><div class="tool-name">npm</div><div class="tool-role">Installs and manages packages</div></div>
+        <div class="tool-card"><div class="tool-ico">G</div><div class="tool-name">Git</div><div class="tool-role">Tracks versions and changes</div></div>
+        <div class="tool-card"><div class="tool-ico">VS</div><div class="tool-name">VS Code</div><div class="tool-role">Writes and manages source code</div></div>
+      </div>
+      <div class="tool-chain reveal"><span>Write code</span><i>→</i><span>Run a server</span><i>→</i><span>Install packages</span><i>→</i><span>Track changes</span><i>→</i><span>Ship confidently</span></div>
+      <div class="grid g3 reveal" style="margin-top:12px">
+        <div class="card"><div class="ico">01</div><h3>One-time setup</h3><p>Install the tools once, then use them across every project on the machine.</p></div>
+        <div class="card"><div class="ico" style="background:var(--amber-l);color:#7e5a13">02</div><h3>Verify, don’t assume</h3><p>A successful install is only useful when the terminal can find the command.</p></div>
+        <div class="card"><div class="ico" style="background:var(--green-l);color:var(--green)">03</div><h3>Consistent versions</h3><p>Use the same versions across the team to reduce “works on my machine” issues.</p></div>
+      </div>
+      <div class="callout amber reveal" style="margin-top:10px">In this section we install the foundation. In later sessions, these tools run React, Express and the development servers used by the MERN stack.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 11 NODE -->
+<section class="slide" aria-label="Node.js">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 2.2 · Runtime</span><h2>A. Node.js</h2><p class="subtitle">Node.js allows developers to execute JavaScript outside the browser.</p></div>
+        <span class="num">02 · NODE.JS</span>
+      </div>
+      <div class="split-wide reveal">
+        <div>
+          <div class="subhead">Why do we need it?</div>
+          <ul class="bullets">
+            <li>To execute JavaScript programs.</li>
+            <li>To run React development tools.</li>
+            <li>To execute backend applications.</li>
+            <li>To run development servers.</li>
+          </ul>
+          <div class="callout teal" style="margin-top:9px">Normally, JavaScript runs inside browsers such as Chrome. Node.js allows JavaScript to run on a computer or server.</div>
+          <div class="subhead">Installation</div>
+          <div class="practice-grid">
+            <div class="practice-item"><span class="p-n">1</span><span class="p-txt">Visit the official Node.js website.</span></div>
+            <div class="practice-item"><span class="p-n">2</span><span class="p-txt">Download the <b>LTS version</b>.</span></div>
+            <div class="practice-item"><span class="p-n">3</span><span class="p-txt">Install using the default options.</span></div>
+            <div class="practice-item"><span class="p-n">4</span><span class="p-txt">Open the terminal.</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="subhead">Verify in the terminal</div>
+          <div class="terminal">
+            <div class="terminal-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">PowerShell / Terminal</span></div>
+            <div class="terminal-body">
+              <span class="terminal-line"><span class="t-prompt">PS C:\&gt;</span> node -v</span>
+              <span class="terminal-line t-out">v22.x.x</span>
+              <span class="terminal-line t-dim"># The exact version may differ.</span>
+            </div>
+          </div>
+          <div class="callout amber" style="margin-top:9px"><strong>Node.js is a runtime — not a language and not a framework.</strong> It gives JavaScript an environment outside the browser.</div>
+          <div class="chip teal" style="margin-top:9px;display:inline-flex">LTS = Long-Term Support</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 12 NPM -->
+<section class="slide" aria-label="npm, the Node package manager">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 2.3 · Packages</span><h2>B. npm — Node Package Manager</h2><p class="subtitle">A package manager that comes with Node.js and helps developers install and manage external libraries.</p></div>
+        <span class="num">02 · NPM</span>
+      </div>
+      <div class="split-wide reveal">
+        <div>
+          <div class="subhead">Why do we need it?</div>
+          <ul class="bullets">
+            <li>Install React and other libraries.</li>
+            <li>Manage project dependencies.</li>
+            <li>Execute development scripts.</li>
+            <li>Maintain package versions.</li>
+          </ul>
+          <div class="callout teal" style="margin-top:9px">For example, React is a library that can be installed using npm.</div>
+          <div class="subhead">Create and initialise a project</div>
+          <div class="code-wrap">
+            <div class="code-head"><span class="file">Terminal</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre>mkdir mern-project
+cd mern-project
+npm init -y</pre>
+          </div>
+          <div class="callout amber" style="margin-top:9px"><code class="inline">npm init -y</code> creates a <code class="inline">package.json</code> file with default answers.</div>
+        </div>
+        <div>
+          <div class="subhead">What you should see</div>
+          <div class="terminal">
+            <div class="terminal-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">npm</span></div>
+            <div class="terminal-body">
+              <span class="terminal-line"><span class="t-prompt">PS C:\&gt;</span> npm -v</span>
+              <span class="terminal-line t-out">10.x.x</span>
+              <span class="terminal-line t-dim"># Version may differ</span>
+            </div>
+          </div>
+          <div class="code-wrap" style="margin-top:10px">
+            <div class="code-head"><span class="file">package.json</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre>{
+  "name": "mern-project",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" &amp;&amp; exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}</pre>
+          </div>
+          <div class="callout" style="margin-top:9px"><strong>package.json</strong> is the project manifest: it records metadata, scripts and dependencies.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 13 GIT -->
+<section class="slide" aria-label="Git version control">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 2.4 · Version control</span><h2>C. Git</h2><p class="subtitle">A version control system used to track changes in source code and maintain different versions of a project.</p></div>
+        <span class="num">02 · GIT</span>
+      </div>
+      <div class="split-wide reveal">
+        <div>
+          <div class="subhead">Real industry scenario</div>
+          <p style="font-size:13.5px;color:var(--ink-soft);margin:0 0 8px">Three developers work on an employee management application:</p>
+          <div class="scenario-card">
+            <div class="scenario-row"><b>Developer 1</b><span>Works on the login page.</span></div>
+            <div class="scenario-row"><b>Developer 2</b><span>Works on employee records.</span></div>
+            <div class="scenario-row"><b>Developer 3</b><span>Works on the dashboard.</span></div>
+            <div class="scenario-row"><b>Git</b><span>Helps the team manage and combine their code changes.</span></div>
+          </div>
+          <div class="callout teal" style="margin-top:9px">Git is the safety net behind collaboration: every meaningful change can be reviewed, restored or merged.</div>
+        </div>
+        <div>
+          <div class="subhead">Install and verify</div>
+          <div class="terminal">
+            <div class="terminal-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">Git</span></div>
+            <div class="terminal-body">
+              <span class="terminal-line"><span class="t-prompt">PS C:\&gt;</span> git --version</span>
+              <span class="terminal-line t-out">git version 2.x.x</span>
+              <span class="terminal-line t-dim"># Version may differ</span>
+            </div>
+          </div>
+          <div class="code-wrap" style="margin-top:10px">
+            <div class="code-head"><span class="file">Initialise a repository</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre>git init
+git status</pre>
+          </div>
+          <div class="grid g2" style="margin-top:9px">
+            <div class="card" style="padding:11px"><h3 style="font-size:13px">Track</h3><p style="font-size:11.5px">Record what changed and when.</p></div>
+            <div class="card" style="padding:11px"><h3 style="font-size:13px">Collaborate</h3><p style="font-size:11.5px">Combine work safely across branches.</p></div>
+          </div>
+          <div class="callout amber" style="margin-top:8px"><strong>Installation:</strong> visit the Git website, download and install, then reopen the terminal before verifying.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 14 VS CODE -->
+<section class="slide" aria-label="Visual Studio Code">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 2.5 · Editor</span><h2>D. Visual Studio Code</h2><p class="subtitle">A code editor used to write, edit and manage application source code.</p></div>
+        <span class="num">02 · VS CODE</span>
+      </div>
+      <div class="split-wide reveal">
+        <div>
+          <div class="subhead">Why do we need it?</div>
+          <ul class="bullets">
+            <li>Write HTML, CSS and JavaScript.</li>
+            <li>Manage project files and folders.</li>
+            <li>Use an integrated terminal.</li>
+            <li>Install extensions.</li>
+            <li>Debug applications.</li>
+          </ul>
+          <div class="callout teal" style="margin-top:9px"><strong>Open the current folder:</strong> run <code class="inline">code .</code> in the project directory.</div>
+          <div class="callout amber" style="margin-top:8px">VS Code is the workspace where the code is written. The terminal inside it lets you run the same verification commands without switching windows.</div>
+        </div>
+        <div>
+          <div class="subhead">A familiar workspace</div>
+          <div class="terminal">
+            <div class="terminal-bar"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span class="t-title">day1.html — Visual Studio Code</span></div>
+            <div class="terminal-body" style="font-size:11.3px">
+              <span class="terminal-line t-dim">&lt;!-- Structure first --&gt;</span>
+              <span class="terminal-line"><span class="t-prompt">&lt;header&gt;</span></span>
+              <span class="terminal-line">&nbsp;&nbsp;&lt;h1&gt;Employee Portal&lt;/h1&gt;</span>
+              <span class="terminal-line"><span class="t-prompt">&lt;/header&gt;</span></span>
+              <span class="terminal-line">&nbsp;</span>
+              <span class="terminal-line"><span class="t-prompt">&lt;main&gt;</span></span>
+              <span class="terminal-line">&nbsp;&nbsp;&lt;section aria-labelledby="team"&gt;</span>
+              <span class="terminal-line">&nbsp;&nbsp;&nbsp;&nbsp;&lt;h2 id="team"&gt;Team&lt;/h2&gt;</span>
+              <span class="terminal-line">&nbsp;&nbsp;&lt;/section&gt;</span>
+              <span class="terminal-line"><span class="t-prompt">&lt;/main&gt;</span></span>
+            </div>
+          </div>
+          <div class="chips" style="margin-top:9px"><span class="chip teal">Integrated terminal</span><span class="chip">Extensions</span><span class="chip">Debugger</span><span class="chip">Git integration</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 15 VERIFY ENV -->
+<section class="slide" aria-label="Practical: verify the development environment">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 2.6 · Practical</span><h2>Verify the Development Environment</h2><p class="subtitle">Ask students to run each command. Tick each row once the expected output appears.</p></div>
+        <span class="env-progress" id="envProgress"><span class="pulse-dot"></span> 0 / 5 verified</span>
+      </div>
+      <table class="tbl cmd-table reveal">
+        <thead><tr><th>✓</th><th>Command</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><label class="checkbox"><input type="checkbox" data-env-check aria-label="Mark node version as verified"></label></td><td><code>node -v</code></td><td>Check Node.js</td></tr>
+          <tr><td><label class="checkbox"><input type="checkbox" data-env-check aria-label="Mark npm version as verified"></label></td><td><code>npm -v</code></td><td>Check npm</td></tr>
+          <tr><td><label class="checkbox"><input type="checkbox" data-env-check aria-label="Mark Git version as verified"></label></td><td><code>git --version</code></td><td>Check Git</td></tr>
+          <tr><td><label class="checkbox"><input type="checkbox" data-env-check aria-label="Mark VS Code as verified"></label></td><td><code>code .</code></td><td>Open current folder in VS Code</td></tr>
+          <tr><td><label class="checkbox"><input type="checkbox" data-env-check aria-label="Mark npm init as verified"></label></td><td><code>npm init -y</code></td><td>Initialise Node project</td></tr>
+        </tbody>
+      </table>
+      <div class="two-col reveal" style="margin-top:12px">
+        <div>
+          <div class="subhead">Observe the output</div>
+          <div class="callout teal">Students should verify that all commands execute successfully and that <code class="inline">package.json</code> is created inside the project folder.</div>
+          <div class="code-wrap" style="margin-top:8px">
+            <div class="code-head"><span class="file">Expected project folder</span></div>
+<pre>mern-project/
+├── package.json
+└── ...</pre>
+          </div>
+        </div>
+        <div>
+          <div class="subhead">If a command is not recognised</div>
+          <ul class="bullets coral">
+            <li>Reopen the terminal after installation.</li>
+            <li>Check whether the tool was added to <strong>PATH</strong>.</li>
+            <li>Restart VS Code so it picks up environment changes.</li>
+            <li>Confirm the command with a fresh terminal window.</li>
+          </ul>
+          <div class="callout amber" style="margin-top:8px">Do not continue to project setup until these checks pass. A missing runtime or package manager will block later steps.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+
+
+
+<!-- 16 DIVIDER -->
+<section class="slide divider" aria-label="Section 3: HTML5 semantic structure and best practices">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <span class="big-index">03</span>
+      <div class="kicker">Section 03</div>
+      <h2>HTML5 Semantic Structure<br>&amp; Best Practices</h2>
+      <p class="subtitle">Writing markup that communicates meaning to browsers, search engines, developers and assistive technologies.</p>
+      <div class="divider-topics"><span>Document structure</span><span>Semantic elements</span><span>div vs semantic</span><span>Best practices</span></div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 17 WHAT IS HTML -->
+<section class="slide" aria-label="What is HTML">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 3.1 · Structure</span><h2>What is HTML?</h2><p class="subtitle">HTML stands for HyperText Markup Language. It is used to create the structure of web pages.</p></div>
+        <span class="num">03 · HTML</span>
+      </div>
+      <div class="split-wide reveal">
+        <div>
+          <div class="callout teal"><strong>HTML gives the page its skeleton.</strong> It defines what each piece of content <em>is</em> — a heading, a navigation menu, an article, a form or a footer.</div>
+          <div class="subhead">An employee management page may contain</div>
+          <ul class="bullets">
+            <li>A <strong>header</strong> with the organisation name.</li>
+            <li>A <strong>navigation menu</strong> for moving between screens.</li>
+            <li><strong>Main content</strong> with employee information.</li>
+            <li>A <strong>footer</strong> with policy or copyright details.</li>
+          </ul>
+          <div class="layer-cards" style="margin-top:10px">
+            <div class="layer-card"><span class="lc-n">H</span><div><b>HTML — structure</b><span>What the content is and how it is organised.</span></div></div>
+            <div class="layer-card"><span class="lc-n">C</span><div><b>CSS — appearance</b><span>How the content looks: colour, spacing, layout.</span></div></div>
+            <div class="layer-card"><span class="lc-n">J</span><div><b>JavaScript — behaviour</b><span>How the page responds and changes.</span></div></div>
+          </div>
+        </div>
+        <div class="wireframe">
+          <div class="wf-bar"><span></span><span></span><span></span></div>
+          <div class="wf-page">
+            <div class="wf-header"><span class="wf-logo">EMPLOYEE PORTAL</span><div class="wf-nav"><span>Home</span><span>Team</span><span>Profile</span></div></div>
+            <div class="wf-main">
+              <div class="wf-hero">
+                <div class="wf-label">Header / main</div>
+                <div class="wf-line title"></div>
+                <div class="wf-line"></div>
+                <div class="wf-line short"></div>
+                <div style="display:flex;gap:5px;margin-top:10px"><div style="height:18px;width:48px;border-radius:4px;background:var(--teal)"></div><div style="height:18px;width:40px;border-radius:4px;background:#dbe8ee"></div></div>
+              </div>
+              <div class="wf-side"><div class="wf-label">Aside</div><div></div><div></div><div></div></div>
+            </div>
+            <div class="wf-footer"><span>Footer</span><span>© 2026</span></div>
+          </div>
+          <div class="illus-cap" style="margin-top:8px">A page is a set of meaningful regions, not just boxes</div>
+        </div>
+      </div>
+      <div class="callout amber reveal" style="margin-top:10px"><strong>HTML defines the structure, while CSS controls the appearance.</strong> Keeping the two concerns separate makes pages easier to maintain.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 18 SEMANTIC ELEMENTS -->
+<section class="slide" aria-label="What are semantic HTML elements">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 3.2 · Meaning</span><h2>What are Semantic HTML Elements?</h2><p class="subtitle">Semantic elements clearly describe the purpose of the content they contain. Instead of generic <code class="inline">div</code> elements everywhere, we use meaningful HTML elements.</p></div>
+        <span class="num">03 · SEMANTIC</span>
+      </div>
+      <div class="split-wide reveal">
+        <div>
+          <table class="tbl compact">
+            <thead><tr><th>Element</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td><code>&lt;header&gt;</code></td><td>Defines the header section</td></tr>
+              <tr><td><code>&lt;nav&gt;</code></td><td>Defines navigation links</td></tr>
+              <tr><td><code>&lt;main&gt;</code></td><td>Defines the main page content</td></tr>
+              <tr><td><code>&lt;section&gt;</code></td><td>Groups related content</td></tr>
+              <tr><td><code>&lt;article&gt;</code></td><td>Represents independent content</td></tr>
+              <tr><td><code>&lt;aside&gt;</code></td><td>Represents additional content</td></tr>
+              <tr><td><code>&lt;footer&gt;</code></td><td>Defines the footer section</td></tr>
+            </tbody>
+          </table>
+          <div class="callout teal" style="margin-top:9px"><strong>Semantic markup is self-describing.</strong> A reader can understand the page structure before reading any CSS.</div>
+        </div>
+        <div class="illus-frame">
+          <img class="illus illus-tall" src="assets/semantic-html.png" alt="Illustration of semantic HTML5 elements such as header, nav, main, section, article, aside and footer">
+          <div class="illus-cap">Semantic elements map directly to page regions</div>
+        </div>
+      </div>
+      <div class="chips reveal" style="margin-top:10px"><span class="chip teal">&lt;header&gt;</span><span class="chip">&lt;nav&gt;</span><span class="chip amber">&lt;main&gt;</span><span class="chip coral">&lt;section&gt;</span><span class="chip green">&lt;article&gt;</span><span class="chip">&lt;aside&gt;</span><span class="chip teal">&lt;footer&gt;</span></div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 19 DIV VS SEMANTIC -->
+<section class="slide" aria-label="Why semantic HTML matters: div comparison">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 3.3 · Comparison</span><h2>Why do we need semantic HTML?</h2><p class="subtitle">Consider two approaches to the same page. The rendered result may look similar, but the meaning is very different.</p></div>
+        <span class="num">03 · DIV VS SEMANTIC</span>
+      </div>
+      <div class="code-pair reveal">
+        <div>
+          <div class="code-wrap">
+            <div class="code-head"><span class="file">Approach 1 · div everywhere</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">&lt;div&gt;
+    &lt;div&gt;My Website&lt;/div&gt;
+    &lt;div&gt;
+        &lt;a href="#"&gt;Home&lt;/a&gt;
+        &lt;a href="#"&gt;About&lt;/a&gt;
+    &lt;/div&gt;
+    &lt;div&gt;
+        &lt;h1&gt;Welcome&lt;/h1&gt;
+        &lt;p&gt;Welcome to our website.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;div&gt;Copyright 2026&lt;/div&gt;
+&lt;/div&gt;</pre>
+          </div>
+          <div class="panel bad" style="margin-top:8px"><span class="tag"><span>✕</span> Generic boxes</span><div class="note">The markup says “a box inside a box”. It does not explain which region is navigation, main content or the footer.</div></div>
+        </div>
+        <div>
+          <div class="code-wrap">
+            <div class="code-head"><span class="file">Approach 2 · semantic elements</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;title&gt;My Website&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;header&gt;
+        &lt;h1&gt;My Website&lt;/h1&gt;
+    &lt;/header&gt;
+    &lt;nav&gt;
+        &lt;a href="#"&gt;Home&lt;/a&gt;
+        &lt;a href="#"&gt;About&lt;/a&gt;
+    &lt;/nav&gt;
+    &lt;main&gt;
+        &lt;section&gt;
+            &lt;h2&gt;Welcome&lt;/h2&gt;
+            &lt;p&gt;Welcome to our website.&lt;/p&gt;
+        &lt;/section&gt;
+    &lt;/main&gt;
+    &lt;footer&gt;
+        &lt;p&gt;Copyright 2026&lt;/p&gt;
+    &lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+          </div>
+          <div class="panel good" style="margin-top:6px"><span class="tag"><span>✓</span> Meaningful regions</span><div class="note">The structure is readable to browsers, search engines, screen readers and the next developer.</div></div>
+        </div>
+      </div>
+      <div class="callout amber reveal" style="margin-top:6px"><strong>The difference:</strong> with semantic elements, browsers, search engines and assistive technologies can better understand the purpose of different page sections.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 20 BEST PRACTICES -->
+<section class="slide" aria-label="HTML best practices">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 3.4 · Habits</span><h2>HTML Best Practices</h2><p class="subtitle">Small habits that keep markup valid, readable and accessible. Click an item to mark it as reviewed.</p></div>
+        <span class="num">03 · BEST PRACTICES</span>
+      </div>
+      <div class="two-col reveal">
+        <div class="practice-grid">
+          <div class="practice-item"><span class="p-n">1</span><span class="p-txt">Always use <b><code class="inline">&lt;!DOCTYPE html&gt;</code></b>.</span></div>
+          <div class="practice-item"><span class="p-n">2</span><span class="p-txt">Use <b>meaningful element names</b>.</span></div>
+          <div class="practice-item"><span class="p-n">3</span><span class="p-txt">Maintain <b>proper indentation</b>.</span></div>
+          <div class="practice-item"><span class="p-n">4</span><span class="p-txt">Use <b>lowercase HTML tags</b>.</span></div>
+          <div class="practice-item"><span class="p-n">5</span><span class="p-txt">Add the <b>alt attribute</b> to meaningful images.</span></div>
+          <div class="practice-item"><span class="p-n">6</span><span class="p-txt">Use headings in a <b>logical order</b>.</span></div>
+          <div class="practice-item"><span class="p-n">7</span><span class="p-txt"><b>Close elements</b> properly.</span></div>
+          <div class="practice-item"><span class="p-n">8</span><span class="p-txt">Always specify the page language using the <b>lang</b> attribute.</span></div>
+        </div>
+        <div>
+          <div class="why-card"><h3>Accessibility</h3><p>Alt text, correct labels and logical headings help screen-reader users understand the page.</p></div>
+          <div class="why-card" style="margin-top:8px"><h3>Search engines</h3><p>Meaningful structure and valid markup help crawlers interpret content and page hierarchy.</p></div>
+          <div class="why-card" style="margin-top:8px"><h3>Maintainability</h3><p>Consistent, well-indented markup is easier for a team to review, extend and debug.</p></div>
+          <div class="code-wrap" style="margin-top:9px">
+            <div class="code-head"><span class="file">Good starting point</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Employee Portal&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main&gt;
+    &lt;h1&gt;Employees&lt;/h1&gt;
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+          </div>
+        </div>
+      </div>
+      <div class="callout teal reveal" style="margin-top:10px"><strong>Start every page with a valid skeleton.</strong> Then add meaning with semantic regions before adding styles.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 21 DIVIDER -->
+<section class="slide divider" aria-label="Section 4: HTML forms and attributes">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <span class="big-index">04</span>
+      <div class="kicker">Section 04</div>
+      <h2>HTML Forms<br>&amp; Attributes</h2>
+      <p class="subtitle">Collecting information from users, choosing the right controls, and making validation helpful without treating the browser as a security boundary.</p>
+      <div class="divider-topics"><span>Form elements</span><span>Input types</span><span>Validation attributes</span><span>Employee registration</span></div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 22 FORMS INTRO -->
+<section class="slide" aria-label="What is an HTML form">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 4.1 · User input</span><h2>What is an HTML Form?</h2><p class="subtitle">An HTML form is used to collect information from users.</p></div>
+        <span class="num">04 · FORMS</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="callout teal"><strong>Forms turn a page from something you read into something you use.</strong> They are the bridge between a visitor and the application’s data.</div>
+          <div class="subhead">Common examples</div>
+          <div class="chips" style="gap:8px">
+            <span class="chip teal">Registration form</span><span class="chip">Login form</span><span class="chip amber">Contact form</span><span class="chip coral">Employee details</span><span class="chip green">Feedback form</span>
+          </div>
+          <div class="subhead">Real industry scenario</div>
+          <p style="font-size:13.5px;color:var(--ink-soft);margin:0 0 8px">An organisation wants to register new employees through a website. The registration form collects:</p>
+          <div class="scenario-card">
+            <div class="scenario-row"><b>Name</b><span>Employee name</span></div>
+            <div class="scenario-row"><b>Email</b><span>Email address</span></div>
+            <div class="scenario-row"><b>Phone</b><span>Phone number</span></div>
+            <div class="scenario-row"><b>Password</b><span>Account password</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="subhead">A form is a structured conversation</div>
+          <div class="panel" style="background:var(--paper);border-color:var(--line)">
+            <div class="wf-label">New employee registration</div>
+            <div style="display:grid;gap:7px;margin-top:6px">
+              <div>
+                <div style="font-size:10.5px;font-weight:700;color:var(--ink-soft);margin-bottom:3px">Employee name</div>
+                <div style="height:31px;border:1px solid var(--line);border-radius:6px;background:#fff;display:flex;align-items:center;padding:0 9px;color:#a1adb5;font-size:10.5px">Enter your name</div>
+              </div>
+              <div>
+                <div style="font-size:10.5px;font-weight:700;color:var(--ink-soft);margin-bottom:3px">Email</div>
+                <div style="height:31px;border:1px solid var(--line);border-radius:6px;background:#fff;display:flex;align-items:center;padding:0 9px;color:#a1adb5;font-size:10.5px">name@company.com</div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+                <div>
+                  <div style="font-size:10.5px;font-weight:700;color:var(--ink-soft);margin-bottom:3px">Phone</div>
+                  <div style="height:31px;border:1px solid var(--line);border-radius:6px;background:#fff;display:flex;align-items:center;padding:0 9px;color:#a1adb5;font-size:10.5px">10 digits</div>
+                </div>
+                <div>
+                  <div style="font-size:10.5px;font-weight:700;color:var(--ink-soft);margin-bottom:3px">Department</div>
+                  <div style="height:31px;border:1px solid var(--line);border-radius:6px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 9px;color:#a1adb5;font-size:10.5px">Select <span>⌄</span></div>
+                </div>
+              </div>
+              <div style="height:32px;border-radius:6px;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700;margin-top:2px">Register</div>
+            </div>
+          </div>
+          <div class="callout amber" style="margin-top:9px"><strong>Every field should have a purpose.</strong> Ask for the minimum information needed to complete the task.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 23 FORM ELEMENTS + TYPES -->
+<section class="slide" aria-label="Important form elements and input types">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 4.2 · Building blocks</span><h2>Form Elements &amp; Input Types</h2><p class="subtitle">HTML provides a small set of building blocks. Choosing the right one improves usability, validation and mobile keyboards.</p></div>
+        <span class="num">04 · ELEMENTS</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="subhead">Important form elements</div>
+          <table class="tbl compact">
+            <thead><tr><th>Element</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td><code>&lt;form&gt;</code></td><td>Creates a form</td></tr>
+              <tr><td><code>&lt;input&gt;</code></td><td>Accepts user input</td></tr>
+              <tr><td><code>&lt;label&gt;</code></td><td>Defines an input label</td></tr>
+              <tr><td><code>&lt;textarea&gt;</code></td><td>Accepts multiple lines</td></tr>
+              <tr><td><code>&lt;select&gt;</code></td><td>Creates a dropdown</td></tr>
+              <tr><td><code>&lt;option&gt;</code></td><td>Defines dropdown options</td></tr>
+              <tr><td><code>&lt;button&gt;</code></td><td>Creates a clickable button</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <div class="subhead">Common input types</div>
+          <table class="tbl compact">
+            <thead><tr><th>Input type</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td><code>text</code></td><td>Accepts text</td></tr>
+              <tr><td><code>email</code></td><td>Accepts an email address</td></tr>
+              <tr><td><code>password</code></td><td>Accepts a password</td></tr>
+              <tr><td><code>number</code></td><td>Accepts numeric input</td></tr>
+              <tr><td><code>date</code></td><td>Selects a date</td></tr>
+              <tr><td><code>tel</code></td><td>Accepts a telephone number</td></tr>
+              <tr><td><code>radio</code></td><td>Selects one option</td></tr>
+              <tr><td><code>checkbox</code></td><td>Selects multiple options</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="two-col reveal" style="margin-top:9px">
+        <div class="callout teal"><strong>Use the most specific input type available.</strong> It can trigger the right mobile keyboard and provide basic browser validation.</div>
+        <div class="callout amber"><strong>Labels matter.</strong> Connect each label to its field with <code class="inline">for</code> and <code class="inline">id</code> so clicking the label focuses the input.</div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 24 FORM ATTRIBUTES -->
+<section class="slide" aria-label="Important HTML form attributes">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 4.3 · Validation</span><h2>Important HTML Form Attributes</h2><p class="subtitle">Attributes add rules and guidance directly in the markup — before any JavaScript is involved.</p></div>
+        <span class="num">04 · ATTRIBUTES</span>
+      </div>
+      <div class="grid g2 reveal">
+        <div class="card">
+          <div class="ico">01</div><h3><code class="inline">required</code></h3>
+          <p>Makes an input field mandatory.</p>
+          <div class="mini-code">&lt;input type="text" required&gt;</div>
+        </div>
+        <div class="card">
+          <div class="ico" style="background:var(--amber-l);color:#7e5a13">02</div><h3><code class="inline">pattern</code></h3>
+          <p>Defines a regular expression that the input must match.</p>
+          <div class="mini-code">&lt;input type="tel" pattern="[0-9]{10}"&gt;</div>
+        </div>
+        <div class="card">
+          <div class="ico" style="background:var(--blue-l);color:var(--blue)">03</div><h3><code class="inline">placeholder</code></h3>
+          <p>Displays a temporary hint inside an input field.</p>
+          <div class="mini-code">&lt;input type="text" placeholder="Enter your name"&gt;</div>
+        </div>
+        <div class="card">
+          <div class="ico" style="background:var(--green-l);color:var(--green)">04</div><h3><code class="inline">minlength</code> &amp; <code class="inline">maxlength</code></h3>
+          <p>Define the minimum and maximum number of characters.</p>
+          <div class="mini-code">&lt;input type="text" minlength="3" maxlength="20"&gt;</div>
+        </div>
+        <div class="card span2">
+          <div class="ico" style="background:var(--coral-l);color:#984823">05</div><h3><code class="inline">min</code> &amp; <code class="inline">max</code></h3>
+          <p>Define numeric limits.</p>
+          <div class="mini-code">&lt;input type="number" min="18" max="60"&gt;</div>
+        </div>
+      </div>
+      <div class="two-col reveal" style="margin-top:10px">
+        <div class="callout teal"><strong>Pattern breakdown:</strong> <code class="inline">[0-9]</code> means a digit, and <code class="inline">{10}</code> means exactly ten of them. Together they accept exactly 10 digits.</div>
+        <div class="callout amber"><strong>Validation improves the experience, not the security.</strong> Browser checks can be bypassed or disabled.</div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 25 REGISTRATION CODE -->
+<section class="slide" aria-label="Practical employee registration form code">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 4.4 · Practical</span><h2>Create an Employee Registration Form</h2><p class="subtitle">File name: <code class="inline">employee-registration.html</code></p></div>
+        <span class="num">04 · PRACTICAL</span>
+      </div>
+      <div class="split-code reveal">
+        <div class="code-wrap">
+          <div class="code-head"><span class="file">employee-registration.html</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="tiny">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;Employee Registration&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+    &lt;h1&gt;Employee Registration&lt;/h1&gt;
+
+    &lt;form&gt;
+        &lt;label for="name"&gt;Employee Name:&lt;/label&gt;
+        &lt;input type="text" id="name" required minlength="3"&gt;
+
+        &lt;br&gt;&lt;br&gt;
+
+        &lt;label for="email"&gt;Email:&lt;/label&gt;
+        &lt;input type="email" id="email" required&gt;
+
+        &lt;br&gt;&lt;br&gt;
+
+        &lt;label for="phone"&gt;Phone:&lt;/label&gt;
+        &lt;input type="tel" id="phone" pattern="[0-9]{10}" required&gt;
+
+        &lt;br&gt;&lt;br&gt;
+
+        &lt;label for="age"&gt;Age:&lt;/label&gt;
+        &lt;input type="number" id="age" min="18" max="60"&gt;
+
+        &lt;br&gt;&lt;br&gt;
+
+        &lt;label for="department"&gt;Department:&lt;/label&gt;
+        &lt;select id="department"&gt;
+            &lt;option value=""&gt;Select Department&lt;/option&gt;
+            &lt;option value="IT"&gt;IT&lt;/option&gt;
+            &lt;option value="HR"&gt;HR&lt;/option&gt;
+            &lt;option value="Finance"&gt;Finance&lt;/option&gt;
+        &lt;/select&gt;
+
+        &lt;br&gt;&lt;br&gt;
+
+        &lt;button type="submit"&gt;Register&lt;/button&gt;
+    &lt;/form&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+        </div>
+        <div>
+          <div class="subhead">What to notice</div>
+          <ul class="bullets">
+            <li><strong>required</strong> blocks empty submission.</li>
+            <li><strong>type="email"</strong> activates email validation.</li>
+            <li><strong>pattern="[0-9]{10}"</strong> requires exactly 10 digits.</li>
+            <li><strong>min="18"</strong> and <strong>max="60"</strong> limit age.</li>
+            <li><strong>select</strong> keeps department choices consistent.</li>
+            <li><strong>label for</strong> connects the label to its input.</li>
+          </ul>
+          <div class="callout teal" style="margin-top:9px"><strong>Student task:</strong> recreate this form, open it in the browser, and test each validation rule.</div>
+          <div class="callout amber" style="margin-top:8px"><strong>Going further:</strong> when the form submits to a backend, add <code class="inline">name</code> attributes so each field has a key in the submitted data.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 26 EXPECTED OUTPUT -->
+<section class="slide" aria-label="Expected output and validation">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 4.5 · Result</span><h2>Expected Output &amp; Validation</h2><p class="subtitle">The form should render with fields, a dropdown and a submit button. Browser validation should block bad input.</p></div>
+        <span class="num">04 · OUTPUT</span>
+      </div>
+      <div class="split-wide reveal">
+        <div class="illus-frame">
+          <img class="illus illus-tall" src="assets/employee-registration-output.png" alt="Screenshot of the employee registration form with name, email, phone, age and department fields">
+          <div class="illus-cap">Expected output: a simple, usable employee registration form</div>
+        </div>
+        <div>
+          <div class="subhead">Try these checks</div>
+          <ul class="bullets">
+            <li>Submit with an empty name — browser blocks it.</li>
+            <li>Enter fewer than three characters in the name.</li>
+            <li>Enter an invalid email address.</li>
+            <li>Enter a phone number that is not exactly 10 digits.</li>
+            <li>Enter an age below 18 or above 60.</li>
+          </ul>
+          <div class="callout amber" style="margin-top:10px"><strong>Important:</strong> HTML validation happens in the browser. Backend validation is also necessary because browser-side validation can be bypassed.</div>
+          <div class="callout coral" style="margin-top:8px"><strong>Never trust the client.</strong> The server must validate required fields, formats, lengths, permissions and business rules again.</div>
+        </div>
+      </div>
+      <div class="grid g3 reveal" style="margin-top:11px">
+        <div class="card"><div class="ico">✓</div><h3>User experience</h3><p>Immediate feedback helps users correct mistakes before submitting.</p></div>
+        <div class="card"><div class="ico" style="background:var(--amber-l);color:#7e5a13">⚑</div><h3>Data quality</h3><p>Basic rules reduce obvious mistakes before data reaches the server.</p></div>
+        <div class="card"><div class="ico" style="background:var(--red-l);color:var(--red)">!</div><h3>Security boundary</h3><p>Only server-side validation can be trusted for security decisions.</p></div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 27 DIVIDER -->
+<section class="slide divider" aria-label="Section 5: SEO fundamentals using HTML">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <span class="big-index">05</span>
+      <div class="kicker">Section 05</div>
+      <h2>SEO Fundamentals<br>Using HTML</h2>
+      <p class="subtitle">Helping search engines understand what a page is about — through clear titles, descriptions, headings, images and URLs.</p>
+      <div class="divider-topics"><span>Search intent</span><span>Title &amp; meta</span><span>Headings</span><span>Image alt</span><span>Descriptive URLs</span></div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 28 SEO INTRO -->
+<section class="slide" aria-label="What is SEO">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 5.1 · Discovery</span><h2>What is SEO?</h2><p class="subtitle">SEO stands for Search Engine Optimization — improving a website so search engines can understand its content and potentially show it in relevant results.</p></div>
+        <span class="num">05 · SEO</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="callout teal"><strong>Example:</strong> suppose an organisation provides web development training. When someone searches for “Web Development Training”, the organisation wants its website to appear in relevant search results.</div>
+          <div class="subhead">HTML provides signals</div>
+          <ul class="bullets">
+            <li><strong>Title</strong> — what is this page about?</li>
+            <li><strong>Meta description</strong> — a concise summary.</li>
+            <li><strong>Headings</strong> — how is the content organised?</li>
+            <li><strong>Image alt text</strong> — what does the image show?</li>
+            <li><strong>Descriptive URLs</strong> — is the address meaningful?</li>
+          </ul>
+          <div class="callout amber" style="margin-top:8px"><strong>SEO is not a magic meta tag.</strong> Search engines combine many signals: content quality, usefulness, links, performance, mobile usability and more.</div>
+        </div>
+        <div>
+          <div class="subhead">A search result, simplified</div>
+          <div class="serp">
+            <div class="serp-query"><span class="q-ico"></span> Web Development Training</div>
+            <div class="serp-url">www.example.com › web-development-training</div>
+            <div class="serp-title">Full Stack Web Development Training</div>
+            <div class="serp-desc">Learn full stack web development with practical training in HTML, CSS, JavaScript and React.</div>
+          </div>
+          <div class="callout" style="margin-top:9px"><strong>HTML helps search engines understand the page.</strong> It does not guarantee a position in search results.</div>
+        </div>
+      </div>
+      <div class="grid g3 reveal" style="margin-top:11px">
+        <div class="card"><div class="ico">01</div><h3>Understand</h3><p>Clear structure makes the page easier to interpret.</p></div>
+        <div class="card"><div class="ico" style="background:var(--amber-l);color:#7e5a13">02</div><h3>Match</h3><p>Relevant titles and content can match user intent.</p></div>
+        <div class="card"><div class="ico" style="background:var(--green-l);color:var(--green)">03</div><h3>Earn</h3><p>Quality, links, speed and usability influence visibility.</p></div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 29 SEO ELEMENTS -->
+<section class="slide" aria-label="Important HTML SEO elements">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 5.2 · HTML signals</span><h2>Important HTML SEO Elements</h2><p class="subtitle">Use these elements to describe the page clearly and consistently.</p></div>
+        <span class="num">05 · ELEMENTS</span>
+      </div>
+      <div class="grid g2 reveal">
+        <div class="seo-card">
+          <div class="seo-k">01 · Page identity</div><h3>Title tag</h3>
+          <p>Defines the title of the web page. It may appear in search results and browser tabs.</p>
+          <code>&lt;title&gt;Full Stack Web Development Training&lt;/title&gt;</code>
+        </div>
+        <div class="seo-card">
+          <div class="seo-k">02 · Summary</div><h3>Meta description</h3>
+          <p>Provides a short description of the page. Search engines may use it in results.</p>
+          <code>&lt;meta name="description" content="Learn full stack web development with practical training."&gt;</code>
+        </div>
+        <div class="seo-card">
+          <div class="seo-k">03 · Structure</div><h3>Heading tags</h3>
+          <p>Use headings to organise content and show the relationship between sections.</p>
+          <code>&lt;h1&gt;Full Stack Web Development&lt;/h1&gt;
+&lt;h2&gt;Frontend Development&lt;/h2&gt;
+&lt;h2&gt;Backend Development&lt;/h2&gt;</code>
+        </div>
+        <div class="seo-card">
+          <div class="seo-k">04 · Image meaning</div><h3>Image alt attribute</h3>
+          <p>Describes the image content for search engines and screen readers.</p>
+          <code>&lt;img src="employee.jpg" alt="Employee working on a laptop"&gt;</code>
+        </div>
+        <div class="seo-card span2">
+          <div class="seo-k">05 · Address</div><h3>Descriptive URLs</h3>
+          <div class="two-col" style="gap:10px;margin-top:5px">
+            <div><div class="mini-head" style="color:var(--green)">Prefer</div><div class="mini-code">www.example.com/web-development-training</div></div>
+            <div><div class="mini-head" style="color:var(--red)">Instead of</div><div class="mini-code">www.example.com/page?id=123</div></div>
+          </div>
+          <p style="margin-top:7px">Meaningful addresses are easier for people to read and share, and can help search engines understand the topic.</p>
+        </div>
+      </div>
+      <div class="callout teal reveal" style="margin-top:10px"><strong>Use one clear <code class="inline">h1</code> per page,</strong> then organise the rest with nested <code class="inline">h2</code> and <code class="inline">h3</code> headings. Do not choose heading levels just for font size.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 30 SEO PRACTICAL -->
+<section class="slide" aria-label="Practical SEO-friendly page">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 5.3 · Practical</span><h2>Create an SEO-Friendly Web Page</h2><p class="subtitle">File name: <code class="inline">seo-page.html</code></p></div>
+        <span class="num">05 · PRACTICAL</span>
+      </div>
+      <div class="split-code reveal">
+        <div class="code-wrap">
+          <div class="code-head"><span class="file">seo-page.html</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+
+&lt;head&gt;
+
+    &lt;meta charset="UTF-8"&gt;
+
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+
+    &lt;title&gt;Web Development Training&lt;/title&gt;
+
+    &lt;meta
+        name="description"
+        content="Learn HTML, CSS, JavaScript and React through practical web development training."
+    &gt;
+
+&lt;/head&gt;
+
+&lt;body&gt;
+
+    &lt;header&gt;
+        &lt;h1&gt;Web Development Training&lt;/h1&gt;
+    &lt;/header&gt;
+
+    &lt;main&gt;
+
+        &lt;section&gt;
+            &lt;h2&gt;Learn Frontend Development&lt;/h2&gt;
+
+            &lt;p&gt;
+                Learn HTML, CSS and JavaScript
+                to build modern websites.
+            &lt;/p&gt;
+
+            &lt;img
+                src="training.jpg"
+                alt="Students learning web development"
+            &gt;
+        &lt;/section&gt;
+
+    &lt;/main&gt;
+
+&lt;/body&gt;
+
+&lt;/html&gt;</pre>
+        </div>
+        <div>
+          <div class="subhead">Observe the output</div>
+          <ul class="bullets">
+            <li>Open <code class="inline">seo-page.html</code> in the browser.</li>
+            <li>Check the browser tab title.</li>
+            <li>Right-click and select <strong>View Page Source</strong>.</li>
+            <li>Locate the title and meta description.</li>
+            <li>Inspect the image alt attribute.</li>
+          </ul>
+          <div class="callout teal" style="margin-top:9px"><strong>The page now has a title, a description, a clear heading structure and meaningful image text.</strong></div>
+          <div class="callout amber" style="margin-top:8px"><strong>Important:</strong> adding SEO tags does not guarantee higher Google rankings. SEO also depends on content quality, performance, links, mobile usability and many other factors.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 31 DIVIDER -->
+<section class="slide divider" aria-label="Section 6: Accessibility principles, ARIA and semantic tags">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <span class="big-index">06</span>
+      <div class="kicker">Section 06</div>
+      <h2>Accessibility Principles<br>ARIA &amp; Semantic Tags</h2>
+      <p class="subtitle">Designing websites that can be used by everyone — with keyboards, screen readers and other assistive technologies.</p>
+      <div class="divider-topics"><span>Inclusive design</span><span>ARIA</span><span>Native HTML</span><span>Keyboard testing</span><span>Labels</span></div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 32 ACCESSIBILITY INTRO -->
+<section class="slide" aria-label="What is web accessibility">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 6.1 · Inclusion</span><h2>What is Web Accessibility?</h2><p class="subtitle">Web accessibility means designing websites that can be used by everyone, including people with disabilities.</p></div>
+        <span class="num">06 · ACCESSIBILITY</span>
+      </div>
+      <div class="grid g3 reveal">
+        <div class="a11y-card">
+          <div class="ico">01</div><h3>Visual impairments</h3>
+          <p>Some users may use screen readers to hear the page. Clear structure, labels and alt text matter.</p>
+        </div>
+        <div class="a11y-card">
+          <div class="ico">02</div><h3>Mobility impairments</h3>
+          <p>Some users navigate using a keyboard or other input device instead of a mouse.</p>
+        </div>
+        <div class="a11y-card">
+          <div class="ico">03</div><h3>Hearing impairments</h3>
+          <p>Some users may need captions or transcripts for video and audio content.</p>
+        </div>
+      </div>
+      <div class="two-col reveal" style="margin-top:13px">
+        <div>
+          <div class="callout teal"><strong>A website should provide a usable experience for different types of users.</strong> Accessibility is part of quality, not an optional extra.</div>
+          <div class="subhead">What accessible design includes</div>
+          <ul class="bullets">
+            <li>Content that can be understood by assistive technology.</li>
+            <li>Interactive controls that work with a keyboard.</li>
+            <li>Text alternatives for meaningful images.</li>
+            <li>Clear labels and helpful error messages.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="subhead">Accessibility benefits everyone</div>
+          <div class="why-card"><h3>Better usability</h3><p>Clear labels and keyboard support help all users, not only users with disabilities.</p></div>
+          <div class="why-card" style="margin-top:8px"><h3>Better engineering</h3><p>Semantic HTML and predictable behaviour make interfaces easier to test and maintain.</p></div>
+          <div class="why-card" style="margin-top:8px"><h3>Wider reach</h3><p>More people can use the product in more situations and on more devices.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 33 ARIA -->
+<section class="slide" aria-label="What is ARIA and important ARIA attributes">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 6.2 · ARIA</span><h2>What is ARIA?</h2><p class="subtitle">ARIA stands for Accessible Rich Internet Applications. It provides additional information about HTML elements to assistive technologies.</p></div>
+        <span class="num">06 · ARIA</span>
+      </div>
+      <div class="split-wide reveal">
+        <div>
+          <table class="tbl compact">
+            <thead><tr><th>Attribute</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td><code>aria-label</code></td><td>Provides an accessible name</td></tr>
+              <tr><td><code>aria-labelledby</code></td><td>Connects an element to its label</td></tr>
+              <tr><td><code>aria-describedby</code></td><td>Connects an element to additional descriptive text</td></tr>
+              <tr><td><code>aria-hidden</code></td><td>Hides content from assistive technologies</td></tr>
+              <tr><td><code>aria-expanded</code></td><td>Indicates whether a section is expanded or collapsed</td></tr>
+              <tr><td><code>aria-live</code></td><td>Announces dynamic content updates</td></tr>
+            </tbody>
+          </table>
+          <div class="callout amber" style="margin-top:9px"><strong>ARIA is useful when standard HTML elements do not fully describe the purpose or state of an interactive element.</strong></div>
+        </div>
+        <div>
+          <div class="subhead">A simple decision rule</div>
+          <div class="why-card"><h3>1. Can native HTML do it?</h3><p>Use the correct element: <code class="inline">button</code>, <code class="inline">nav</code>, <code class="inline">label</code>, <code class="inline">main</code>.</p></div>
+          <div class="why-card" style="margin-top:8px"><h3>2. Is state missing?</h3><p>Add ARIA only for information the native element does not expose.</p></div>
+          <div class="why-card" style="margin-top:8px"><h3>3. Will JavaScript keep it accurate?</h3><p>If a state changes visually, the ARIA state must change too.</p></div>
+          <div class="callout coral" style="margin-top:9px"><strong>Important best practice:</strong> prefer native HTML elements before adding ARIA. Incorrect ARIA can make accessibility worse.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 34 ARIA EXAMPLES -->
+<section class="slide" aria-label="ARIA examples and live aria-expanded demo">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 6.3 · Examples</span><h2>ARIA in Practice</h2><p class="subtitle">Use ARIA to add meaning or state — not to replace the element that already does the job.</p></div>
+        <span class="num">06 · EXAMPLES</span>
+      </div>
+      <div class="example-grid reveal">
+        <div class="example-card">
+          <h3>1. <code class="inline">aria-label</code></h3>
+          <p>An icon-only search button has no visible text. Give it an accessible name.</p>
+          <div class="mini-code">&lt;button <span class="attr">aria-label</span>=<span class="str">"Search"</span>&gt;
+    🔍
+&lt;/button&gt;</div>
+          <p style="margin:6px 0 0">Assistive technologies can identify the button as <strong>Search</strong>.</p>
+        </div>
+        <div class="example-card">
+          <h3>2. <code class="inline">aria-expanded</code></h3>
+          <p>A menu can open and close. The attribute communicates the current state.</p>
+          <div class="mini-code">&lt;button <span class="attr">aria-expanded</span>=<span class="str">"false"</span>&gt;
+    Open Menu
+&lt;/button&gt;</div>
+          <p style="margin:6px 0 0">JavaScript must update this attribute when the menu opens and closes.</p>
+        </div>
+        <div class="example-card">
+          <h3>3. Use the native element</h3>
+          <p>Instead of a clickable <code class="inline">div</code>, use a real button.</p>
+          <div class="mini-code">&lt;button <span class="attr">type</span>=<span class="str">"button"</span>&gt;
+    Submit
+&lt;/button&gt;</div>
+          <p style="margin:6px 0 0">A button supports keyboard interaction, screen readers and built-in browser behaviour.</p>
+        </div>
+      </div>
+      <div class="two-col reveal" style="margin-top:11px">
+        <div class="aria-demo">
+          <div class="demo-top">
+            <div><div class="mini-head" style="margin-bottom:3px">Live demonstration</div><strong>aria-expanded</strong></div>
+            <span class="demo-state">aria-expanded = <span id="ariaExpandedValue">false</span></span>
+          </div>
+          <button class="demo-btn" type="button" id="ariaMenuBtn" aria-expanded="false" aria-controls="ariaMenu"><span class="burger">☰</span><span class="menu-label">Open Menu</span></button>
+          <ul class="demo-menu" id="ariaMenu" hidden>
+            <li>Home</li>
+            <li>Employee records</li>
+            <li>Reports</li>
+          </ul>
+          <p class="demo-note">Open the menu and watch the attribute change. The visual state and the accessibility state must stay in sync.</p>
+        </div>
+        <div>
+          <div class="callout coral"><strong>Why not just use a <code class="inline">div onclick</code>?</strong></div>
+          <ul class="bullets coral" style="margin-top:8px">
+            <li>A <code class="inline">div</code> is not keyboard-focusable by default.</li>
+            <li>Screen readers do not recognise it as a button.</li>
+            <li>It lacks built-in browser behaviour and focus styles.</li>
+          </ul>
+          <div class="callout teal" style="margin-top:8px"><strong>Native HTML first.</strong> ARIA is the supplement, not the substitute.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 35 CONTACT FORM CODE -->
+<section class="slide" aria-label="Practical accessible contact form code">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 6.4 · Practical</span><h2>Create an Accessible Contact Form</h2><p class="subtitle">File name: <code class="inline">accessible-contact.html</code></p></div>
+        <span class="num">06 · PRACTICAL</span>
+      </div>
+      <div class="split-code reveal">
+        <div class="code-wrap">
+          <div class="code-head"><span class="file">accessible-contact.html</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="tiny">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;Accessible Contact Form&lt;/title&gt;
+&lt;/head&gt;
+
+&lt;body&gt;
+
+    &lt;main&gt;
+
+        &lt;h1&gt;Contact Us&lt;/h1&gt;
+
+        &lt;form&gt;
+
+            &lt;label for="username"&gt;
+                Your Name
+            &lt;/label&gt;
+
+            &lt;input type="text" id="username" required&gt;
+
+            &lt;br&gt;&lt;br&gt;
+
+            &lt;label for="useremail"&gt;
+                Email Address
+            &lt;/label&gt;
+
+            &lt;input
+                type="email"
+                id="useremail"
+                required
+                aria-describedby="email-help"
+            &gt;
+
+            &lt;p id="email-help"&gt;
+                Enter a valid email address.
+            &lt;/p&gt;
+
+            &lt;br&gt;
+
+            &lt;label for="message"&gt;
+                Message
+            &lt;/label&gt;
+
+            &lt;textarea
+                id="message"
+                rows="4"
+                required
+            &gt;&lt;/textarea&gt;
+
+            &lt;br&gt;&lt;br&gt;
+
+            &lt;button type="submit"&gt;
+                Submit Message
+            &lt;/button&gt;
+
+        &lt;/form&gt;
+
+    &lt;/main&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+        </div>
+        <div>
+          <div class="subhead">Accessibility features</div>
+          <ul class="bullets">
+            <li>Every field has a visible <strong>label</strong> connected with <code class="inline">for</code>/<code class="inline">id</code>.</li>
+            <li>The email field uses <strong>aria-describedby</strong> to connect extra help.</li>
+            <li>The message field uses <strong>textarea</strong> for multi-line input.</li>
+            <li>The form uses a native <strong>submit button</strong>.</li>
+            <li><strong>required</strong> tells the browser and assistive tech that a value is needed.</li>
+            <li>The page uses <strong>main</strong> and a document <strong>lang</strong>.</li>
+          </ul>
+          <div class="callout teal" style="margin-top:9px"><strong>aria-describedby</strong> does not replace the label. It adds helpful context after the field name is announced.</div>
+          <div class="callout amber" style="margin-top:8px"><strong>Test it:</strong> press <span class="kbd" style="color:var(--ink);border-color:var(--line);background:#fff">Tab</span> repeatedly. Every field should be reachable and show a visible focus indicator.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 36 OBSERVE A11Y -->
+<section class="slide" aria-label="Observing and keyboard-testing the accessible form">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 6.5 · Test</span><h2>Observe the Output</h2><p class="subtitle">A form is accessible only when the experience works in practice — not just when the attributes look correct.</p></div>
+        <span class="num">06 · TEST</span>
+      </div>
+      <div class="split-wide reveal">
+        <div>
+          <div class="subhead">Keyboard and screen-reader checks</div>
+          <div class="practice-grid" style="grid-template-columns:1fr">
+            <div class="practice-item"><span class="p-n">1</span><span class="p-txt">Open the page in the browser.</span></div>
+            <div class="practice-item"><span class="p-n">2</span><span class="p-txt">Press the <b>Tab</b> key to navigate through the form.</span></div>
+            <div class="practice-item"><span class="p-n">3</span><span class="p-txt">Check whether every input field can be accessed using the keyboard.</span></div>
+            <div class="practice-item"><span class="p-n">4</span><span class="p-txt">Verify that each input has a meaningful label.</span></div>
+            <div class="practice-item"><span class="p-n">5</span><span class="p-txt">Submit the form without entering information.</span></div>
+            <div class="practice-item"><span class="p-n">6</span><span class="p-txt">Observe the browser validation message.</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="subhead">What good looks like</div>
+          <div class="why-card"><h3>Visible focus</h3><p>You can always tell which control is active when tabbing.</p></div>
+          <div class="why-card" style="margin-top:8px"><h3>Announced labels</h3><p>The field name and helper text make sense when read aloud.</p></div>
+          <div class="why-card" style="margin-top:8px"><h3>Useful errors</h3><p>Validation explains what is wrong and how to fix it.</p></div>
+          <div class="why-card" style="margin-top:8px"><h3>Logical order</h3><p>The keyboard path follows the visual and reading order.</p></div>
+        </div>
+      </div>
+      <div class="callout amber reveal" style="margin-top:10px"><strong>Accessibility is more than attributes.</strong> It is also about focus order, clear language, visible states, error handling and testing with real interaction.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 37 QUIZ -->
+<section class="slide" aria-label="Quick check quiz">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Quick check</span><h2>Six questions before we wrap up</h2><p class="subtitle">Click one option per question. The correct answer and a short explanation will appear.</p></div>
+        <span class="num">QUIZ · 6 QUESTIONS</span>
+      </div>
+      <div class="quiz-grid reveal">
+        <div class="quiz-q">
+          <div class="q"><span class="qnum">1</span>Which MERN technology stores application data?</div>
+          <div class="opts">
+            <div class="opt" data-correct="true">MongoDB</div>
+            <div class="opt">Express.js</div>
+            <div class="opt">React.js</div>
+          </div>
+          <div class="expl">MongoDB is the database layer. Express and Node handle the backend; React handles the interface.</div>
+        </div>
+        <div class="quiz-q">
+          <div class="q"><span class="qnum">2</span>What does Node.js allow developers to do?</div>
+          <div class="opts">
+            <div class="opt" data-correct="true">Execute JavaScript outside the browser</div>
+            <div class="opt">Replace HTML with CSS</div>
+            <div class="opt">Store documents automatically</div>
+          </div>
+          <div class="expl">Node.js is a JavaScript runtime. It executes JavaScript on a computer or server.</div>
+        </div>
+        <div class="quiz-q">
+          <div class="q"><span class="qnum">3</span>Which element should wrap the primary page content?</div>
+          <div class="opts">
+            <div class="opt"><code class="inline">&lt;div&gt;</code></div>
+            <div class="opt" data-correct="true"><code class="inline">&lt;main&gt;</code></div>
+            <div class="opt"><code class="inline">&lt;aside&gt;</code></div>
+          </div>
+          <div class="expl">&lt;main&gt; identifies the primary content. &lt;aside&gt; is for additional content.</div>
+        </div>
+        <div class="quiz-q">
+          <div class="q"><span class="qnum">4</span>Which attribute validates input against a regular expression?</div>
+          <div class="opts">
+            <div class="opt"><code class="inline">required</code></div>
+            <div class="opt" data-correct="true"><code class="inline">pattern</code></div>
+            <div class="opt"><code class="inline">placeholder</code></div>
+          </div>
+          <div class="expl">pattern defines a regular expression the input must match, such as [0-9]{10}.</div>
+        </div>
+        <div class="quiz-q">
+          <div class="q"><span class="qnum">5</span>Which attribute helps both search engines and screen readers understand an image?</div>
+          <div class="opts">
+            <div class="opt"><code class="inline">title</code></div>
+            <div class="opt" data-correct="true"><code class="inline">alt</code></div>
+            <div class="opt"><code class="inline">role</code></div>
+          </div>
+          <div class="expl">Meaningful alt text describes the image content for assistive technology and search engines.</div>
+        </div>
+        <div class="quiz-q">
+          <div class="q"><span class="qnum">6</span>Why prefer a native &lt;button&gt; over a clickable &lt;div&gt;?</div>
+          <div class="opts">
+            <div class="opt" data-correct="true">It supports keyboard interaction and is recognised by screen readers</div>
+            <div class="opt">It always loads faster</div>
+            <div class="opt">It removes the need for CSS</div>
+          </div>
+          <div class="expl">Native elements provide built-in semantics, focus behaviour and keyboard support.</div>
+        </div>
+      </div>
+      <div class="quiz-summary reveal">
+        <span class="quiz-score" id="quizScore" aria-live="polite">Score 0 / 6</span>
+        <span class="quiz-hint">One attempt per question · answers lock after the first click</span>
+        <button class="btn" type="button" id="resetQuiz">↺ Reset quiz</button>
+      </div>
+      <div class="callout teal reveal" style="margin-top:9px"><strong>If you can explain the answer, you can explain the concept.</strong> Revisit the relevant section for any question that felt uncertain.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 38 RECAP -->
+<section class="slide" aria-label="Module 1 quick recap">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Wrap up</span><h2>Module 1: Quick Recap</h2><p class="subtitle">What students should understand after Day 1.</p></div>
+        <span class="num">END · RECAP</span>
+      </div>
+      <div class="split-wide reveal">
+        <div>
+          <table class="tbl recap-table">
+            <thead><tr><th>Topic</th><th>What students should understand</th></tr></thead>
+            <tbody>
+              <tr><td>Full Stack Development</td><td>Frontend, backend and database</td></tr>
+              <tr><td>MERN Architecture</td><td>MongoDB, Express, React, Node</td></tr>
+              <tr><td>Development Environment</td><td>Node.js, npm, Git, VS Code</td></tr>
+              <tr><td>Semantic HTML</td><td>Meaningful HTML elements</td></tr>
+              <tr><td>HTML Forms</td><td>Collecting and validating user input</td></tr>
+              <tr><td>SEO</td><td>Helping search engines understand web pages</td></tr>
+              <tr><td>Accessibility</td><td>Making websites usable by everyone</td></tr>
+              <tr><td>ARIA</td><td>Providing additional accessibility information</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <div class="subhead">Three habits to keep</div>
+          <div class="action-card"><span class="a-n">01</span><div><b>Start with meaning</b><span>Choose semantic elements before reaching for a div.</span></div></div>
+          <div class="action-card" style="margin-top:8px"><span class="a-n">02</span><div><b>Label every control</b><span>A visible label is useful for everyone — and essential for assistive tech.</span></div></div>
+          <div class="action-card" style="margin-top:8px"><span class="a-n">03</span><div><b>Test without a mouse</b><span>If you can complete the task with a keyboard, you are on the right track.</span></div></div>
+          <div class="callout teal" style="margin-top:9px"><strong>HTML is the contract.</strong> Semantic structure, forms, SEO and accessibility all depend on it.</div>
+        </div>
+      </div>
+      <div class="grid g3 reveal" style="margin-top:11px">
+        <div class="card"><div class="ico">✓</div><h3>Structure</h3><p>Use landmarks and headings to describe the page.</p></div>
+        <div class="card"><div class="ico" style="background:var(--amber-l);color:#7e5a13">✓</div><h3>Validation</h3><p>Use HTML rules for UX, then validate again on the server.</p></div>
+        <div class="card"><div class="ico" style="background:var(--green-l);color:var(--green)">✓</div><h3>Inclusion</h3><p>Native semantics before ARIA; test real keyboard interaction.</p></div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 39 CLOSING -->
+<section class="slide title" aria-label="Day 1 closing slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="partner-logo"><img src="assets/koenig-logo.svg" alt="Koenig Solutions"></div>
+      <div class="closing-hero">
+        <div>
+          <div class="reveal"><div class="title-badge"><span class="ln"></span> DAY 1 · COMPLETE</div></div>
+          <div class="reveal"><h1>Build the structure.<br><span class="em">Make it usable.</span></h1></div>
+          <div class="reveal"><p class="closing-sub">You now have the full-stack map and the HTML5 foundation. The next step is to apply it in your own pages.</p></div>
+          <div class="closing-list reveal">
+            <div class="closing-item"><span class="ci-n">01</span><div><b>Build a semantic page</b><span>Use header, nav, main, section, aside and footer.</span></div></div>
+            <div class="closing-item"><span class="ci-n">02</span><div><b>Build and validate a form</b><span>Use labels, correct input types and browser validation.</span></div></div>
+            <div class="closing-item"><span class="ci-n">03</span><div><b>Run an accessibility check</b><span>Complete the contact form using only the keyboard.</span></div></div>
+          </div>
+        </div>
+        <div class="reveal">
+          <div class="closing-check" aria-hidden="true"><span>✓</span></div>
+          <div class="chips" style="justify-content:center;margin-top:22px">
+            <span class="chip teal">Full Stack</span><span class="chip">MERN</span><span class="chip amber">HTML5</span><span class="chip coral">Forms</span><span class="chip green">SEO</span><span class="chip">ARIA</span>
+          </div>
+          <p style="text-align:center;color:#8fa2b0;font-size:12px;margin-top:16px">MERN Stack · Instructor-Led Training<br>Day 1 · Web Fundamentals &amp; HTML5 Deep Dive</p>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 1</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+
+</div><!-- /deck -->
+
+<div class="dock" role="group" aria-label="Presentation controls">
+  <button class="nav-btn" id="prev" type="button" title="Previous slide (Left arrow)" aria-label="Previous slide">←</button>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress"></div></div>
+  <span class="dock-count" id="count">01 / 39</span>
+  <button class="nav-btn" id="next" type="button" title="Next slide (Right arrow)" aria-label="Next slide">→</button>
+  <span class="hint-key"><span class="kbd">←</span> <span class="kbd">→</span> navigate</span>
+</div>
+
+<script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const countEl = document.getElementById('count');
+  const fill = document.getElementById('progress');
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  const dotsWrap = document.getElementById('dots');
+  let i = 0;
+
+  slides.forEach((_, k) => {
+    const b = document.createElement('button');
+    b.className = 'dot-btn';
+    b.type = 'button';
+    b.title = 'Slide ' + (k + 1);
+    b.setAttribute('aria-label', 'Go to slide ' + (k + 1));
+    b.addEventListener('click', () => go(k));
+    dotsWrap.appendChild(b);
+  });
+  const dots = Array.from(dotsWrap.children);
+
+  function go(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => {
+      s.classList.toggle('active', k === i);
+      s.setAttribute('aria-hidden', k === i ? 'false' : 'true');
+    });
+    dots.forEach((d, k) => {
+      d.classList.toggle('active', k === i);
+      d.setAttribute('aria-current', k === i ? 'true' : 'false');
+    });
+    countEl.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+    fill.style.width = ((i + 1) / slides.length * 100) + '%';
+    slides.forEach((s, k) => {
+      const p = s.querySelector('.page-num');
+      if (p) p.textContent = String(k + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+    });
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+    const inner = slides[i].querySelector('.sheet-inner');
+    if (inner) inner.scrollTop = 0;
+  }
+
+  prev.addEventListener('click', () => go(i - 1));
+  next.addEventListener('click', () => go(i + 1));
+
+  document.addEventListener('keydown', e => {
+    const tag = ((e.target && e.target.tagName) || '').toLowerCase();
+    if (['input', 'textarea', 'button', 'select', 'a'].indexOf(tag) !== -1) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); go(i + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(i - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); go(0); }
+    else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+  });
+
+  document.querySelectorAll('[data-goto]').forEach(el => {
+    el.addEventListener('click', () => go(parseInt(el.dataset.goto, 10) - 1));
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(parseInt(el.dataset.goto, 10) - 1); }
+    });
+    if (el.classList.contains('hoverable')) { el.tabIndex = 0; el.setAttribute('role', 'button'); }
+  });
+
+  document.querySelectorAll('.illus').forEach(img => {
+    img.addEventListener('click', () => window.open(img.src, '_blank', 'noopener'));
+  });
+
+  window.copyCode = function (btn) {
+    const pre = btn.closest('.code-wrap').querySelector('pre');
+    if (!pre) return;
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+      btn.textContent = 'Select text';
+      setTimeout(() => btn.textContent = 'Copy', 1400);
+      return;
+    }
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+      const old = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = old, 1400);
+    }).catch(() => {
+      btn.textContent = 'Select text';
+      setTimeout(() => btn.textContent = 'Copy', 1400);
+    });
+  };
+
+  /* Checklist items */
+  document.querySelectorAll('.bullets li').forEach(li => {
+    li.tabIndex = 0;
+    li.setAttribute('role', 'checkbox');
+    li.setAttribute('aria-checked', 'false');
+    const toggle = () => {
+      const on = li.classList.toggle('done');
+      li.setAttribute('aria-checked', on ? 'true' : 'false');
+    };
+    li.addEventListener('click', toggle);
+    li.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); toggle(); }
+    });
+  });
+
+  document.querySelectorAll('.practice-item').forEach(item => {
+    item.tabIndex = 0;
+    item.setAttribute('role', 'checkbox');
+    item.setAttribute('aria-checked', 'false');
+    const toggle = () => {
+      const on = item.classList.toggle('done');
+      item.setAttribute('aria-checked', on ? 'true' : 'false');
+    };
+    item.addEventListener('click', toggle);
+    item.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); toggle(); }
+    });
+  });
+
+  /* MERN flow demo */
+  const flowRail = document.getElementById('mernFlowRail');
+  if (flowRail) {
+    const steps = [
+      { t: 'User opens the React application', d: 'The browser loads the React application. React renders the interface — product page, login screen or dashboard.', c: 'React DOM → UI', k: 'Frontend' },
+      { t: 'User clicks the Login button', d: 'React listens for the click event and calls the handler that prepares the login request.', c: 'onClick → handleLogin()', k: 'Frontend' },
+      { t: 'React sends a request to Express', d: 'The frontend sends an HTTP request to the backend API. It does not talk to MongoDB directly.', c: 'POST /api/login', k: 'Network' },
+      { t: 'Express processes the request', d: 'Express runs on Node.js, reads the request, validates input and applies the business logic.', c: 'app.post("/api/login", ...)', k: 'Backend' },
+      { t: 'The backend checks MongoDB', d: 'Express asks MongoDB to verify the user information and retrieve the matching record.', c: 'db.users.findOne({ email })', k: 'Database' },
+      { t: 'The backend returns a response', d: 'Express sends a structured response back to React — success, an error, or the requested data.', c: '200 OK · { token, user }', k: 'Network' },
+      { t: 'React displays the result', d: 'React updates the UI with the returned data: a welcome message, dashboard or validation error.', c: 'setUser(data) → Dashboard', k: 'Frontend' }
+    ];
+    const nodes = Array.from(flowRail.querySelectorAll('.flow-node'));
+    const title = document.getElementById('flowTitle');
+    const desc = document.getElementById('flowDesc');
+    const code = document.getElementById('flowCode');
+    const kind = document.getElementById('flowKind');
+    let current = 0;
+    let timer = null;
+    function select(n) {
+      current = (n + steps.length) % steps.length;
+      nodes.forEach((node, k) => node.classList.toggle('active-step', k === current));
+      title.textContent = (current + 1) + '. ' + steps[current].t;
+      desc.textContent = steps[current].d;
+      code.textContent = steps[current].c;
+      kind.textContent = steps[current].k;
+      const hint = document.getElementById('flowStepHint');
+      if (hint) hint.textContent = String(current + 1) + ' of ' + steps.length;
+    }
+    nodes.forEach((node, k) => {
+      node.type = 'button';
+      node.addEventListener('click', () => { stop(); select(k); });
+    });
+    function stop() { if (timer) { clearInterval(timer); timer = null; } }
+    const playBtn = document.getElementById('flowPlay');
+    if (playBtn) playBtn.addEventListener('click', () => {
+      stop();
+      select(0);
+      timer = setInterval(() => {
+        if (current === steps.length - 1) { stop(); return; }
+        select(current + 1);
+      }, 1200);
+    });
+    const resetBtn = document.getElementById('flowReset');
+    if (resetBtn) resetBtn.addEventListener('click', () => { stop(); select(0); });
+    select(0);
+  }
+
+  /* Environment checklist */
+  const envChecks = Array.from(document.querySelectorAll('[data-env-check]'));
+  if (envChecks.length) {
+    const progress = document.getElementById('envProgress');
+    const paintProgress = () => {
+      const done = envChecks.filter(c => c.checked).length;
+      if (progress) progress.textContent = done + ' / ' + envChecks.length + ' verified';
+      envChecks.forEach(c => {
+        const row = c.closest('tr');
+        if (row) row.classList.toggle('row-done', c.checked);
+      });
+    };
+    envChecks.forEach(c => c.addEventListener('change', paintProgress));
+    paintProgress();
+  }
+
+  /* ARIA expanded demo */
+  const ariaBtn = document.getElementById('ariaMenuBtn');
+  if (ariaBtn) {
+    const menu = document.getElementById('ariaMenu');
+    const state = document.getElementById('ariaExpandedValue');
+    ariaBtn.addEventListener('click', () => {
+      const open = ariaBtn.getAttribute('aria-expanded') === 'true';
+      ariaBtn.setAttribute('aria-expanded', String(!open));
+      menu.hidden = open;
+      if (state) state.textContent = String(!open);
+      const label = ariaBtn.querySelector('.menu-label');
+      if (label) label.textContent = open ? 'Open Menu' : 'Close Menu';
+    });
+  }
+
+  /* Quiz */
+  const quizQuestions = Array.from(document.querySelectorAll('.quiz-q'));
+  const quizScoreEl = document.getElementById('quizScore');
+  let quizScore = 0;
+  function updateQuizScore() {
+    if (quizScoreEl) quizScoreEl.textContent = 'Score ' + quizScore + ' / ' + quizQuestions.length;
+  }
+  quizQuestions.forEach(q => {
+    const opts = Array.from(q.querySelectorAll('.opt'));
+    opts.forEach(opt => {
+      opt.tabIndex = 0;
+      opt.setAttribute('role', 'button');
+      const answer = () => {
+        if (q.dataset.answered === '1') return;
+        q.dataset.answered = '1';
+        if (opt.dataset.correct === 'true') quizScore += 1;
+        opts.forEach(o => {
+          o.classList.add('locked');
+          if (o.dataset.correct === 'true') o.classList.add('correct');
+          else if (o === opt) o.classList.add('wrong');
+          o.setAttribute('aria-disabled', 'true');
+        });
+        const expl = q.querySelector('.expl');
+        if (expl) expl.classList.add('show');
+        updateQuizScore();
+      };
+      opt.addEventListener('click', answer);
+      opt.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); answer(); }
+      });
+    });
+  });
+  const resetQuiz = document.getElementById('resetQuiz');
+  if (resetQuiz) resetQuiz.addEventListener('click', () => {
+    quizScore = 0;
+    quizQuestions.forEach(q => {
+      delete q.dataset.answered;
+      const expl = q.querySelector('.expl');
+      if (expl) expl.classList.remove('show');
+      q.querySelectorAll('.opt').forEach(o => {
+        o.classList.remove('correct', 'wrong', 'locked');
+        o.setAttribute('aria-disabled', 'false');
+      });
+    });
+    updateQuizScore();
+  });
+  updateQuizScore();
+
+  /* Initial render. Add ?slide=N to open a specific slide. */
+  const requestedSlide = parseInt(new URLSearchParams(window.location.search).get('slide'), 10);
+  go(Number.isFinite(requestedSlide) ? requestedSlide - 1 : 0);
+})();
+</script>
+</body>
+</html>

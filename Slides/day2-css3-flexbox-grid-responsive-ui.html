@@ -1,0 +1,3252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAY 2 · CSS3, Flexbox, Grid &amp; Responsive UI | MERN Stack ILT</title>
+<meta name="description" content="Day 2 of the MERN Stack ILT: CSS selectors, specificity, inheritance, the box model, positioning, display, Flexbox, Grid, media queries, responsive units, CSS variables, transitions and animations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN SYSTEM
+   ============================================================ */
+:root{
+  --ink:#26343b;
+  --ink-soft:#53636c;
+  --paper:#fafbfc;
+  --paper-2:#eef3f6;
+  --surface:#ffffff;
+  --stage:#1d272e;
+  --stage-2:#2b3942;
+  --teal:#0694d1;
+  --teal-d:#05709d;
+  --teal-l:#e7f5fb;
+  --coral:#df8438;
+  --coral-l:#fdf0e3;
+  --amber:#dca128;
+  --amber-l:#fcf3d9;
+  --green:#2e8a60;
+  --green-l:#e4f3eb;
+  --red:#bd463f;
+  --red-l:#f9e6e4;
+  --blue:#3d6db2;
+  --blue-l:#e7eefb;
+  --line:#dce4e9;
+  --muted:#7a8790;
+  --shadow:0 26px 70px rgba(0,0,0,.46),0 5px 16px rgba(0,0,0,.18);
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'Space Grotesk',var(--font-body);
+  --font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --font-hand:'Caveat',cursive;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html,body{font-size:16px}
+body{
+  font-family:var(--font-body);
+  background:var(--stage);
+  background-image:radial-gradient(1200px 650px at 52% -12%,#2a3b46 0%,transparent 62%),radial-gradient(900px 600px at 100% 100%,rgba(6,148,209,.12),transparent 65%);
+  color:var(--ink);
+  overflow:hidden;
+  height:100vh;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible,.opt:focus-visible{
+  outline:3px solid rgba(6,148,209,.55);
+  outline-offset:2px;
+}
+::selection{background:rgba(6,148,209,.2)}
+
+#deck{position:relative;height:100vh;width:100vw;overflow:hidden}
+.slide{position:absolute;inset:0;display:none;padding:16px 20px 64px;align-items:flex-start;justify-content:center}
+.slide.active{display:flex;animation:slideIn .42s cubic-bezier(.2,.8,.25,1)}
+@keyframes slideIn{from{opacity:0;transform:translateY(14px) scale(.994)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+.sheet{
+  position:relative;width:min(1680px,100%);height:100%;
+  background:#fff;
+  background-image:
+    radial-gradient(rgba(6,148,209,.095) 1px,transparent 1px),
+    radial-gradient(780px 460px at 92% 0%,rgba(6,148,209,.065),transparent 70%),
+    linear-gradient(180deg,#fff 0%,var(--paper) 100%);
+  background-size:22px 22px,100% 100%,100% 100%;
+  border-radius:22px;box-shadow:var(--shadow);overflow:hidden;
+  display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.62);
+}
+.sheet::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;z-index:2;background:linear-gradient(90deg,var(--teal) 0%,var(--teal) 78%,var(--amber) 78%,var(--coral) 100%)}
+.sheet-inner{
+  flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;
+  padding:25px 38px 20px;font-size:15px;line-height:1.6;
+  scrollbar-width:thin;scrollbar-color:#b9c8d2 transparent;
+  scrollbar-gutter:stable;
+}
+.sheet-inner::-webkit-scrollbar{width:8px}
+.sheet-inner::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b9c8d2,#9fb2be);border-radius:8px}
+.sheet-foot{
+  position:relative;flex:0 0 42px;width:100%;height:42px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 30px;border-top:1px solid var(--line);background:rgba(250,251,252,.92);
+  backdrop-filter:blur(5px);font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.035em;z-index:3;
+}
+.sheet-foot .brand{display:flex;align-items:center;gap:9px}
+.brand-mark{
+  width:20px;height:20px;border-radius:6px;display:grid;place-items:center;
+  background:var(--ink);color:#fff;font-family:var(--font-head);font-size:11px;font-weight:700;
+  box-shadow:0 2px 5px rgba(24,36,48,.18)
+}
+.page-num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sheet-foot .foot-right{display:flex;align-items:center;gap:14px}
+.foot-logo{display:block;height:16px;width:auto;opacity:.92}
+.slide.title .sheet-foot .foot-logo,.slide.divider .sheet-foot .foot-logo{background:#fff;border-radius:4px;padding:3px 5px;height:22px;opacity:1}
+
+/* Koenig logo on dark cover / closing slides */
+.partner-logo{
+  position:absolute;top:28px;right:36px;z-index:6;display:flex;align-items:center;
+  background:#fff;border-radius:12px;padding:9px 14px;box-shadow:0 10px 26px rgba(0,0,0,.3)
+}
+.partner-logo img{display:block;height:30px;width:auto}
+
+/* ============================================================
+   TYPE & HEADERS
+   ============================================================ */
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.13;margin:0;letter-spacing:-.015em}
+h1{font-size:clamp(38px,5.2vw,66px);letter-spacing:-.03em}
+h2{font-size:clamp(24px,2.65vw,34px)}
+h3{font-size:17px}
+h4{font-size:14.5px}
+p{line-height:1.6}
+strong{color:var(--ink);font-weight:700}
+.kicker{
+  display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;
+  letter-spacing:.15em;text-transform:uppercase;color:var(--teal);
+  background:var(--teal-l);padding:6px 12px;border-radius:100px;margin-bottom:11px
+}
+.kicker .dot{width:6px;height:6px;border-radius:50%;background:var(--teal)}
+.head-row{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:16px;flex-wrap:wrap}
+.head-row h2{position:relative;padding-bottom:10px;font-size:clamp(24px,2.55vw,33px)}
+.head-row h2::after{content:"";position:absolute;left:0;bottom:0;width:48px;height:3px;border-radius:100px;background:linear-gradient(90deg,var(--teal),var(--amber))}
+.subtitle{font-size:14.5px;color:var(--ink-soft);margin:7px 0 0;max-width:940px;line-height:1.5}
+.lead{font-size:15.5px;line-height:1.65;color:var(--ink-soft)}
+.num{
+  font-family:var(--font-head);font-size:11.5px;font-weight:700;color:var(--muted);
+  border:1px solid var(--line);border-radius:100px;padding:5px 11px;background:linear-gradient(180deg,#fff,var(--paper-2));
+  box-shadow:0 2px 6px rgba(24,36,48,.05);white-space:nowrap
+}
+.hl{background:linear-gradient(transparent 62%,rgba(220,161,40,.32) 62%);font-weight:700}
+.hl-teal{background:linear-gradient(transparent 62%,rgba(6,148,209,.18) 62%);font-weight:700}
+code.inline{
+  font-family:var(--font-mono);font-size:.88em;background:var(--paper-2);border:1px solid var(--line);
+  padding:1px 6px;border-radius:6px;color:var(--teal-d);white-space:nowrap
+}
+.mono{font-family:var(--font-mono)}
+.muted{color:var(--muted)}
+.center{text-align:center}
+.spacer{height:14px}
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.split-wide{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(300px,.78fr);gap:18px;align-items:start}
+.split-code{display:grid;grid-template-columns:minmax(0,1.34fr) minmax(280px,.66fr);gap:18px;align-items:start}
+.span2{grid-column:1 / -1}
+
+/* ============================================================
+   COMPONENTS
+   ============================================================ */
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;
+  box-shadow:0 2px 0 rgba(24,36,48,.03),0 7px 18px rgba(24,36,48,.04);
+  transition:transform .2s,box-shadow .2s,border-color .2s;
+  position:relative;overflow:hidden
+}
+.card::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,var(--teal),#8ad4f0,var(--amber));opacity:.72}
+.card.hoverable{cursor:pointer}
+.card.hoverable:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(24,36,48,.11);border-color:#c9d8d5}
+.card .ico{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  font-size:15px;font-weight:800;margin-bottom:10px;background:var(--teal-l);color:var(--teal-d);
+  font-family:var(--font-head)
+}
+.card h3{font-size:16.5px;margin-bottom:5px}
+.card p{font-size:13.5px;color:var(--ink-soft);margin:0;line-height:1.55}
+
+.bullets{list-style:none;padding:0;margin:8px 0;display:grid;gap:7px}
+.bullets li{position:relative;padding:5px 9px 5px 28px;font-size:14px;color:var(--ink-soft);line-height:1.52;border-radius:8px}
+.bullets li::before{content:"";position:absolute;left:10px;top:12px;width:8px;height:8px;border-radius:3px;background:var(--teal);transform:rotate(45deg)}
+.bullets.coral li::before{background:var(--coral)}
+.bullets.amber li::before{background:var(--amber)}
+.bullets.green li::before{background:var(--green)}
+.bullets.two-col{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
+.bullets li.done{color:var(--muted);text-decoration:line-through;opacity:.72}
+.bullets li.done::before{background:var(--green);transform:rotate(45deg) scale(1.15)}
+
+.callout{
+  border-left:4px solid var(--teal);background:var(--teal-l);border-radius:0 11px 11px 0;
+  padding:11px 15px;font-size:14px;color:#175c7c;line-height:1.55
+}
+.callout.coral{border-color:var(--coral);background:var(--coral-l);color:#874028}
+.callout.amber{border-color:var(--amber);background:var(--amber-l);color:#795615}
+.callout.green{border-color:var(--green);background:var(--green-l);color:#1d5f43}
+.callout strong{color:inherit}
+.section-band{
+  display:inline-flex;align-items:center;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--teal-d);background:var(--teal-l);border-left:4px solid var(--teal);border-radius:7px;
+  padding:7px 11px;margin-bottom:10px;line-height:1.4
+}
+.subhead{
+  font-size:13px;font-weight:750;color:var(--teal-d);border-left:3px solid var(--teal);
+  background:linear-gradient(90deg,rgba(231,245,251,.85),transparent);
+  border-radius:0 8px 8px 0;padding:5px 0 5px 11px;margin:13px 0 7px;line-height:1.35
+}
+.mini-head{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{background:var(--paper-2);border:1px solid var(--line);border-radius:100px;padding:5px 10px;font-size:11.5px;font-weight:650;color:var(--ink-soft)}
+.chip.teal{background:var(--teal-l);border-color:#bfe3f1;color:var(--teal-d)}
+.chip.coral{background:var(--coral-l);border-color:#f0cbb4;color:#984823}
+.chip.amber{background:var(--amber-l);border-color:#ecd39a;color:#7e5a13}
+.chip.green{background:var(--green-l);border-color:#bfe0cf;color:var(--green)}
+.bignum{font-family:var(--font-head);font-size:38px;font-weight:800;color:var(--teal);line-height:1}
+
+/* ============================================================
+   TABLES
+   ============================================================ */
+table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;border:1px solid var(--line);border-radius:11px;overflow:hidden;box-shadow:0 5px 16px rgba(24,36,48,.04)}
+table.tbl th{background:linear-gradient(90deg,var(--ink),#3a4a55);color:#fff;text-align:left;padding:9px 11px;font-weight:650;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
+table.tbl td{border-bottom:1px solid var(--line);padding:8px 11px;vertical-align:top;line-height:1.48}
+table.tbl tbody tr:last-child td{border-bottom:none}
+table.tbl tbody tr:nth-child(even) td{background:rgba(238,243,246,.62)}
+table.tbl td:first-child{font-weight:650;color:var(--ink)}
+table.tbl code{font-family:var(--font-mono);font-size:11.5px;color:var(--teal-d)}
+table.tbl.compact td{padding:7px 10px;font-size:12.5px}
+table.tbl.compact th{padding:8px 10px}
+
+/* ============================================================
+   CODE
+   ============================================================ */
+.code-wrap{position:relative;margin:8px 0 0;border-radius:9px;box-shadow:0 9px 20px rgba(0,0,0,.14)}
+.code-head{
+  display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#2b3a45,var(--stage-2));
+  color:#a9b6c2;padding:7px 11px;border-radius:9px 9px 0 0;font-size:11.5px;font-family:var(--font-mono)
+}
+.code-head .file{color:#79cdf5}
+.copy-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#cfd8e0;border-radius:6px;padding:3px 9px;font-size:10.5px;transition:.2s}
+.copy-btn:hover{background:var(--teal);border-color:var(--teal);color:#fff}
+pre{
+  margin:0;background:#0f1720;color:#dbe4ec;border-radius:0 0 9px 9px;padding:12px 14px;
+  overflow:auto;font-family:var(--font-mono);font-size:12px;line-height:1.62;white-space:pre-wrap;word-break:break-word;
+  border-top:1px solid #1b2833;scrollbar-width:thin;scrollbar-color:#465662 transparent
+}
+pre.small{font-size:10.8px;line-height:1.52;max-height:548px}
+pre.tiny{font-size:10.1px;line-height:1.45;max-height:552px}
+pre .c{color:#6f8193;font-style:italic}
+pre .k{color:#c792ea}
+pre .s{color:#c3e88d}
+pre .f{color:#82aaff}
+pre .n{color:#f78c6c}
+pre .muted-code{color:#8a9bab}
+.code-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.panel{border-radius:12px;padding:12px 14px;border:1px solid}
+.panel.bad{background:var(--red-l);border-color:#f0c4c0}
+.panel.good{background:var(--green-l);border-color:#bfe0cf}
+.panel .tag{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;display:inline-flex;gap:6px;align-items:center;margin-bottom:7px}
+.panel.bad .tag{color:var(--red)}
+.panel.good .tag{color:var(--green)}
+.panel .note{font-size:12.5px;color:var(--ink-soft);margin-top:7px;line-height:1.5}
+
+/* ============================================================
+   IMAGES
+   ============================================================ */
+.illus-frame{
+  background:linear-gradient(180deg,#fff,var(--paper-2));border:1px solid var(--line);
+  border-radius:13px;padding:9px;box-shadow:0 8px 22px rgba(24,36,48,.07);text-align:center
+}
+.illus{display:block;width:100%;max-height:255px;margin:0 auto;border:1px solid var(--line);border-radius:10px;background:#fff;object-fit:contain;cursor:zoom-in;transition:transform .2s,box-shadow .2s}
+.illus:hover{transform:scale(1.012);box-shadow:0 12px 26px rgba(24,36,48,.16)}
+.illus-cap{font-size:11px;color:var(--ink-soft);text-align:center;margin-top:5px;line-height:1.4;font-weight:600}
+.illus-tall{max-height:355px}
+.illus-wide{max-height:295px}
+
+/* ============================================================
+   TITLE & DIVIDERS
+   ============================================================ */
+.slide.title .sheet,.slide.divider .sheet{background:var(--ink);border-color:#2a3947;background-image:none}
+.slide.title .sheet::before{background:linear-gradient(90deg,var(--teal),#8ad4f0 52%,var(--amber) 78%,var(--coral))}
+.slide.divider .sheet::before{background:linear-gradient(90deg,var(--teal),#8ad4f0)}
+.slide.title .sheet-inner{
+  display:flex;align-items:center;overflow:hidden;
+  background-image:radial-gradient(760px 540px at 84% 30%,rgba(6,148,209,.31),transparent 70%),radial-gradient(560px 430px at 6% 100%,rgba(224,132,56,.15),transparent 70%);
+  padding:44px 52px 38px
+}
+.title-grid{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(350px,.86fr);gap:48px;align-items:center;width:100%}
+.title-badge{display:inline-flex;gap:10px;align-items:center;color:#8fd4f5;font-weight:700;letter-spacing:.17em;font-size:12px;text-transform:uppercase;margin-bottom:18px}
+.title-badge .ln{width:34px;height:2px;background:var(--amber)}
+.slide.title h1{color:#fff;max-width:900px;font-size:clamp(40px,5.4vw,72px)}
+.slide.title h1 .em{color:#69c6f2}
+.slide.title .sub{color:#b7c4cf;font-size:17px;margin-top:18px;max-width:680px;line-height:1.6}
+.slide.title .meta{display:flex;gap:9px;margin-top:24px;flex-wrap:wrap}
+.slide.title .meta .m{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:100px;padding:7px 13px;color:#d6e0e7;font-size:12.5px;font-weight:600}
+.slide.title .sheet-foot,.slide.divider .sheet-foot{background:transparent;border-color:#2a3947;color:#7d8b98}
+.slide.title .brand-mark,.slide.divider .brand-mark{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.14)}
+
+.hero-stack{display:grid;gap:12px;perspective:1100px;width:min(415px,100%);margin-left:auto}
+.hero-layer{
+  display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:15px;
+  background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.06));
+  border:1px solid rgba(255,255,255,.18);box-shadow:0 18px 38px rgba(0,0,0,.25);
+  transform:rotateY(-7deg) rotateX(2deg);backdrop-filter:blur(6px)
+}
+.hero-layer:nth-child(2){margin-left:24px}
+.hero-layer:nth-child(3){margin-left:48px}
+.hero-layer .hl-ico{
+  width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;
+  font-family:var(--font-head);font-size:17px;font-weight:800;color:#fff;background:rgba(6,148,209,.9)
+}
+.hero-layer:nth-child(2) .hl-ico{background:rgba(220,161,40,.92);color:#2b2b1b}
+.hero-layer:nth-child(3) .hl-ico{background:rgba(46,138,96,.94)}
+.hero-layer .hl-k{font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#8fd4f5;margin-bottom:2px}
+.hero-layer .hl-t{font-family:var(--font-head);font-size:17px;font-weight:700;color:#fff;line-height:1.2}
+.hero-layer .hl-s{font-size:11.5px;color:#a8b8c4;margin-top:2px}
+.hero-stack-note{margin:12px 4px 0 auto;max-width:365px;color:#8fa2b0;font-size:11.5px;line-height:1.5;text-align:right}
+.hero-stack-wrap{width:100%}
+
+.slide.divider .sheet-inner{
+  position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+  background-image:radial-gradient(650px 430px at 84% 42%,rgba(6,148,209,.3),transparent 70%);
+  padding:54px 58px;overflow:hidden
+}
+.slide.divider h2{color:#fff;font-size:clamp(38px,5.8vw,70px);letter-spacing:-.035em;max-width:900px}
+.slide.divider .kicker{background:rgba(255,255,255,.1);color:#8fd4f5}
+.slide.divider .subtitle{color:#9fb0bd;font-size:16.5px;max-width:720px;margin-top:12px}
+.slide.divider .big-index{position:absolute;right:46px;top:45px;font-family:var(--font-head);font-size:190px;font-weight:700;color:rgba(255,255,255,.05);line-height:1;pointer-events:none}
+.divider-topics{display:flex;gap:7px;flex-wrap:wrap;margin-top:22px}
+.divider-topics span{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#c5d2dc;border-radius:100px;padding:7px 12px;font-size:12px;font-weight:600}
+
+/* ============================================================
+   SPECIAL LAYOUTS
+   ============================================================ */
+.flow-rail{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
+.flow-node{
+  flex:1 0 122px;background:linear-gradient(180deg,#fff,var(--paper-2));border:1px solid var(--line);
+  border-radius:11px;padding:10px 10px 9px;text-align:left;transition:.18s;border-top:3px solid var(--teal);
+  color:var(--ink);box-shadow:0 2px 6px rgba(24,36,48,.04)
+}
+.flow-node:hover{border-color:#b9d8e5;transform:translateY(-2px)}
+.flow-node .fn-num{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:7px;background:var(--teal-l);color:var(--teal-d);font-family:var(--font-head);font-size:10.5px;font-weight:800;margin-bottom:6px}
+.flow-node .fn-t{display:block;font-family:var(--font-head);font-size:11.5px;font-weight:700;line-height:1.28}
+.flow-node.active-step{background:var(--teal-l);border-color:var(--teal);box-shadow:0 0 0 3px rgba(6,148,209,.13)}
+.flow-node.active-step .fn-num{background:var(--teal);color:#fff}
+.flow-detail{
+  background:linear-gradient(135deg,#fff,#f2f8fb);border:1px solid var(--line);border-radius:14px;
+  padding:17px 18px;margin-top:10px;box-shadow:0 7px 18px rgba(24,36,48,.05)
+}
+.flow-detail .fd-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.flow-detail .fd-k{font-size:10.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--teal-d)}
+.flow-detail h3{font-size:18px;color:var(--ink);margin-bottom:5px}
+.flow-detail p{font-size:13.5px;color:var(--ink-soft);margin:0;line-height:1.5}
+.flow-detail code{font-family:var(--font-mono);font-size:11.5px;color:var(--teal-d);background:#fff;border:1px solid var(--line);border-radius:6px;padding:3px 7px;display:inline-block;margin-top:8px}
+.flow-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:8px 13px;font-size:12.5px;font-weight:700;transition:.18s}
+.btn:hover{border-color:var(--teal);background:var(--teal-l);transform:translateY(-1px)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.primary:hover{background:var(--teal-d);border-color:var(--teal-d)}
+
+.role-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.role-card{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:14px;min-height:140px}
+.role-card .rk{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.role-card h3{font-size:16px;margin-bottom:5px}
+.role-card p{margin:0;font-size:12.5px;color:var(--ink-soft);line-height:1.5}
+.role-card.front{border-top:3px solid var(--teal)}
+.role-card.back{border-top:3px solid var(--amber)}
+.role-card.db{border-top:3px solid var(--green)}
+.role-card .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+.role-card .tags span{font-size:10.5px;font-weight:650;padding:3px 7px;border-radius:100px;background:var(--paper-2);color:var(--ink-soft);border:1px solid var(--line)}
+.request-path{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:10px}
+.path-node{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;text-align:center;font-size:11.5px;font-weight:700;box-shadow:0 2px 6px rgba(24,36,48,.04)}
+.path-node .pn-s{display:block;font-size:9.5px;color:var(--muted);font-weight:600;margin-top:2px}
+.path-arr{color:var(--coral);font-weight:800;font-size:16px}
+
+.tech-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tech-card{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:13px;display:flex;gap:12px;align-items:flex-start}
+.tech-mark{
+  width:40px;height:40px;border-radius:11px;flex:none;display:grid;place-items:center;
+  font-family:var(--font-head);font-size:19px;font-weight:800;color:#fff;
+  background:#2e8a60;box-shadow:0 5px 12px rgba(24,36,48,.13)
+}
+.tech-card.express .tech-mark{background:#4a5963}
+.tech-card.react .tech-mark{background:var(--teal)}
+.tech-card.node .tech-mark{background:#4b8b3b}
+.tech-card h3{font-size:15.5px;margin-bottom:3px}
+.tech-card p{font-size:12.5px;color:var(--ink-soft);margin:0;line-height:1.45}
+.tech-card .tech-role{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-d);background:var(--teal-l);border-radius:100px;padding:2px 7px;margin-bottom:4px}
+
+.scenario-card{background:linear-gradient(160deg,#fff,#f1f8fb);border:1px solid var(--line);border-radius:14px;padding:16px}
+.scenario-card .sc-title{display:flex;align-items:center;gap:8px;font-family:var(--font-head);font-weight:800;font-size:16px;margin-bottom:9px}
+.scenario-card .sc-title .badge-s{width:25px;height:25px;border-radius:8px;background:var(--amber-l);color:#7e5a13;display:grid;place-items:center;font-size:11px}
+.scenario-row{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:12.5px;line-height:1.45}
+.scenario-row:last-child{border-bottom:none}
+.scenario-row b{min-width:74px;color:var(--teal-d);font-family:var(--font-head);font-size:12px}
+.scenario-row span{color:var(--ink-soft)}
+
+.terminal{border-radius:10px;overflow:hidden;background:#0f1720;box-shadow:0 9px 20px rgba(0,0,0,.15)}
+.terminal-bar{display:flex;align-items:center;gap:6px;background:#26333d;padding:8px 12px}
+.terminal-bar .t-dot{width:8px;height:8px;border-radius:50%;background:#ff6b6b;opacity:.8}
+.terminal-bar .t-dot:nth-child(2){background:#f6c14f}
+.terminal-bar .t-dot:nth-child(3){background:#48c78e}
+.terminal-bar .t-title{margin-left:8px;font-family:var(--font-mono);font-size:10.5px;color:#9fb0bd}
+.terminal-body{padding:13px 15px;font-family:var(--font-mono);font-size:12px;line-height:1.75;color:#dbe4ec}
+.terminal-line{display:block;white-space:pre-wrap}
+.t-prompt{color:#79cdf5}
+.t-out{color:#c3e88d}
+.t-dim{color:#7d8b98}
+.t-coral{color:#f2a06b}
+
+.tool-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:8px}
+.tool-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;position:relative}
+.tool-card .tool-ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;margin:0 auto 7px;background:var(--teal-l);color:var(--teal-d);font-family:var(--font-head);font-weight:800;font-size:14px}
+.tool-card:nth-child(2) .tool-ico{background:var(--amber-l);color:#7e5a13}
+.tool-card:nth-child(3) .tool-ico{background:var(--coral-l);color:#984823}
+.tool-card:nth-child(4) .tool-ico{background:var(--green-l);color:var(--green)}
+.tool-card .tool-name{font-family:var(--font-head);font-size:13.5px;font-weight:700}
+.tool-card .tool-role{font-size:10.5px;color:var(--muted);margin-top:2px}
+.tool-chain{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:11px;font-size:12px;color:var(--ink-soft)}
+.tool-chain span{padding:6px 10px;border-radius:100px;background:var(--paper-2);border:1px solid var(--line);font-weight:650}
+.tool-chain i{font-style:normal;color:var(--coral);font-weight:800}
+
+.wireframe{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 8px 20px rgba(24,36,48,.06)}
+.wf-bar{display:flex;align-items:center;gap:5px;padding:4px 3px 9px}
+.wf-bar span{width:7px;height:7px;border-radius:50%;background:#dbe4e9}
+.wf-bar span:first-child{background:#efb5ae}
+.wf-bar span:nth-child(2){background:#ecd39a}
+.wf-bar span:nth-child(3){background:#bfe0cf}
+.wf-page{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fbfcfd}
+.wf-header{background:var(--ink);color:#fff;padding:10px 13px;font-family:var(--font-head);font-size:12px;display:flex;justify-content:space-between;align-items:center}
+.wf-header .wf-logo{font-size:11px;font-weight:800;letter-spacing:.1em;color:#8fd4f5}
+.wf-nav{display:flex;gap:6px;font-size:9px;color:#c2ced7}
+.wf-nav span{padding:3px 6px;border:1px solid rgba(255,255,255,.16);border-radius:4px}
+.wf-main{display:grid;grid-template-columns:1.3fr .7fr;gap:7px;padding:7px}
+.wf-hero{background:linear-gradient(135deg,var(--teal-l),#fff);border:1px solid #d6eaf3;border-radius:6px;padding:11px}
+.wf-hero .wf-line{height:5px;border-radius:5px;background:#c8dce6;margin:6px 0;width:90%}
+.wf-hero .wf-line.short{width:60%}
+.wf-hero .wf-line.title{height:9px;background:var(--teal);width:75%;margin-bottom:9px}
+.wf-side{background:var(--paper-2);border:1px solid var(--line);border-radius:6px;padding:8px;display:grid;gap:5px}
+.wf-side div{height:20px;border-radius:4px;background:#fff;border:1px solid #e3eaee}
+.wf-footer{background:var(--paper-2);border-top:1px solid var(--line);padding:7px 11px;font-size:8.5px;color:var(--muted);display:flex;justify-content:space-between}
+.wf-label{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.layer-cards{display:grid;gap:7px}
+.layer-card{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.layer-card .lc-n{width:25px;height:25px;border-radius:7px;display:grid;place-items:center;font-family:var(--font-head);font-size:11px;font-weight:800;background:var(--teal-l);color:var(--teal-d)}
+.layer-card:nth-child(2) .lc-n{background:var(--amber-l);color:#7e5a13}
+.layer-card:nth-child(3) .lc-n{background:var(--coral-l);color:#984823}
+.layer-card b{font-size:12.5px;display:block;line-height:1.2}
+.layer-card span{font-size:11px;color:var(--muted);line-height:1.35}
+
+.cmd-table td:first-child{text-align:center;width:48px}
+.checkbox{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;position:relative}
+.checkbox input{appearance:none;width:18px;height:18px;border:2px solid #c5d2da;border-radius:5px;background:#fff;cursor:pointer;margin:0;transition:.15s}
+.checkbox input:checked{background:var(--green);border-color:var(--green)}
+.checkbox input:checked::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800}
+.env-progress{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800;color:var(--teal-d);background:var(--teal-l);border:1px solid #bfe3f1;border-radius:100px;padding:5px 11px}
+.env-progress .pulse-dot{width:6px;height:6px;border-radius:50%;background:var(--teal)}
+.cmd-table tr.row-done td{background:var(--green-l)!important;color:var(--green)}
+.cmd-table tr.row-done td:first-child{color:var(--green)}
+
+.serp{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px 18px;box-shadow:0 8px 22px rgba(24,36,48,.06)}
+.serp .serp-url{font-size:11.5px;color:#4f7a4a;margin-bottom:3px;word-break:break-all}
+.serp .serp-title{font-size:18px;line-height:1.25;color:#1a4f9c;margin-bottom:3px;font-weight:600}
+.serp .serp-desc{font-size:12.5px;line-height:1.5;color:#4e5e67}
+.serp .serp-query{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--ink);border:1px solid var(--line);background:var(--paper);border-radius:100px;padding:5px 10px;margin-bottom:12px}
+.serp .serp-query .q-ico{width:16px;height:16px;border:2px solid var(--teal);border-radius:50%;position:relative;display:inline-block}
+.serp .serp-query .q-ico::after{content:"";position:absolute;width:2px;height:6px;background:var(--teal);right:-3px;bottom:-3px;transform:rotate(-45deg);border-radius:2px}
+
+.seo-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 13px}
+.seo-card .seo-k{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--teal-d);margin-bottom:5px}
+.seo-card h3{font-size:14.5px;margin-bottom:4px}
+.seo-card p{font-size:12px;color:var(--ink-soft);margin:0 0 7px;line-height:1.45}
+.seo-card code{display:block;background:var(--paper-2);border:1px solid var(--line);border-radius:6px;padding:5px 7px;font-family:var(--font-mono);font-size:10.5px;color:var(--teal-d);white-space:pre-wrap;word-break:break-word}
+
+.a11y-card{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:15px;border-top:3px solid var(--teal)}
+.a11y-card:nth-child(2){border-top-color:var(--amber)}
+.a11y-card:nth-child(3){border-top-color:var(--coral)}
+.a11y-card h3{font-size:16px;margin-bottom:5px}
+.a11y-card p{font-size:13px;color:var(--ink-soft);margin:0;line-height:1.5}
+.a11y-card .ico{background:var(--paper-2);color:var(--ink);font-family:var(--font-head);font-size:12px;font-weight:800}
+
+.example-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.example-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px}
+.example-card h3{font-size:14px;margin-bottom:5px}
+.example-card p{font-size:12px;color:var(--ink-soft);margin:0 0 7px;line-height:1.45}
+.mini-code{background:#0f1720;color:#dbe4ec;border-radius:7px;padding:8px 9px;font-family:var(--font-mono);font-size:10px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.mini-code .tag{color:#82aaff}
+.mini-code .attr{color:#f78c6c}
+.mini-code .str{color:#c3e88d}
+
+.aria-demo{background:linear-gradient(150deg,#fff,#eff8fc);border:1px solid var(--line);border-radius:13px;padding:14px;margin-top:10px}
+.aria-demo .demo-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.demo-btn{border:1px solid var(--teal);background:var(--teal);color:#fff;border-radius:9px;padding:8px 12px;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:7px}
+.demo-btn:hover{background:var(--teal-d)}
+.demo-btn .burger{font-size:14px}
+.demo-menu{list-style:none;margin:9px 0 0;padding:7px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 7px 16px rgba(24,36,48,.07);display:grid;gap:3px}
+.demo-menu[hidden]{display:none}
+.demo-menu li{padding:7px 9px;border-radius:6px;font-size:12px;color:var(--ink-soft)}
+.demo-menu li:hover{background:var(--teal-l);color:var(--teal-d)}
+.demo-state{font-family:var(--font-mono);font-size:11px;color:var(--teal-d);background:#fff;border:1px solid var(--line);border-radius:7px;padding:5px 8px;white-space:nowrap}
+.demo-note{font-size:11.5px;color:var(--ink-soft);margin:8px 0 0;line-height:1.45}
+
+.practice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.practice-item{display:flex;align-items:flex-start;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 11px;font-size:12.5px;line-height:1.45;color:var(--ink-soft);transition:.18s;cursor:pointer}
+.practice-item:hover{border-color:var(--teal);background:var(--teal-l)}
+.practice-item .p-n{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--teal-l);color:var(--teal-d);font-family:var(--font-head);font-size:10px;font-weight:800}
+.practice-item.done{background:var(--green-l);border-color:#bfe0cf;color:var(--green)}
+.practice-item.done .p-n{background:var(--green);color:#fff}
+.practice-item .p-txt b{color:var(--ink);font-weight:700}
+.why-card{background:linear-gradient(160deg,#fff,#f1f8fb);border:1px solid var(--line);border-radius:12px;padding:13px}
+.why-card h3{font-size:14px;margin-bottom:4px}
+.why-card p{font-size:12.5px;color:var(--ink-soft);margin:0;line-height:1.45}
+
+.quiz-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.quiz-q{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:11px 12px}
+.quiz-q .q{font-size:12.2px;font-weight:750;line-height:1.4;margin-bottom:7px;display:flex;gap:6px;align-items:flex-start}
+.qnum{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--teal);color:#fff;font-family:var(--font-head);font-size:10px;font-weight:800;flex:none;margin-top:1px}
+.opts{display:grid;gap:4px}
+.opt{border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:11.5px;cursor:pointer;transition:.16s;background:var(--paper);color:var(--ink-soft);line-height:1.35}
+.opt:hover{border-color:var(--teal);background:var(--teal-l);color:var(--ink)}
+.opt.correct{background:var(--green-l);border-color:var(--green);color:var(--green);font-weight:700}
+.opt.wrong{background:var(--red-l);border-color:var(--red);color:var(--red)}
+.opt.locked{cursor:default}
+.opt.locked:hover{border-color:var(--line);background:var(--paper)}
+.expl{display:none;margin-top:7px;font-size:11px;color:var(--ink-soft);border-left:3px solid var(--amber);padding-left:8px;line-height:1.4}
+.expl.show{display:block;animation:fadeIn .25s}
+.quiz-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;flex-wrap:wrap}
+.quiz-score{font-family:var(--font-head);font-size:13px;font-weight:800;color:var(--teal-d);background:var(--teal-l);border:1px solid #bfe3f1;border-radius:100px;padding:7px 13px;font-variant-numeric:tabular-nums}
+.quiz-hint{font-size:11.5px;color:var(--muted)}
+
+.recap-table td:first-child{width:30%}
+.recap-table td:last-child{color:var(--ink-soft)}
+.action-card{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 11px}
+.action-card .a-n{width:25px;height:25px;border-radius:8px;display:grid;place-items:center;background:var(--teal-l);color:var(--teal-d);font-family:var(--font-head);font-size:11px;font-weight:800;flex:none}
+.action-card b{display:block;font-size:12.5px;line-height:1.3;margin-bottom:2px}
+.action-card span{font-size:11.5px;color:var(--ink-soft);line-height:1.4}
+
+.closing-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:48px;align-items:center;width:100%}
+.closing-check{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:rgba(6,148,209,.14);border:1px solid rgba(138,212,240,.4);margin:0 auto;box-shadow:0 0 0 18px rgba(6,148,209,.06)}
+.closing-check span{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:var(--teal);color:#fff;font-size:34px;box-shadow:0 12px 28px rgba(6,148,209,.35)}
+.closing-list{display:grid;gap:9px;margin-top:18px}
+.closing-item{display:flex;align-items:flex-start;gap:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);border-radius:11px;padding:11px 13px;color:#c9d6df;font-size:13px;line-height:1.45}
+.closing-item .ci-n{color:#8fd4f5;font-family:var(--font-head);font-weight:800;font-size:11px;margin-top:2px}
+.closing-item b{color:#fff;display:block;font-size:13.5px;margin-bottom:2px}
+.closing-item span{color:#aabac6;font-size:12.5px}
+.slide.title .closing-sub{color:#b7c4cf;font-size:16px;margin-top:14px;max-width:600px;line-height:1.6}
+
+/* ============================================================
+   NAVIGATION DOCK
+   ============================================================ */
+.dock{
+  position:fixed;bottom:13px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;z-index:50;
+  background:rgba(17,24,31,.9);border:1px solid rgba(255,255,255,.12);padding:7px 11px;border-radius:100px;
+  backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.38);max-width:calc(100vw - 20px)
+}
+.nav-btn{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-size:16px;display:grid;place-items:center;transition:.2s;flex:none}
+.nav-btn:hover{background:var(--teal);border-color:var(--teal);transform:translateY(-1px)}
+.nav-btn:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.progress-track{width:min(29vw,250px);height:5px;background:rgba(255,255,255,.15);border-radius:100px;overflow:hidden;flex:none}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),#8ad4f0);border-radius:100px;transition:width .35s ease}
+.dock-count{color:#cfd8e0;font-size:12px;font-variant-numeric:tabular-nums;min-width:58px;text-align:center;font-weight:650}
+.dots{display:flex;gap:4px;align-items:center;max-width:min(25vw,220px);overflow:hidden;flex:none}
+.dot-btn{width:6px;height:6px;border-radius:50%;border:none;background:rgba(255,255,255,.25);padding:0;transition:.2s;flex:0 0 auto}
+.dot-btn:hover{background:#fff;transform:scale(1.3)}
+.dot-btn.active{background:var(--amber);width:18px;border-radius:100px}
+.hint-key{color:#7d8b98;font-size:10.5px;padding:0 3px;white-space:nowrap}
+.kbd{font-family:var(--font-mono);font-size:9.5px;border:1px solid rgba(255,255,255,.25);border-bottom-width:2px;border-radius:4px;padding:1px 4px;color:#cfd8e0}
+@media(max-width:980px){.hint-key{display:none}.dots{display:none}}
+@media(max-width:600px){.progress-track{width:110px}.dock-count{min-width:50px;font-size:11px}}
+
+/* ============================================================
+   ANIMATION
+   ============================================================ */
+.reveal{opacity:0;transform:translateY(13px);transition:opacity .48s ease,transform .48s cubic-bezier(.2,.8,.25,1)}
+.slide.active .reveal{opacity:1;transform:none}
+.slide.active .reveal:nth-child(1){transition-delay:.03s}
+.slide.active .reveal:nth-child(2){transition-delay:.08s}
+.slide.active .reveal:nth-child(3){transition-delay:.13s}
+.slide.active .reveal:nth-child(4){transition-delay:.18s}
+.slide.active .reveal:nth-child(5){transition-delay:.23s}
+.slide.active .reveal:nth-child(6){transition-delay:.28s}
+.slide.active .card,.slide.active .tech-card,.slide.active .role-card,.slide.active .a11y-card,.slide.active .illus-frame,.slide.active .scenario-card,.slide.active .serp,.slide.active .terminal,.slide.active .code-wrap,.slide.active .flow-detail,.slide.active .quiz-q,.slide.active .seo-card,.slide.active .example-card{
+  animation:cardRise .45s cubic-bezier(.2,.8,.25,1) both
+}
+@keyframes cardRise{from{opacity:0;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none}
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:1180px){
+  .title-grid{grid-template-columns:1fr;gap:26px}
+  .hero-stack{display:none}
+  .slide.title .sheet-inner{padding:34px 40px}
+  .slide.divider .sheet-inner{padding:44px 46px}
+  .split-wide,.split-code{grid-template-columns:1fr}
+  .code-pair{grid-template-columns:1fr}
+  .quiz-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .example-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:900px){
+  .slide{padding:10px 10px 60px}
+  .sheet{border-radius:15px}
+  .sheet-inner{padding:20px 22px 16px}
+  .sheet-foot{padding:0 18px;font-size:10.5px}
+  .g3,.g4,.role-grid,.example-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tech-grid{grid-template-columns:1fr}
+  .bullets.two-col{grid-template-columns:1fr}
+  .practice-grid{grid-template-columns:1fr}
+  .two-col{grid-template-columns:1fr}
+  .closing-hero{grid-template-columns:1fr;gap:24px}
+  .slide.title h1{font-size:clamp(36px,8vw,60px)}
+  .partner-logo{top:16px;right:18px;padding:6px 10px;border-radius:9px}
+  .partner-logo img{height:22px}
+  .foot-logo{height:14px}
+}
+@media(max-width:640px){
+  .slide{padding:7px 7px 58px}
+  .sheet-inner{padding:17px 15px 12px;font-size:14px}
+  .g2,.g3,.g4,.role-grid,.tech-grid,.quiz-grid,.example-grid{grid-template-columns:1fr}
+  .head-row{display:block}
+  .head-row .num{margin-top:7px;display:inline-block}
+  .sheet-foot{padding:0 13px;height:36px;flex-basis:36px}
+  .slide.divider .big-index{font-size:105px;right:16px;top:20px}
+  .slide.divider .sheet-inner,.slide.title .sheet-inner{padding:28px 22px}
+  .partner-logo{display:none}
+  .partner-logo img{height:18px}
+  .sheet-foot .foot-right{gap:10px}
+  .foot-logo{height:12px}
+  .tool-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .serp .serp-title{font-size:16px}
+  .hint-key{display:none}
+  pre.small,pre.tiny{max-height:360px}
+  .illus{max-height:215px}
+}
+
+/* ============================================================
+   PRINT
+   ============================================================ */
+@media print{
+  body{overflow:visible;background:#fff;height:auto}
+  #deck{height:auto}
+  .slide{display:flex!important;position:relative;page-break-after:always;height:100vh;padding:0}
+  .dock{display:none}
+  .sheet{box-shadow:none;border-radius:0;width:100%}
+  .sheet-inner{overflow:visible}
+}
+/* ============================================================
+   DAY 2 · INTERACTIVE DEMOS
+   ============================================================ */
+.spec-demo{background:linear-gradient(150deg,#fff,#eef8fc);border:1px solid var(--line);border-radius:13px;padding:14px}
+.spec-preview{background:#fff;border:1px solid var(--line);border-radius:9px;padding:17px 12px;text-align:center;font-family:var(--font-head);font-size:18px;font-weight:800;color:var(--green);transition:color .2s}
+.spec-preview.mode-element{color:var(--green)}
+.spec-preview.mode-class{color:var(--blue)}
+.spec-preview.mode-id{color:var(--red)}
+.spec-preview.mode-inline{color:#7b4fb0}
+.spec-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.spec-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:700;color:var(--ink-soft);transition:.16s}
+.spec-btn:hover{border-color:var(--teal);background:var(--teal-l);color:var(--teal-d)}
+.spec-btn.active{background:var(--teal);border-color:var(--teal);color:#fff}
+.spec-btn.active:hover{background:var(--teal-d);border-color:var(--teal-d);color:#fff}
+
+.flex-demo{display:flex;gap:8px;align-items:center;min-height:122px;background:#f7fbfd;border:1px solid var(--line);border-radius:10px;padding:12px;transition:.2s}
+.flex-demo .fd-item{background:var(--teal-l);border:1px solid #bfe3f1;color:var(--teal-d);padding:10px 14px;border-radius:8px;font-size:12px;font-weight:700;white-space:nowrap}
+.demo-ctl{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.demo-ctl .btn{padding:5px 8px;font-size:11px}
+.demo-ctl .btn.active{background:var(--teal);border-color:var(--teal);color:#fff}
+.demo-ctl .btn.active:hover{background:var(--teal-d);border-color:var(--teal-d);color:#fff}
+.demo-line{font-family:var(--font-mono);font-size:11px;background:#0f1720;color:#c3e88d;border-radius:7px;padding:7px 9px;margin-top:9px;white-space:pre-wrap;word-break:break-word;line-height:1.5}
+
+.grid-demo{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;background:#f7fbfd;border:1px solid var(--line);border-radius:10px;padding:11px}
+.grid-demo div{background:var(--teal-l);border:1px solid #bfe3f1;border-radius:7px;padding:12px 6px;text-align:center;font-weight:700;color:var(--teal-d);font-size:12px}
+
+.viewport-demo{background:#0f1720;border-radius:14px;padding:12px;display:flex;justify-content:center;overflow:hidden}
+.viewport-frame{width:900px;max-width:100%;background:#fff;border-radius:9px;overflow:hidden;transition:width .18s ease}
+.vp-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#263b63;color:#fff;padding:9px 12px;font-size:11px}
+.vp-nav nav{display:flex;gap:9px;font-size:10px;color:#d3dfea}
+.vp-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:10px}
+.vp-cards div{background:#d9eef8;border-radius:6px;padding:14px 6px;text-align:center;font-size:10.5px;font-weight:700;color:#175c7c;transition:.18s}
+.viewport-frame.is-mobile .vp-nav{flex-direction:column;align-items:flex-start;gap:6px}
+.viewport-frame.is-mobile .vp-nav nav{flex-direction:column;gap:4px}
+.viewport-frame.is-mobile .vp-cards{grid-template-columns:1fr}
+.vp-slider{width:100%;accent-color:var(--teal);margin-top:2px}
+.vp-status{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:11.5px;font-weight:700;color:var(--teal-d);background:var(--teal-l);border:1px solid #bfe3f1;border-radius:100px;padding:6px 11px;margin-top:8px}
+
+/* ============================================================
+   COMPACT HEIGHT · keep every slide on a single screen
+   (projectors and laptops at 768-880px viewport height)
+   ============================================================ */
+@media (max-height: 880px){
+  .sheet-inner{padding:16px 30px 12px;font-size:13.5px;line-height:1.5}
+  .kicker{font-size:9.5px;padding:4px 9px;margin-bottom:6px;letter-spacing:.13em}
+  .kicker .dot{width:5px;height:5px}
+  .head-row{margin-bottom:10px;gap:12px}
+  .head-row h2{font-size:24px;padding-bottom:7px}
+  .head-row h2::after{width:38px;height:2px}
+  .subtitle{font-size:12.5px;margin-top:4px;line-height:1.4}
+  .num{font-size:9.5px;padding:3px 8px}
+  .lead{font-size:13px;line-height:1.5}
+  h3{font-size:15px}
+  h4{font-size:13px}
+  p{line-height:1.45}
+  .subhead{font-size:11.5px;padding:3px 8px;margin:7px 0 5px}
+  .bullets{gap:3px;margin:5px 0}
+  .bullets li{font-size:12.5px;padding:3px 7px 3px 24px;line-height:1.42}
+  .bullets li::before{top:9px;left:8px;width:7px;height:7px}
+  .callout{padding:7px 11px;font-size:12px;line-height:1.45;margin-top:7px}
+  .grid{gap:9px}
+  .two-col{gap:11px}
+  .split-wide{gap:13px}
+  .split-code{gap:13px}
+  .example-grid{gap:7px}
+  .example-card{padding:9px;border-radius:10px}
+  .example-card h3{font-size:12.5px;margin-bottom:3px}
+  .example-card p{font-size:11px;margin-bottom:5px;line-height:1.35}
+  .mini-code{font-size:8.6px;line-height:1.42;padding:6px 7px;border-radius:6px}
+  .why-card{padding:9px;border-radius:10px}
+  .why-card h3{font-size:12.5px;margin-bottom:3px}
+  .why-card p{font-size:11.5px;line-height:1.38}
+  .card{padding:11px;border-radius:11px}
+  .card h3{font-size:13.5px}
+  .card p{font-size:11.5px;line-height:1.4}
+  .card .ico{width:26px;height:26px;font-size:10.5px;margin-bottom:6px}
+  .scenario-card{padding:11px;border-radius:11px}
+  .scenario-card .sc-title{font-size:13.5px;margin-bottom:6px}
+  .scenario-row{padding:5px 0;font-size:11.5px;line-height:1.38}
+  .scenario-row b{font-size:11px;min-width:64px}
+  .panel{padding:9px 11px;border-radius:10px}
+  .panel .tag{font-size:9.5px;margin-bottom:5px}
+  table.tbl{font-size:11.5px}
+  table.tbl th{padding:5px 8px;font-size:9.5px}
+  table.tbl td{padding:5px 8px;line-height:1.38}
+  table.tbl.compact td{padding:4px 8px;font-size:11px}
+  table.tbl.compact th{padding:5px 8px}
+  .chips{gap:5px}
+  .chip{padding:3px 8px;font-size:10.5px}
+  .bignum{font-size:28px}
+  .demo-note{font-size:10.5px;margin-top:5px;line-height:1.38}
+  .practice-grid{gap:6px}
+  .practice-item{padding:7px 8px;font-size:11px;line-height:1.38;border-radius:8px}
+  .practice-item .p-n{width:19px;height:19px;font-size:9px}
+  .illus{max-height:230px}
+  .illus-wide{max-height:245px}
+  .illus-frame{padding:7px;border-radius:11px}
+  .illus-cap{font-size:10px;margin-top:4px}
+  .code-head{padding:5px 9px;font-size:10.5px}
+  .copy-btn{padding:2px 8px;font-size:9.5px}
+  pre{padding:9px 11px}
+  pre.small{font-size:9.4px;line-height:1.38;max-height:calc(100vh - 318px)}
+  pre.tiny{font-size:9.1px;line-height:1.36;max-height:calc(100vh - 318px)}
+  .spec-demo{padding:10px}
+  .spec-preview{padding:12px 10px;font-size:15px}
+  .spec-btn{padding:5px 8px;font-size:10.5px}
+  .flex-demo{min-height:92px;padding:9px}
+  .flex-demo .fd-item{padding:7px 10px;font-size:11px}
+  .demo-line{font-size:10px;padding:5px 7px;margin-top:7px}
+  .grid-demo div{padding:9px 5px;font-size:11px}
+  .viewport-demo{padding:9px}
+  .vp-cards div{padding:9px 5px;font-size:10px}
+  .slide.title h1{font-size:clamp(32px,4.2vw,52px)}
+  .slide.title .sub{font-size:14.5px;margin-top:12px;line-height:1.5}
+  .slide.title .meta{margin-top:16px;gap:7px}
+  .slide.title .meta .m{padding:5px 10px;font-size:11.5px}
+  .title-badge{font-size:10.5px;margin-bottom:12px}
+  .title-badge .ln{width:26px}
+  .hero-stack{gap:9px;width:min(360px,100%)}
+  .hero-layer{padding:11px 13px;border-radius:12px;gap:11px}
+  .hero-layer .hl-ico{width:36px;height:36px;border-radius:10px}
+  .hero-layer .hl-t{font-size:15px}
+  .hero-layer .hl-s{font-size:10.5px}
+  .hero-stack-note{font-size:10.5px;margin-top:9px}
+  .slide.title .closing-sub{font-size:13.5px;margin-top:10px;line-height:1.5}
+  .closing-hero{gap:28px}
+  .closing-check{width:92px;height:92px;box-shadow:0 0 0 13px rgba(6,148,209,.06)}
+  .closing-check span{width:58px;height:58px;font-size:25px}
+  .closing-list{gap:6px;margin-top:12px}
+  .closing-item{padding:7px 10px;font-size:11.5px;border-radius:9px}
+  .closing-item b{font-size:12px;margin-bottom:1px}
+  .closing-item span{font-size:11px}
+  .slide.title .sheet-inner{padding:30px 40px 20px}
+}
+
+/* 720p projectors: one extra notch of density */
+@media (max-height: 760px){
+  .head-row h2{font-size:22px}
+  .subtitle{font-size:12px}
+  .mini-code{font-size:8.1px;line-height:1.36;padding:5px 6px}
+  .example-card{padding:8px}
+  .example-card h3{font-size:12px}
+  .example-card p{font-size:10.5px;margin-bottom:4px}
+  .example-grid{gap:6px}
+  .selectors-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  table.tbl.compact td{padding:3px 8px}
+  table.tbl td{padding:4px 8px}
+  .recap-table td{font-size:10.5px;padding:3px 8px}
+  .recap-table th{padding:4px 8px}
+  pre.small,pre.tiny{max-height:calc(100vh - 300px)}
+  .callout{padding:6px 10px;font-size:11.5px}
+  .bullets li{font-size:12px;padding:2.5px 7px 2.5px 23px}
+  .scenario-row{padding:4px 0}
+  .illus{max-height:200px}
+  .illus-wide{max-height:215px}
+  .closing-item{padding:6px 9px}
+  .closing-list{gap:5px;margin-top:9px}
+}
+
+</style>
+</head>
+<body>
+<div id="deck">
+<section class="slide title active" aria-label="Day 2 title">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="partner-logo"><img src="assets/koenig-logo.svg" alt="Koenig Solutions"></div>
+      <div class="title-grid">
+        <div>
+          <div class="reveal"><div class="title-badge"><span class="ln"></span> MERN STACK · DAY 2</div></div>
+          <div class="reveal"><h1>CSS3, Flexbox,<br><span class="em">Grid &amp; Responsive UI</span></h1></div>
+          <div class="reveal"><p class="sub">Turn the Day 1 employee registration pages into polished, flexible interfaces. Learn how the cascade works, how boxes take up space, and how modern layouts adapt to every screen.</p></div>
+          <div class="reveal">
+            <div class="meta">
+              <span class="m">◈ Selectors &amp; specificity</span>
+              <span class="m">◈ Box model</span>
+              <span class="m">◈ Flexbox &amp; Grid</span>
+              <span class="m">◈ Responsive &amp; motion</span>
+            </div>
+          </div>
+        </div>
+        <div class="reveal">
+          <div class="hero-stack-wrap">
+            <div class="hero-stack" aria-hidden="true">
+              <div class="hero-layer">
+                <div class="hl-ico">S</div>
+                <div><div class="hl-k">Layer 01 · Presentation</div><div class="hl-t">Style</div><div class="hl-s">Colour · type · spacing · borders</div></div>
+              </div>
+              <div class="hero-layer">
+                <div class="hl-ico">L</div>
+                <div><div class="hl-k">Layer 02 · Structure</div><div class="hl-t">Layout</div><div class="hl-s">Flexbox · Grid · alignment</div></div>
+              </div>
+              <div class="hero-layer">
+                <div class="hl-ico">R</div>
+                <div><div class="hl-k">Layer 03 · Adaptation</div><div class="hl-t">Responsive</div><div class="hl-s">Breakpoints · fluid units · motion</div></div>
+              </div>
+            </div>
+            <div class="hero-stack-note">One stylesheet. Three superpowers: presentation, layout and adaptation.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Day 2 roadmap">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Roadmap</span><h2>What we will cover today</h2><p class="subtitle">Five modules that build on the Day 1 employee registration page. Click any card to jump straight to that module.</p></div>
+        <span class="num">00 · AGENDA</span>
+      </div>
+      <div class="grid g3 reveal">
+        <div class="card hoverable" data-goto="3"><div class="ico">01</div><h3>Selectors &amp; the cascade</h3><p>Element, class, ID and attribute selectors, plus specificity and inheritance.</p></div>
+        <div class="card hoverable" data-goto="14"><div class="ico" style="background:var(--blue-l);color:var(--blue)">02</div><h3>Box model &amp; positioning</h3><p>Content, padding, border, margin, box-sizing, position and display.</p></div>
+        <div class="card hoverable" data-goto="24"><div class="ico" style="background:var(--amber-l);color:#7e5a13">03</div><h3>Flexbox &amp; Grid</h3><p>One-dimensional and two-dimensional layout systems, combined in a dashboard.</p></div>
+        <div class="card hoverable" data-goto="36"><div class="ico" style="background:var(--coral-l);color:#984823">04</div><h3>Media queries &amp; units</h3><p>Breakpoints, the viewport meta tag, px, %, em, rem, vw and vh.</p></div>
+        <div class="card hoverable" data-goto="45"><div class="ico" style="background:var(--green-l);color:var(--green)">05</div><h3>Variables &amp; motion</h3><p>Custom properties, transitions, keyframes and the animated dashboard.</p></div>
+        <div class="card hoverable" data-goto="53"><div class="ico" style="background:var(--paper-2);color:var(--ink)">06</div><h3>Recap</h3><p>The full Day 2 checklist you should be able to explain and apply.</p></div>
+      </div>
+      <div class="callout teal reveal" style="margin-top:12px"><strong>The through-line:</strong> we keep improving the same employee portal — from plain HTML to a responsive, animated dashboard.</div>
+      <div class="chips reveal" style="margin-top:10px">
+        <span class="chip teal">CSS3</span><span class="chip">Selectors</span><span class="chip amber">Box model</span><span class="chip">Flexbox</span><span class="chip green">Grid</span><span class="chip coral">Responsive</span>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide divider" aria-label="CSS Selectors, Specificity and Inheritance">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <span class="kicker">Module 01</span>
+      <h2>CSS Selectors, Specificity &amp; Inheritance</h2>
+      <p class="subtitle">Start with the rules that decide which HTML elements get styled — and which rule wins when several compete.</p>
+      <div class="divider-topics"><span>What is CSS?</span><span>Ways to apply CSS</span><span>Seven selectors</span><span>Specificity</span><span>Inheritance</span></div>
+      <span class="big-index">01</span>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="What is CSS">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 1.1 · Foundations</span><h2>What is CSS?</h2><p class="subtitle">CSS stands for Cascading Style Sheets. HTML defines the structure of a page; CSS defines how that structure looks.</p></div>
+        <span class="num">01 · WHAT IS CSS</span>
+      </div>
+      <div class="split-wide reveal">
+      <div>
+        <p class="lead">Every HTML element is a box with content. CSS decides the colour, size, spacing, border, background and position of that box — and how boxes sit next to each other.</p>
+        <div class="grid g2" style="margin-top:12px">
+          <div class="why-card"><h3>HTML · structure</h3><p>Headings, paragraphs, forms, images and sections. It gives the page meaning and order.</p></div>
+          <div class="why-card"><h3>CSS · presentation</h3><p>Colour, typography, alignment, spacing, borders, backgrounds and layout.</p></div>
+        </div>
+        <ul class="bullets" style="margin-top:10px">
+          <li>HTML creates a heading — CSS changes its colour, size and alignment.</li>
+          <li>CSS controls the background, spacing, borders and the overall layout.</li>
+          <li><b>Cascading</b> means several rules can apply at once; the browser resolves the conflict.</li>
+        </ul>
+        <div class="callout amber" style="margin-top:10px"><strong>Remember:</strong> HTML is the skeleton. CSS is the styling, spacing and layout.</div>
+      </div>
+      <div class="illus-frame reveal"><img class="illus illus-wide" src="assets/day2-css-overview.png" alt="HTML structure being styled by CSS"><div class="illus-cap">HTML defines structure. CSS controls presentation.</div></div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Why do we need CSS">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 1.2 · Motivation</span><h2>Why do we need CSS?</h2><p class="subtitle">The Day 1 employee registration form works without CSS — but it looks like a raw browser document.</p></div>
+        <span class="num">01 · WHY CSS</span>
+      </div>
+      <div class="two-col reveal">
+      <div class="panel bad">
+        <span class="tag"><span>✕</span> Without CSS</span>
+        <ul class="bullets coral">
+          <li>The page looks simple and unfinished.</li>
+          <li>Every element uses default browser styles.</li>
+          <li>There is no deliberate spacing or visual hierarchy.</li>
+          <li>Form fields are hard to scan and compare.</li>
+        </ul>
+      </div>
+      <div class="panel good">
+        <span class="tag"><span>✓</span> With CSS</span>
+        <ul class="bullets green">
+          <li>Colours, backgrounds and typography create identity.</li>
+          <li>Widths, padding and margins control element size and spacing.</li>
+          <li>Form fields can be aligned into a clean, readable column.</li>
+          <li>Professional layouts guide the eye and build trust.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout teal reveal" style="margin-top:12px"><strong>Same HTML. Completely different experience.</strong> CSS does not change the information — it changes how quickly and comfortably a user can understand it.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Three ways to apply CSS">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 1.3 · Writing CSS</span><h2>Three ways to apply CSS</h2><p class="subtitle">CSS can live inside an element, inside the HTML document, or in its own separate file.</p></div>
+        <span class="num">01 · THREE WAYS</span>
+      </div>
+      <div class="grid g3 reveal">
+      <div class="card"><div class="ico">1</div><h3>Inline CSS</h3><p>Written directly on one element with the <code class="inline">style</code> attribute.</p><div class="mini-code">&lt;h1 style="color: blue;"&gt;
+  Employee Registration
+&lt;/h1&gt;</div></div>
+      <div class="card"><div class="ico" style="background:var(--amber-l);color:#7e5a13">2</div><h3>Internal CSS</h3><p>Written inside a <code class="inline">&lt;style&gt;</code> element in the document head.</p><div class="mini-code">&lt;style&gt;
+  h1 {
+    color: blue;
+    text-align: center;
+  }
+&lt;/style&gt;</div></div>
+      <div class="card"><div class="ico" style="background:var(--green-l);color:var(--green)">3</div><h3>External CSS</h3><p>Written in a separate <code class="inline">.css</code> file and linked to the page.</p><div class="mini-code">&lt;link rel="stylesheet"
+      href="style.css"&gt;</div></div>
+    </div>
+    <div class="callout green reveal" style="margin-top:12px"><strong>Industry best practice:</strong> use external CSS. It separates HTML structure from styling, keeps pages consistent, and makes styles easier to maintain and reuse.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="External CSS example">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 1.4 · Best practice</span><h2>Connecting an external stylesheet</h2><p class="subtitle">Two files, one link. The browser downloads the stylesheet and applies it to the HTML document.</p></div>
+        <span class="num">01 · EXTERNAL CSS</span>
+      </div>
+      <div class="code-pair reveal">
+      <div class="code-wrap">
+  <div class="code-head"><span class="file">index.html</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="tiny">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;title&gt;Employee Portal&lt;/title&gt;
+    &lt;link rel="stylesheet" href="style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;Employee Registration&lt;/h1&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+</div>
+      <div class="code-wrap">
+  <div class="code-head"><span class="file">style.css</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="tiny">h1 {
+    color: blue;
+    text-align: center;
+}</pre>
+</div>
+    </div>
+    <div class="two-col reveal" style="margin-top:12px">
+      <ul class="bullets">
+        <li>One stylesheet can style many HTML pages.</li>
+        <li>The browser caches the file, so repeat visits are faster.</li>
+        <li>Design changes happen in one place, not across every page.</li>
+      </ul>
+      <div class="callout teal"><strong>Rule of thumb:</strong> keep structure in HTML, presentation in CSS and behaviour in JavaScript. Mixing them makes a project harder to change.</div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="CSS selectors overview">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 1.5 · Selectors</span><h2>What are CSS selectors?</h2><p class="subtitle">Selectors identify the HTML elements that a rule should style. These seven patterns cover most day-to-day CSS.</p></div>
+        <span class="num">01 · SELECTORS</span>
+      </div>
+      <div class="example-grid selectors-grid reveal">
+      <div class="example-card"><h3>1 · Element selector</h3><p>Selects every paragraph element.</p><div class="mini-code">p {
+    color: green;
+}</div></div>
+      <div class="example-card"><h3>2 · ID selector</h3><p>Selects the unique element with that id.</p><div class="mini-code">&lt;h1 id="main-heading"&gt;Employee Portal&lt;/h1&gt;
+
+#main-heading {
+    color: blue;
+}</div></div>
+      <div class="example-card"><h3>3 · Class selector</h3><p>Selects every element with that class.</p><div class="mini-code">&lt;p class="description"&gt;Welcome to our portal.&lt;/p&gt;
+
+.description {
+    color: gray;
+}</div></div>
+      <div class="example-card"><h3>4 · Universal selector</h3><p>Selects all HTML elements.</p><div class="mini-code">* {
+    margin: 0;
+    padding: 0;
+}</div></div>
+      <div class="example-card"><h3>5 · Group selector</h3><p>Applies the same rule to several selectors.</p><div class="mini-code">h1, h2, p {
+    font-family: Arial;
+}</div></div>
+      <div class="example-card"><h3>6 · Descendant selector</h3><p>Selects anchors inside a navigation element.</p><div class="mini-code">nav a {
+    color: white;
+}</div></div>
+      <div class="example-card"><h3>7 · Attribute selector</h3><p>Selects elements by an attribute value.</p><div class="mini-code">input[type="email"] {
+    border: 1px solid blue;
+}</div></div>
+      <div class="example-card span2" style="background:var(--teal-l);border-color:#bfe3f1"><h3>Reading a selector</h3><p style="margin:0">The <b>selector</b> chooses elements; the <b>declaration block</b> lists property–value pairs. Specificity and source order decide which declaration wins.</p></div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="CSS specificity">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 1.6 · Specificity</span><h2>What is CSS specificity?</h2><p class="subtitle">Specificity determines which rule is applied when multiple rules target the same element.</p></div>
+        <span class="num">01 · SPECIFICITY</span>
+      </div>
+      <div class="split-code reveal">
+      <div class="code-wrap">
+  <div class="code-head"><span class="file">specificity.html</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">&lt;p id="message" class="text"&gt;
+    Welcome to Employee Portal
+&lt;/p&gt;
+
+p {
+    color: green;
+}
+
+.text {
+    color: blue;
+}
+
+#message {
+    color: red;
+}</pre>
+</div>
+      <div>
+        <p class="lead">All three rules match the paragraph. The browser compares their specificity and applies the strongest one.</p>
+        <div class="callout green" style="margin-top:10px"><strong>The paragraph is red.</strong> The ID selector has higher specificity than the class and element selectors.</div>
+        <ul class="bullets" style="margin-top:8px">
+          <li><b>ID</b> beats class and element selectors.</li>
+          <li><b>Class</b> beats an element selector.</li>
+          <li>When specificity is equal, the rule written later wins.</li>
+        </ul>
+        <div class="callout amber" style="margin-top:8px"><strong>!important</strong> changes normal cascade priority. Avoid it unless there is a strong reason.</div>
+      </div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Specificity priority and demo">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 1.7 · Priority</span><h2>Specificity priority</h2><p class="subtitle">These are simplified weights for learning, not the browser’s internal priority numbers. Try the demo to see the winner change.</p></div>
+        <span class="num">01 · PRIORITY</span>
+      </div>
+      <div class="two-col reveal">
+      <div>
+        <table class="tbl compact">
+          <thead><tr><th>Selector</th><th>Specificity</th></tr></thead>
+          <tbody>
+            <tr><td>Inline style</td><td>1000</td></tr>
+            <tr><td>ID selector</td><td>100</td></tr>
+            <tr><td>Class selector</td><td>10</td></tr>
+            <tr><td>Element selector</td><td>1</td></tr>
+            <tr><td>Universal selector</td><td>0</td></tr>
+          </tbody>
+        </table>
+        <div class="callout amber" style="margin-top:10px"><strong>Important:</strong> these numbers are a teaching model. Real browsers compare selector components, not decimal scores.</div>
+      </div>
+      <div class="spec-demo">
+        <div class="mini-head">Try it · which rule wins?</div>
+        <div class="spec-preview" id="specPreview">Welcome to Employee Portal</div>
+        <div class="spec-btns" role="group" aria-label="Specificity demo selectors">
+          <button class="spec-btn active" type="button" data-spec="element">p · 1</button>
+          <button class="spec-btn" type="button" data-spec="class">.text · 10</button>
+          <button class="spec-btn" type="button" data-spec="id">#message · 100</button>
+          <button class="spec-btn" type="button" data-spec="inline">inline · 1000</button>
+        </div>
+        <div class="demo-state" id="specWinner" style="margin-top:10px">Winner: p (element)</div>
+        <p class="demo-note">Add a more specific rule and the colour updates. Remove the stronger rule and the next one in the cascade takes over.</p>
+      </div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="CSS inheritance">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 1.8 · Inheritance</span><h2>What is CSS inheritance?</h2><p class="subtitle">Some CSS properties automatically pass from a parent element to its children.</p></div>
+        <span class="num">01 · INHERITANCE</span>
+      </div>
+      <div class="split-code reveal">
+      <div class="code-wrap">
+  <div class="code-head"><span class="file">inheritance.html</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">&lt;div class="container"&gt;
+    &lt;h1&gt;Employee Portal&lt;/h1&gt;
+    &lt;p&gt;Welcome to our website.&lt;/p&gt;
+&lt;/div&gt;
+
+.container {
+    color: blue;
+    font-family: Arial;
+}</pre>
+</div>
+      <div>
+        <p class="lead">Both the heading and paragraph inherit the text colour and font family from their parent container.</p>
+        <div class="subhead">Usually inherited</div>
+        <div class="chips"><span class="chip teal">color</span><span class="chip teal">font-family</span><span class="chip teal">font-size</span><span class="chip teal">line-height</span><span class="chip teal">text-align</span></div>
+        <div class="subhead">Not normally inherited</div>
+        <div class="chips"><span class="chip coral">margin</span><span class="chip coral">padding</span><span class="chip coral">border</span><span class="chip coral">width</span><span class="chip coral">display</span></div>
+        <div class="callout amber" style="margin-top:10px"><strong>Why it matters:</strong> set typography once on a parent, then override only the exceptions instead of repeating the same declarations.</div>
+      </div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Practical employee registration HTML">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 1.9 · Practical</span><h2>Apply CSS to the employee page</h2><p class="subtitle">Start with the Day 1 registration page. Create <code class="inline">index.html</code> and link it to <code class="inline">style.css</code>.</p></div>
+        <span class="num">01 · PRACTICAL</span>
+      </div>
+      <div class="split-code reveal">
+      <div class="code-wrap">
+  <div class="code-head"><span class="file">index.html</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="tiny">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;title&gt;Employee Portal&lt;/title&gt;
+    &lt;link rel="stylesheet" href="style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+    &lt;h1 id="main-heading"&gt;Employee Portal&lt;/h1&gt;
+
+    &lt;p class="description"&gt;
+        Welcome to our employee registration website.
+    &lt;/p&gt;
+
+    &lt;div class="container"&gt;
+        &lt;h2&gt;Register Employee&lt;/h2&gt;
+
+        &lt;input type="text" placeholder="Employee Name"&gt;
+
+        &lt;input type="email" placeholder="Email"&gt;
+
+        &lt;button&gt;Register&lt;/button&gt;
+    &lt;/div&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+</div>
+      <div>
+        <div class="subhead">File names</div>
+        <div class="chips"><span class="chip teal">index.html</span><span class="chip amber">style.css</span></div>
+        <div class="subhead">What to notice</div>
+        <ul class="bullets">
+          <li>The <code class="inline">link</code> connects the stylesheet to the page.</li>
+          <li><code class="inline">id="main-heading"</code> gives one unique target.</li>
+          <li><code class="inline">class="description"</code> can be reused on many elements.</li>
+          <li><code class="inline">.container</code> groups the form controls.</li>
+        </ul>
+        <div class="callout teal" style="margin-top:8px"><strong>Keep this page open.</strong> We will improve the same employee portal throughout Day 2.</div>
+      </div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Practical employee registration CSS">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 1.9 · Practical</span><h2>Style the employee page</h2><p class="subtitle">Write the rules in <code class="inline">style.css</code>, save, and refresh the browser after each change.</p></div>
+        <span class="num">01 · STYLE &amp; OBSERVE</span>
+      </div>
+      <div class="split-code reveal">
+      <div class="code-wrap">
+  <div class="code-head"><span class="file">style.css</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">* {
+    font-family: Arial;
+}
+
+body {
+    background-color: #f2f2f2;
+}
+
+#main-heading {
+    color: blue;
+    text-align: center;
+}
+
+.description {
+    color: gray;
+    text-align: center;
+}
+
+.container {
+    background-color: white;
+    padding: 20px;
+}
+
+input {
+    padding: 10px;
+    margin: 5px;
+}</pre>
+</div>
+      <div>
+        <div class="subhead">Observe the output</div>
+        <ul class="bullets">
+          <li>Open <code class="inline">index.html</code> in the browser.</li>
+          <li>Observe the heading colour and alignment.</li>
+          <li>Observe the paragraph styling.</li>
+          <li>Change the heading selector from ID to element.</li>
+          <li>Apply different colours with ID and class selectors.</li>
+          <li>Observe which style takes priority.</li>
+        </ul>
+        <div class="callout amber" style="margin-top:8px"><strong>Experiment:</strong> add a second <code class="inline">#main-heading</code> rule after the first. Which colour wins when specificity is equal?</div>
+      </div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide divider" aria-label="Box Model, Positioning and Display">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <span class="kicker">Module 02</span>
+      <h2>Box Model, Positioning &amp; Display</h2>
+      <p class="subtitle">Control the space around every element, where it sits, and how it behaves in the document flow.</p>
+      <div class="divider-topics"><span>Box model</span><span>box-sizing</span><span>Positioning</span><span>Display values</span><span>Employee cards</span></div>
+      <span class="big-index">02</span>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="CSS box model">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 2.1 · Box model</span><h2>What is the CSS box model?</h2><p class="subtitle">Every HTML element is treated as a rectangular box. The box model defines how much space it occupies.</p></div>
+        <span class="num">02 · BOX MODEL</span>
+      </div>
+      <div class="split-wide reveal">
+      <div>
+        <div class="grid g2">
+          <div class="why-card"><h3>1 · Content</h3><p>The actual information: text, images or other content.</p></div>
+          <div class="why-card"><h3>2 · Padding</h3><p>Space between the content and the border.</p></div>
+          <div class="why-card"><h3>3 · Border</h3><p>The boundary surrounding the padding and content.</p></div>
+          <div class="why-card"><h3>4 · Margin</h3><p>Space outside the border that separates elements.</p></div>
+        </div>
+        <div class="callout teal" style="margin-top:10px"><strong>Inside out:</strong> content → padding → border → margin. Padding is inside the element; margin is outside it.</div>
+      </div>
+      <div class="illus-frame reveal"><img class="illus illus-wide" src="assets/day2-box-model.png" alt="Diagram of the CSS box model"><div class="illus-cap">Content, padding, border and margin.</div></div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Box model calculation">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 2.2 · Calculation</span><h2>Calculate the total width</h2><p class="subtitle">By default, CSS uses <code class="inline">content-box</code>. Padding and border are added to the declared width.</p></div>
+        <span class="num">02 · TOTAL WIDTH</span>
+      </div>
+      <div class="split-code reveal">
+      <div class="code-wrap">
+  <div class="code-head"><span class="file">box.html</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">&lt;div class="box"&gt;
+    Employee Details
+&lt;/div&gt;
+
+.box {
+    width: 200px;
+    height: 100px;
+    padding: 20px;
+    border: 5px solid black;
+    margin: 30px;
+    background-color: lightblue;
+}</pre>
+</div>
+      <div>
+        <table class="tbl compact">
+          <thead><tr><th>Part</th><th>Calculation</th></tr></thead>
+          <tbody>
+            <tr><td>Content</td><td>200px</td></tr>
+            <tr><td>Left + right padding</td><td>20 + 20 = 40px</td></tr>
+            <tr><td>Left + right border</td><td>5 + 5 = 10px</td></tr>
+            <tr><td><b>Total width</b></td><td><b>200 + 40 + 10 = 250px</b></td></tr>
+          </tbody>
+        </table>
+        <div style="display:flex;align-items:baseline;gap:9px;margin-top:10px"><span class="bignum">250px</span><span class="muted">rendered width</span></div>
+        <div class="callout amber" style="margin-top:8px"><strong>Margin is outside the element</strong> and is not included in its CSS width. It affects the space the element takes up in the layout.</div>
+      </div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="CSS box sizing">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 2.3 · box-sizing</span><h2>What is box-sizing?</h2><p class="subtitle">The <code class="inline">box-sizing</code> property controls how the browser calculates an element’s total width and height.</p></div>
+        <span class="num">02 · BOX-SIZING</span>
+      </div>
+      <div class="two-col reveal">
+      <div class="why-card">
+        <h3>content-box · default</h3>
+        <div class="mini-code">.box {
+  width: 200px;
+  padding: 20px;
+  border: 5px solid;
+}</div>
+        <p style="margin-top:8px">Declared width is the content only. The box actually renders at <b>250px</b> wide.</p>
+      </div>
+      <div class="why-card" style="background:var(--green-l);border-color:#bfe0cf">
+        <h3>border-box · predictable</h3>
+        <div class="mini-code">* {
+  box-sizing: border-box;
+}</div>
+        <p style="margin-top:8px">Declared width includes content, padding and border. A 200px box stays 200px wide.</p>
+      </div>
+    </div>
+    <div class="callout green reveal" style="margin-top:12px"><strong>Strong default:</strong> apply <code class="inline">* { box-sizing: border-box; }</code> at the start of a project. Layout calculations become much easier to reason about.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="CSS positioning overview">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 2.4 · Positioning</span><h2>What are positioning properties?</h2><p class="subtitle">Positioning controls where an element appears on the page and how it relates to normal document flow.</p></div>
+        <span class="num">02 · POSITIONING</span>
+      </div>
+      <div class="split-wide reveal">
+      <div>
+        <table class="tbl compact">
+          <thead><tr><th>Value</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td>static</td><td>Default element positioning; follows normal flow.</td></tr>
+            <tr><td>relative</td><td>Offsets from its normal position; space is preserved.</td></tr>
+            <tr><td>absolute</td><td>Positions against the nearest positioned ancestor.</td></tr>
+            <tr><td>fixed</td><td>Positions against the browser viewport; stays while scrolling.</td></tr>
+            <tr><td>sticky</td><td>Behaves normally until a scroll threshold, then sticks.</td></tr>
+          </tbody>
+        </table>
+        <div class="callout teal" style="margin-top:10px"><strong>Positioned ancestor:</strong> an ancestor with any <code class="inline">position</code> other than <code class="inline">static</code>. Without one, absolute positioning uses the page.</div>
+      </div>
+      <div class="illus-frame reveal"><img class="illus illus-wide" src="assets/day2-css-positioning.png" alt="Diagram of CSS positioning modes"><div class="illus-cap">Each position value changes the element’s reference point.</div></div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="CSS positioning examples">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 2.5 · Position in practice</span><h2>Five position values in code</h2><p class="subtitle">Read each snippet, then change the offsets in the browser and watch how the element moves.</p></div>
+        <span class="num">02 · POSITION EXAMPLES</span>
+      </div>
+      <div class="example-grid reveal">
+      <div class="example-card"><h3>1 · Static</h3><p>The default. Top, right, bottom and left have no effect.</p><div class="mini-code">.box {
+    position: static;
+}</div></div>
+      <div class="example-card"><h3>2 · Relative</h3><p>Moves visually, but its original space remains reserved.</p><div class="mini-code">.box {
+    position: relative;
+    top: 20px;
+    left: 30px;
+}</div></div>
+      <div class="example-card"><h3>3 · Absolute</h3><p>Removed from flow; anchored to the nearest positioned ancestor.</p><div class="mini-code">.container { position: relative; }
+.child {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+}</div></div>
+      <div class="example-card"><h3>4 · Fixed</h3><p>Stays in the viewport even while the page scrolls.</p><div class="mini-code">.header {
+    position: fixed;
+    top: 0;
+    width: 100%;
+}</div></div>
+      <div class="example-card"><h3>5 · Sticky</h3><p>Scrolls normally, then sticks when it reaches the threshold.</p><div class="mini-code">nav {
+    position: sticky;
+    top: 0;
+}</div></div>
+      <div class="example-card span2" style="background:var(--amber-l);border-color:#ecd39a"><h3>Watch the flow</h3><p style="margin:0"><b>relative</b> keeps the element’s original space; <b>absolute</b> and <b>fixed</b> remove it from normal flow. That is why surrounding content can move when you switch modes.</p></div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="CSS display properties">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 2.6 · Display</span><h2>What are display properties?</h2><p class="subtitle">The <code class="inline">display</code> property controls how an element behaves in the layout.</p></div>
+        <span class="num">02 · DISPLAY</span>
+      </div>
+      <table class="tbl reveal">
+      <thead><tr><th>Value</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>block</td><td>Starts on a new line and takes the available width by default.</td></tr>
+        <tr><td>inline</td><td>Takes only the width required by its content; width and height are ignored.</td></tr>
+        <tr><td>inline-block</td><td>Sits inline, but accepts width, height and vertical margins.</td></tr>
+        <tr><td>none</td><td>Removes the element from the layout entirely.</td></tr>
+        <tr><td>flex</td><td>Turns the element into a one-dimensional flex container.</td></tr>
+        <tr><td>grid</td><td>Turns the element into a two-dimensional grid container.</td></tr>
+      </tbody>
+    </table>
+    <div class="callout amber reveal" style="margin-top:12px"><strong>display: none</strong> is not the same as <code class="inline">visibility: hidden</code>. Hidden elements still reserve space; <code class="inline">display: none</code> elements do not.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Display property examples">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 2.7 · Display in practice</span><h2>Block, inline, inline-block and none</h2><p class="subtitle">The same content behaves differently depending on its display value.</p></div>
+        <span class="num">02 · DISPLAY EXAMPLES</span>
+      </div>
+      <div class="example-grid reveal">
+      <div class="example-card"><h3>Block</h3><p>Starts on a new line and stretches across the available width.</p><div class="mini-code">div {
+    display: block;
+}</div></div>
+      <div class="example-card"><h3>Inline</h3><p>Flows with text and occupies only the content width.</p><div class="mini-code">span {
+    display: inline;
+}</div></div>
+      <div class="example-card"><h3>Inline-block</h3><p>Sits inline but respects width and height.</p><div class="mini-code">button {
+    display: inline-block;
+    width: 120px;
+    height: 40px;
+}</div></div>
+      <div class="example-card"><h3>None</h3><p>Removed from the layout; no space is reserved.</p><div class="mini-code">.message {
+    display: none;
+}</div></div>
+    </div>
+    <div class="callout teal reveal" style="margin-top:12px"><strong>Flex and Grid are also display values.</strong> They do more than change flow — they create layout contexts for their children. We will use them in Module 3.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Practical employee cards HTML">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 2.8 · Practical</span><h2>Create employee information cards</h2><p class="subtitle">Two cards, each with a heading and two details. The CSS will control spacing, borders and background.</p></div>
+        <span class="num">02 · PRACTICAL</span>
+      </div>
+      <div class="split-code reveal">
+      <div class="code-wrap">
+  <div class="code-head"><span class="file">employee-cards.html</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="tiny">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;title&gt;Employee Cards&lt;/title&gt;
+    &lt;link rel="stylesheet" href="cards.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+    &lt;h1&gt;Employee Information&lt;/h1&gt;
+
+    &lt;div class="card"&gt;
+        &lt;h2&gt;Rahul Sharma&lt;/h2&gt;
+        &lt;p&gt;Department: IT&lt;/p&gt;
+        &lt;p&gt;Experience: 5 Years&lt;/p&gt;
+    &lt;/div&gt;
+
+    &lt;div class="card"&gt;
+        &lt;h2&gt;Priya Singh&lt;/h2&gt;
+        &lt;p&gt;Department: HR&lt;/p&gt;
+        &lt;p&gt;Experience: 3 Years&lt;/p&gt;
+    &lt;/div&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+</div>
+      <div>
+        <div class="subhead">File names</div>
+        <div class="chips"><span class="chip teal">employee-cards.html</span><span class="chip amber">cards.css</span></div>
+        <div class="subhead">What to notice</div>
+        <ul class="bullets">
+          <li>Both cards share the same <code class="inline">.card</code> class.</li>
+          <li>Each card is a block element by default.</li>
+          <li>The heading and paragraphs are children of the card.</li>
+        </ul>
+        <div class="callout teal" style="margin-top:8px"><strong>One class, many elements.</strong> Styling <code class="inline">.card</code> updates every card at once.</div>
+      </div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Practical employee cards CSS">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 2.8 · Practical</span><h2>Space the cards with the box model</h2><p class="subtitle">Padding creates breathing room inside each card; margin creates separation outside it.</p></div>
+        <span class="num">02 · STYLE &amp; OBSERVE</span>
+      </div>
+      <div class="split-code reveal">
+      <div class="code-wrap">
+  <div class="code-head"><span class="file">cards.css</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial;
+    background-color: #f2f2f2;
+}
+
+.card {
+    width: 300px;
+    padding: 20px;
+    margin: 20px;
+    border: 2px solid gray;
+    background-color: white;
+}
+
+.card h2 {
+    color: blue;
+}</pre>
+</div>
+      <div>
+        <div class="subhead">Observe the output</div>
+        <ul class="bullets">
+          <li>Open the page and observe spacing inside and outside each card.</li>
+          <li>Change padding from 20px to 40px.</li>
+          <li>Change margin from 20px to 5px.</li>
+          <li>Set the cards to <code class="inline">display: inline-block</code>.</li>
+          <li>Observe both cards sitting side by side when space allows.</li>
+          <li>Experiment with <code class="inline">position: relative</code> and <code class="inline">absolute</code>.</li>
+        </ul>
+        <div class="callout amber" style="margin-top:8px"><strong>Ask:</strong> which property creates the gap between the two cards — padding, border or margin?</div>
+      </div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide divider" aria-label="Flexbox and Grid Systems">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <span class="kicker">Module 03</span>
+      <h2>Flexbox &amp; Grid Systems</h2>
+      <p class="subtitle">Choose the right layout tool: Flexbox for one dimension, Grid for two. Then combine them.</p>
+      <div class="divider-topics"><span>Flex container properties</span><span>justify-content</span><span>Grid tracks &amp; gaps</span><span>repeat() &amp; 1fr</span><span>Flexbox vs Grid</span></div>
+      <span class="big-index">03</span>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="What is CSS Flexbox">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 3.1 · Flexbox</span><h2>What is CSS Flexbox?</h2><p class="subtitle">Flexbox is a one-dimensional layout system for arranging items in a row or a column — and distributing the space between them.</p></div>
+        <span class="num">03 · FLEXBOX</span>
+      </div>
+      <div class="split-wide reveal">
+      <div>
+        <p class="lead">Use Flexbox when the layout mainly runs along one axis: a navigation bar, a toolbar, a row of buttons, or a card with an icon and text.</p>
+        <div class="subhead">Real industry scenario</div>
+        <div class="scenario-card">
+          <div class="sc-title"><span class="badge-s">☰</span> Employee dashboard header</div>
+          <div class="scenario-row"><b>Logo</b><span>Employee Portal wordmark on the left.</span></div>
+          <div class="scenario-row"><b>Links</b><span>Home · Employees · Reports grouped together.</span></div>
+          <div class="scenario-row"><b>Action</b><span>Logout button pushed to the far right.</span></div>
+        </div>
+        <div class="callout teal" style="margin-top:10px"><strong>Flexbox makes this easy:</strong> one flex container, one alignment rule, and the row adapts to the available width.</div>
+      </div>
+      <div class="illus-frame reveal"><img class="illus illus-wide" src="assets/day2-flexbox.png" alt="Flexbox arranging navigation items in a row"><div class="illus-cap">A flex container distributes items along its main axis.</div></div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Flexbox container properties">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 3.2 · Container properties</span><h2>Important Flexbox properties</h2><p class="subtitle">These properties are set on the flex container and control all of its direct children.</p></div>
+        <span class="num">03 · FLEX PROPERTIES</span>
+      </div>
+      <div class="split-wide reveal">
+      <table class="tbl compact">
+        <thead><tr><th>Property</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td>display: flex</td><td>Creates a flex container.</td></tr>
+          <tr><td>flex-direction</td><td>Defines row or column direction.</td></tr>
+          <tr><td>justify-content</td><td>Aligns items along the main axis.</td></tr>
+          <tr><td>align-items</td><td>Aligns items along the cross axis.</td></tr>
+          <tr><td>flex-wrap</td><td>Allows items to move onto another line.</td></tr>
+          <tr><td>gap</td><td>Adds space between items.</td></tr>
+        </tbody>
+      </table>
+      <div>
+        <div class="scenario-card">
+          <div class="sc-title"><span class="badge-s">↔</span> Main axis vs cross axis</div>
+          <div class="scenario-row"><b>Main axis</b><span>Set by <code class="inline">flex-direction</code>. <code class="inline">justify-content</code> works here.</span></div>
+          <div class="scenario-row"><b>Cross axis</b><span>Perpendicular to the main axis. <code class="inline">align-items</code> works here.</span></div>
+          <div class="scenario-row"><b>Gap</b><span>Creates space only between items — not around the outside.</span></div>
+        </div>
+        <div class="callout amber" style="margin-top:10px"><strong>Direction changes the meaning.</strong> In a column, the main axis is vertical — so <code class="inline">justify-content</code> now moves items up and down.</div>
+      </div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Flexbox example">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 3.3 · Example</span><h2>A navigation row with Flexbox</h2><p class="subtitle">Five lines of container CSS are enough to build a balanced horizontal bar.</p></div>
+        <span class="num">03 · FLEX EXAMPLE</span>
+      </div>
+      <div class="split-code reveal">
+      <div class="code-wrap">
+  <div class="code-head"><span class="file">flex.html</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">&lt;div class="container"&gt;
+    &lt;div class="item"&gt;Home&lt;/div&gt;
+    &lt;div class="item"&gt;Employees&lt;/div&gt;
+    &lt;div class="item"&gt;Reports&lt;/div&gt;
+&lt;/div&gt;
+
+.container {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.item {
+    background-color: lightblue;
+    padding: 20px;
+}</pre>
+</div>
+      <div>
+        <div class="subhead">What happens?</div>
+        <ul class="bullets">
+          <li><code class="inline">display: flex</code> enables Flexbox on the container.</li>
+          <li><code class="inline">flex-direction: row</code> arranges items horizontally.</li>
+          <li><code class="inline">justify-content: space-between</code> pushes the outer items to the edges.</li>
+          <li><code class="inline">align-items: center</code> centres items on the cross axis.</li>
+          <li><code class="inline">gap: 20px</code> adds space between the items.</li>
+        </ul>
+        <div class="callout green" style="margin-top:8px"><strong>Why gap is useful:</strong> it replaces margin hacks and does not add unwanted space around the outside of the row.</div>
+      </div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Flexbox interactive playground">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 3.4 · Try it</span><h2>Explore justify-content and flex-direction</h2><p class="subtitle">Click a value and watch the three items rearrange. The code line updates with each choice.</p></div>
+        <span class="num">03 · FLEX PLAYGROUND</span>
+      </div>
+      <div class="two-col reveal">
+      <div>
+        <div class="flex-demo" id="flexDemo">
+          <span class="fd-item">Home</span>
+          <span class="fd-item">Employees</span>
+          <span class="fd-item">Reports</span>
+        </div>
+        <div class="demo-ctl" role="group" aria-label="justify-content values">
+          <button class="btn active" type="button" data-flex-j="flex-start">flex-start</button>
+          <button class="btn" type="button" data-flex-j="center">center</button>
+          <button class="btn" type="button" data-flex-j="space-between">space-between</button>
+          <button class="btn" type="button" data-flex-j="space-around">space-around</button>
+          <button class="btn" type="button" data-flex-j="space-evenly">space-evenly</button>
+        </div>
+        <div class="demo-ctl" role="group" aria-label="flex-direction values">
+          <button class="btn active" type="button" data-flex-d="row">row</button>
+          <button class="btn" type="button" data-flex-d="column">column</button>
+          <button class="btn" type="button" data-flex-d="row-reverse">row-reverse</button>
+          <button class="btn" type="button" data-flex-d="column-reverse">column-reverse</button>
+        </div>
+        <div class="demo-line" id="flexDemoCode">display: flex; justify-content: flex-start; flex-direction: row;</div>
+      </div>
+      <div>
+        <div class="subhead">justify-content</div>
+        <div class="example-grid" style="grid-template-columns:1fr 1fr">
+          <div class="example-card"><h3>flex-start</h3><div class="mini-code">justify-content: flex-start;</div></div>
+          <div class="example-card"><h3>center</h3><div class="mini-code">justify-content: center;</div></div>
+          <div class="example-card"><h3>space-between</h3><div class="mini-code">justify-content: space-between;</div></div>
+          <div class="example-card"><h3>space-around</h3><div class="mini-code">justify-content: space-around;</div></div>
+          <div class="example-card"><h3>space-evenly</h3><div class="mini-code">justify-content: space-evenly;</div></div>
+          <div class="example-card"><h3>flex-end</h3><div class="mini-code">justify-content: flex-end;</div></div>
+        </div>
+        <div class="callout teal" style="margin-top:8px"><strong>Column direction:</strong> switch to <code class="inline">column</code> and <code class="inline">justify-content</code> now controls vertical distribution.</div>
+      </div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="What is CSS Grid">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 3.5 · Grid</span><h2>What is CSS Grid?</h2><p class="subtitle">Grid is a two-dimensional layout system. It arranges elements in rows and columns at the same time.</p></div>
+        <span class="num">03 · GRID</span>
+      </div>
+      <div class="split-wide reveal">
+      <div>
+        <p class="lead">Use Grid when the layout needs structure in both directions: a dashboard, a photo gallery, a product listing, or a page skeleton with a sidebar and main content.</p>
+        <div class="subhead">Real industry scenario</div>
+        <div class="scenario-card">
+          <div class="sc-title"><span class="badge-s">▦</span> Employee dashboard</div>
+          <div class="scenario-row"><b>Card 1</b><span>Total Employees</span></div>
+          <div class="scenario-row"><b>Card 2</b><span>Active Employees</span></div>
+          <div class="scenario-row"><b>Card 3</b><span>Departments</span></div>
+          <div class="scenario-row"><b>Card 4</b><span>Pending Requests</span></div>
+        </div>
+        <div class="callout teal" style="margin-top:10px"><strong>Grid makes this easy:</strong> define two equal columns, add a gap, and all four cards fall into place.</div>
+      </div>
+      <div class="illus-frame reveal"><img class="illus illus-wide" src="assets/day2-css-grid.png" alt="Two by two CSS Grid dashboard layout"><div class="illus-cap">Grid controls rows and columns together.</div></div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="CSS Grid properties">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 3.6 · Grid properties</span><h2>Important CSS Grid properties</h2><p class="subtitle">Grid properties are set on the container, with placement properties available on individual items.</p></div>
+        <span class="num">03 · GRID PROPERTIES</span>
+      </div>
+      <div class="split-wide reveal">
+      <table class="tbl compact">
+        <thead><tr><th>Property</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td>display: grid</td><td>Creates a grid container.</td></tr>
+          <tr><td>grid-template-columns</td><td>Defines the columns.</td></tr>
+          <tr><td>grid-template-rows</td><td>Defines the rows.</td></tr>
+          <tr><td>gap</td><td>Adds spacing between tracks.</td></tr>
+          <tr><td>grid-column</td><td>Controls an item’s column placement.</td></tr>
+          <tr><td>grid-row</td><td>Controls an item’s row placement.</td></tr>
+          <tr><td>repeat()</td><td>Repeats column or row definitions.</td></tr>
+        </tbody>
+      </table>
+      <div>
+        <div class="callout teal"><strong>Think in tracks.</strong> A grid is made of columns and rows. Items are placed into the cells created where those tracks meet.</div>
+        <div class="subhead">A simple mental model</div>
+        <div class="grid-demo">
+          <div>1</div><div>2</div><div>3</div><div>4</div>
+        </div>
+        <p class="demo-note">Two columns × two rows. Add more children and the grid creates new rows automatically.</p>
+      </div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="CSS Grid example">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 3.7 · Example</span><h2>Create a four-card dashboard grid</h2><p class="subtitle">The container defines the structure. The cards only need their own visual styling.</p></div>
+        <span class="num">03 · GRID EXAMPLE</span>
+      </div>
+      <div class="split-code reveal">
+      <div class="code-wrap">
+  <div class="code-head"><span class="file">grid.html</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">&lt;div class="dashboard"&gt;
+    &lt;div class="card"&gt;Total Employees&lt;/div&gt;
+    &lt;div class="card"&gt;Active Employees&lt;/div&gt;
+    &lt;div class="card"&gt;Departments&lt;/div&gt;
+    &lt;div class="card"&gt;Pending Requests&lt;/div&gt;
+&lt;/div&gt;
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.card {
+    background-color: lightblue;
+    padding: 30px;
+    text-align: center;
+}</pre>
+</div>
+      <div>
+        <div class="subhead">What does repeat(2, 1fr) mean?</div>
+        <ul class="bullets">
+          <li><b>2</b> means create two columns.</li>
+          <li><b>1fr</b> means each column receives one equal fraction of the available space.</li>
+          <li><b>gap: 20px</b> creates space between the tracks.</li>
+          <li>The four cards automatically flow into two rows.</li>
+        </ul>
+        <div class="callout amber" style="margin-top:8px"><strong>Try it:</strong> change to <code class="inline">repeat(3, 1fr)</code>. The cards reflow into three columns, then a second row for the fourth card.</div>
+        <div class="callout green" style="margin-top:8px"><strong>1fr is flexible:</strong> the columns share the leftover space after gaps and fixed tracks are calculated.</div>
+      </div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Flexbox versus Grid">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 3.8 · Choosing a layout</span><h2>Flexbox vs Grid</h2><p class="subtitle">Both are modern layout systems. The right choice depends on the shape of the problem.</p></div>
+        <span class="num">03 · FLEX VS GRID</span>
+      </div>
+      <table class="tbl reveal">
+      <thead><tr><th>Flexbox</th><th>Grid</th></tr></thead>
+      <tbody>
+        <tr><td>One-dimensional layout</td><td>Two-dimensional layout</td></tr>
+        <tr><td>Works mainly with rows or columns</td><td>Works with rows and columns</td></tr>
+        <tr><td>Good for navigation bars</td><td>Good for dashboard layouts</td></tr>
+        <tr><td>Good for aligning items</td><td>Good for structured page layouts</td></tr>
+      </tbody>
+    </table>
+    <div class="two-col reveal" style="margin-top:12px">
+      <div class="callout green"><strong>Use them together:</strong> Grid can create the dashboard structure, while Flexbox aligns the content inside each individual card.</div>
+      <div class="callout teal"><strong>Quick rule:</strong> one axis → Flexbox. Two axes → Grid. If both feel possible, start with the simpler one.</div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Practical employee dashboard HTML">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 3.9 · Practical</span><h2>Build the employee dashboard</h2><p class="subtitle">A flex navigation bar, a main heading and a Grid of four summary cards.</p></div>
+        <span class="num">03 · PRACTICAL</span>
+      </div>
+      <div class="split-code reveal">
+      <div class="code-wrap">
+  <div class="code-head"><span class="file">dashboard.html</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="tiny">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;title&gt;Employee Dashboard&lt;/title&gt;
+    &lt;link rel="stylesheet" href="dashboard.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+    &lt;header class="navbar"&gt;
+        &lt;h2&gt;Employee Portal&lt;/h2&gt;
+        &lt;nav&gt;
+            &lt;a href="#"&gt;Home&lt;/a&gt;
+            &lt;a href="#"&gt;Employees&lt;/a&gt;
+            &lt;a href="#"&gt;Reports&lt;/a&gt;
+        &lt;/nav&gt;
+    &lt;/header&gt;
+
+    &lt;main&gt;
+        &lt;h1&gt;Dashboard&lt;/h1&gt;
+
+        &lt;section class="dashboard"&gt;
+            &lt;div class="card"&gt;
+                &lt;h3&gt;Total Employees&lt;/h3&gt;
+                &lt;p&gt;120&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class="card"&gt;
+                &lt;h3&gt;Active Employees&lt;/h3&gt;
+                &lt;p&gt;100&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class="card"&gt;
+                &lt;h3&gt;Departments&lt;/h3&gt;
+                &lt;p&gt;8&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class="card"&gt;
+                &lt;h3&gt;Pending Requests&lt;/h3&gt;
+                &lt;p&gt;15&lt;/p&gt;
+            &lt;/div&gt;
+        &lt;/section&gt;
+    &lt;/main&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+</div>
+      <div>
+        <div class="subhead">File names</div>
+        <div class="chips"><span class="chip teal">dashboard.html</span><span class="chip amber">dashboard.css</span></div>
+        <div class="subhead">Structure</div>
+        <ul class="bullets">
+          <li><code class="inline">.navbar</code> will become a Flexbox row.</li>
+          <li><code class="inline">.dashboard</code> will become a CSS Grid.</li>
+          <li>Four <code class="inline">.card</code> children share one style.</li>
+          <li>Use real headings and paragraphs, not div soup.</li>
+        </ul>
+        <div class="callout teal" style="margin-top:8px"><strong>Semantic HTML still matters.</strong> Flexbox and Grid change layout — they do not replace meaningful elements.</div>
+      </div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Practical employee dashboard CSS">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 3.9 · Practical</span><h2>Layout the dashboard with Flexbox and Grid</h2><p class="subtitle">The navbar uses Flexbox for horizontal distribution; the cards use Grid for two-dimensional structure.</p></div>
+        <span class="num">03 · STYLE</span>
+      </div>
+      <div class="split-code reveal">
+      <div class="code-wrap">
+  <div class="code-head"><span class="file">dashboard.css</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">body {
+    font-family: Arial;
+    margin: 0;
+    background-color: #f4f4f4;
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #263b63;
+    color: white;
+    padding: 15px 30px;
+}
+
+nav {
+    display: flex;
+    gap: 20px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    padding: 20px;
+}
+
+.card {
+    background-color: white;
+    padding: 25px;
+    text-align: center;
+    border-radius: 8px;
+}</pre>
+</div>
+      <div>
+        <div class="illus-frame reveal"><img class="illus illus-wide" src="assets/day2-dashboard-output.png" alt="Expected employee dashboard output"><div class="illus-cap">Expected output · flex navbar + 2 × 2 card grid.</div></div>
+        <div class="callout green" style="margin-top:9px"><strong>Two layout systems, one page:</strong> Flexbox handles the header; Grid handles the dashboard.</div>
+      </div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Observe the dashboard output">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 3.9 · Observe</span><h2>Observe and experiment</h2><p class="subtitle">Open the page, then change one layout value at a time and predict what will happen before you refresh.</p></div>
+        <span class="num">03 · OBSERVE</span>
+      </div>
+      <div class="two-col reveal">
+      <div>
+        <div class="subhead">Observe the output</div>
+        <ul class="bullets">
+          <li>Open <code class="inline">dashboard.html</code> in the browser.</li>
+          <li>Observe the navigation bar and the four cards.</li>
+          <li>Identify how Flexbox aligns the logo and links.</li>
+          <li>Identify how Grid arranges the cards.</li>
+          <li>Change <code class="inline">grid-template-columns</code> from two to three columns.</li>
+          <li>Change <code class="inline">justify-content</code> to <code class="inline">center</code>.</li>
+          <li>Observe each change in the browser.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="subhead">Predict, then test</div>
+        <div class="practice-grid">
+          <div class="practice-item"><span class="p-n">A</span><span class="p-txt">What happens to the fourth card when you ask for three columns?</span></div>
+          <div class="practice-item"><span class="p-n">B</span><span class="p-txt">What happens to the navigation links when <code class="inline">justify-content</code> becomes <code class="inline">center</code>?</span></div>
+          <div class="practice-item"><span class="p-n">C</span><span class="p-txt">What changes if you remove <code class="inline">gap</code> from the grid?</span></div>
+          <div class="practice-item"><span class="p-n">D</span><span class="p-txt">What happens if you set <code class="inline">nav</code> to <code class="inline">flex-direction: column</code>?</span></div>
+        </div>
+        <div class="callout amber" style="margin-top:10px"><strong>Debugging habit:</strong> use the browser’s layout inspector to see flex and grid tracks, gaps and alignment live.</div>
+      </div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide divider" aria-label="Media Queries and Responsive Units">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <span class="kicker">Module 04</span>
+      <h2>Media Queries &amp; Responsive Units</h2>
+      <p class="subtitle">Design once, adapt everywhere. Breakpoints and fluid units keep the employee portal usable on every screen.</p>
+      <div class="divider-topics"><span>Responsive design</span><span>Media queries</span><span>Mobile-first thinking</span><span>Responsive units</span><span>Breakpoint testing</span></div>
+      <span class="big-index">04</span>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="What is responsive web design">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 4.1 · Responsive design</span><h2>What is responsive web design?</h2><p class="subtitle">Responsive design means creating websites that automatically adjust their layout to the size of the device.</p></div>
+        <span class="num">04 · RESPONSIVE</span>
+      </div>
+      <div class="split-wide reveal">
+      <div>
+        <p class="lead">The same employee dashboard may be opened on a desktop, a laptop, a tablet or a smartphone. A desktop has room for side-by-side cards; a phone does not.</p>
+        <div class="subhead">One page · many screens</div>
+        <div class="chips">
+          <span class="chip teal">Desktop</span><span class="chip teal">Laptop</span><span class="chip amber">Tablet</span><span class="chip coral">Smartphone</span>
+        </div>
+        <ul class="bullets" style="margin-top:10px">
+          <li>The layout adapts instead of forcing horizontal scrolling.</li>
+          <li>Navigation can stack vertically on narrow screens.</li>
+          <li>Cards can move from multiple columns to a single column.</li>
+          <li>Text remains readable without zooming and pinching.</li>
+        </ul>
+        <div class="callout teal" style="margin-top:8px"><strong>Responsive is a behaviour, not a device.</strong> Resize the browser and the page should respond continuously.</div>
+      </div>
+      <div class="illus-frame reveal"><img class="illus illus-wide" src="assets/day2-responsive-design.png" alt="One layout adapting across desktop, tablet and phone"><div class="illus-cap">The same content, reorganised for the available space.</div></div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Why responsive design matters">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 4.2 · Motivation</span><h2>Why do we need responsive design?</h2><p class="subtitle">Users arrive on every screen size. A layout that only works on a desktop quietly excludes everyone else.</p></div>
+        <span class="num">04 · WHY RESPONSIVE</span>
+      </div>
+      <div class="two-col reveal">
+      <div class="panel bad">
+        <span class="tag"><span>✕</span> Without responsive design</span>
+        <ul class="bullets coral">
+          <li>Text may overflow the screen.</li>
+          <li>Navigation links become difficult to tap.</li>
+          <li>Cards become too narrow to read.</li>
+          <li>Users must scroll horizontally.</li>
+        </ul>
+      </div>
+      <div class="panel good">
+        <span class="tag"><span>✓</span> With responsive design</span>
+        <ul class="bullets green">
+          <li>Content adjusts to the available width.</li>
+          <li>Navigation can be rearranged for touch.</li>
+          <li>Cards move from multiple columns to one.</li>
+          <li>Text remains comfortable to read.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout amber reveal" style="margin-top:12px"><strong>Mobile is not a smaller desktop.</strong> It is a different context: less width, touch input, variable network quality and a different viewing distance.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="CSS media queries">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 4.3 · Media queries</span><h2>What are media queries?</h2><p class="subtitle">Media queries apply different CSS rules based on the viewport or device characteristics.</p></div>
+        <span class="num">04 · MEDIA QUERIES</span>
+      </div>
+      <div class="split-code reveal">
+      <div class="code-wrap">
+  <div class="code-head"><span class="file">media.css</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="tiny">@media (max-width: 768px) {
+
+    body {
+        background-color: lightblue;
+    }
+
+}</pre>
+</div>
+      <div>
+        <div class="subhead">Responsive dashboard rules</div>
+        <div class="mini-code">/* Desktop: two columns */
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+/* Mobile: one column */
+@media (max-width: 600px) {
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
+  .navbar {
+    flex-direction: column;
+    gap: 15px;
+  }
+}</div>
+        <ul class="bullets" style="margin-top:8px">
+          <li><b>max-width</b> applies at or below the breakpoint; <b>min-width</b> at or above it.</li>
+          <li>Place media queries after the base rules so they can override them.</li>
+        </ul>
+        <div class="callout teal" style="margin-top:8px"><strong>Now the dashboard shows:</strong> two columns on larger screens, one column on smaller screens, and a vertically arranged navigation on mobile.</div>
+      </div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Responsive CSS units">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 4.4 · Units</span><h2>What are responsive units?</h2><p class="subtitle">CSS offers fixed units and relative units. Relative units let a layout scale with its context or the viewport.</p></div>
+        <span class="num">04 · RESPONSIVE UNITS</span>
+      </div>
+      <table class="tbl reveal">
+      <thead><tr><th>Unit</th><th>Meaning</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td>px</td><td>Fixed pixels</td><td>20px</td></tr>
+        <tr><td>%</td><td>Percentage of the containing block</td><td>50%</td></tr>
+        <tr><td>em</td><td>Relative to the current element’s font size</td><td>2em</td></tr>
+        <tr><td>rem</td><td>Relative to the root font size</td><td>2rem</td></tr>
+        <tr><td>vw</td><td>Percentage of viewport width</td><td>50vw</td></tr>
+        <tr><td>vh</td><td>Percentage of viewport height</td><td>50vh</td></tr>
+      </tbody>
+    </table>
+    <div class="two-col reveal" style="margin-top:12px">
+      <div class="callout green"><strong>Typography:</strong> use <code class="inline">rem</code> so text scales from one root setting and respects user preferences.</div>
+      <div class="callout teal"><strong>Layout:</strong> use <code class="inline">%</code>, <code class="inline">fr</code> and <code class="inline">max-width</code> for flexible containers. Use <code class="inline">vw</code>/<code class="inline">vh</code> sparingly.</div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Responsive unit examples">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 4.4 · Units in practice</span><h2>Reading relative units</h2><p class="subtitle">The same number can produce different rendered sizes depending on the unit and its context.</p></div>
+        <span class="num">04 · UNIT EXAMPLES</span>
+      </div>
+      <div class="example-grid reveal">
+      <div class="example-card"><h3>Pixels · px</h3><p>A fixed length. Does not scale with the user’s font settings.</p><div class="mini-code">h1 {
+    font-size: 24px;
+}</div></div>
+      <div class="example-card"><h3>Percentage · %</h3><p>80% of the containing block’s width.</p><div class="mini-code">.container {
+    width: 80%;
+}</div></div>
+      <div class="example-card"><h3>em</h3><p>The child renders at 40px — 2 × its parent.</p><div class="mini-code">.parent { font-size: 20px; }
+.child { font-size: 2em; }</div></div>
+      <div class="example-card"><h3>rem</h3><p>The heading renders at 32px — 2 × the root.</p><div class="mini-code">html { font-size: 16px; }
+h1 { font-size: 2rem; }</div></div>
+      <div class="example-card"><h3>vw</h3><p>80% of the viewport width.</p><div class="mini-code">.container {
+    width: 80vw;
+}</div></div>
+      <div class="example-card"><h3>vh</h3><p>50% of the viewport height.</p><div class="mini-code">.container {
+    height: 50vh;
+}</div></div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Practical responsive dashboard HTML">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 4.5 · Practical</span><h2>Make the dashboard responsive</h2><p class="subtitle">The HTML is almost the same. The important addition is the viewport meta tag in the head.</p></div>
+        <span class="num">04 · PRACTICAL</span>
+      </div>
+      <div class="split-code reveal">
+      <div class="code-wrap">
+  <div class="code-head"><span class="file">responsive-dashboard.html</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="tiny">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;meta name="viewport"
+          content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Responsive Dashboard&lt;/title&gt;
+    &lt;link rel="stylesheet" href="responsive.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+    &lt;header class="navbar"&gt;
+        &lt;h2&gt;Employee Portal&lt;/h2&gt;
+        &lt;nav&gt;
+            &lt;a href="#"&gt;Home&lt;/a&gt;
+            &lt;a href="#"&gt;Employees&lt;/a&gt;
+            &lt;a href="#"&gt;Reports&lt;/a&gt;
+        &lt;/nav&gt;
+    &lt;/header&gt;
+
+    &lt;main&gt;
+        &lt;h1&gt;Employee Dashboard&lt;/h1&gt;
+
+        &lt;section class="dashboard"&gt;
+            &lt;div class="card"&gt;Total Employees: 120&lt;/div&gt;
+            &lt;div class="card"&gt;Active Employees: 100&lt;/div&gt;
+            &lt;div class="card"&gt;Departments: 8&lt;/div&gt;
+            &lt;div class="card"&gt;Pending Requests: 15&lt;/div&gt;
+        &lt;/section&gt;
+    &lt;/main&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+</div>
+      <div>
+        <div class="subhead">The viewport meta tag</div>
+        <div class="mini-code">&lt;meta name="viewport"
+      content="width=device-width,
+               initial-scale=1.0"&gt;</div>
+        <p class="demo-note">Without it, mobile browsers assume a wide desktop page and zoom out. With it, the layout starts at the device width.</p>
+        <div class="subhead">File names</div>
+        <div class="chips"><span class="chip teal">responsive-dashboard.html</span><span class="chip amber">responsive.css</span></div>
+        <div class="callout teal" style="margin-top:8px"><strong>Same structure, new behaviour.</strong> No JavaScript is needed for this responsive layout.</div>
+      </div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Practical responsive dashboard CSS">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 4.5 · Practical</span><h2>Add the responsive rules</h2><p class="subtitle">Base styles describe the comfortable desktop layout. The media query reorganises the same elements for mobile.</p></div>
+        <span class="num">04 · STYLE</span>
+      </div>
+      <div class="split-code reveal">
+      <div class="code-wrap">
+  <div class="code-head"><span class="file">responsive.css</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="tiny">* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial;
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    background-color: #263b63;
+    color: white;
+}
+
+nav {
+    display: flex;
+    gap: 20px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    padding: 20px;
+}
+
+.card {
+    padding: 30px;
+    background-color: lightblue;
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .navbar {
+        flex-direction: column;
+    }
+
+    nav {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+}</pre>
+</div>
+      <div>
+        <div class="subhead">What the breakpoint changes</div>
+        <ul class="bullets">
+          <li>Navbar switches from a row to a column.</li>
+          <li>Navigation links stack and centre.</li>
+          <li>Dashboard drops from two columns to one.</li>
+          <li>Nothing is hidden; the content simply reflows.</li>
+        </ul>
+        <div class="callout amber" style="margin-top:8px"><strong>Test the boundary:</strong> resize slowly around 600px. The layout should change exactly when the media query begins to match.</div>
+        <div class="callout green" style="margin-top:8px"><strong>Mobile-first alternative:</strong> start with one column, then add a <code class="inline">min-width: 600px</code> query for two columns.</div>
+      </div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Responsive breakpoint lab">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 4.6 · Try it</span><h2>Test the 600px breakpoint</h2><p class="subtitle">Drag the slider to simulate a narrower viewport. The demo switches to its mobile layout at 600px.</p></div>
+        <span class="num">04 · BREAKPOINT LAB</span>
+      </div>
+      <div class="viewport-demo reveal">
+      <div class="viewport-frame" id="vpFrame">
+        <div class="vp-nav"><b>Employee Portal</b><nav><span>Home</span><span>Employees</span><span>Reports</span></nav></div>
+        <div class="vp-cards"><div>Total Employees: 120</div><div>Active Employees: 100</div><div>Departments: 8</div><div>Pending Requests: 15</div></div>
+      </div>
+    </div>
+    <div class="two-col reveal" style="margin-top:10px">
+      <div>
+        <input class="vp-slider" id="vpRange" type="range" min="320" max="900" value="900" step="1" aria-label="Simulated viewport width">
+        <div class="vp-status" id="vpStatus">900px · desktop layout · 2 columns</div>
+        <p class="demo-note">The simulated width is shown above. Below 600px the navbar stacks and the cards become one column.</p>
+      </div>
+      <div>
+        <div class="subhead" style="margin-top:0">Observe the output</div>
+        <ul class="bullets">
+          <li>Open the page on a desktop; observe two columns.</li>
+          <li>Enable the browser device toolbar.</li>
+          <li>Select a mobile device and observe one column.</li>
+          <li>Resize the window and watch the query activate.</li>
+          <li>Change the breakpoint from 600px to 768px and test again.</li>
+        </ul>
+      </div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide divider" aria-label="CSS Variables, Transitions and Animations">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <span class="kicker">Module 05</span>
+      <h2>CSS Variables, Transitions &amp; Animations</h2>
+      <p class="subtitle">Stop repeating values. Add smooth feedback. Then bring the dashboard to life with keyframes.</p>
+      <div class="divider-topics"><span>Custom properties</span><span>var()</span><span>Transitions</span><span>Keyframes</span><span>Motion with restraint</span></div>
+      <span class="big-index">05</span>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="CSS variables">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 5.1 · Variables</span><h2>What are CSS variables?</h2><p class="subtitle">Custom properties store reusable values once and expose them throughout the stylesheet with <code class="inline">var()</code>.</p></div>
+        <span class="num">05 · VARIABLES</span>
+      </div>
+      <div class="split-code reveal">
+      <div class="code-wrap">
+  <div class="code-head"><span class="file">variables.css</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">:root {
+    --primary-color: #263b63;
+    --secondary-color: #f2f2f2;
+    --text-color: #333333;
+    --card-padding: 20px;
+}
+
+body {
+    background-color: var(--secondary-color);
+    color: var(--text-color);
+}
+
+button {
+    background-color: var(--primary-color);
+    padding: var(--card-padding);
+}</pre>
+</div>
+      <div>
+        <div class="subhead">Real industry scenario</div>
+        <p class="lead" style="font-size:13.5px">An employee portal has many pages. All of them share the same primary colour, secondary colour, font and spacing scale.</p>
+        <div class="chips" style="margin-top:8px"><span class="chip teal">Same primary</span><span class="chip">Same font</span><span class="chip amber">Same spacing</span></div>
+        <div class="subhead">Advantages</div>
+        <ul class="bullets">
+          <li>Reduces repeated values.</li>
+          <li>Makes styles easier to maintain.</li>
+          <li>Keeps the design consistent.</li>
+          <li>Makes theme changes and dark mode easier.</li>
+        </ul>
+        <div class="callout green" style="margin-top:8px"><strong>Change once, update everywhere:</strong> edit <code class="inline">--primary-color</code> and every component using it updates together.</div>
+      </div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="CSS transitions">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 5.2 · Transitions</span><h2>What are CSS transitions?</h2><p class="subtitle">Transitions make a property change happen gradually instead of instantly.</p></div>
+        <span class="num">05 · TRANSITIONS</span>
+      </div>
+      <div class="split-code reveal">
+      <div class="code-wrap">
+  <div class="code-head"><span class="file">transition.css</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">button {
+    background-color: blue;
+    color: white;
+    padding: 12px 20px;
+    transition: background-color 0.5s;
+}
+
+button:hover {
+    background-color: green;
+}</pre>
+</div>
+      <div>
+        <p class="lead">When the pointer moves over the button, the background gradually changes from blue to green over half a second.</p>
+        <table class="tbl compact" style="margin-top:10px">
+          <thead><tr><th>Property</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td>transition-property</td><td>Which property changes.</td></tr>
+            <tr><td>transition-duration</td><td>How long it takes.</td></tr>
+            <tr><td>transition-delay</td><td>When it starts.</td></tr>
+            <tr><td>transition-timing-function</td><td>The speed pattern.</td></tr>
+          </tbody>
+        </table>
+        <div class="callout teal" style="margin-top:8px"><strong>Shorthand:</strong> <code class="inline">transition: all 0.3s ease-in-out;</code> is convenient, but naming properties is usually safer and more predictable.</div>
+      </div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="CSS animations">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 5.3 · Animations</span><h2>What are CSS animations?</h2><p class="subtitle">Animations create movement without JavaScript. Unlike transitions, they can run automatically and contain multiple stages.</p></div>
+        <span class="num">05 · ANIMATIONS</span>
+      </div>
+      <div class="split-code reveal">
+      <div class="code-wrap">
+  <div class="code-head"><span class="file">animation.css</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">@keyframes moveBox {
+
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(200px);
+    }
+
+}
+
+.box {
+    animation: moveBox 2s infinite alternate;
+}</pre>
+</div>
+      <div>
+        <div class="subhead">What happens?</div>
+        <ul class="bullets">
+          <li>The box starts at its original position.</li>
+          <li>It moves 200px to the right.</li>
+          <li>The animation repeats indefinitely.</li>
+          <li><code class="inline">alternate</code> makes it move back and forth.</li>
+        </ul>
+        <table class="tbl compact" style="margin-top:8px">
+          <thead><tr><th>Property</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td>animation-name</td><td>Name of the keyframes.</td></tr>
+            <tr><td>animation-duration</td><td>Length of one cycle.</td></tr>
+            <tr><td>animation-delay</td><td>Delay before it starts.</td></tr>
+            <tr><td>animation-iteration-count</td><td>Number of repetitions.</td></tr>
+            <tr><td>animation-direction</td><td>Forward, reverse or alternate.</td></tr>
+            <tr><td>animation-timing-function</td><td>Speed pattern.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Transition versus animation">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 5.4 · Choosing motion</span><h2>Transition vs animation</h2><p class="subtitle">Both create change over time, but they are triggered and structured differently.</p></div>
+        <span class="num">05 · MOTION</span>
+      </div>
+      <table class="tbl reveal">
+      <thead><tr><th>Transition</th><th>Animation</th></tr></thead>
+      <tbody>
+        <tr><td>Usually triggered by a state change such as hover or focus.</td><td>Can run automatically when the page loads.</td></tr>
+        <tr><td>Generally moves between two states.</td><td>Can contain multiple keyframes and stages.</td></tr>
+        <tr><td>Uses the <code class="inline">transition</code> property.</td><td>Uses <code class="inline">@keyframes</code> and the <code class="inline">animation</code> property.</td></tr>
+        <tr><td>Commonly used for hover and focus feedback.</td><td>Commonly used for loading, movement and attention effects.</td></tr>
+      </tbody>
+    </table>
+    <div class="two-col reveal" style="margin-top:12px">
+      <div class="callout green"><strong>Use transitions</strong> for small, expected feedback: button hover, link underline, card lift, focus ring.</div>
+      <div class="callout amber"><strong>Use animations</strong> for multi-step or continuous motion: spinners, loading indicators, entrance sequences.</div>
+    </div>
+    <div class="callout teal reveal" style="margin-top:10px"><strong>Respect the user:</strong> keep motion short and purposeful, and support <code class="inline">prefers-reduced-motion</code> for people who experience motion sensitivity.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Practical animated dashboard HTML">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 5.5 · Practical</span><h2>Add styling and animation to the dashboard</h2><p class="subtitle">The final practical combines variables, a Grid layout, hover transitions and a rotating loading indicator.</p></div>
+        <span class="num">05 · PRACTICAL</span>
+      </div>
+      <div class="split-code reveal">
+      <div class="code-wrap">
+  <div class="code-head"><span class="file">animated-dashboard.html</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="tiny">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;title&gt;Animated Employee Dashboard&lt;/title&gt;
+    &lt;link rel="stylesheet"
+          href="animated-dashboard.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+    &lt;header&gt;
+        &lt;h1&gt;Employee Portal&lt;/h1&gt;
+    &lt;/header&gt;
+
+    &lt;main&gt;
+        &lt;h2&gt;Dashboard&lt;/h2&gt;
+
+        &lt;section class="dashboard"&gt;
+            &lt;div class="card"&gt;
+                &lt;h3&gt;Total Employees&lt;/h3&gt;
+                &lt;p&gt;120&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class="card"&gt;
+                &lt;h3&gt;Active Employees&lt;/h3&gt;
+                &lt;p&gt;100&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class="card"&gt;
+                &lt;h3&gt;Departments&lt;/h3&gt;
+                &lt;p&gt;8&lt;/p&gt;
+            &lt;/div&gt;
+        &lt;/section&gt;
+
+        &lt;button&gt;View Employees&lt;/button&gt;
+
+        &lt;div class="loading-box"&gt;&lt;/div&gt;
+    &lt;/main&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+</div>
+      <div>
+        <div class="subhead">File names</div>
+        <div class="chips"><span class="chip teal">animated-dashboard.html</span><span class="chip amber">animated-dashboard.css</span></div>
+        <div class="subhead">What we will add</div>
+        <ul class="bullets">
+          <li>CSS variables for colour and spacing.</li>
+          <li>Three equal Grid columns.</li>
+          <li>A hover lift on each card.</li>
+          <li>A background transition on the button.</li>
+          <li>A continuously rotating loading box.</li>
+        </ul>
+        <div class="callout teal" style="margin-top:8px"><strong>Motion with purpose:</strong> the hover lift signals interactivity; the spinner signals that something is loading.</div>
+      </div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Practical animated dashboard CSS">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 5.5 · Practical</span><h2>Variables, transitions and keyframes together</h2><p class="subtitle">This stylesheet brings the previous techniques into one complete, responsive dashboard.</p></div>
+        <span class="num">05 · STYLE</span>
+      </div>
+      <div class="split-code reveal">
+      <div class="code-wrap">
+  <div class="code-head"><span class="file">animated-dashboard.css</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="tiny">:root {
+    --primary-color: #263b63;
+    --secondary-color: #f2f2f2;
+    --card-color: white;
+    --spacing: 20px;
+}
+
+body {
+    font-family: Arial;
+    margin: 0;
+    background-color: var(--secondary-color);
+}
+
+header {
+    background-color: var(--primary-color);
+    color: white;
+    padding: var(--spacing);
+    text-align: center;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--spacing);
+    padding: var(--spacing);
+}
+
+.card {
+    background-color: var(--card-color);
+    padding: 30px;
+    text-align: center;
+    border-radius: 8px;
+    transition: transform 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-8px);
+}
+
+button {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.5s;
+}
+
+button:hover {
+    background-color: green;
+}
+
+.loading-box {
+    width: 40px;
+    height: 40px;
+    background-color: blue;
+    margin: 30px;
+    animation: rotateBox 2s infinite linear;
+}
+
+@keyframes rotateBox {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@media (max-width: 600px) {
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+}</pre>
+</div>
+      <div>
+        <div class="illus-frame reveal"><img class="illus illus-wide" src="assets/day2-animated-dashboard-output.png" alt="Animated employee dashboard expected output"><div class="illus-cap">Expected output · variables, Grid, hover and spinner.</div></div>
+        <div class="callout green" style="margin-top:9px"><strong>One source of truth:</strong> change <code class="inline">--primary-color</code> and the header, button and theme update together.</div>
+      </div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Observe the animated dashboard output">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 5.5 · Observe</span><h2>Observe and experiment</h2><p class="subtitle">Open the dashboard, interact with it, then change one value at a time to see cause and effect.</p></div>
+        <span class="num">05 · OBSERVE</span>
+      </div>
+      <div class="two-col reveal">
+      <div>
+        <div class="subhead">Observe the output</div>
+        <ul class="bullets">
+          <li>Observe the background and card colours.</li>
+          <li>Hover an employee card and watch the smooth upward movement.</li>
+          <li>Hover the View Employees button and watch the colour transition.</li>
+          <li>Observe the rotating square.</li>
+          <li>Change <code class="inline">--primary-color</code> and watch multiple elements update.</li>
+          <li>Resize the browser to test the responsive behaviour.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="subhead">Experiments</div>
+        <div class="practice-grid">
+          <div class="practice-item"><span class="p-n">A</span><span class="p-txt">Change <code class="inline">--spacing</code> from 20px to 32px. What moves?</span></div>
+          <div class="practice-item"><span class="p-n">B</span><span class="p-txt">Change the card transition to <code class="inline">0.8s</code>. How does it feel?</span></div>
+          <div class="practice-item"><span class="p-n">C</span><span class="p-txt">Replace the spinner rotation with a scale animation.</span></div>
+          <div class="practice-item"><span class="p-n">D</span><span class="p-txt">Make the button transition target only <code class="inline">background-color</code>.</span></div>
+        </div>
+        <div class="callout amber" style="margin-top:10px"><strong>Accessibility check:</strong> add a reduced-motion media query and confirm the page is still usable without animation.</div>
+      </div>
+    </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Day 2 quick recap">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Recap</span><h2>Day 2 quick recap</h2><p class="subtitle">The mental model to carry into the next project.</p></div>
+        <span class="num">DAY 2 · RECAP</span>
+      </div>
+      <table class="tbl compact recap-table reveal">
+      <thead><tr><th>Topic</th><th>What students should understand</th></tr></thead>
+      <tbody>
+        <tr><td>CSS Selectors</td><td>Selecting HTML elements for styling.</td></tr>
+        <tr><td>Specificity</td><td>Understanding which CSS rule takes priority.</td></tr>
+        <tr><td>Inheritance</td><td>How properties pass from parent to child.</td></tr>
+        <tr><td>Box Model</td><td>Content, padding, border and margin.</td></tr>
+        <tr><td>Positioning</td><td>Static, relative, absolute, fixed and sticky.</td></tr>
+        <tr><td>Display</td><td>Block, inline, inline-block, none, flex and grid.</td></tr>
+        <tr><td>Flexbox</td><td>Arranging elements in one dimension.</td></tr>
+        <tr><td>Grid</td><td>Arranging elements in rows and columns.</td></tr>
+        <tr><td>Media Queries</td><td>Applying styles based on screen characteristics.</td></tr>
+        <tr><td>Responsive Units</td><td>px, %, em, rem, vw and vh.</td></tr>
+        <tr><td>CSS Variables</td><td>Reusing CSS values.</td></tr>
+        <tr><td>Transitions</td><td>Creating smooth property changes.</td></tr>
+        <tr><td>Animations</td><td>Creating movement using keyframes.</td></tr>
+      </tbody>
+    </table>
+    <div class="callout teal reveal" style="margin-top:10px"><strong>Next step:</strong> rebuild the employee portal from scratch without looking at the notes. Style it, lay it out, make it responsive, then add one purposeful transition.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide title" aria-label="Day 2 closing slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="partner-logo"><img src="assets/koenig-logo.svg" alt="Koenig Solutions"></div>
+      <div class="closing-hero">
+        <div>
+          <div class="reveal"><div class="title-badge"><span class="ln"></span> DAY 2 · COMPLETE</div></div>
+          <div class="reveal"><h1>Style the structure.<br><span class="em">Make it responsive.</span></h1></div>
+          <div class="reveal"><p class="closing-sub">You now have the CSS foundation: selectors, the box model, modern layout systems, responsive rules and purposeful motion.</p></div>
+          <div class="closing-list reveal">
+            <div class="closing-item"><span class="ci-n">01</span><div><b>Refactor the registration page</b><span>Replace repeated values with CSS variables and a clear spacing scale.</span></div></div>
+            <div class="closing-item"><span class="ci-n">02</span><div><b>Build the dashboard layout</b><span>Use Flexbox for the header and Grid for the summary cards.</span></div></div>
+            <div class="closing-item"><span class="ci-n">03</span><div><b>Test three breakpoints</b><span>Check desktop, tablet and phone; then add one purposeful transition.</span></div></div>
+          </div>
+        </div>
+        <div class="reveal">
+          <div class="closing-check" aria-hidden="true"><span>✓</span></div>
+          <div class="chips" style="justify-content:center;margin-top:22px">
+            <span class="chip teal">Selectors</span><span class="chip">Box Model</span><span class="chip amber">Flexbox</span><span class="chip green">Grid</span><span class="chip coral">Responsive</span><span class="chip">Motion</span>
+          </div>
+          <p style="text-align:center;color:#8fa2b0;font-size:12px;margin-top:16px">MERN Stack · Instructor-Led Training<br>Day 2 · CSS3, Flexbox, Grid &amp; Responsive UI</p>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 2</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+</div><!-- /deck -->
+
+<div class="dock" role="group" aria-label="Presentation controls">
+  <button class="nav-btn" id="prev" type="button" title="Previous slide (Left arrow)" aria-label="Previous slide">←</button>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress"></div></div>
+  <span class="dock-count" id="count">01 / 54</span>
+  <button class="nav-btn" id="next" type="button" title="Next slide (Right arrow)" aria-label="Next slide">→</button>
+  <span class="hint-key"><span class="kbd">←</span> <span class="kbd">→</span> navigate</span>
+</div>
+
+<script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const countEl = document.getElementById('count');
+  const fill = document.getElementById('progress');
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  const dotsWrap = document.getElementById('dots');
+  let i = 0;
+
+  slides.forEach((_, k) => {
+    const b = document.createElement('button');
+    b.className = 'dot-btn';
+    b.type = 'button';
+    b.title = 'Slide ' + (k + 1);
+    b.setAttribute('aria-label', 'Go to slide ' + (k + 1));
+    b.addEventListener('click', () => go(k));
+    dotsWrap.appendChild(b);
+  });
+  const dots = Array.from(dotsWrap.children);
+
+  function go(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => {
+      s.classList.toggle('active', k === i);
+      s.setAttribute('aria-hidden', k === i ? 'false' : 'true');
+    });
+    dots.forEach((d, k) => {
+      d.classList.toggle('active', k === i);
+      d.setAttribute('aria-current', k === i ? 'true' : 'false');
+    });
+    countEl.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+    fill.style.width = ((i + 1) / slides.length * 100) + '%';
+    slides.forEach((s, k) => {
+      const p = s.querySelector('.page-num');
+      if (p) p.textContent = String(k + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+    });
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+    const inner = slides[i].querySelector('.sheet-inner');
+    if (inner) inner.scrollTop = 0;
+  }
+
+  prev.addEventListener('click', () => go(i - 1));
+  next.addEventListener('click', () => go(i + 1));
+
+  document.addEventListener('keydown', e => {
+    const tag = ((e.target && e.target.tagName) || '').toLowerCase();
+    if (['input', 'textarea', 'button', 'select', 'a'].indexOf(tag) !== -1) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); go(i + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(i - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); go(0); }
+    else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+  });
+
+  document.querySelectorAll('[data-goto]').forEach(el => {
+    el.addEventListener('click', () => go(parseInt(el.dataset.goto, 10) - 1));
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(parseInt(el.dataset.goto, 10) - 1); }
+    });
+    if (el.classList.contains('hoverable')) { el.tabIndex = 0; el.setAttribute('role', 'button'); }
+  });
+
+  document.querySelectorAll('.illus').forEach(img => {
+    img.addEventListener('click', () => window.open(img.src, '_blank', 'noopener'));
+  });
+
+  window.copyCode = function (btn) {
+    const pre = btn.closest('.code-wrap').querySelector('pre');
+    if (!pre) return;
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+      btn.textContent = 'Select text';
+      setTimeout(() => btn.textContent = 'Copy', 1400);
+      return;
+    }
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+      const old = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = old, 1400);
+    }).catch(() => {
+      btn.textContent = 'Select text';
+      setTimeout(() => btn.textContent = 'Copy', 1400);
+    });
+  };
+
+  /* Checklist items */
+  document.querySelectorAll('.bullets li').forEach(li => {
+    li.tabIndex = 0;
+    li.setAttribute('role', 'checkbox');
+    li.setAttribute('aria-checked', 'false');
+    const toggle = () => {
+      const on = li.classList.toggle('done');
+      li.setAttribute('aria-checked', on ? 'true' : 'false');
+    };
+    li.addEventListener('click', toggle);
+    li.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); toggle(); }
+    });
+  });
+
+  document.querySelectorAll('.practice-item').forEach(item => {
+    item.tabIndex = 0;
+    item.setAttribute('role', 'checkbox');
+    item.setAttribute('aria-checked', 'false');
+    const toggle = () => {
+      const on = item.classList.toggle('done');
+      item.setAttribute('aria-checked', on ? 'true' : 'false');
+    };
+    item.addEventListener('click', toggle);
+    item.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); toggle(); }
+    });
+  });
+
+  /* MERN flow demo */
+  const flowRail = document.getElementById('mernFlowRail');
+  if (flowRail) {
+    const steps = [
+      { t: 'User opens the React application', d: 'The browser loads the React application. React renders the interface — product page, login screen or dashboard.', c: 'React DOM → UI', k: 'Frontend' },
+      { t: 'User clicks the Login button', d: 'React listens for the click event and calls the handler that prepares the login request.', c: 'onClick → handleLogin()', k: 'Frontend' },
+      { t: 'React sends a request to Express', d: 'The frontend sends an HTTP request to the backend API. It does not talk to MongoDB directly.', c: 'POST /api/login', k: 'Network' },
+      { t: 'Express processes the request', d: 'Express runs on Node.js, reads the request, validates input and applies the business logic.', c: 'app.post("/api/login", ...)', k: 'Backend' },
+      { t: 'The backend checks MongoDB', d: 'Express asks MongoDB to verify the user information and retrieve the matching record.', c: 'db.users.findOne({ email })', k: 'Database' },
+      { t: 'The backend returns a response', d: 'Express sends a structured response back to React — success, an error, or the requested data.', c: '200 OK · { token, user }', k: 'Network' },
+      { t: 'React displays the result', d: 'React updates the UI with the returned data: a welcome message, dashboard or validation error.', c: 'setUser(data) → Dashboard', k: 'Frontend' }
+    ];
+    const nodes = Array.from(flowRail.querySelectorAll('.flow-node'));
+    const title = document.getElementById('flowTitle');
+    const desc = document.getElementById('flowDesc');
+    const code = document.getElementById('flowCode');
+    const kind = document.getElementById('flowKind');
+    let current = 0;
+    let timer = null;
+    function select(n) {
+      current = (n + steps.length) % steps.length;
+      nodes.forEach((node, k) => node.classList.toggle('active-step', k === current));
+      title.textContent = (current + 1) + '. ' + steps[current].t;
+      desc.textContent = steps[current].d;
+      code.textContent = steps[current].c;
+      kind.textContent = steps[current].k;
+      const hint = document.getElementById('flowStepHint');
+      if (hint) hint.textContent = String(current + 1) + ' of ' + steps.length;
+    }
+    nodes.forEach((node, k) => {
+      node.type = 'button';
+      node.addEventListener('click', () => { stop(); select(k); });
+    });
+    function stop() { if (timer) { clearInterval(timer); timer = null; } }
+    const playBtn = document.getElementById('flowPlay');
+    if (playBtn) playBtn.addEventListener('click', () => {
+      stop();
+      select(0);
+      timer = setInterval(() => {
+        if (current === steps.length - 1) { stop(); return; }
+        select(current + 1);
+      }, 1200);
+    });
+    const resetBtn = document.getElementById('flowReset');
+    if (resetBtn) resetBtn.addEventListener('click', () => { stop(); select(0); });
+    select(0);
+  }
+
+  /* Environment checklist */
+  const envChecks = Array.from(document.querySelectorAll('[data-env-check]'));
+  if (envChecks.length) {
+    const progress = document.getElementById('envProgress');
+    const paintProgress = () => {
+      const done = envChecks.filter(c => c.checked).length;
+      if (progress) progress.textContent = done + ' / ' + envChecks.length + ' verified';
+      envChecks.forEach(c => {
+        const row = c.closest('tr');
+        if (row) row.classList.toggle('row-done', c.checked);
+      });
+    };
+    envChecks.forEach(c => c.addEventListener('change', paintProgress));
+    paintProgress();
+  }
+
+  /* ARIA expanded demo */
+  const ariaBtn = document.getElementById('ariaMenuBtn');
+  if (ariaBtn) {
+    const menu = document.getElementById('ariaMenu');
+    const state = document.getElementById('ariaExpandedValue');
+    ariaBtn.addEventListener('click', () => {
+      const open = ariaBtn.getAttribute('aria-expanded') === 'true';
+      ariaBtn.setAttribute('aria-expanded', String(!open));
+      menu.hidden = open;
+      if (state) state.textContent = String(!open);
+      const label = ariaBtn.querySelector('.menu-label');
+      if (label) label.textContent = open ? 'Open Menu' : 'Close Menu';
+    });
+  }
+
+  /* Quiz */
+  const quizQuestions = Array.from(document.querySelectorAll('.quiz-q'));
+  const quizScoreEl = document.getElementById('quizScore');
+  let quizScore = 0;
+  function updateQuizScore() {
+    if (quizScoreEl) quizScoreEl.textContent = 'Score ' + quizScore + ' / ' + quizQuestions.length;
+  }
+  quizQuestions.forEach(q => {
+    const opts = Array.from(q.querySelectorAll('.opt'));
+    opts.forEach(opt => {
+      opt.tabIndex = 0;
+      opt.setAttribute('role', 'button');
+      const answer = () => {
+        if (q.dataset.answered === '1') return;
+        q.dataset.answered = '1';
+        if (opt.dataset.correct === 'true') quizScore += 1;
+        opts.forEach(o => {
+          o.classList.add('locked');
+          if (o.dataset.correct === 'true') o.classList.add('correct');
+          else if (o === opt) o.classList.add('wrong');
+          o.setAttribute('aria-disabled', 'true');
+        });
+        const expl = q.querySelector('.expl');
+        if (expl) expl.classList.add('show');
+        updateQuizScore();
+      };
+      opt.addEventListener('click', answer);
+      opt.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); answer(); }
+      });
+    });
+  });
+  const resetQuiz = document.getElementById('resetQuiz');
+  if (resetQuiz) resetQuiz.addEventListener('click', () => {
+    quizScore = 0;
+    quizQuestions.forEach(q => {
+      delete q.dataset.answered;
+      const expl = q.querySelector('.expl');
+      if (expl) expl.classList.remove('show');
+      q.querySelectorAll('.opt').forEach(o => {
+        o.classList.remove('correct', 'wrong', 'locked');
+        o.setAttribute('aria-disabled', 'false');
+      });
+    });
+    updateQuizScore();
+  });
+  updateQuizScore();
+
+  /* Initial render. Add ?slide=N to open a specific slide. */
+  const requestedSlide = parseInt(new URLSearchParams(window.location.search).get('slide'), 10);
+  go(Number.isFinite(requestedSlide) ? requestedSlide - 1 : 0);
+})();
+</script>
+<script>
+/* Day 2 · interactive demos */
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------
+     Specificity simulator
+     ------------------------------------------------------------------ */
+  var specPreview = document.getElementById('specPreview');
+  var specWinner = document.getElementById('specWinner');
+  var specBtns = Array.prototype.slice.call(document.querySelectorAll('[data-spec]'));
+
+  function applySpec(mode) {
+    if (!specPreview || !specWinner) return;
+
+    var weight = { element: 1, class: 10, id: 100, inline: 1000 };
+    var label = {
+      element: 'p (element)',
+      class: '.text (class)',
+      id: '#message (id)',
+      inline: 'style attribute (inline)'
+    };
+    var color = { element: 'green', class: 'blue', id: 'red', inline: '#7b4fb0' };
+
+    specBtns.forEach(function (b) {
+      var on = b.getAttribute('data-spec') === mode;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+
+    specPreview.className = 'spec-preview mode-' + mode;
+    specPreview.style.color = color[mode] || '';
+    specPreview.textContent = 'Welcome to Employee Portal';
+    specWinner.textContent = 'Winner: ' + label[mode] + ' · specificity ' + weight[mode];
+  }
+
+  specBtns.forEach(function (btn) {
+    btn.setAttribute('role', 'button');
+    btn.addEventListener('click', function () {
+      applySpec(btn.getAttribute('data-spec'));
+    });
+  });
+
+  if (specBtns.length) applySpec('element');
+
+  /* ------------------------------------------------------------------
+     Flexbox playground
+     ------------------------------------------------------------------ */
+  var flexDemo = document.getElementById('flexDemo');
+  var flexCode = document.getElementById('flexDemoCode');
+  var flexState = { justify: 'flex-start', direction: 'row' };
+
+  function paintFlex() {
+    if (!flexDemo) return;
+    flexDemo.style.justifyContent = flexState.justify;
+    flexDemo.style.flexDirection = flexState.direction;
+    if (flexCode) {
+      flexCode.textContent =
+        'display: flex; justify-content: ' + flexState.justify +
+        '; flex-direction: ' + flexState.direction + ';';
+    }
+  }
+
+  function bindFlexGroup(selector, key, attr) {
+    var btns = Array.prototype.slice.call(document.querySelectorAll(selector));
+    btns.forEach(function (btn) {
+      btn.setAttribute('aria-pressed', btn.classList.contains('active') ? 'true' : 'false');
+      btn.addEventListener('click', function () {
+        flexState[key] = btn.getAttribute(attr);
+        btns.forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        paintFlex();
+      });
+    });
+  }
+
+  bindFlexGroup('[data-flex-j]', 'justify', 'data-flex-j');
+  bindFlexGroup('[data-flex-d]', 'direction', 'data-flex-d');
+  paintFlex();
+
+  /* ------------------------------------------------------------------
+     Responsive breakpoint lab
+     ------------------------------------------------------------------ */
+  var vpFrame = document.getElementById('vpFrame');
+  var vpRange = document.getElementById('vpRange');
+  var vpStatus = document.getElementById('vpStatus');
+  var BREAKPOINT = 600;
+
+  function paintViewport() {
+    if (!vpFrame || !vpRange) return;
+    var w = parseInt(vpRange.value, 10) || 900;
+    vpFrame.style.width = w + 'px';
+
+    var mobile = w <= BREAKPOINT;
+    vpFrame.classList.toggle('is-mobile', mobile);
+
+    if (vpStatus) {
+      vpStatus.textContent = w + 'px · ' + (mobile ? 'mobile layout · 1 column' : 'desktop layout · 2 columns');
+    }
+  }
+
+  if (vpRange) {
+    vpRange.addEventListener('input', paintViewport);
+    vpRange.addEventListener('change', paintViewport);
+    paintViewport();
+  }
+
+  /* ------------------------------------------------------------------
+     Page number labels + roadmap deep links
+     ------------------------------------------------------------------ */
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  slides.forEach(function (slide, i) {
+    var n = slide.querySelector('.page-num');
+    if (n) n.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+  });
+})();
+
+</script>
+
+</body>
+</html>

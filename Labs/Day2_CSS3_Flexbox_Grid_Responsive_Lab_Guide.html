@@ -1,0 +1,2200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 2 Lab Guide | CSS3, Flexbox, Grid &amp; Responsive UI</title>
+<meta name="description" content="Hands-on Day 2 lab guide for the Student Management System: CSS selectors, specificity, inheritance, box model, positioning, Flexbox, Grid, responsive design, variables, transitions and animations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+﻿<style>
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root{
+  --ink:#182830;
+  --ink-soft:#4d6069;
+  --muted:#75868f;
+  --paper:#f4f8fa;
+  --surface:#ffffff;
+  --surface-2:#eef5f8;
+  --teal:#0788b8;
+  --teal-deep:#06688f;
+  --teal-soft:#e6f6fb;
+  --amber:#d99b22;
+  --amber-soft:#fdf4dc;
+  --coral:#d87838;
+  --coral-soft:#fdf0e5;
+  --green:#2e8961;
+  --green-soft:#e6f5ed;
+  --red:#b64b43;
+  --red-soft:#fbeae8;
+  --line:#d9e4e8;
+  --line-strong:#c8d8de;
+  --shadow-sm:0 1px 2px rgba(24,40,48,.03),0 8px 24px rgba(24,40,48,.05);
+  --shadow-lg:0 24px 60px rgba(24,40,48,.12);
+  --radius:18px;
+  --radius-sm:12px;
+  --sidebar:292px;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'Space Grotesk',var(--font-body);
+  --font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:var(--font-body);
+  color:var(--ink);
+  background:
+    radial-gradient(900px 600px at 92% -10%,rgba(7,136,184,.09),transparent 62%),
+    radial-gradient(700px 480px at 0% 100%,rgba(217,155,34,.05),transparent 64%),
+    var(--paper);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+::selection{background:rgba(7,136,184,.2)}
+a{color:var(--teal-deep)}
+a:hover{color:var(--teal)}
+button{font:inherit;cursor:pointer}
+img{max-width:100%}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.16;letter-spacing:-.02em;margin:0}
+p{margin:0 0 12px}
+p:last-child{margin-bottom:0}
+code{font-family:var(--font-mono)}
+.skip-link{
+  position:fixed;left:12px;top:-60px;z-index:999;background:var(--ink);color:#fff;
+  padding:9px 14px;border-radius:8px;text-decoration:none;transition:top .2s
+}
+.skip-link:focus{top:12px}
+:focus-visible{outline:3px solid rgba(7,136,184,.5);outline-offset:2px}
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+.sidebar{
+  position:fixed;inset:0 auto 0 0;z-index:60;width:var(--sidebar);
+  display:flex;flex-direction:column;overflow-y:auto;
+  color:#d8e6eb;
+  background:
+    radial-gradient(500px 320px at 20% 0%,rgba(7,136,184,.2),transparent 70%),
+    linear-gradient(180deg,#10232c 0%,#0d1c23 100%);
+  border-right:1px solid rgba(255,255,255,.07);
+  padding:22px 16px 18px;
+  scrollbar-width:thin;scrollbar-color:#35515d transparent;
+}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-thumb{background:#35515d;border-radius:6px}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 20px;border-bottom:1px solid rgba(255,255,255,.09)}
+.brand-mark{
+  width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;
+  font-family:var(--font-head);font-weight:700;font-size:17px;color:#fff;
+  background:linear-gradient(135deg,var(--teal),#0b6f95);
+  box-shadow:0 8px 20px rgba(7,136,184,.35)
+}
+.brand-name{font-family:var(--font-head);font-size:14px;font-weight:700;color:#fff;letter-spacing:-.01em;line-height:1.2}
+.brand p{margin:2px 0 0;font-size:10.5px;color:#8fa6b0;line-height:1.35}
+.side-label{
+  margin:22px 10px 8px;font-size:9.5px;font-weight:800;letter-spacing:.16em;
+  text-transform:uppercase;color:#6f8792
+}
+.side-nav{display:grid;gap:3px}
+.side-link{
+  position:relative;display:flex;align-items:center;gap:10px;padding:9px 11px;
+  border-radius:9px;color:#a9bdc6;text-decoration:none;font-size:12.3px;font-weight:500;
+  transition:background .16s,color .16s,transform .16s
+}
+.side-link .n{
+  width:24px;height:24px;flex:none;border-radius:7px;display:grid;place-items:center;
+  font-family:var(--font-head);font-size:10px;font-weight:700;
+  background:rgba(255,255,255,.06);color:#8fa6b0;transition:.16s
+}
+.side-link:hover{background:rgba(255,255,255,.055);color:#fff;transform:translateX(2px)}
+.side-link.active{background:rgba(7,136,184,.17);color:#fff}
+.side-link.active .n{background:var(--teal);color:#fff;box-shadow:0 2px 8px rgba(7,136,184,.35)}
+.side-link.active::before{
+  content:"";position:absolute;left:-16px;top:8px;bottom:8px;width:3px;
+  border-radius:0 4px 4px 0;background:var(--teal)
+}
+.side-progress{
+  margin-top:auto;padding:15px 13px;border:1px solid rgba(255,255,255,.1);
+  border-radius:13px;background:rgba(255,255,255,.045)
+}
+.side-progress-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10.5px;color:#a9bdc6}
+.side-progress-top strong{font-family:var(--font-head);font-size:13px;color:#fff}
+.progress-track{height:5px;margin:9px 0 8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.progress-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--teal),#4fc3e8);transition:width .15s}
+.side-progress p{margin:0;font-size:9.8px;line-height:1.45;color:#7f97a2}
+.print-link{
+  display:flex;align-items:center;justify-content:center;gap:7px;margin-top:10px;
+  padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.055);color:#d8e6eb;font-size:10.5px;font-weight:600
+}
+.print-link:hover{background:rgba(7,136,184,.22);border-color:rgba(7,136,184,.45);color:#fff}
+
+/* ============================================================
+   MAIN + TOPBAR
+   ============================================================ */
+.main-shell{margin-left:var(--sidebar);min-height:100vh}
+.topbar{
+  position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;
+  gap:16px;padding:12px 34px;background:rgba(244,248,250,.88);
+  border-bottom:1px solid rgba(217,228,232,.9);backdrop-filter:blur(12px)
+}
+.breadcrumb{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted);min-width:0}
+.breadcrumb strong{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.breadcrumb .sep{opacity:.45}
+.top-actions{display:flex;align-items:center;gap:8px}
+.top-btn{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;
+  border:1px solid var(--line-strong);background:#fff;color:var(--ink-soft);
+  font-size:11px;font-weight:600;text-decoration:none;transition:.16s
+}
+.top-btn:hover{border-color:var(--teal);color:var(--teal-deep);background:var(--teal-soft)}
+.top-btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.top-btn.primary:hover{background:var(--teal-deep);border-color:var(--teal-deep);color:#fff}
+.menu-btn{display:none;width:36px;height:36px;border:1px solid var(--line-strong);background:#fff;border-radius:8px;color:var(--ink);font-size:17px}
+.read-progress{position:fixed;left:var(--sidebar);right:0;top:0;height:3px;z-index:70;background:transparent}
+.read-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--amber),var(--coral));transition:width .12s}
+.content{max-width:1120px;margin:0 auto;padding:30px 38px 84px}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{
+  position:relative;overflow:hidden;padding:42px 40px;border:1px solid var(--line);
+  border-radius:24px;background:linear-gradient(135deg,#fff 0%,#f4fbfd 58%,#eef7fa 100%);
+  box-shadow:var(--shadow-sm)
+}
+.hero::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(7,136,184,.13) 1px,transparent 1px);
+  background-size:22px 22px;opacity:.35;
+  mask-image:linear-gradient(90deg,transparent 40%,#000 100%)
+}
+.hero::after{
+  content:"";position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--teal) 0%,var(--teal) 72%,var(--amber) 72%,var(--coral) 100%)
+}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);gap:38px;align-items:center}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border-radius:99px;
+  background:var(--teal-soft);color:var(--teal-deep);font-size:10px;font-weight:800;
+  letter-spacing:.13em;text-transform:uppercase;margin-bottom:15px
+}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(7,136,184,.12)}
+.hero h1{font-size:clamp(2.5rem,4.9vw,4.2rem);line-height:.98;letter-spacing:-.045em}
+.hero h1 span{color:var(--teal)}
+.hero-lede{max-width:560px;margin:18px 0 0;color:var(--ink-soft);font-size:14.5px;line-height:1.7}
+.meta-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:20px}
+.meta-chip{
+  display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;
+  border:1px solid var(--line);background:rgba(255,255,255,.82);color:var(--ink-soft);
+  font-size:10.5px;font-weight:600
+}
+.meta-chip strong{color:var(--ink);font-weight:700}
+.cta-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:24px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 16px;
+  border-radius:9px;border:1px solid transparent;font-size:12px;font-weight:700;text-decoration:none;
+  transition:transform .16s,box-shadow .16s,background .16s
+}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--ink);color:#fff;box-shadow:0 8px 20px rgba(24,40,48,.18)}
+.btn-primary:hover{background:var(--teal-deep);color:#fff;box-shadow:0 10px 24px rgba(7,136,184,.25)}
+.btn-ghost{background:#fff;border-color:var(--line-strong);color:var(--ink-soft)}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal-deep);background:var(--teal-soft)}
+.hero-note{display:flex;align-items:flex-start;gap:7px;margin-top:16px;font-size:10.5px;color:var(--muted)}
+.hero-note .tick{color:var(--green);font-weight:800}
+
+/* Browser preview */
+.browser{
+  position:relative;border:1px solid #cbdbe1;border-radius:15px;overflow:hidden;background:#fff;
+  box-shadow:0 26px 60px rgba(24,40,48,.17);transform:rotate(-1deg)
+}
+.browser-bar{display:flex;align-items:center;gap:6px;padding:8px 11px;background:#e9f0f3;border-bottom:1px solid #d4e0e4}
+.browser-dots{display:flex;gap:4px}
+.browser-dots i{width:7px;height:7px;border-radius:50%;display:block}
+.browser-dots i:nth-child(1){background:#ef6b5d}
+.browser-dots i:nth-child(2){background:#efbf4d}
+.browser-dots i:nth-child(3){background:#61c455}
+.browser-url{
+  flex:1;margin-left:6px;padding:4px 8px;border-radius:5px;background:#fff;border:1px solid #d4e0e4;
+  font-family:var(--font-mono);font-size:8px;color:#6f818a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.mini-app{background:#f1f3f5;min-height:280px}
+.mini-head{background:#1e3a5f;color:#fff;text-align:center;padding:13px 10px 11px}
+.mini-head h4{font-family:var(--font-body);font-size:11px;font-weight:800;letter-spacing:-.01em}
+.mini-head p{margin:2px 0 0;font-size:6.8px;opacity:.75}
+.mini-nav{display:flex;justify-content:center;gap:12px;padding:7px 8px;background:#333;color:#fff;font-size:6.8px}
+.mini-main{padding:11px}
+.mini-card{padding:10px 11px;margin-bottom:7px;background:#fff;border-radius:3px}
+.mini-card h5{margin:0 0 3px;font-family:var(--font-body);font-size:9px;color:#24343d}
+.mini-card p{font-size:6.5px;line-height:1.45;color:#7a8990}
+.mini-field{height:9px;margin-bottom:5px;border:1px solid #d8e1e5;border-radius:2px;background:#fbfcfd}
+.mini-btn{width:70px;height:13px;border-radius:2px;background:#1e3a5f}
+.mini-foot{background:#333;color:#fff;text-align:center;padding:5px;font-size:6px}
+.browser-caption{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:10px;font-size:9.5px;color:var(--muted)}
+.browser-caption .live{width:5px;height:5px;border-radius:50%;background:var(--green)}
+
+/* ============================================================
+   CONTENT BLOCKS
+   ============================================================ */
+.section{margin-top:28px;scroll-margin-top:92px}
+.section-head{display:flex;align-items:flex-start;gap:15px;margin-bottom:18px}
+.section-num{
+  width:47px;height:47px;flex:none;border-radius:14px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--teal),var(--teal-deep));color:#fff;
+  font-family:var(--font-head);font-size:15px;font-weight:700;
+  box-shadow:0 8px 18px rgba(7,136,184,.22)
+}
+.section-head .kicker{display:block;margin:0 0 3px;font-size:9.5px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--teal-deep)}
+.section-head h2{font-size:clamp(1.4rem,2.2vw,1.85rem)}
+.section-head p{margin:4px 0 0;color:var(--ink-soft);font-size:12.5px}
+.exercise{
+  padding:34px 36px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow-sm)
+}
+.brief-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-bottom:22px}
+.brief{padding:15px 16px;border:1px solid;border-radius:var(--radius-sm)}
+.brief.scenario{background:var(--amber-soft);border-color:#f0dcae}
+.brief.objective{background:var(--teal-soft);border-color:#c3e8f4}
+.brief h4{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.brief.scenario h4{color:#8a6514}
+.brief.objective h4{color:var(--teal-deep)}
+.brief p{margin:0;color:var(--ink-soft);font-size:12px;line-height:1.6}
+.step{margin-top:25px}
+.step-title{display:flex;align-items:center;gap:9px;margin:0 0 10px;font-family:var(--font-head);font-size:15px;font-weight:700;color:var(--ink)}
+.step-badge{
+  flex:none;padding:4px 8px;border-radius:6px;background:var(--teal-soft);color:var(--teal-deep);
+  font-family:var(--font-body);font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase
+}
+.step-body{padding-left:0}
+.step-body > p,.step-body > ul,.step-body > ol{color:var(--ink-soft);font-size:12.7px}
+.step-body > p{margin-bottom:10px}
+.muted{color:var(--muted)}
+.small{font-size:11.5px}
+
+/* Cards */
+.card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:12px 0 16px}
+.info-card{padding:15px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 2px 0 rgba(24,40,48,.02)}
+.info-card .mark{display:inline-grid;place-items:center;width:29px;height:29px;margin-bottom:8px;border-radius:8px;background:var(--teal-soft);color:var(--teal-deep);font-family:var(--font-head);font-size:10px;font-weight:700}
+.info-card h4{margin:0 0 3px;font-size:12.5px}
+.info-card p{margin:0;color:var(--ink-soft);font-size:11.2px;line-height:1.55}
+
+/* Callouts */
+.callout{display:flex;gap:11px;padding:13px 15px;border-left:4px solid;border-radius:0 10px 10px 0;margin:14px 0;font-size:12px;line-height:1.6}
+.callout .ic{flex:none;font-weight:800;font-size:13px;line-height:1.4}
+.callout.info{background:var(--teal-soft);border-color:var(--teal);color:#145a76}
+.callout.success{background:var(--green-soft);border-color:var(--green);color:#1d5d43}
+.callout.warning{background:var(--amber-soft);border-color:var(--amber);color:#785613}
+.callout.danger{background:var(--red-soft);border-color:var(--red);color:#83322d}
+.callout strong{color:inherit}
+.callout p{margin:0}
+
+/* Tables */
+.table-wrap{margin:12px 0 16px;overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+thead th{padding:9px 12px;background:var(--surface-2);border-bottom:1px solid var(--line-strong);text-align:left;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink-soft);line-height:1.5}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:nth-child(even) td{background:#fbfcfd}
+td strong{color:var(--ink);font-weight:650}
+td code,th code{font-size:10.5px;padding:1px 5px;border-radius:4px;background:var(--teal-soft);color:var(--teal-deep);white-space:nowrap}
+.table-wrap.compact td,.table-wrap.compact th{padding:7px 10px}
+.table-wrap.compact table{font-size:10.8px}
+
+/* Code */
+.code-card{margin:13px 0 17px;overflow:hidden;border:1px solid #223842;border-radius:11px;background:#0f1720;box-shadow:0 12px 26px rgba(15,23,32,.14)}
+.code-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:linear-gradient(90deg,#172831,#20343e);border-bottom:1px solid #29434f}
+.code-file{display:flex;align-items:center;gap:7px;min-width:0;font-family:var(--font-mono);font-size:10.5px;color:#8fd4ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.code-file .lang{padding:2px 6px;border-radius:4px;background:rgba(255,255,255,.06);color:#8fa7b2;font-size:8px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.copy-btn{flex:none;padding:4px 9px;border-radius:5px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#b8c9d1;font-size:9px;font-weight:600;transition:.15s}
+.copy-btn:hover{background:var(--teal);border-color:var(--teal);color:#fff}
+pre{margin:0;padding:15px 17px;overflow:auto;max-height:650px;background:#0f1720;color:#dbe8ed;font-family:var(--font-mono);font-size:11.5px;line-height:1.65;tab-size:2;white-space:pre}
+pre code{font-family:inherit;font-size:inherit;color:inherit;background:none;padding:0}
+pre::-webkit-scrollbar{width:7px;height:7px}
+pre::-webkit-scrollbar-thumb{background:#36505c;border-radius:6px}
+.terminal pre{color:#d7e9ef}
+.terminal .code-file{color:#9ee0a9}
+.terminal-ok{color:#7ee2a8}
+.file-tree pre{font-size:11.2px;line-height:1.55;color:#cfe4eb}
+
+/* Figures */
+.figure{margin:14px 0 18px;border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#fff;box-shadow:0 8px 24px rgba(24,40,48,.06)}
+.figure img{display:block;width:100%;height:auto}
+.figure figcaption{padding:9px 13px;border-top:1px solid var(--line);background:#fafcfd;color:var(--muted);font-size:10.5px;line-height:1.5}
+.architecture-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:16px;align-items:start;margin-top:12px}
+.architecture-grid .figure{margin:0}
+.shot-frame{margin:14px 0 18px;padding:10px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#f7fbfc,#eef6f9);box-shadow:0 12px 30px rgba(24,40,48,.08)}
+.shot-bar{display:flex;align-items:center;gap:6px;padding:0 2px 8px}
+.shot-bar .dots{display:flex;gap:4px}
+.shot-bar .dots i{width:7px;height:7px;border-radius:50%;display:block}
+.shot-bar .dots i:nth-child(1){background:#ef6b5d}
+.shot-bar .dots i:nth-child(2){background:#efbf4d}
+.shot-bar .dots i:nth-child(3){background:#61c455}
+.shot-bar span{margin-left:4px;font-family:var(--font-mono);font-size:9px;color:var(--muted)}
+.shot-frame a{display:block;border-radius:9px;overflow:hidden;border:1px solid var(--line-strong);background:#fff}
+.shot-frame img{display:block;width:100%;height:auto}
+.shot-frame .caption{padding:8px 4px 0;font-size:10px;color:var(--muted)}
+
+/* Flow */
+.flow-list{display:grid;gap:0;margin:4px 0 8px}
+.flow-item{position:relative;display:grid;grid-template-columns:29px minmax(0,1fr);gap:10px;padding-bottom:12px}
+.flow-item:last-child{padding-bottom:0}
+.flow-item:not(:last-child)::before{content:"";position:absolute;left:14px;top:27px;bottom:0;width:2px;background:linear-gradient(var(--teal),rgba(7,136,184,.15))}
+.flow-num{position:relative;z-index:1;display:grid;place-items:center;width:29px;height:29px;border-radius:8px;background:var(--teal-soft);border:1px solid #c3e8f4;color:var(--teal-deep);font-family:var(--font-head);font-size:10px;font-weight:700}
+.flow-item strong{display:block;font-size:11.5px;color:var(--ink);margin-bottom:1px}
+.flow-item p{margin:0;font-size:11px;color:var(--ink-soft);line-height:1.5}
+
+/* Checklist */
+.checklist{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:5px}
+.checklist li{margin:0}
+.check-item{display:flex;align-items:flex-start;gap:9px;padding:7px 9px;border-radius:8px;font-size:11.5px;color:var(--ink-soft);line-height:1.5;cursor:pointer;transition:background .15s}
+.check-item:hover{background:var(--surface-2)}
+.check-item input{width:16px;height:16px;margin:1px 0 0;flex:none;accent-color:var(--teal);cursor:pointer}
+.check-item input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(117,134,143,.5)}
+.check-item .q{font-weight:650;color:var(--ink)}
+.checkpoint{margin-top:20px;padding:15px 17px;border:1px solid #bfe0cf;border-radius:12px;background:linear-gradient(135deg,var(--green-soft),#f4fbf7)}
+.checkpoint h4{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--green)}
+.checkpoint .checklist{margin-top:4px}
+.checkpoint .check-item{font-size:11.5px;color:#315d4a}
+.checkpoint .check-item input{accent-color:var(--green)}
+
+/* Details */
+details.answer{margin:7px 0 0;border:1px solid var(--line);border-radius:9px;background:#fafcfd;padding:9px 12px}
+details.answer summary{cursor:pointer;font-size:11.5px;font-weight:650;color:var(--teal-deep)}
+details.answer summary::marker{color:var(--teal)}
+details.answer p{margin:7px 0 0;font-size:11.5px;color:var(--ink-soft)}
+
+/* Inline utilities */
+.kbd{display:inline-block;padding:1px 5px;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:4px;background:#fff;font-family:var(--font-mono);font-size:10px;color:var(--ink);white-space:nowrap}
+.pill-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.pill{padding:4px 9px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:10px;font-weight:600;color:var(--ink-soft)}
+.pill.teal{background:var(--teal-soft);border-color:#c3e8f4;color:var(--teal-deep)}
+.pill.amber{background:var(--amber-soft);border-color:#f0dcae;color:#8a6514}
+.pill.green{background:var(--green-soft);border-color:#bfe0cf;color:var(--green)}
+.pill.coral{background:var(--coral-soft);border-color:#f0cbb4;color:#984823}
+.inline-code{padding:1px 5px;border-radius:4px;background:var(--surface-2);border:1px solid var(--line);color:var(--teal-deep);font-size:.88em;white-space:nowrap}
+hr.rule{border:none;border-top:1px solid var(--line);margin:24px 0}
+.section-divider{display:flex;align-items:center;gap:10px;margin:26px 0 0;color:var(--muted);font-size:9.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.section-divider::before,.section-divider::after{content:"";height:1px;flex:1;background:var(--line)}
+
+/* Final */
+.final-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.final-card{padding:18px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.final-card h3{display:flex;align-items:center;gap:7px;margin:0 0 8px;font-size:13.5px}
+.final-card p{font-size:11.5px;color:var(--ink-soft)}
+.structure{background:#0f1720;border-radius:11px;padding:14px 16px;color:#dbe8ed;font-family:var(--font-mono);font-size:11px;line-height:1.65;white-space:pre;overflow:auto}
+.qa{display:grid;gap:6px;margin-top:8px}
+.qa details{border:1px solid var(--line);border-radius:8px;background:#fbfcfd;padding:8px 11px}
+.qa summary{cursor:pointer;font-size:11.3px;font-weight:600;color:var(--ink)}
+.qa p{margin:6px 0 0;font-size:11px;color:var(--ink-soft)}
+
+/* Footer */
+.footer{margin-top:38px;padding:22px 4px 0;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.footer p{margin:0;font-size:10.5px;color:var(--muted)}
+.footer a{font-size:10.5px;font-weight:600;text-decoration:none}
+
+/* Overlay / mobile */
+.sidebar-overlay{display:none;position:fixed;inset:0;z-index:55;background:rgba(9,20,25,.55);opacity:0;transition:opacity .2s}
+.sidebar-overlay.show{display:block;opacity:1}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:1080px){
+  :root{--sidebar:260px}
+  .content{padding:26px 26px 70px}
+  .hero{padding:34px 30px}
+  .hero-grid{grid-template-columns:1fr;gap:28px}
+  .browser{max-width:520px}
+  .exercise{padding:28px 26px}
+}
+@media(max-width:860px){
+  .sidebar{transform:translateX(-100%);transition:transform .24s ease;box-shadow:var(--shadow-lg)}
+  .sidebar.open{transform:translateX(0)}
+  .main-shell{margin-left:0}
+  .read-progress{left:0}
+  .menu-btn{display:inline-grid;place-items:center}
+  .topbar{padding:10px 16px}
+  .content{padding:20px 16px 60px}
+  .hero{padding:28px 22px;border-radius:18px}
+  .card-grid{grid-template-columns:1fr 1fr}
+  .architecture-grid,.final-grid{grid-template-columns:1fr}
+  .brief-grid{grid-template-columns:1fr}
+  .top-btn .label{display:none}
+}
+@media(max-width:560px){
+  .hero h1{font-size:2.25rem}
+  .hero-lede{font-size:13px}
+  .exercise{padding:23px 18px}
+  .section-head{gap:11px}
+  .section-num{width:40px;height:40px;border-radius:11px;font-size:13px}
+  .card-grid{grid-template-columns:1fr}
+  .flow-item{grid-template-columns:26px minmax(0,1fr)}
+  .flow-num{width:26px;height:26px}
+  .flow-item:not(:last-child)::before{left:12px}
+  pre{font-size:10.5px;padding:12px}
+  .footer{flex-direction:column;align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+
+/* ============================================================
+   PRINT
+   ============================================================ */
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff;font-size:10.5pt}
+  .sidebar,.topbar,.read-progress,.menu-btn,.sidebar-overlay,.copy-btn,.cta-row,.hero-note,.print-link{display:none!important}
+  .main-shell{margin-left:0}
+  .content{max-width:none;padding:0}
+  .hero,.exercise,.final-card,.figure,.shot-frame{box-shadow:none;border-color:#ccc}
+  .hero{padding:20px;border-radius:0}
+  .hero-grid{grid-template-columns:1fr}
+  .browser{max-width:420px;transform:none}
+  .exercise{margin-top:16px;padding:18px;border-radius:0;break-before:page}
+  .section{margin-top:0}
+  .code-card{break-inside:avoid}
+  pre{max-height:none;white-space:pre-wrap;word-break:break-word;font-size:8.5pt}
+  a{color:inherit;text-decoration:none}
+  .checkpoint,.callout,.table-wrap,.figure,.shot-frame{break-inside:avoid}
+}
+</style>
+
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to lab content</a>
+<div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+
+<aside class="sidebar" id="sidebar" aria-label="Lab guide navigation">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">M</div>
+    <div>
+      <div class="brand-name">MERN Lab Guide</div>
+      <p>Day 02 &middot; Student Management System</p>
+    </div>
+  </div>
+
+  <div class="side-label">Start here</div>
+  <nav class="side-nav">
+    <a class="side-link active" href="#overview" data-section="overview"><span class="n">00</span><span>Lab overview</span></a>
+  </nav>
+
+  <div class="side-label">Exercises</div>
+  <nav class="side-nav">
+    <a class="side-link" href="#exercise-1" data-section="exercise-1"><span class="n">01</span><span>Selectors &amp; specificity</span></a>
+    <a class="side-link" href="#exercise-2" data-section="exercise-2"><span class="n">02</span><span>Box model &amp; positioning</span></a>
+    <a class="side-link" href="#exercise-3" data-section="exercise-3"><span class="n">03</span><span>Flexbox &amp; Grid</span></a>
+    <a class="side-link" href="#exercise-4" data-section="exercise-4"><span class="n">04</span><span>Responsive design</span></a>
+    <a class="side-link" href="#exercise-5" data-section="exercise-5"><span class="n">05</span><span>Variables &amp; animation</span></a>
+  </nav>
+
+  <div class="side-label">Wrap up</div>
+  <nav class="side-nav">
+    <a class="side-link" href="#final-project" data-section="final-project"><span class="n">&#10003;</span><span>Final project &amp; review</span></a>
+  </nav>
+
+  <div class="side-progress">
+    <div class="side-progress-top"><span>Reading progress</span><strong id="sidePercent">0%</strong></div>
+    <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="sideFill"></div></div>
+    <p>Follow the guide from top to bottom. Your place is tracked as you scroll.</p>
+    <button class="print-link" type="button" onclick="window.print()"><span aria-hidden="true">&#128424;</span> Print / Save PDF</button>
+  </div>
+</aside>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="main-shell">
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;min-width:0">
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">&#9776;</button>
+      <div class="breadcrumb">
+        <span>MERN Stack ILT</span><span class="sep">/</span><span>Day 2</span><span class="sep">/</span><strong>CSS3, Flexbox, Grid &amp; Responsive UI</strong>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a class="top-btn" href="#final-project"><span aria-hidden="true">&#10003;</span><span class="label">Final checklist</span></a>
+      <button class="top-btn primary" type="button" onclick="window.print()"><span aria-hidden="true">&#128424;</span><span class="label">Print guide</span></button>
+    </div>
+  </header>
+
+  <main class="content" id="main">
+    
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> MERN Stack ILT &middot; Day 2</div>
+          <h1 id="heroTitle">CSS3, Flexbox, Grid<br><span>&amp; Responsive UI</span></h1>
+          <p class="hero-lede">
+            Enhance the existing <strong>Student Management System</strong> with real styling and layout skills.
+            Apply selectors, specificity, inheritance, the box model, positioning, Flexbox, CSS Grid,
+            responsive design, CSS variables, transitions and animations.
+          </p>
+          <div class="meta-row" aria-label="Lab details">
+            <span class="meta-chip"><strong>Level</strong> Beginner</span>
+            <span class="meta-chip"><strong>Time</strong> 4&ndash;5 hours</span>
+            <span class="meta-chip"><strong>Exercises</strong> 5</span>
+            <span class="meta-chip"><strong>Project</strong> Student Management System</span>
+          </div>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#exercise-1">Start Exercise 1 <span aria-hidden="true">&rarr;</span></a>
+            <button class="btn btn-ghost" type="button" onclick="window.print()"><span aria-hidden="true">&#128424;</span> Print / Save PDF</button>
+          </div>
+          <p class="hero-note"><span class="tick">&#10003;</span><span>Continue in the same <code class="inline-code">student-management</code> folder from Day 1. Do not create a new project.</span></p>
+        </div>
+
+        <div>
+          <div class="browser" aria-hidden="true">
+            <div class="browser-bar">
+              <div class="browser-dots"><i></i><i></i><i></i></div>
+              <div class="browser-url">student-management/index.html</div>
+            </div>
+            <div class="mini-app" style="background:#f4f4f4;min-height:290px">
+              <div class="mini-head">
+                <h4>Student Management System</h4>
+                <p>Manage student information easily</p>
+              </div>
+              <div class="mini-nav" style="justify-content:center;gap:18px"><span>Home</span><span>About</span><span>Register</span></div>
+              <div class="mini-main" style="padding:10px">
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px">
+                  <div style="background:#fff;border:1px solid #ddd;border-radius:5px;padding:8px 5px;text-align:center"><div style="font-size:6px;font-weight:700;color:#1e3a5f">Total Students</div><div style="font-size:11px;font-weight:800;color:#1e3a5f;margin-top:2px">250</div></div>
+                  <div style="background:#fff;border:1px solid #ddd;border-radius:5px;padding:8px 5px;text-align:center"><div style="font-size:6px;font-weight:700;color:#1e3a5f">Active Courses</div><div style="font-size:11px;font-weight:800;color:#1e3a5f;margin-top:2px">12</div></div>
+                  <div style="background:#fff;border:1px solid #ddd;border-radius:5px;padding:8px 5px;text-align:center"><div style="font-size:6px;font-weight:700;color:#1e3a5f">New Registrations</div><div style="font-size:11px;font-weight:800;color:#1e3a5f;margin-top:2px">35</div></div>
+                </div>
+                <div class="mini-card" style="padding:9px 10px">
+                  <h5 style="margin-bottom:5px">Student Registration</h5>
+                  <div class="mini-field"></div>
+                  <div class="mini-field"></div>
+                  <div class="mini-field" style="width:60%"></div>
+                  <div class="mini-btn"></div>
+                </div>
+              </div>
+              <div class="mini-foot">&copy; 2026 Student Management System</div>
+            </div>
+          </div>
+          <div class="browser-caption"><span class="live"></span> The Day 1 page after Day 2 styling, layout and responsiveness</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="overview" aria-labelledby="overviewTitle">
+      <div class="section-head">
+        <div class="section-num" aria-hidden="true">00</div>
+        <div>
+          <span class="kicker">Orientation</span>
+          <h2 id="overviewTitle">Lab overview</h2>
+          <p>Read this page before editing code. Today you will style and lay out the same Student Management System you built on Day 1.</p>
+        </div>
+      </div>
+
+      <div class="card-grid">
+        <div class="info-card">
+          <div class="mark">P</div>
+          <h4>Project</h4>
+          <p>Student Management System &mdash; continue in the same <code class="inline-code">student-management</code> project.</p>
+        </div>
+        <div class="info-card">
+          <div class="mark">O</div>
+          <h4>Objective</h4>
+          <p>Enhance the Day 1 pages using CSS3 selectors, layout systems, responsive rules, variables, transitions and animations.</p>
+        </div>
+        <div class="info-card">
+          <div class="mark">C</div>
+          <h4>Continuity</h4>
+          <p>Do not create a new project. Improve the existing homepage, navigation and registration form.</p>
+        </div>
+      </div>
+
+      <div class="callout info">
+        <span class="ic" aria-hidden="true">&#9432;</span>
+        <p><strong>Project continuity:</strong> Continue working on the same <code class="inline-code">student-management</code> project. Do not create a new project. You will improve the existing homepage, navigation and registration form.</p>
+      </div>
+
+      <h3 style="margin:22px 0 8px;font-size:15px">Requirements</h3>
+      <div class="pill-row">
+        <span class="pill teal">Day 1 project folder</span>
+        <span class="pill teal">Visual Studio Code</span>
+        <span class="pill teal">Web browser</span>
+        <span class="pill teal">Basic HTML knowledge</span>
+      </div>
+
+      <h3 style="margin:22px 0 8px;font-size:15px">Lab roadmap</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Exercise</th><th>Focus</th><th>Approx. time</th><th>Application milestone</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>1</strong></td><td>Selectors, specificity &amp; inheritance</td><td>45 min</td><td>Consistent base styles and predictable CSS rules</td></tr>
+            <tr><td><strong>2</strong></td><td>Box model, positioning &amp; display</td><td>55 min</td><td>Centered registration card and controlled spacing</td></tr>
+            <tr><td><strong>3</strong></td><td>Flexbox &amp; CSS Grid</td><td>70 min</td><td>Dashboard cards and course grid layout</td></tr>
+            <tr><td><strong>4</strong></td><td>Responsive design &amp; media queries</td><td>55 min</td><td>Desktop, tablet and mobile layouts</td></tr>
+            <tr><td><strong>5</strong></td><td>Variables, transitions &amp; animations</td><td>55 min</td><td>Reusable theme and smooth UI feedback</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="margin:22px 0 8px;font-size:15px">Before you begin</h3>
+      <ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="before-day1"><span><span class="q">Day 1 project is available.</span> Open the <code class="inline-code">student-management</code> folder from Day 1.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="before-css"><span><span class="q">You can edit <code class="inline-code">css/style.css</code>.</span> All CSS for today goes in this file.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="before-browser"><span><span class="q">Browser DevTools are ready.</span> Press <span class="kbd">F12</span> to inspect styles, box model and responsive views.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="before-save"><span><span class="q">Save often.</span> Refresh the browser after every meaningful change.</span></label></li>
+      </ul>
+    </section>
+
+    
+    <section class="section exercise" id="exercise-1" aria-labelledby="ex1Title">
+      <div class="section-head">
+        <div class="section-num" aria-hidden="true">01</div>
+        <div>
+          <span class="kicker">Exercise 1 &middot; Selectors</span>
+          <h2 id="ex1Title">CSS Selectors, Specificity &amp; Inheritance</h2>
+          <p>Control which styles apply, why they apply, and how values flow through the document.</p>
+        </div>
+      </div>
+
+      <div class="brief-grid">
+        <div class="brief scenario">
+          <h4><span aria-hidden="true">&#128204;</span> Scenario</h4>
+          <p>The institute wants a consistent design across the Student Management System. All headings, paragraphs, navigation links and form elements should follow common styling rules.</p>
+        </div>
+        <div class="brief objective">
+          <h4><span aria-hidden="true">&#127919;</span> Objective</h4>
+          <p>Apply different CSS selectors and understand how CSS decides which style gets applied when multiple rules target the same element.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 1</span> Open the existing project</h3>
+        <div class="step-body">
+          <p>Open the <code class="inline-code">student-management</code> folder in VS Code and open the stylesheet:</p>
+          <div class="code-card file-tree">
+            <div class="code-head"><div class="code-file"><span class="lang">File</span> css/style.css</div><button class="copy-btn" type="button">Copy</button></div>
+            <pre tabindex="0"><code>student-management/
+??? css/
+    ??? style.css</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 2</span> Understand different CSS selectors</h3>
+        <div class="step-body">
+          <p>Add the following CSS code to <code class="inline-code">css/style.css</code>.</p>
+          <div class="code-card">
+            <div class="code-head"><div class="code-file"><span class="lang">CSS</span> css/style.css</div><button class="copy-btn" type="button">Copy</button></div>
+            <pre tabindex="0"><code>/* Universal selector */
+* {
+    box-sizing: border-box;
+}
+
+/* Element selector */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+}
+
+/* Element selector */
+h1 {
+    color: darkblue;
+}
+
+/* Class selector */
+.highlight {
+    color: orange;
+}
+
+/* ID selector */
+#registration {
+    background-color: lightblue;
+}
+
+/* Descendant selector */
+nav a {
+    text-decoration: none;
+    margin-right: 20px;
+}
+
+/* Group selector */
+h1, h2, h3 {
+    font-family: Arial, sans-serif;
+}
+
+/* Attribute selector */
+input[type="email"] {
+    border: 2px solid blue;
+}
+
+/* Pseudo-class selector */
+button:hover {
+    background-color: darkblue;
+    color: white;
+}</code></pre>
+          </div>
+          <div class="table-wrap compact">
+            <table>
+              <thead><tr><th>Selector</th><th>Example</th><th>What it targets</th></tr></thead>
+              <tbody>
+                <tr><td>Universal</td><td><code>*</code></td><td>Every element on the page.</td></tr>
+                <tr><td>Element</td><td><code>h1</code></td><td>All elements of that type.</td></tr>
+                <tr><td>Class</td><td><code>.highlight</code></td><td>Elements with a specific class.</td></tr>
+                <tr><td>ID</td><td><code>#registration</code></td><td>The one element with that ID.</td></tr>
+                <tr><td>Descendant</td><td><code>nav a</code></td><td>Links inside a <code>nav</code>.</td></tr>
+                <tr><td>Group</td><td><code>h1, h2, h3</code></td><td>Multiple selectors sharing the same rule.</td></tr>
+                <tr><td>Attribute</td><td><code>input[type="email"]</code></td><td>Inputs with a matching attribute value.</td></tr>
+                <tr><td>Pseudo-class</td><td><code>button:hover</code></td><td>An element in a specific state.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 3</span> Apply classes in HTML</h3>
+        <div class="step-body">
+          <p>Open <code class="inline-code">index.html</code> and update the welcome section.</p>
+          <div class="code-card">
+            <div class="code-head"><div class="code-file"><span class="lang">HTML</span> index.html &mdash; welcome section</div><button class="copy-btn" type="button">Copy</button></div>
+            <pre tabindex="0"><code>&lt;section&gt;
+    &lt;h2&gt;Welcome&lt;/h2&gt;
+
+    &lt;p class="highlight"&gt;
+        Manage student information easily.
+    &lt;/p&gt;
+
+&lt;/section&gt;</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 4</span> Understand CSS specificity</h3>
+        <div class="step-body">
+          <p>Add the following code at the end of <code class="inline-code">style.css</code>.</p>
+          <div class="code-card">
+            <div class="code-head"><div class="code-file"><span class="lang">CSS</span> css/style.css &mdash; specificity test</div><button class="copy-btn" type="button">Copy</button></div>
+            <pre tabindex="0"><code>p {
+    color: green;
+}
+
+.highlight {
+    color: orange;
+}
+
+#registration .highlight {
+    color: red;
+}</code></pre>
+          </div>
+          <p>Observe which color gets applied when an element matches multiple selectors.</p>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Selector</th><th>Specificity priority</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Inline style</strong></td><td>Highest</td></tr>
+                <tr><td><strong>ID selector</strong></td><td>High</td></tr>
+                <tr><td><strong>Class selector</strong></td><td>Medium</td></tr>
+                <tr><td><strong>Element selector</strong></td><td>Low</td></tr>
+                <tr><td><strong>Universal selector</strong></td><td>No specificity</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>For example, given this HTML and CSS:</p>
+          <div class="code-card">
+            <div class="code-head"><div class="code-file"><span class="lang">Example</span> Specificity conflict</div><button class="copy-btn" type="button">Copy</button></div>
+            <pre tabindex="0"><code>&lt;p id="message" class="highlight"&gt;
+    Welcome to Student Management
+&lt;/p&gt;
+
+p {
+    color: green;
+}
+
+.highlight {
+    color: orange;
+}
+
+#message {
+    color: red;
+}</code></pre>
+          </div>
+          <div class="callout success">
+            <span class="ic" aria-hidden="true">&#10003;</span>
+            <p><strong>Expected output:</strong> The paragraph should appear in red because the ID selector has higher specificity than the class and element selectors.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 5</span> Understand CSS inheritance</h3>
+        <div class="step-body">
+          <p>Add the following rules and observe how a paragraph inherits its parent&rsquo;s text color.</p>
+          <div class="code-card">
+            <div class="code-head"><div class="code-file"><span class="lang">CSS</span> Inheritance</div><button class="copy-btn" type="button">Copy</button></div>
+            <pre tabindex="0"><code>body {
+    color: #333333;
+    font-family: Arial, sans-serif;
+}
+
+section {
+    color: darkgreen;
+}
+
+p {
+    color: inherit;
+}</code></pre>
+          </div>
+          <p class="small muted">Observe how the paragraph inherits the text color from its parent <code class="inline-code">section</code>.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 6</span> Student practice tasks</h3>
+        <div class="step-body">
+          <ol>
+            <li>Create a <code class="inline-code">.page-title</code> class and apply it to the main heading.</li>
+            <li>Create a <code class="inline-code">.form-container</code> class for the registration section.</li>
+            <li>Apply a background color to all <code class="inline-code">input</code> elements.</li>
+            <li>Apply different styles to email and password fields using attribute selectors.</li>
+            <li>Create a hover effect for navigation links.</li>
+            <li>Experiment with ID, class and element selectors to understand specificity.</li>
+          </ol>
+          <div class="callout info">
+            <span class="ic" aria-hidden="true">&#9432;</span>
+            <p><strong>Observe the output:</strong> Check the heading colors. Check the paragraph colors. Hover over navigation links. Inspect the CSS rules using browser Developer Tools.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout success">
+        <span class="ic" aria-hidden="true">&#10003;</span>
+        <p><strong>Expected outcome:</strong> Students understand CSS selectors, specificity, inheritance and how multiple CSS rules affect the same HTML element.</p>
+      </div>
+
+      <div class="checkpoint">
+        <h4><span aria-hidden="true">&#10003;</span> Exercise checkpoint</h4>
+        <ul class="checklist">
+          <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex1-selectors"><span>I used universal, element, class, ID, descendant, group, attribute and pseudo-class selectors.</span></label></li>
+          <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex1-specificity"><span>I can explain why an ID selector wins over a class selector.</span></label></li>
+          <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex1-inheritance"><span>I observed inheritance using <code class="inline-code">color: inherit</code>.</span></label></li>
+          <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex1-practice"><span>I completed the six practice tasks.</span></label></li>
+        </ul>
+      </div>
+    </section>
+
+    
+    <section class="section exercise" id="exercise-2" aria-labelledby="ex2Title">
+      <div class="section-head">
+        <div class="section-num" aria-hidden="true">02</div>
+        <div>
+          <span class="kicker">Exercise 2 &middot; Layout foundations</span>
+          <h2 id="ex2Title">CSS Box Model, Positioning &amp; Display</h2>
+          <p>Control spacing, sizing, placement and how elements behave in the normal flow.</p>
+        </div>
+      </div>
+
+      <div class="brief-grid">
+        <div class="brief scenario">
+          <h4><span aria-hidden="true">&#128204;</span> Scenario</h4>
+          <p>The registration form currently looks like a basic HTML form. The institute wants properly spaced fields, a centered registration container and a well-organized page layout.</p>
+        </div>
+        <div class="brief objective">
+          <h4><span aria-hidden="true">&#127919;</span> Objective</h4>
+          <p>Understand how CSS controls element dimensions, spacing, borders, positioning and display behavior.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 1</span> Understand the CSS box model</h3>
+        <div class="step-body">
+          <p>Every HTML element is treated as a rectangular box consisting of content, padding, border and margin.</p>
+
+          <figure class="figure" style="max-width:760px">
+            <img src="assets/day2-box-model.jpg" alt="Diagram of the CSS box model showing content, padding, border and margin" loading="lazy" decoding="async">
+            <figcaption>The CSS box model: content is surrounded by padding, border and margin.</figcaption>
+          </figure>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Property</th><th>Purpose</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Content</strong></td><td>Actual text, image or element content.</td></tr>
+                <tr><td><strong>Padding</strong></td><td>Space between content and border.</td></tr>
+                <tr><td><strong>Border</strong></td><td>Boundary around the element.</td></tr>
+                <tr><td><strong>Margin</strong></td><td>Space outside the border.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 2</span> Apply box model properties</h3>
+        <div class="step-body">
+          <p>Open <code class="inline-code">css/style.css</code> and add the following rules.</p>
+          <div class="code-card">
+            <div class="code-head"><div class="code-file"><span class="lang">CSS</span> Box model styles</div><button class="copy-btn" type="button">Copy</button></div>
+            <pre tabindex="0"><code>/* Main registration container */
+#registration {
+    width: 600px;
+    margin: 30px auto;
+    padding: 25px;
+    border: 2px solid #cccccc;
+    background-color: white;
+    border-radius: 8px;
+}
+
+/* Form input fields */
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    border: 1px solid #999999;
+    border-radius: 5px;
+}
+
+/* Submit button */
+button {
+    padding: 12px 25px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 3</span> Observe the box model</h3>
+        <div class="step-body">
+          <ol>
+            <li>Open the application in the browser.</li>
+            <li>Right-click the registration container.</li>
+            <li>Select <strong>Inspect</strong>.</li>
+            <li>Open the <strong>Computed</strong> tab in Developer Tools.</li>
+            <li>Locate the Box Model diagram.</li>
+            <li>Observe content, padding, border and margin.</li>
+          </ol>
+          <div class="callout info">
+            <span class="ic" aria-hidden="true">&#9432;</span>
+            <p><strong>Tip:</strong> With <code class="inline-code">box-sizing: border-box</code> (added in Exercise 1), padding and border are included inside the declared width. This makes layouts much easier to reason about.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 4</span> Understand display properties</h3>
+        <div class="step-body">
+          <p>Add the following code to explore how display changes layout behavior.</p>
+          <div class="code-card">
+            <div class="code-head"><div class="code-file"><span class="lang">CSS</span> Display examples</div><button class="copy-btn" type="button">Copy</button></div>
+            <pre tabindex="0"><code>/* Block element */
+.block-example {
+    display: block;
+    background-color: lightblue;
+}
+
+/* Inline element */
+.inline-example {
+    display: inline;
+    background-color: lightgreen;
+}
+
+/* Inline-block element */
+.inline-block-example {
+    display: inline-block;
+    width: 150px;
+    padding: 15px;
+    background-color: lightyellow;
+}
+
+/* Hide element */
+.hidden-example {
+    display: none;
+}</code></pre>
+          </div>
+
+          <p>Add this temporary HTML inside the welcome section to test it.</p>
+          <div class="code-card">
+            <div class="code-head"><div class="code-file"><span class="lang">HTML</span> Temporary display test</div><button class="copy-btn" type="button">Copy</button></div>
+            <pre tabindex="0"><code>&lt;div class="block-example"&gt;
+    Block Element
+&lt;/div&gt;
+
+&lt;span class="inline-example"&gt;
+    Inline Element
+&lt;/span&gt;
+
+&lt;span class="inline-block-example"&gt;
+    Inline Block
+&lt;/span&gt;</code></pre>
+          </div>
+
+          <div class="callout info">
+            <span class="ic" aria-hidden="true">&#9432;</span>
+            <p><strong>Observe the output:</strong> <code class="inline-code">block</code> takes the available width and starts on a new line. <code class="inline-code">inline</code> stays within the current text line. <code class="inline-code">inline-block</code> stays inline but accepts width and height. <code class="inline-code">display: none</code> removes the element from the layout.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 5</span> Understand CSS positioning</h3>
+        <div class="step-body">
+          <figure class="figure" style="max-width:760px">
+            <img src="assets/day2-positioning.jpg" alt="Diagram comparing static, relative, absolute, fixed and sticky CSS positioning" loading="lazy" decoding="async">
+            <figcaption>CSS positioning controls where an element sits relative to the normal flow, an ancestor or the viewport.</figcaption>
+          </figure>
+
+          <div class="code-card">
+            <div class="code-head"><div class="code-file"><span class="lang">CSS</span> Positioning examples</div><button class="copy-btn" type="button">Copy</button></div>
+            <pre tabindex="0"><code>.position-relative {
+    position: relative;
+    background-color: lightblue;
+    padding: 30px;
+}
+
+.position-absolute {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background-color: orange;
+    padding: 8px;
+}
+
+.fixed-button {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+}
+
+.sticky-header {
+    position: sticky;
+    top: 0;
+    background-color: darkblue;
+    color: white;
+    padding: 10px;
+}</code></pre>
+          </div>
+
+          <p>Add a temporary positioning example to see it in action.</p>
+          <div class="code-card">
+            <div class="code-head"><div class="code-file"><span class="lang">HTML</span> Positioning demo</div><button class="copy-btn" type="button">Copy</button></div>
+            <pre tabindex="0"><code>&lt;div class="position-relative"&gt;
+
+    Student Dashboard
+
+    &lt;span class="position-absolute"&gt;
+        New
+    &lt;/span&gt;
+
+&lt;/div&gt;
+
+&lt;button class="fixed-button"&gt;
+    Help
+&lt;/button&gt;</code></pre>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Position</th><th>Purpose</th></tr></thead>
+              <tbody>
+                <tr><td><code>static</code></td><td>Default document positioning.</td></tr>
+                <tr><td><code>relative</code></td><td>Positions relative to its normal location.</td></tr>
+                <tr><td><code>absolute</code></td><td>Positions relative to the nearest positioned ancestor.</td></tr>
+                <tr><td><code>fixed</code></td><td>Positions relative to the viewport.</td></tr>
+                <tr><td><code>sticky</code></td><td>Switches between normal and fixed-like positioning when scrolling.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 6</span> Student practice tasks</h3>
+        <div class="step-body">
+          <ol>
+            <li>Set the registration container width to <code class="inline-code">600px</code>.</li>
+            <li>Center it horizontally using margin.</li>
+            <li>Add padding and border.</li>
+            <li>Change the input fields to <code class="inline-code">display: block</code>.</li>
+            <li>Add a fixed Help button at the bottom-right corner.</li>
+            <li>Create a notification label using absolute positioning inside a relative container.</li>
+            <li>Test the page by scrolling.</li>
+          </ol>
+          <div class="callout warning">
+            <span class="ic" aria-hidden="true">&#9888;</span>
+            <p><strong>Cleanup:</strong> Remove the temporary display and positioning demo elements after you understand them, so they do not clutter the final page.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout success">
+        <span class="ic" aria-hidden="true">&#10003;</span>
+        <p><strong>Expected outcome:</strong> Students understand the box model, display properties and CSS positioning techniques.</p>
+      </div>
+
+      <div class="checkpoint">
+        <h4><span aria-hidden="true">&#10003;</span> Exercise checkpoint</h4>
+        <ul class="checklist">
+          <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex2-box"><span>I inspected the box model in DevTools.</span></label></li>
+          <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex2-display"><span>I can explain the difference between block, inline and inline-block.</span></label></li>
+          <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex2-position"><span>I tested relative, absolute and fixed positioning.</span></label></li>
+          <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex2-cleanup"><span>Temporary demo elements were removed after testing.</span></label></li>
+        </ul>
+      </div>
+    </section>
+
+    
+    <section class="section exercise" id="exercise-3" aria-labelledby="ex3Title">
+      <div class="section-head">
+        <div class="section-num" aria-hidden="true">03</div>
+        <div>
+          <span class="kicker">Exercise 3 &middot; Layout systems</span>
+          <h2 id="ex3Title">Flexbox &amp; CSS Grid Layout Systems</h2>
+          <p>Use one-dimensional Flexbox for alignment and two-dimensional Grid for structured layouts.</p>
+        </div>
+      </div>
+
+      <div class="brief-grid">
+        <div class="brief scenario">
+          <h4><span aria-hidden="true">&#128204;</span> Scenario</h4>
+          <p>The institute wants to display student dashboard information in an organized layout. Navigation links should appear horizontally and dashboard cards should adjust automatically.</p>
+        </div>
+        <div class="brief objective">
+          <h4><span aria-hidden="true">&#127919;</span> Objective</h4>
+          <p>Use Flexbox and CSS Grid to create flexible and structured page layouts.</p>
+        </div>
+      </div>
+
+      <div class="section-divider">Part A &middot; Implement Flexbox</div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 1</span> Understand Flexbox</h3>
+        <div class="step-body">
+          <p>Flexbox is a one-dimensional layout system. It arranges elements in a row or column.</p>
+
+          <figure class="figure" style="max-width:760px">
+            <img src="assets/day2-flexbox.jpg" alt="Diagram showing Flexbox main axis, cross axis and item alignment" loading="lazy" decoding="async">
+            <figcaption>Flexbox distributes items along a main axis and aligns them on the cross axis.</figcaption>
+          </figure>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Property</th><th>Purpose</th></tr></thead>
+              <tbody>
+                <tr><td><code>display: flex</code></td><td>Enables Flexbox.</td></tr>
+                <tr><td><code>flex-direction</code></td><td>Sets row or column direction.</td></tr>
+                <tr><td><code>justify-content</code></td><td>Aligns items along the main axis.</td></tr>
+                <tr><td><code>align-items</code></td><td>Aligns items along the cross axis.</td></tr>
+                <tr><td><code>flex-wrap</code></td><td>Allows items to move to another row.</td></tr>
+                <tr><td><code>gap</code></td><td>Adds space between items.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 2</span> Create a Flexbox navigation bar</h3>
+        <div class="step-body">
+          <p>Open <code class="inline-code">css/style.css</code> and update the navigation styling.</p>
+          <div class="code-card">
+            <div class="code-head"><div class="code-file"><span class="lang">CSS</span> Flexbox navigation</div><button class="copy-btn" type="button">Copy</button></div>
+            <pre tabindex="0"><code>nav {
+    background-color: #333;
+    padding: 15px 25px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 3</span> Create dashboard cards</h3>
+        <div class="step-body">
+          <p>Open <code class="inline-code">index.html</code>. Add the following section inside the <code class="inline-code">&lt;main&gt;</code> element, before the registration section.</p>
+          <div class="code-card">
+            <div class="code-head"><div class="code-file"><span class="lang">HTML</span> Dashboard section</div><button class="copy-btn" type="button">Copy</button></div>
+            <pre tabindex="0"><code>&lt;section class="dashboard"&gt;
+
+    &lt;h2&gt;Student Dashboard&lt;/h2&gt;
+
+    &lt;div class="dashboard-cards"&gt;
+
+        &lt;div class="card"&gt;
+            &lt;h3&gt;Total Students&lt;/h3&gt;
+            &lt;p&gt;250&lt;/p&gt;
+        &lt;/div&gt;
+
+        &lt;div class="card"&gt;
+            &lt;h3&gt;Active Courses&lt;/h3&gt;
+            &lt;p&gt;12&lt;/p&gt;
+        &lt;/div&gt;
+
+        &lt;div class="card"&gt;
+            &lt;h3&gt;New Registrations&lt;/h3&gt;
+            &lt;p&gt;35&lt;/p&gt;
+        &lt;/div&gt;
+
+    &lt;/div&gt;
+
+&lt;/section&gt;</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 4</span> Apply Flexbox to dashboard cards</h3>
+        <div class="step-body">
+          <div class="code-card">
+            <div class="code-head"><div class="code-file"><span class="lang">CSS</span> Dashboard cards with Flexbox</div><button class="copy-btn" type="button">Copy</button></div>
+            <pre tabindex="0"><code>.dashboard {
+    padding: 20px;
+}
+
+.dashboard-cards {
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.card {
+    background-color: white;
+    padding: 25px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+
+    flex: 1;
+    min-width: 200px;
+    text-align: center;
+}
+
+.card h3 {
+    color: #1e3a5f;
+}
+
+.card p {
+    font-size: 25px;
+    font-weight: bold;
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 5</span> Observe the output</h3>
+        <div class="step-body">
+          <ol>
+            <li>Open the application.</li>
+            <li>Observe the three dashboard cards.</li>
+            <li>Resize the browser window.</li>
+            <li>Observe how cards adjust their positions.</li>
+            <li>Temporarily remove <code class="inline-code">flex-wrap: wrap</code> and observe the difference.</li>
+          </ol>
+
+          <div class="shot-frame">
+            <div class="shot-bar"><div class="dots"><i></i><i></i><i></i></div><span>Dashboard cards with Flexbox</span></div>
+            <a href="assets/day2-flexbox-output.jpg" target="_blank" rel="noopener" title="Open image in a new tab">
+              <img src="assets/day2-flexbox-output.jpg" alt="Student dashboard showing three cards arranged in a row using Flexbox" loading="lazy" decoding="async">
+            </a>
+            <div class="caption">Expected output: dashboard cards arranged horizontally with Flexbox. Click to open full size.</div>
+          </div>
+
+          <div class="callout success">
+            <span class="ic" aria-hidden="true">&#10003;</span>
+            <p><strong>Expected outcome:</strong> Students understand how Flexbox arranges elements and creates flexible layouts.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-divider">Part B &middot; Implement CSS Grid</div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 6</span> Understand CSS Grid</h3>
+        <div class="step-body">
+          <p>CSS Grid is a two-dimensional layout system. It arranges elements using rows and columns.</p>
+
+          <figure class="figure" style="max-width:760px">
+            <img src="assets/day2-grid.jpg" alt="Diagram showing CSS Grid rows, columns and grid gaps" loading="lazy" decoding="async">
+            <figcaption>CSS Grid defines rows and columns so content can be placed in a two-dimensional structure.</figcaption>
+          </figure>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Property</th><th>Purpose</th></tr></thead>
+              <tbody>
+                <tr><td><code>display: grid</code></td><td>Enables CSS Grid.</td></tr>
+                <tr><td><code>grid-template-columns</code></td><td>Defines column structure.</td></tr>
+                <tr><td><code>grid-template-rows</code></td><td>Defines row structure.</td></tr>
+                <tr><td><code>gap</code></td><td>Adds space between rows and columns.</td></tr>
+                <tr><td><code>grid-column</code></td><td>Controls column spanning.</td></tr>
+                <tr><td><code>grid-row</code></td><td>Controls row spanning.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 7</span> Create a course grid section</h3>
+        <div class="step-body">
+          <p>Add the following HTML inside <code class="inline-code">&lt;main&gt;</code>.</p>
+          <div class="code-card">
+            <div class="code-head"><div class="code-file"><span class="lang">HTML</span> Courses section</div><button class="copy-btn" type="button">Copy</button></div>
+            <pre tabindex="0"><code>&lt;section class="courses"&gt;
+
+    &lt;h2&gt;Available Courses&lt;/h2&gt;
+
+    &lt;div class="course-grid"&gt;
+
+        &lt;div class="course"&gt;
+            &lt;h3&gt;MERN Stack&lt;/h3&gt;
+            &lt;p&gt;Learn full stack development.&lt;/p&gt;
+        &lt;/div&gt;
+
+        &lt;div class="course"&gt;
+            &lt;h3&gt;Java Programming&lt;/h3&gt;
+            &lt;p&gt;Learn Java application development.&lt;/p&gt;
+        &lt;/div&gt;
+
+        &lt;div class="course"&gt;
+            &lt;h3&gt;Python Programming&lt;/h3&gt;
+            &lt;p&gt;Learn Python programming.&lt;/p&gt;
+        &lt;/div&gt;
+
+        &lt;div class="course"&gt;
+            &lt;h3&gt;Data Analytics&lt;/h3&gt;
+            &lt;p&gt;Learn data analysis techniques.&lt;/p&gt;
+        &lt;/div&gt;
+
+    &lt;/div&gt;
+
+&lt;/section&gt;</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 8</span> Apply CSS Grid</h3>
+        <div class="step-body">
+          <div class="code-card">
+            <div class="code-head"><div class="code-file"><span class="lang">CSS</span> Course grid</div><button class="copy-btn" type="button">Copy</button></div>
+            <pre tabindex="0"><code>.courses {
+    padding: 20px;
+}
+
+.course-grid {
+    display: grid;
+
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 20px;
+}
+
+.course {
+    background-color: white;
+    padding: 25px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 9</span> Experiment with grid columns</h3>
+        <div class="step-body">
+          <p>Change the column definition and observe the result each time.</p>
+          <div class="code-card">
+            <div class="code-head"><div class="code-file"><span class="lang">CSS</span> Try these column values</div><button class="copy-btn" type="button">Copy</button></div>
+            <pre tabindex="0"><code>/* Two equal columns */
+grid-template-columns: repeat(2, 1fr);
+
+/* Three equal columns */
+grid-template-columns: repeat(3, 1fr);
+
+/* Fixed first column, flexible second column */
+grid-template-columns: 200px 1fr;</code></pre>
+          </div>
+          <p>Observe how the four course cards are arranged into three columns, then how the first column takes <code class="inline-code">200px</code> and the second column occupies the remaining available space.</p>
+        </div>
+      </div>
+
+      <div class="callout success">
+        <span class="ic" aria-hidden="true">&#10003;</span>
+        <p><strong>Expected outcome:</strong> Students can use Flexbox for one-dimensional alignment and CSS Grid for two-dimensional row/column layouts.</p>
+      </div>
+
+      <div class="checkpoint">
+        <h4><span aria-hidden="true">&#10003;</span> Exercise checkpoint</h4>
+        <ul class="checklist">
+          <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex3-nav"><span>The navigation uses Flexbox.</span></label></li>
+          <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex3-cards"><span>Dashboard cards are laid out with Flexbox and wrap on smaller widths.</span></label></li>
+          <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex3-grid"><span>The courses section uses CSS Grid.</span></label></li>
+          <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex3-cols"><span>I experimented with different <code class="inline-code">grid-template-columns</code> values.</span></label></li>
+        </ul>
+      </div>
+    </section>
+
+    
+    <section class="section exercise" id="exercise-4" aria-labelledby="ex4Title">
+      <div class="section-head">
+        <div class="section-num" aria-hidden="true">04</div>
+        <div>
+          <span class="kicker">Exercise 4 &middot; Responsive UI</span>
+          <h2 id="ex4Title">Responsive Web Design with Media Queries &amp; Units</h2>
+          <p>Make the same page usable on desktop, tablet and mobile screens.</p>
+        </div>
+      </div>
+
+      <div class="brief-grid">
+        <div class="brief scenario">
+          <h4><span aria-hidden="true">&#128204;</span> Scenario</h4>
+          <p>Students and institute administrators may access the Student Management System from desktops, tablets and mobile phones. The website should adjust automatically according to screen size.</p>
+        </div>
+        <div class="brief objective">
+          <h4><span aria-hidden="true">&#127919;</span> Objective</h4>
+          <p>Make the existing application responsive using media queries and relative CSS units.</p>
+        </div>
+      </div>
+
+      <div class="section-divider">Part A &middot; Understand responsive web design</div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 1</span> Understand different screen sizes</h3>
+        <div class="step-body">
+          <p>Understand how the same website should appear on different devices:</p>
+          <ul>
+            <li><strong>Desktop:</strong> Multiple dashboard cards in a row.</li>
+            <li><strong>Tablet:</strong> Dashboard cards in fewer columns.</li>
+            <li><strong>Mobile:</strong> Dashboard cards stacked vertically.</li>
+          </ul>
+
+          <div class="resp-gallery" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0">
+            <figure class="figure" style="margin:0"><img src="assets/day2-responsive-1.jpg" alt="Responsive layout example on a large screen" loading="lazy" decoding="async"><figcaption>Large screen</figcaption></figure>
+            <figure class="figure" style="margin:0"><img src="assets/day2-responsive-2.jpg" alt="Responsive layout example on a desktop screen" loading="lazy" decoding="async"><figcaption>Desktop</figcaption></figure>
+            <figure class="figure" style="margin:0"><img src="assets/day2-responsive-3.jpg" alt="Responsive layout example on a tablet screen" loading="lazy" decoding="async"><figcaption>Tablet</figcaption></figure>
+            <figure class="figure" style="margin:0"><img src="assets/day2-responsive-4.jpg" alt="Responsive layout example on a mobile screen" loading="lazy" decoding="async"><figcaption>Mobile</figcaption></figure>
+            <figure class="figure" style="margin:0"><img src="assets/day2-responsive-5.jpg" alt="Responsive layout example showing stacked mobile content" loading="lazy" decoding="async"><figcaption>Small mobile</figcaption></figure>
+          </div>
+          <p class="small muted">The same content is rearranged to fit the available width. Layout changes; content meaning stays the same.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 2</span> Understand responsive units</h3>
+        <div class="step-body">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Unit</th><th>Purpose</th><th>Example</th></tr></thead>
+              <tbody>
+                <tr><td><code>px</code></td><td>Fixed pixel size.</td><td><code>20px</code></td></tr>
+                <tr><td><code>%</code></td><td>Relative to parent dimensions.</td><td><code>width: 80%</code></td></tr>
+                <tr><td><code>em</code></td><td>Relative to parent font size.</td><td><code>2em</code></td></tr>
+                <tr><td><code>rem</code></td><td>Relative to root font size.</td><td><code>1.5rem</code></td></tr>
+                <tr><td><code>vw</code></td><td>Relative to viewport width.</td><td><code>50vw</code></td></tr>
+                <tr><td><code>vh</code></td><td>Relative to viewport height.</td><td><code>50vh</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 3</span> Modify the registration container</h3>
+        <div class="step-body">
+          <p>Update the existing <code class="inline-code">#registration</code> CSS to use responsive units.</p>
+          <div class="code-card">
+            <div class="code-head"><div class="code-file"><span class="lang">CSS</span> Responsive registration container</div><button class="copy-btn" type="button">Copy</button></div>
+            <pre tabindex="0"><code>#registration {
+    width: 90%;
+    max-width: 600px;
+
+    margin: 30px auto;
+    padding: 2rem;
+
+    border: 2px solid #cccccc;
+    background-color: white;
+    border-radius: 8px;
+}</code></pre>
+          </div>
+          <div class="callout info">
+            <span class="ic" aria-hidden="true">&#9432;</span>
+            <p><strong>Why this works:</strong> <code class="inline-code">90%</code> lets the container shrink on small screens, <code class="inline-code">max-width: 600px</code> prevents it from becoming too wide, and <code class="inline-code">2rem</code> provides scalable spacing.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-divider">Part B &middot; Implement media queries</div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 4</span> Add a tablet media query</h3>
+        <div class="step-body">
+          <p>Add the following code at the end of <code class="inline-code">style.css</code>.</p>
+          <div class="code-card">
+            <div class="code-head"><div class="code-file"><span class="lang">CSS</span> Tablet breakpoint</div><button class="copy-btn" type="button">Copy</button></div>
+            <pre tabindex="0"><code>/* Tablet devices */
+@media (max-width: 768px) {
+
+    nav {
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .dashboard-cards {
+        flex-wrap: wrap;
+    }
+
+    .card {
+        flex: 1 1 40%;
+    }
+
+    .course-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 5</span> Add a mobile media query</h3>
+        <div class="step-body">
+          <div class="code-card">
+            <div class="code-head"><div class="code-file"><span class="lang">CSS</span> Mobile breakpoint</div><button class="copy-btn" type="button">Copy</button></div>
+            <pre tabindex="0"><code>/* Mobile devices */
+@media (max-width: 480px) {
+
+    header h1 {
+        font-size: 1.5rem;
+    }
+
+    nav {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+        gap: 15px;
+    }
+
+    .dashboard-cards {
+        flex-direction: column;
+    }
+
+    .card {
+        width: 100%;
+    }
+
+    .course-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #registration {
+        width: 95%;
+        padding: 1rem;
+    }
+
+    input, select, textarea {
+        width: 100%;
+    }
+
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 6</span> Test responsive design</h3>
+        <div class="step-body">
+          <ol>
+            <li>Open <code class="inline-code">index.html</code> in the browser.</li>
+            <li>Press <span class="kbd">F12</span> to open Developer Tools.</li>
+            <li>Enable <strong>Device Toolbar</strong>.</li>
+            <li>Select a desktop screen.</li>
+            <li>Select a tablet screen.</li>
+            <li>Select a mobile screen.</li>
+            <li>Observe the navigation, dashboard cards, course grid and registration form.</li>
+          </ol>
+
+          <div class="shot-frame">
+            <div class="shot-bar"><div class="dots"><i></i><i></i><i></i></div><span>Responsive test in browser DevTools</span></div>
+            <a href="assets/day2-responsive-output.jpg" target="_blank" rel="noopener" title="Open image in a new tab">
+              <img src="assets/day2-responsive-output.jpg" alt="Browser DevTools device toolbar showing the Student Management System at a mobile width" loading="lazy" decoding="async">
+            </a>
+            <div class="caption">Expected output: use Device Toolbar to test desktop, tablet and mobile layouts. Click to open full size.</div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Screen</th><th>Expected layout</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Desktop</strong></td><td>Dashboard cards in a row; courses in two columns.</td></tr>
+                <tr><td><strong>Tablet</strong></td><td>Cards adjust to available width.</td></tr>
+                <tr><td><strong>Mobile</strong></td><td>Navigation and cards appear vertically; courses in one column.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout success">
+        <span class="ic" aria-hidden="true">&#10003;</span>
+        <p><strong>Expected outcome:</strong> The Student Management System adapts to desktop, tablet and mobile screen sizes using responsive units and media queries.</p>
+      </div>
+
+      <div class="checkpoint">
+        <h4><span aria-hidden="true">&#10003;</span> Exercise checkpoint</h4>
+        <ul class="checklist">
+          <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex4-units"><span>The registration container uses <code class="inline-code">%</code>, <code class="inline-code">max-width</code> and <code class="inline-code">rem</code>.</span></label></li>
+          <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex4-tablet"><span>The tablet media query applies at <code class="inline-code">768px</code>.</span></label></li>
+          <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex4-mobile"><span>The mobile media query applies at <code class="inline-code">480px</code>.</span></label></li>
+          <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex4-devtools"><span>I tested the layout in Device Toolbar.</span></label></li>
+        </ul>
+      </div>
+    </section>
+
+    
+    <section class="section exercise" id="exercise-5" aria-labelledby="ex5Title">
+      <div class="section-head">
+        <div class="section-num" aria-hidden="true">05</div>
+        <div>
+          <span class="kicker">Exercise 5 &middot; Polish</span>
+          <h2 id="ex5Title">CSS Variables, Transitions &amp; Animations</h2>
+          <p>Create a consistent theme and add smooth, purposeful motion to the interface.</p>
+        </div>
+      </div>
+
+      <div class="brief-grid">
+        <div class="brief scenario">
+          <h4><span aria-hidden="true">&#128204;</span> Scenario</h4>
+          <p>The institute wants a consistent color theme throughout the application. Buttons and cards should have smooth hover effects, and important dashboard information should have simple visual animations.</p>
+        </div>
+        <div class="brief objective">
+          <h4><span aria-hidden="true">&#127919;</span> Objective</h4>
+          <p>Use CSS custom properties, transitions and keyframe animations to improve appearance and user experience.</p>
+        </div>
+      </div>
+
+      <div class="section-divider">Part A &middot; Implement CSS variables</div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 1</span> Understand CSS variables</h3>
+        <div class="step-body">
+          <p>CSS variables (custom properties) allow developers to define reusable values such as colors, spacing and font sizes. Instead of writing the same blue color repeatedly, define it once and reuse it.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 2</span> Define global CSS variables</h3>
+        <div class="step-body">
+          <p>Open <code class="inline-code">css/style.css</code> and add the following at the beginning of the file.</p>
+          <div class="code-card">
+            <div class="code-head"><div class="code-file"><span class="lang">CSS</span> :root variables</div><button class="copy-btn" type="button">Copy</button></div>
+            <pre tabindex="0"><code>:root {
+    --primary-color: #1e3a5f;
+    --secondary-color: #333333;
+    --background-color: #f4f4f4;
+    --card-background: #ffffff;
+    --text-color: #333333;
+
+    --main-spacing: 20px;
+    --border-radius: 8px;
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 3</span> Use CSS variables</h3>
+        <div class="step-body">
+          <p>Update the existing CSS to use the variables.</p>
+          <div class="code-card">
+            <div class="code-head"><div class="code-file"><span class="lang">CSS</span> Using variables</div><button class="copy-btn" type="button">Copy</button></div>
+            <pre tabindex="0"><code>body {
+    background-color: var(--background-color);
+    color: var(--text-color);
+}
+
+header {
+    background-color: var(--primary-color);
+}
+
+nav {
+    background-color: var(--secondary-color);
+}
+
+.card {
+    background-color: var(--card-background);
+    padding: var(--main-spacing);
+    border-radius: var(--border-radius);
+}
+
+#registration {
+    border-radius: var(--border-radius);
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 4</span> Change the theme color</h3>
+        <div class="step-body">
+          <p>Change the primary color value and refresh the browser.</p>
+          <div class="code-card">
+            <div class="code-head"><div class="code-file"><span class="lang">CSS</span> Theme change</div><button class="copy-btn" type="button">Copy</button></div>
+            <pre tabindex="0"><code>/* Before */
+--primary-color: #1e3a5f;
+
+/* After */
+--primary-color: #00695c;</code></pre>
+          </div>
+          <p>Refresh the browser and observe how the header color changes everywhere it is used.</p>
+          <div class="callout success">
+            <span class="ic" aria-hidden="true">&#10003;</span>
+            <p><strong>Expected outcome:</strong> Students understand how CSS variables help maintain consistent styling and simplify theme changes.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-divider">Part B &middot; Implement CSS transitions</div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 5</span> Understand CSS transitions</h3>
+        <div class="step-body">
+          <p>A transition creates a smooth change between two CSS property values. For example: a button gradually changes color when hovered, a dashboard card gradually increases in size, or a navigation link changes color smoothly.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 6</span> Add a button hover transition</h3>
+        <div class="step-body">
+          <div class="code-card">
+            <div class="code-head"><div class="code-file"><span class="lang">CSS</span> Button transition</div><button class="copy-btn" type="button">Copy</button></div>
+            <pre tabindex="0"><code>button {
+    background-color: var(--primary-color);
+    color: white;
+
+    padding: 12px 25px;
+    border: none;
+    border-radius: 5px;
+
+    cursor: pointer;
+
+    transition: background-color 0.3s ease,
+                transform 0.3s ease;
+}
+
+button:hover {
+    background-color: #00695c;
+    transform: scale(1.05);
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 7</span> Add a card hover transition</h3>
+        <div class="step-body">
+          <div class="code-card">
+            <div class="code-head"><div class="code-file"><span class="lang">CSS</span> Card transition</div><button class="copy-btn" type="button">Copy</button></div>
+            <pre tabindex="0"><code>.card {
+    transition: transform 0.3s ease,
+                box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+
+    box-shadow: 0 5px 15px
+                rgba(0, 0, 0, 0.2);
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 8</span> Observe the output</h3>
+        <div class="step-body">
+          <ol>
+            <li>Move the mouse over the <strong>Register Student</strong> button.</li>
+            <li>Observe the smooth color and size change.</li>
+            <li>Move the mouse over dashboard cards.</li>
+            <li>Observe how cards move slightly upward.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="section-divider">Part C &middot; Implement CSS animations</div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 9</span> Understand CSS animations</h3>
+        <div class="step-body">
+          <p>CSS animations allow elements to change their appearance over time without requiring JavaScript.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Animation property / concept</th><th>Purpose</th></tr></thead>
+              <tbody>
+                <tr><td><code>@keyframes</code></td><td>Defines the animation steps.</td></tr>
+                <tr><td><code>animation-name</code></td><td>Names the keyframes to use.</td></tr>
+                <tr><td><code>animation-duration</code></td><td>How long one cycle takes.</td></tr>
+                <tr><td><code>animation-iteration-count</code></td><td>How many times it runs.</td></tr>
+                <tr><td><code>animation-timing-function</code></td><td>Controls the speed curve.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 10</span> Create a welcome animation</h3>
+        <div class="step-body">
+          <div class="code-card">
+            <div class="code-head"><div class="code-file"><span class="lang">CSS</span> Fade-in animation</div><button class="copy-btn" type="button">Copy</button></div>
+            <pre tabindex="0"><code>@keyframes fadeIn {
+
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+.dashboard {
+    animation: fadeIn 1s ease-in-out;
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 11</span> Create a highlight animation</h3>
+        <div class="step-body">
+          <div class="code-card">
+            <div class="code-head"><div class="code-file"><span class="lang">CSS</span> Pulse animation</div><button class="copy-btn" type="button">Copy</button></div>
+            <pre tabindex="0"><code>@keyframes pulse {
+
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.05);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+
+}
+
+.dashboard h2 {
+    animation: pulse 2s ease-in-out 2;
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-badge">Step 12</span> Observe the output</h3>
+        <div class="step-body">
+          <ol>
+            <li>Refresh the browser.</li>
+            <li>Observe the dashboard section appearing gradually.</li>
+            <li>Observe the dashboard heading pulse twice.</li>
+            <li>Hover over dashboard cards.</li>
+            <li>Hover over the registration button.</li>
+          </ol>
+          <div class="callout warning">
+            <span class="ic" aria-hidden="true">&#9888;</span>
+            <p><strong>Use motion carefully:</strong> Animations should support the interface, not distract from it. Keep durations short and avoid excessive movement.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout success">
+        <span class="ic" aria-hidden="true">&#10003;</span>
+        <p><strong>Expected outcome:</strong> Students understand the difference between transitions and animations and can implement both using CSS.</p>
+      </div>
+
+      <div class="checkpoint">
+        <h4><span aria-hidden="true">&#10003;</span> Exercise checkpoint</h4>
+        <ul class="checklist">
+          <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex5-vars"><span>Global CSS variables are defined in <code class="inline-code">:root</code>.</span></label></li>
+          <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex5-theme"><span>Changing <code class="inline-code">--primary-color</code> updates the theme.</span></label></li>
+          <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex5-transition"><span>Buttons and cards have smooth hover transitions.</span></label></li>
+          <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex5-animation"><span>The dashboard uses <code class="inline-code">@keyframes</code> animations.</span></label></li>
+        </ul>
+      </div>
+    </section>
+
+    
+    <section class="section exercise" id="final-project" aria-labelledby="finalTitle">
+      <div class="section-head">
+        <div class="section-num" aria-hidden="true">&#10003;</div>
+        <div>
+          <span class="kicker">Wrap up &middot; Review</span>
+          <h2 id="finalTitle">Final Project Structure &amp; Review</h2>
+          <p>Confirm the Day 2 styling is integrated into the same project and the layout works across screen sizes.</p>
+        </div>
+      </div>
+
+      <div class="final-grid">
+        <div>
+          <h3 style="margin:0 0 8px;font-size:15px">Final project structure &mdash; Day 2</h3>
+          <div class="structure" aria-label="Final project folder structure">student-management/
+?
+??? index.html
+??? about.html
+?
+??? css/
+?   ??? style.css
+?
+??? images/
+?   ??? students.jpg
+?
+??? README.md</div>
+          <div class="callout warning" style="margin-top:14px">
+            <span class="ic" aria-hidden="true">&#9888;</span>
+            <p><strong>Important:</strong> Continue using the existing <code class="inline-code">index.html</code> and <code class="inline-code">style.css</code>. Do not create separate files for every exercise. Integrate all the CSS into the same stylesheet.</p>
+          </div>
+        </div>
+
+        <div class="final-card">
+          <h3><span aria-hidden="true">&#10003;</span> Final quality gate</h3>
+          <ul class="checklist">
+            <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-selectors"><span>Selectors, specificity and inheritance rules are applied intentionally.</span></label></li>
+            <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-box"><span>The registration container uses box model properties and is centered.</span></label></li>
+            <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-flex"><span>Navigation and dashboard cards use Flexbox.</span></label></li>
+            <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-grid"><span>The courses section uses CSS Grid.</span></label></li>
+            <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-responsive"><span>The page is usable on desktop, tablet and mobile widths.</span></label></li>
+            <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-theme"><span>CSS variables control the theme and hover/animation effects work.</span></label></li>
+            <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-git"><span>The final work is saved in Git.</span></label></li>
+          </ul>
+          <button class="btn btn-ghost" type="button" id="resetChecks" style="margin-top:12px;padding:7px 11px;font-size:10.5px">Reset checklist progress</button>
+        </div>
+      </div>
+
+      <div class="section-divider">Self-check</div>
+
+      <h3 style="margin:0 0 4px;font-size:15px">Self-check questions</h3>
+      <p class="small muted" style="margin-bottom:10px">Try answering each question before opening the answer.</p>
+      <div class="qa">
+        <details><summary>What is the difference between a class selector and an ID selector?</summary><p>A class selector (<code>.name</code>) can be reused on many elements and has medium specificity. An ID selector (<code>#name</code>) should identify one unique element and has higher specificity.</p></details>
+        <details><summary>Which part of the box model creates space outside the border?</summary><p>Margin creates space outside the border. Padding creates space inside the border, between the border and content.</p></details>
+        <details><summary>When would you use Flexbox instead of Grid?</summary><p>Use Flexbox for one-dimensional layout (a row or a column), such as navigation bars or card rows. Use Grid for two-dimensional layouts where both rows and columns matter.</p></details>
+        <details><summary>What does <code>max-width: 600px</code> do on the registration container?</summary><p>It allows the container to be narrower on small screens but prevents it from growing wider than 600px on large screens.</p></details>
+        <details><summary>What is the difference between a transition and an animation?</summary><p>A transition animates a change between states, usually triggered by something like hover or focus. An animation uses <code>@keyframes</code> and can run automatically, loop, and define multiple steps.</p></details>
+        <details><summary>Why are CSS variables useful?</summary><p>They centralize reusable values. Changing a variable like <code>--primary-color</code> updates every rule that uses it, making themes easier to maintain.</p></details>
+      </div>
+
+      <div class="section-divider">Troubleshooting</div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Problem</th><th>Check / fix</th></tr></thead>
+          <tbody>
+            <tr><td>Styles are not applied</td><td>Confirm <code>css/style.css</code> is linked in <code>index.html</code> and that you saved the file.</td></tr>
+            <tr><td>A selector does not work as expected</td><td>Check specificity and order. Use DevTools to see which rule is overriding another.</td></tr>
+            <tr><td>Cards do not sit in a row</td><td>Make sure the parent has <code>display: flex</code> and the card elements are direct children of that flex container.</td></tr>
+            <tr><td>Grid shows one column</td><td>Check <code>grid-template-columns</code> syntax and confirm the grid container has multiple child items.</td></tr>
+            <tr><td>Media query has no effect</td><td>Place media queries at the end of the stylesheet so they can override earlier rules. Also confirm the breakpoint width.</td></tr>
+            <tr><td>Fixed button covers content</td><td>Use fixed positioning sparingly and leave enough page padding or space so important controls remain visible.</td></tr>
+            <tr><td>Animation feels distracting</td><td>Reduce duration, run it fewer times, or remove it. Motion should support usability.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout success">
+        <span class="ic" aria-hidden="true">&#10003;</span>
+        <p><strong>Save your work:</strong> Commit the completed Day 2 project before you leave.</p>
+      </div>
+      <div class="code-card terminal">
+        <div class="code-head"><div class="code-file"><span class="lang">Terminal</span> Save the completed lab</div><button class="copy-btn" type="button">Copy</button></div>
+        <pre tabindex="0"><code>git add .
+git commit -m "Day 2 complete: CSS layout, responsive design and animations"</code></pre>
+      </div>
+
+      <div class="callout info">
+        <span class="ic" aria-hidden="true">&#9432;</span>
+        <p><strong>What&rsquo;s next:</strong> In the next lab you will add JavaScript behavior and then move the interface toward React components. Keep this styled project as your base.</p>
+      </div>
+
+      <div class="footer">
+        <p>Student Management System &middot; Day 2 Lab Guide &middot; CSS3, Flexbox, Grid &amp; Responsive UI</p>
+        <a href="#overview">Back to top &uarr;</a>
+      </div>
+    </section>
+
+  </main>
+</div>
+﻿<script>
+(function () {
+  "use strict";
+
+  var sidebar = document.getElementById("sidebar");
+  var overlay = document.getElementById("sidebarOverlay");
+  var menuBtn = document.getElementById("menuBtn");
+  var progress = document.getElementById("readProgress");
+  var sidePercent = document.getElementById("sidePercent");
+  var sideFill = document.getElementById("sideFill");
+  var sections = Array.prototype.slice.call(document.querySelectorAll("[data-nav-section], .section[id], .hero[id]"));
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll(".side-link"));
+
+  function closeNav() {
+    if (!sidebar) return;
+    sidebar.classList.remove("open");
+    if (overlay) overlay.classList.remove("show");
+    if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+    document.body.style.overflow = "";
+  }
+
+  if (menuBtn) {
+    menuBtn.addEventListener("click", function () {
+      var open = !sidebar.classList.contains("open");
+      sidebar.classList.toggle("open", open);
+      if (overlay) overlay.classList.toggle("show", open);
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      document.body.style.overflow = open ? "hidden" : "";
+    });
+  }
+  if (overlay) overlay.addEventListener("click", closeNav);
+  navLinks.forEach(function (link) {
+    link.addEventListener("click", function () {
+      if (window.matchMedia("(max-width: 860px)").matches) closeNav();
+    });
+  });
+
+  var ticking = false;
+  function updateScrollUI() {
+    var scrollTop = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var docHeight = Math.max(
+      document.body.scrollHeight,
+      document.documentElement.scrollHeight,
+      document.body.offsetHeight,
+      document.documentElement.offsetHeight,
+      document.body.clientHeight,
+      document.documentElement.clientHeight
+    );
+    var max = Math.max(1, docHeight - window.innerHeight);
+    var pct = Math.min(100, Math.max(0, Math.round((scrollTop / max) * 100)));
+
+    if (progress) progress.style.width = pct + "%";
+    if (sidePercent) sidePercent.textContent = pct + "%";
+    if (sideFill) sideFill.style.width = pct + "%";
+
+    var current = sections[0];
+    sections.forEach(function (section) {
+      if (section.getBoundingClientRect().top <= 140) current = section;
+    });
+
+    if (current) {
+      var currentId = current.id;
+      navLinks.forEach(function (link) {
+        var isActive = link.getAttribute("href") === "#" + currentId;
+        link.classList.toggle("active", isActive);
+        if (isActive) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      });
+    }
+    ticking = false;
+  }
+
+  function requestScrollUpdate() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(updateScrollUI);
+    }
+  }
+
+  window.addEventListener("scroll", requestScrollUpdate, { passive: true });
+  window.addEventListener("resize", requestScrollUpdate);
+  updateScrollUI();
+
+  // Copy buttons
+  document.querySelectorAll(".code-card").forEach(function (card) {
+    var btn = card.querySelector(".copy-btn");
+    var code = card.querySelector("pre code");
+    if (!btn || !code) return;
+
+    btn.addEventListener("click", function () {
+      var text = code.textContent;
+      var done = function () {
+        var original = btn.textContent;
+        btn.textContent = "Copied!";
+        window.setTimeout(function () { btn.textContent = original; }, 1400);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+      } else {
+        fallbackCopy(text, done);
+      }
+    });
+  });
+
+  function fallbackCopy(text, done) {
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.left = "-9999px";
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand("copy"); done(); } catch (error) { /* no-op */ }
+    document.body.removeChild(area);
+  }
+
+  // Persist checklist progress
+  var checks = Array.prototype.slice.call(document.querySelectorAll(".task-check"));
+  checks.forEach(function (box) {
+    var key = "mern-day2-css3-" + (box.getAttribute("data-task") || checks.indexOf(box));
+    try {
+      if (localStorage.getItem(key) === "1") box.checked = true;
+    } catch (error) { /* storage may be unavailable */ }
+
+    box.addEventListener("change", function () {
+      try { localStorage.setItem(key, box.checked ? "1" : "0"); } catch (error) { /* no-op */ }
+    });
+  });
+
+  var resetBtn = document.getElementById("resetChecks");
+  if (resetBtn) {
+    resetBtn.addEventListener("click", function () {
+      checks.forEach(function (box, index) {
+        box.checked = false;
+        var key = "mern-day2-css3-" + (box.getAttribute("data-task") || index);
+        try { localStorage.removeItem(key); } catch (error) { /* no-op */ }
+      });
+      resetBtn.textContent = "Checklist reset";
+      window.setTimeout(function () { resetBtn.textContent = "Reset checklist progress"; }, 1600);
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
