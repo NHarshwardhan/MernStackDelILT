@@ -1205,9 +1205,515 @@ studentList.addEventListener("click", (event) =&gt; {
       </ul></div>
     </section>
 
-    <!-- INSERT:EXERCISE_5 -->
-    <!-- INSERT:EXERCISE_6 -->
-    <!-- INSERT:FINAL -->
+    
+    <section class="section exercise" id="exercise-5" aria-labelledby="ex5Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">05</div><div><span class="kicker">Exercise 5 &middot; DOM</span><h2 id="ex5Title">DOM Manipulation &ndash; Create, Append, Remove &amp; Traverse Elements</h2><p>Dynamically build and manage student records directly in the page.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>The institute wants administrators to add student records dynamically without refreshing the webpage. They should also be able to remove records and navigate through HTML elements.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Manipulate HTML elements dynamically using JavaScript DOM methods.</p></div>
+      </div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Understand the DOM</h3><div class="step-body">
+        <p>DOM stands for <strong>Document Object Model</strong>.</p>
+        <p>The browser converts HTML into a tree-like structure. JavaScript can access and modify this structure.</p>
+        <figure class="media-frame">
+          <img src="assets/day3-dom-tree.jpg" alt="Diagram showing the DOM tree structure with document, html, head, body and child elements such as h1, section and p" loading="lazy">
+          <figcaption>The DOM represents an HTML document as a tree of nodes that JavaScript can select, create, update and remove.</figcaption>
+        </figure>
+        <p>For example:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">HTML</span> Simple DOM structure</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;body&gt;
+
+    &lt;h1&gt;Student Management&lt;/h1&gt;
+
+    &lt;section&gt;
+        &lt;p&gt;Welcome Students&lt;/p&gt;
+    &lt;/section&gt;
+
+&lt;/body&gt;</code></pre></div>
+        <p class="small muted">JavaScript can select, create, update and remove these elements.</p>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Create a student records section</h3><div class="step-body">
+        <p>Open <code class="inline-code">index.html</code> and add the following section inside <code class="inline-code">&lt;main&gt;</code>:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">HTML</span> Student records section</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;section id="studentRecords"&gt;
+
+    &lt;h2&gt;Manage Students&lt;/h2&gt;
+
+    &lt;div id="studentContainer"&gt;
+
+    &lt;/div&gt;
+
+&lt;/section&gt;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Create HTML elements using JavaScript</h3><div class="step-body">
+        <p>Open <code class="inline-code">js/script.js</code> and add:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> Create and append</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const studentContainer =
+    document.getElementById("studentContainer");
+
+// Create a paragraph
+const studentMessage =
+    document.createElement("p");
+
+// Add text
+studentMessage.textContent =
+    "No student records available.";
+
+// Append to container
+studentContainer.appendChild(studentMessage);</code></pre></div>
+        <p><strong>Observe the output:</strong> Open the webpage. You should see:</p>
+        <div class="preview-panel" aria-label="Expected output"><div class="preview-head"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><span class="label">Expected page output</span></div><div class="preview-body" style="padding:18px 20px"><h3 style="margin:0 0 8px;font-size:1.3rem;color:#111827;font-family:Arial,sans-serif">Manage Students</h3><p style="margin:0;font-family:Arial,sans-serif;color:#374151">No student records available.</p></div></div>
+        <p class="small muted"><strong>Explanation:</strong> <code class="inline-code">createElement()</code> creates a new HTML element. <code class="inline-code">textContent</code> adds text. <code class="inline-code">appendChild()</code> inserts the element inside another element.</p>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Create student cards dynamically</h3><div class="step-body">
+        <p>Add the following HTML inside the <code class="inline-code">studentRecords</code> section:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">HTML</span> Container</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;div id="studentContainer"&gt;&lt;/div&gt;</code></pre></div>
+        <p>Add JavaScript:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> Render student cards</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const studentData = [
+    {
+        name: "Rahul",
+        course: "MERN Stack"
+    },
+    {
+        name: "Amit",
+        course: "Java"
+    },
+    {
+        name: "Priya",
+        course: "Python"
+    }
+];
+
+studentData.forEach((student) =&gt; {
+
+    const card = document.createElement("div");
+
+    card.className = "card";
+
+    card.innerHTML = `
+        &lt;h3&gt;${student.name}&lt;/h3&gt;
+        &lt;p&gt;Course: ${student.course}&lt;/p&gt;
+    `;
+
+    studentContainer.appendChild(card);
+
+});</code></pre></div>
+        <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Expected output:</strong> Three student cards should appear dynamically.</p></div>
+        <div class="callout warning"><span class="ic" aria-hidden="true">&#9888;</span><p><strong>Note:</strong> This example uses trusted, hardcoded student data. For user-provided data, prefer creating elements and assigning text through <code class="inline-code">textContent</code> instead of inserting untrusted values using <code class="inline-code">innerHTML</code>.</p></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 5</span> Remove student elements</h3><div class="step-body">
+        <p>Add the following HTML:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">HTML</span> Remove button</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;button id="removeStudentBtn" type="button"&gt;
+    Remove Last Student
+&lt;/button&gt;</code></pre></div>
+        <p>Add JavaScript:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> Remove last element</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const removeStudentButton =
+    document.getElementById("removeStudentBtn");
+
+removeStudentButton.addEventListener("click", () =&gt; {
+
+    const lastStudent =
+        studentContainer.lastElementChild;
+
+    if (lastStudent) {
+
+        lastStudent.remove();
+
+    }
+
+});</code></pre></div>
+        <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>Observe the output:</strong> Click <strong>Remove Last Student</strong>. Priya's card disappears. Click again and Amit's card disappears.</p></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 6</span> Understand DOM traversal</h3><div class="step-body">
+        <p>DOM traversal means moving between related HTML elements.</p>
+        <div class="table-wrap"><table><thead><tr><th>Property</th><th>Purpose</th></tr></thead><tbody>
+          <tr><td><code>parentElement</code></td><td>Accesses parent element</td></tr>
+          <tr><td><code>children</code></td><td>Accesses child elements</td></tr>
+          <tr><td><code>firstElementChild</code></td><td>Accesses first child</td></tr>
+          <tr><td><code>lastElementChild</code></td><td>Accesses last child</td></tr>
+          <tr><td><code>nextElementSibling</code></td><td>Accesses next sibling</td></tr>
+          <tr><td><code>previousElementSibling</code></td><td>Accesses previous sibling</td></tr>
+        </tbody></table></div>
+        <p>Add:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> Traversal</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const firstStudent =
+    studentContainer.firstElementChild;
+
+console.log(firstStudent);
+
+console.log(firstStudent.parentElement);
+
+console.log(studentContainer.children);
+
+console.log(studentContainer.lastElementChild);</code></pre></div>
+        <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Expected output:</strong> The browser console should display the first student card, its parent container, the collection of student cards, and the last student card.</p></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 7</span> Student practice tasks</h3><div class="step-body"><ol>
+        <li>Create a section for student records.</li>
+        <li>Dynamically create a student card using <code class="inline-code">createElement()</code>.</li>
+        <li>Add student information using <code class="inline-code">textContent</code>.</li>
+        <li>Insert the card using <code class="inline-code">appendChild()</code>.</li>
+        <li>Create at least three student records dynamically.</li>
+        <li>Add a button to remove the last student.</li>
+        <li>Access the first and last student cards.</li>
+        <li>Find the parent element of a student card.</li>
+        <li>Display the number of student cards using <code class="inline-code">children.length</code>.</li>
+      </ol></div></div>
+      <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Expected outcome:</strong> Students can dynamically create, insert, remove and traverse HTML elements using JavaScript.</p></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Exercise checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex5-create"><span>I created and appended elements with <code class="inline-code">createElement()</code> / <code class="inline-code">appendChild()</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex5-remove"><span>I can remove the last student card dynamically.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex5-traverse"><span>I inspected parent/children/first/last elements in the console.</span></label></li>
+      </ul></div>
+    </section>
+
+    
+    <section class="section exercise" id="exercise-6" aria-labelledby="ex6Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">06</div><div><span class="kicker">Exercise 6 &middot; Browser storage</span><h2 id="ex6Title">Browser Storage &ndash; LocalStorage &amp; SessionStorage</h2><p>Persist student records in the browser and connect storage to the registration form.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>The institute wants student records to remain available even after the browser is closed and reopened. It also wants to temporarily store information during a browser session.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Understand how browsers store data using LocalStorage and SessionStorage and how JavaScript can save, retrieve, update and remove stored information.</p></div>
+      </div>
+      <div class="section-divider">Part A &middot; Understand LocalStorage</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Understand LocalStorage</h3><div class="step-body">
+        <p>LocalStorage allows a website to store data in the browser.</p>
+        <p><strong>Important characteristics:</strong></p>
+        <ul><li>Data remains stored even after closing the browser.</li><li>Data remains available when the user revisits the website.</li><li>Data is stored as key-value pairs.</li><li>Values are stored as strings.</li></ul>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Store student information</h3><div class="step-body">
+        <p>Open <code class="inline-code">js/script.js</code> and add:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> setItem</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>// Store student information
+localStorage.setItem(
+    "studentName",
+    "Rahul"
+);
+
+localStorage.setItem(
+    "studentCourse",
+    "MERN Stack"
+);
+
+console.log("Student information saved");</code></pre></div>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Expected output</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>Student information saved</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Retrieve stored information</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> getItem</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const savedName =
+    localStorage.getItem("studentName");
+
+const savedCourse =
+    localStorage.getItem("studentCourse");
+
+console.log(savedName);
+
+console.log(savedCourse);</code></pre></div>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Expected output</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>Rahul
+MERN Stack</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Update stored information</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> Update value</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>localStorage.setItem(
+    "studentName",
+    "Amit"
+);
+
+console.log(
+    localStorage.getItem("studentName")
+);</code></pre></div>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Expected output</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>Amit</code></pre></div>
+        <p class="small muted">The existing value is replaced with the updated value.</p>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 5</span> Remove stored information</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> removeItem</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>localStorage.removeItem("studentCourse");</code></pre></div>
+        <p>To remove all LocalStorage data for the current website:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> clear</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>localStorage.clear();</code></pre></div>
+        <div class="callout warning"><span class="ic" aria-hidden="true">&#9888;</span><p>Use <code class="inline-code">clear()</code> only for this practice exercise because it removes all LocalStorage entries belonging to the current website.</p></div>
+      </div></div>
+      <div class="section-divider">Part B &middot; Store objects and arrays in LocalStorage</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 6</span> Create a student object</h3><div class="step-body">
+        <p>JavaScript objects cannot be stored directly as objects in LocalStorage. Convert them into JSON strings.</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> JSON.stringify</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const student = {
+    name: "Rahul",
+    age: 22,
+    course: "MERN Stack"
+};
+
+// Convert object into JSON string
+const studentJSON =
+    JSON.stringify(student);
+
+// Store in LocalStorage
+localStorage.setItem(
+    "student",
+    studentJSON
+);</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 7</span> Retrieve the student object</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> JSON.parse</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const storedStudent =
+    localStorage.getItem("student");
+
+// Convert JSON string back into object
+const studentObject =
+    JSON.parse(storedStudent);
+
+console.log(studentObject.name);
+
+console.log(studentObject.course);</code></pre></div>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Expected output</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>Rahul
+MERN Stack</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 8</span> Store an array of students</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> Store array</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const students = [
+    {
+        name: "Rahul",
+        course: "MERN Stack"
+    },
+    {
+        name: "Amit",
+        course: "Java"
+    },
+    {
+        name: "Priya",
+        course: "Python"
+    }
+];
+
+localStorage.setItem(
+    "students",
+    JSON.stringify(students)
+);</code></pre></div>
+        <p>Retrieve the array:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> Read array</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const savedStudents =
+    JSON.parse(
+        localStorage.getItem("students")
+    );
+
+savedStudents.forEach((student) =&gt; {
+
+    console.log(student.name);
+
+});</code></pre></div>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Expected output</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>Rahul
+Amit
+Priya</code></pre></div>
+      </div></div>
+      <div class="section-divider">Part C &middot; Understand SessionStorage</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 9</span> Understand SessionStorage</h3><div class="step-body">
+        <p>SessionStorage is similar to LocalStorage, but its data is maintained for the lifetime of the particular browser tab's page session.</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> SessionStorage</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>sessionStorage.setItem(
+    "loggedInStudent",
+    "Rahul"
+);
+
+const currentStudent =
+    sessionStorage.getItem("loggedInStudent");
+
+console.log(currentStudent);</code></pre></div>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Expected output</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>Rahul</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 10</span> Remove SessionStorage data</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> removeItem</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>sessionStorage.removeItem("loggedInStudent");</code></pre></div>
+        <p>To remove all SessionStorage data for the current origin and tab:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> clear</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>sessionStorage.clear();</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 11</span> LocalStorage vs SessionStorage</h3><div class="step-body">
+        <div class="table-wrap"><table><thead><tr><th>Feature</th><th>LocalStorage</th><th>SessionStorage</th></tr></thead><tbody>
+          <tr><td>Data lifetime</td><td>Persistent until removed</td><td>Current page session</td></tr>
+          <tr><td>Browser restart</td><td>Data remains</td><td>Normally cleared when tab session ends</td></tr>
+          <tr><td>Storage format</td><td>Key-value strings</td><td>Key-value strings</td></tr>
+          <tr><td>JavaScript access</td><td>Yes</td><td>Yes</td></tr>
+          <tr><td>Common use</td><td>Preferences, saved records</td><td>Temporary form/session data</td></tr>
+        </tbody></table></div>
+        <div class="callout danger"><span class="ic" aria-hidden="true">!</span><p><strong>Important:</strong> Browser storage is not a secure database. Do not store passwords, authentication secrets or sensitive student information in LocalStorage or SessionStorage.</p></div>
+      </div></div>
+      <div class="section-divider">Part D &middot; Integrate LocalStorage with Student Management System</div>
+      <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>Scenario:</strong> Whenever an administrator registers a student, the student information should be saved in LocalStorage and displayed on the webpage. The information should remain available after refreshing the page.</p></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 12</span> Update the registration form</h3><div class="step-body">
+        <p>Open <code class="inline-code">index.html</code>. Add an ID to the existing form:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">HTML</span> Form id</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;form id="studentForm"&gt;</code></pre></div>
+        <p>Keep the existing form fields and make sure they have the following IDs:</p>
+        <ul><li><code class="inline-code">name</code></li><li><code class="inline-code">email</code></li><li><code class="inline-code">phone</code></li><li><code class="inline-code">course</code></li><li><code class="inline-code">dob</code></li><li><code class="inline-code">address</code></li></ul>
+        <p>Inside the Student Records section, use:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">HTML</span> Registered Students section</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;section id="studentRecords"&gt;
+
+    &lt;h2&gt;Registered Students&lt;/h2&gt;
+
+    &lt;div id="studentContainer"&gt;&lt;/div&gt;
+
+&lt;/section&gt;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 13</span> Save student records in LocalStorage</h3><div class="step-body">
+        <div class="callout warning"><span class="ic" aria-hidden="true">&#9888;</span><p>For this integrated exercise, remove the earlier static <code class="inline-code">studentData</code> rendering code from Exercise 5 Step 4. Use the following code instead.</p></div>
+        <p>Add to <code class="inline-code">js/script.js</code>:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> Persist and render students</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const studentForm =
+    document.getElementById("studentForm");
+
+const registeredStudentContainer =
+    document.getElementById("studentContainer");
+
+// Retrieve previously saved students
+let registeredStudents =
+    JSON.parse(
+        localStorage.getItem("registeredStudents")
+    ) || [];
+
+// Display student records
+const displayRegisteredStudents = () =&gt; {
+
+    registeredStudentContainer.innerHTML = "";
+
+    registeredStudents.forEach((student, index) =&gt; {
+
+        const card = document.createElement("div");
+
+        card.className = "card";
+
+        const heading = document.createElement("h3");
+
+        heading.textContent = student.name;
+
+        const email = document.createElement("p");
+
+        email.textContent = "Email: " + student.email;
+
+        const course = document.createElement("p");
+
+        course.textContent = "Course: " + student.course;
+
+        const deleteButton = document.createElement("button");
+
+        deleteButton.type = "button";
+
+        deleteButton.textContent = "Delete";
+
+        deleteButton.dataset.index = index;
+
+        card.appendChild(heading);
+
+        card.appendChild(email);
+
+        card.appendChild(course);
+
+        card.appendChild(deleteButton);
+
+        registeredStudentContainer.appendChild(card);
+
+    });
+
+};
+
+// Handle form submission
+studentForm.addEventListener("submit", (event) =&gt; {
+
+    event.preventDefault();
+
+    const student = {
+
+        name: document.getElementById("name").value,
+
+        email: document.getElementById("email").value,
+
+        phone: document.getElementById("phone").value,
+
+        course: document.getElementById("course").value,
+
+        dob: document.getElementById("dob").value,
+
+        address: document.getElementById("address").value
+
+    };
+
+    registeredStudents.push(student);
+
+    localStorage.setItem(
+        "registeredStudents",
+        JSON.stringify(registeredStudents)
+    );
+
+    studentForm.reset();
+
+    displayRegisteredStudents();
+
+    alert("Student Registered Successfully!");
+
+});
+
+// Display saved students when page loads
+displayRegisteredStudents();</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 14</span> Implement delete functionality using event delegation</h3><div class="step-body">
+        <p>Add the following JavaScript:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> Delegated delete</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>registeredStudentContainer.addEventListener(
+    "click",
+    (event) =&gt; {
+
+        if (event.target.tagName === "BUTTON") {
+
+            const index =
+                Number(event.target.dataset.index);
+
+            registeredStudents.splice(index, 1);
+
+            localStorage.setItem(
+                "registeredStudents",
+                JSON.stringify(registeredStudents)
+            );
+
+            displayRegisteredStudents();
+
+        }
+
+    }
+);</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 16</span> Verify data in browser Developer Tools</h3><div class="step-body">
+        <ol>
+          <li>Press <span class="kbd">F12</span>.</li>
+          <li>Open the <strong>Application</strong> tab in Chrome DevTools.</li>
+          <li>Expand <strong>Local Storage</strong>.</li>
+          <li>Select the current website.</li>
+          <li>Find the <code class="inline-code">registeredStudents</code> key.</li>
+          <li>Observe the stored JSON data.</li>
+        </ol>
+        <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>Note:</strong> The source lab flow moves from Step 14 to Step 16 (there is no Step 15 in the provided content).</p></div>
+      </div></div>
+      <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Expected outcome:</strong> Students build a working student registration feature using JavaScript DOM manipulation and LocalStorage without requiring a backend.</p></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Exercise checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex6-storage"><span>I can store, read, update and remove LocalStorage values.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex6-json"><span>I stored and retrieved objects/arrays using JSON.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex6-integrated"><span>The registration form saves, renders, deletes and persists students after refresh.</span></label></li>
+      </ul></div>
+    </section>
+
+    
+    <section class="section" id="final-project" aria-labelledby="finalTitle">
+      <div class="section-head"><div class="section-num" aria-hidden="true">&#10003;</div><div><span class="kicker">Wrap up</span><h2 id="finalTitle">Final project structure &amp; review</h2><p>Confirm the Day 3 outcome and the project state before moving to the next module.</p></div></div>
+      <h3 style="margin:0 0 10px;font-size:15px">Final Project Structure &ndash; Day 3</h3>
+      <p class="muted" style="margin:0 0 12px;font-size:13px">After completing all exercises, the project should have the following structure:</p>
+      <div class="code-card file-tree"><div class="code-head"><div class="code-file"><span class="lang">Structure</span> Final project structure</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>student-management/
+│
+├── index.html
+├── about.html
+│
+├── css/
+│   └── style.css
+│
+├── js/
+│   └── script.js
+│
+├── images/
+│   └── students.jpg
+│
+└── README.md</code></pre></div>
+      <div class="callout success" style="margin-top:18px"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Day 3 outcome:</strong> The Student Management System now responds to user actions, renders student records dynamically, and persists registrations using LocalStorage.</p></div>
+      <div class="deliverables"><h4>Final review checklist</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-script"><span><code class="inline-code">js/script.js</code> is connected to <code class="inline-code">index.html</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-types"><span>I understand primitive vs reference types and basic scope rules.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-dom"><span>Student cards can be created/removed dynamically through the DOM.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-storage"><span>Registered students are saved in LocalStorage and reappear after refresh.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-delegate"><span>Delete uses event delegation on the student container.</span></label></li>
+      </ul></div>
+      <div class="next-steps">
+        <div class="next-card"><h5>What you built</h5><p>A JavaScript-powered Student Management System with interactive form handling, dynamic DOM updates and persistent browser storage.</p></div>
+        <div class="next-card"><h5>What comes next</h5><p>Next modules can connect this UI to real APIs and a backend so student data is stored on a server instead of only in the browser.</p></div>
+      </div>
+      <div class="complete-banner"><div><h4>Day 3 lab complete</h4><p>Your Student Management System is now interactive. Keep the same project for the next MERN module.</p></div><div class="done-actions"><button class="btn btn-primary" id="resetChecks" type="button">Reset checklist progress</button><button class="btn btn-ghost" type="button" onclick="window.print()">Print / Save PDF</button></div></div>
+    </section>
+
   </main>
 </div>
 ﻿<script>
