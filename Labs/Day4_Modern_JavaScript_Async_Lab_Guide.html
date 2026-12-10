@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 4 Lab Guide | Modern JavaScript &amp; Asynchronous Code</title>
+<meta name="description" content="Hands-on Day 4 lab guide for the Student Management System: ES6+, modules, promises, async/await, fetch, error handling, array methods, and bundling.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root{
+  --ink:#182830;
+  --ink-soft:#4d6069;
+  --muted:#75868f;
+  --paper:#f4f8fa;
+  --surface:#ffffff;
+  --surface-2:#eef5f8;
+  --teal:#0788b8;
+  --teal-deep:#06688f;
+  --teal-soft:#e6f6fb;
+  --amber:#d99b22;
+  --amber-soft:#fdf4dc;
+  --coral:#d87838;
+  --coral-soft:#fdf0e5;
+  --green:#2e8961;
+  --green-soft:#e6f5ed;
+  --red:#b64b43;
+  --red-soft:#fbeae8;
+  --line:#d9e4e8;
+  --line-strong:#c8d8de;
+  --shadow-sm:0 1px 2px rgba(24,40,48,.03),0 8px 24px rgba(24,40,48,.05);
+  --shadow-lg:0 24px 60px rgba(24,40,48,.12);
+  --radius:18px;
+  --radius-sm:12px;
+  --sidebar:292px;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'Space Grotesk',var(--font-body);
+  --font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:var(--font-body);
+  color:var(--ink);
+  background:
+    radial-gradient(900px 600px at 92% -10%,rgba(7,136,184,.09),transparent 62%),
+    radial-gradient(700px 480px at 0% 100%,rgba(217,155,34,.05),transparent 64%),
+    var(--paper);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+::selection{background:rgba(7,136,184,.2)}
+a{color:var(--teal-deep)}
+a:hover{color:var(--teal)}
+button{font:inherit;cursor:pointer}
+img{max-width:100%}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.16;letter-spacing:-.02em;margin:0}
+p{margin:0 0 12px}
+p:last-child{margin-bottom:0}
+code{font-family:var(--font-mono)}
+.skip-link{
+  position:fixed;left:12px;top:-60px;z-index:999;background:var(--ink);color:#fff;
+  padding:9px 14px;border-radius:8px;text-decoration:none;transition:top .2s
+}
+.skip-link:focus{top:12px}
+:focus-visible{outline:3px solid rgba(7,136,184,.5);outline-offset:2px}
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+.sidebar{
+  position:fixed;inset:0 auto 0 0;z-index:60;width:var(--sidebar);
+  display:flex;flex-direction:column;overflow-y:auto;
+  color:#d8e6eb;
+  background:
+    radial-gradient(500px 320px at 20% 0%,rgba(7,136,184,.2),transparent 70%),
+    linear-gradient(180deg,#10232c 0%,#0d1c23 100%);
+  border-right:1px solid rgba(255,255,255,.07);
+  padding:22px 16px 18px;
+  scrollbar-width:thin;scrollbar-color:#35515d transparent;
+}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-thumb{background:#35515d;border-radius:6px}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 20px;border-bottom:1px solid rgba(255,255,255,.09)}
+.brand-mark{
+  width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;
+  font-family:var(--font-head);font-weight:700;font-size:17px;color:#fff;
+  background:linear-gradient(135deg,var(--teal),#0b6f95);
+  box-shadow:0 8px 20px rgba(7,136,184,.35)
+}
+.brand-name{font-family:var(--font-head);font-size:14px;font-weight:700;color:#fff;letter-spacing:-.01em;line-height:1.2}
+.brand p{margin:2px 0 0;font-size:10.5px;color:#8fa6b0;line-height:1.35}
+.side-label{
+  margin:22px 10px 8px;font-size:9.5px;font-weight:800;letter-spacing:.16em;
+  text-transform:uppercase;color:#6f8792
+}
+.side-nav{display:grid;gap:3px}
+.side-link{
+  position:relative;display:flex;align-items:center;gap:10px;padding:9px 11px;
+  border-radius:9px;color:#a9bdc6;text-decoration:none;font-size:12.3px;font-weight:500;
+  transition:background .16s,color .16s,transform .16s
+}
+.side-link .n{
+  width:24px;height:24px;flex:none;border-radius:7px;display:grid;place-items:center;
+  font-family:var(--font-head);font-size:10px;font-weight:700;
+  background:rgba(255,255,255,.06);color:#8fa6b0;transition:.16s
+}
+.side-link:hover{background:rgba(255,255,255,.055);color:#fff;transform:translateX(2px)}
+.side-link.active{background:rgba(7,136,184,.17);color:#fff}
+.side-link.active .n{background:var(--teal);color:#fff;box-shadow:0 2px 8px rgba(7,136,184,.35)}
+.side-link.active::before{
+  content:"";position:absolute;left:-16px;top:8px;bottom:8px;width:3px;
+  border-radius:0 4px 4px 0;background:var(--teal)
+}
+.side-progress{
+  margin-top:auto;padding:15px 13px;border:1px solid rgba(255,255,255,.1);
+  border-radius:13px;background:rgba(255,255,255,.045)
+}
+.side-progress-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10.5px;color:#a9bdc6}
+.side-progress-top strong{font-family:var(--font-head);font-size:13px;color:#fff}
+.progress-track{height:5px;margin:9px 0 8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.progress-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--teal),#4fc3e8);transition:width .15s}
+.side-progress p{margin:0;font-size:9.8px;line-height:1.45;color:#7f97a2}
+.print-link{
+  display:flex;align-items:center;justify-content:center;gap:7px;margin-top:10px;
+  padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.055);color:#d8e6eb;font-size:10.5px;font-weight:600
+}
+.print-link:hover{background:rgba(7,136,184,.22);border-color:rgba(7,136,184,.45);color:#fff}
+
+/* ============================================================
+   MAIN + TOPBAR
+   ============================================================ */
+.main-shell{margin-left:var(--sidebar);min-height:100vh}
+.topbar{
+  position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;
+  gap:16px;padding:12px 34px;background:rgba(244,248,250,.88);
+  border-bottom:1px solid rgba(217,228,232,.9);backdrop-filter:blur(12px)
+}
+.breadcrumb{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted);min-width:0}
+.breadcrumb strong{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.breadcrumb .sep{opacity:.45}
+.top-actions{display:flex;align-items:center;gap:8px}
+.top-btn{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;
+  border:1px solid var(--line-strong);background:#fff;color:var(--ink-soft);
+  font-size:11px;font-weight:600;text-decoration:none;transition:.16s
+}
+.top-btn:hover{border-color:var(--teal);color:var(--teal-deep);background:var(--teal-soft)}
+.top-btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.top-btn.primary:hover{background:var(--teal-deep);border-color:var(--teal-deep);color:#fff}
+.menu-btn{display:none;width:36px;height:36px;border:1px solid var(--line-strong);background:#fff;border-radius:8px;color:var(--ink);font-size:17px}
+.read-progress{position:fixed;left:var(--sidebar);right:0;top:0;height:3px;z-index:70;background:transparent}
+.read-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--amber),var(--coral));transition:width .12s}
+.content{max-width:1120px;margin:0 auto;padding:30px 38px 84px}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{
+  position:relative;overflow:hidden;padding:42px 40px;border:1px solid var(--line);
+  border-radius:24px;background:linear-gradient(135deg,#fff 0%,#f4fbfd 58%,#eef7fa 100%);
+  box-shadow:var(--shadow-sm)
+}
+.hero::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(7,136,184,.13) 1px,transparent 1px);
+  background-size:22px 22px;opacity:.35;
+  mask-image:linear-gradient(90deg,transparent 40%,#000 100%)
+}
+.hero::after{
+  content:"";position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--teal) 0%,var(--teal) 72%,var(--amber) 72%,var(--coral) 100%)
+}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);gap:38px;align-items:center}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border-radius:99px;
+  background:var(--teal-soft);color:var(--teal-deep);font-size:10px;font-weight:800;
+  letter-spacing:.13em;text-transform:uppercase;margin-bottom:15px
+}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(7,136,184,.12)}
+.hero h1{font-size:clamp(2.5rem,4.9vw,4.2rem);line-height:.98;letter-spacing:-.045em}
+.hero h1 span{color:var(--teal)}
+.hero-lede{max-width:560px;margin:18px 0 0;color:var(--ink-soft);font-size:14.5px;line-height:1.7}
+.meta-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:20px}
+.meta-chip{
+  display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;
+  border:1px solid var(--line);background:rgba(255,255,255,.82);color:var(--ink-soft);
+  font-size:10.5px;font-weight:600
+}
+.meta-chip strong{color:var(--ink);font-weight:700}
+.cta-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:24px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 16px;
+  border-radius:9px;border:1px solid transparent;font-size:12px;font-weight:700;text-decoration:none;
+  transition:transform .16s,box-shadow .16s,background .16s
+}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--ink);color:#fff;box-shadow:0 8px 20px rgba(24,40,48,.18)}
+.btn-primary:hover{background:var(--teal-deep);color:#fff;box-shadow:0 10px 24px rgba(7,136,184,.25)}
+.btn-ghost{background:#fff;border-color:var(--line-strong);color:var(--ink-soft)}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal-deep);background:var(--teal-soft)}
+.hero-note{display:flex;align-items:flex-start;gap:7px;margin-top:16px;font-size:10.5px;color:var(--muted)}
+.hero-note .tick{color:var(--green);font-weight:800}
+
+/* Browser preview */
+.browser{
+  position:relative;border:1px solid #cbdbe1;border-radius:15px;overflow:hidden;background:#fff;
+  box-shadow:0 26px 60px rgba(24,40,48,.17);transform:rotate(-1deg)
+}
+.browser-bar{display:flex;align-items:center;gap:6px;padding:8px 11px;background:#e9f0f3;border-bottom:1px solid #d4e0e4}
+.browser-dots{display:flex;gap:4px}
+.browser-dots i{width:7px;height:7px;border-radius:50%;display:block}
+.browser-dots i:nth-child(1){background:#ef6b5d}
+.browser-dots i:nth-child(2){background:#efbf4d}
+.browser-dots i:nth-child(3){background:#61c455}
+.browser-url{
+  flex:1;margin-left:6px;padding:4px 8px;border-radius:5px;background:#fff;border:1px solid #d4e0e4;
+  font-family:var(--font-mono);font-size:8px;color:#6f818a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.mini-app{background:#f1f3f5;min-height:280px}
+.mini-head{background:#1e3a5f;color:#fff;text-align:center;padding:13px 10px 11px}
+.mini-head h4{font-family:var(--font-body);font-size:11px;font-weight:800;letter-spacing:-.01em}
+.mini-head p{margin:2px 0 0;font-size:6.8px;opacity:.75}
+.mini-nav{display:flex;justify-content:center;gap:12px;padding:7px 8px;background:#333;color:#fff;font-size:6.8px}
+.mini-main{padding:11px}
+.mini-card{padding:10px 11px;margin-bottom:7px;background:#fff;border-radius:3px}
+.mini-card h5{margin:0 0 3px;font-family:var(--font-body);font-size:9px;color:#24343d}
+.mini-card p{font-size:6.5px;line-height:1.45;color:#7a8990}
+.mini-field{height:9px;margin-bottom:5px;border:1px solid #d8e1e5;border-radius:2px;background:#fbfcfd}
+.mini-btn{width:70px;height:13px;border-radius:2px;background:#1e3a5f}
+.mini-foot{background:#333;color:#fff;text-align:center;padding:5px;font-size:6px}
+.browser-caption{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:10px;font-size:9.5px;color:var(--muted)}
+.browser-caption .live{width:5px;height:5px;border-radius:50%;background:var(--green)}
+
+/* ============================================================
+   CONTENT BLOCKS
+   ============================================================ */
+.section{margin-top:28px;scroll-margin-top:92px}
+.section-head{display:flex;align-items:flex-start;gap:15px;margin-bottom:18px}
+.section-num{
+  width:47px;height:47px;flex:none;border-radius:14px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--teal),var(--teal-deep));color:#fff;
+  font-family:var(--font-head);font-size:15px;font-weight:700;
+  box-shadow:0 8px 18px rgba(7,136,184,.22)
+}
+.section-head .kicker{display:block;margin:0 0 3px;font-size:9.5px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--teal-deep)}
+.section-head h2{font-size:clamp(1.4rem,2.2vw,1.85rem)}
+.section-head p{margin:4px 0 0;color:var(--ink-soft);font-size:12.5px}
+.exercise{
+  padding:34px 36px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow-sm)
+}
+.brief-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-bottom:22px}
+.brief{padding:15px 16px;border:1px solid;border-radius:var(--radius-sm)}
+.brief.scenario{background:var(--amber-soft);border-color:#f0dcae}
+.brief.objective{background:var(--teal-soft);border-color:#c3e8f4}
+.brief h4{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.brief.scenario h4{color:#8a6514}
+.brief.objective h4{color:var(--teal-deep)}
+.brief p{margin:0;color:var(--ink-soft);font-size:12px;line-height:1.6}
+.step{margin-top:25px}
+.step-title{display:flex;align-items:center;gap:9px;margin:0 0 10px;font-family:var(--font-head);font-size:15px;font-weight:700;color:var(--ink)}
+.step-badge{
+  flex:none;padding:4px 8px;border-radius:6px;background:var(--teal-soft);color:var(--teal-deep);
+  font-family:var(--font-body);font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase
+}
+.step-body{padding-left:0}
+.step-body > p,.step-body > ul,.step-body > ol{color:var(--ink-soft);font-size:12.7px}
+.step-body > p{margin-bottom:10px}
+.muted{color:var(--muted)}
+.small{font-size:11.5px}
+
+/* Cards */
+.card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:12px 0 16px}
+.info-card{padding:15px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 2px 0 rgba(24,40,48,.02)}
+.info-card .mark{display:inline-grid;place-items:center;width:29px;height:29px;margin-bottom:8px;border-radius:8px;background:var(--teal-soft);color:var(--teal-deep);font-family:var(--font-head);font-size:10px;font-weight:700}
+.info-card h4{margin:0 0 3px;font-size:12.5px}
+.info-card p{margin:0;color:var(--ink-soft);font-size:11.2px;line-height:1.55}
+
+/* Callouts */
+.callout{display:flex;gap:11px;padding:13px 15px;border-left:4px solid;border-radius:0 10px 10px 0;margin:14px 0;font-size:12px;line-height:1.6}
+.callout .ic{flex:none;font-weight:800;font-size:13px;line-height:1.4}
+.callout.info{background:var(--teal-soft);border-color:var(--teal);color:#145a76}
+.callout.success{background:var(--green-soft);border-color:var(--green);color:#1d5d43}
+.callout.warning{background:var(--amber-soft);border-color:var(--amber);color:#785613}
+.callout.danger{background:var(--red-soft);border-color:var(--red);color:#83322d}
+.callout strong{color:inherit}
+.callout p{margin:0}
+
+/* Tables */
+.table-wrap{margin:12px 0 16px;overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+thead th{padding:9px 12px;background:var(--surface-2);border-bottom:1px solid var(--line-strong);text-align:left;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink-soft);line-height:1.5}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:nth-child(even) td{background:#fbfcfd}
+td strong{color:var(--ink);font-weight:650}
+td code,th code{font-size:10.5px;padding:1px 5px;border-radius:4px;background:var(--teal-soft);color:var(--teal-deep);white-space:nowrap}
+.table-wrap.compact td,.table-wrap.compact th{padding:7px 10px}
+.table-wrap.compact table{font-size:10.8px}
+
+/* Code */
+.code-card{margin:13px 0 17px;overflow:hidden;border:1px solid #223842;border-radius:11px;background:#0f1720;box-shadow:0 12px 26px rgba(15,23,32,.14)}
+.code-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:linear-gradient(90deg,#172831,#20343e);border-bottom:1px solid #29434f}
+.code-file{display:flex;align-items:center;gap:7px;min-width:0;font-family:var(--font-mono);font-size:10.5px;color:#8fd4ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.code-file .lang{padding:2px 6px;border-radius:4px;background:rgba(255,255,255,.06);color:#8fa7b2;font-size:8px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.copy-btn{flex:none;padding:4px 9px;border-radius:5px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#b8c9d1;font-size:9px;font-weight:600;transition:.15s}
+.copy-btn:hover{background:var(--teal);border-color:var(--teal);color:#fff}
+pre{margin:0;padding:15px 17px;overflow:auto;max-height:650px;background:#0f1720;color:#dbe8ed;font-family:var(--font-mono);font-size:11.5px;line-height:1.65;tab-size:2;white-space:pre}
+pre code{font-family:inherit;font-size:inherit;color:inherit;background:none;padding:0}
+pre::-webkit-scrollbar{width:7px;height:7px}
+pre::-webkit-scrollbar-thumb{background:#36505c;border-radius:6px}
+.terminal pre{color:#d7e9ef}
+.terminal .code-file{color:#9ee0a9}
+.terminal-ok{color:#7ee2a8}
+.file-tree pre{font-size:11.2px;line-height:1.55;color:#cfe4eb}
+
+/* Figures */
+.figure{margin:14px 0 18px;border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#fff;box-shadow:0 8px 24px rgba(24,40,48,.06)}
+.figure img{display:block;width:100%;height:auto}
+.figure figcaption{padding:9px 13px;border-top:1px solid var(--line);background:#fafcfd;color:var(--muted);font-size:10.5px;line-height:1.5}
+.architecture-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:16px;align-items:start;margin-top:12px}
+.architecture-grid .figure{margin:0}
+.shot-frame{margin:14px 0 18px;padding:10px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#f7fbfc,#eef6f9);box-shadow:0 12px 30px rgba(24,40,48,.08)}
+.shot-bar{display:flex;align-items:center;gap:6px;padding:0 2px 8px}
+.shot-bar .dots{display:flex;gap:4px}
+.shot-bar .dots i{width:7px;height:7px;border-radius:50%;display:block}
+.shot-bar .dots i:nth-child(1){background:#ef6b5d}
+.shot-bar .dots i:nth-child(2){background:#efbf4d}
+.shot-bar .dots i:nth-child(3){background:#61c455}
+.shot-bar span{margin-left:4px;font-family:var(--font-mono);font-size:9px;color:var(--muted)}
+.shot-frame a{display:block;border-radius:9px;overflow:hidden;border:1px solid var(--line-strong);background:#fff}
+.shot-frame img{display:block;width:100%;height:auto}
+.shot-frame .caption{padding:8px 4px 0;font-size:10px;color:var(--muted)}
+
+/* Flow */
+.flow-list{display:grid;gap:0;margin:4px 0 8px}
+.flow-item{position:relative;display:grid;grid-template-columns:29px minmax(0,1fr);gap:10px;padding-bottom:12px}
+.flow-item:last-child{padding-bottom:0}
+.flow-item:not(:last-child)::before{content:"";position:absolute;left:14px;top:27px;bottom:0;width:2px;background:linear-gradient(var(--teal),rgba(7,136,184,.15))}
+.flow-num{position:relative;z-index:1;display:grid;place-items:center;width:29px;height:29px;border-radius:8px;background:var(--teal-soft);border:1px solid #c3e8f4;color:var(--teal-deep);font-family:var(--font-head);font-size:10px;font-weight:700}
+.flow-item strong{display:block;font-size:11.5px;color:var(--ink);margin-bottom:1px}
+.flow-item p{margin:0;font-size:11px;color:var(--ink-soft);line-height:1.5}
+
+/* Checklist */
+.checklist{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:5px}
+.checklist li{margin:0}
+.check-item{display:flex;align-items:flex-start;gap:9px;padding:7px 9px;border-radius:8px;font-size:11.5px;color:var(--ink-soft);line-height:1.5;cursor:pointer;transition:background .15s}
+.check-item:hover{background:var(--surface-2)}
+.check-item input{width:16px;height:16px;margin:1px 0 0;flex:none;accent-color:var(--teal);cursor:pointer}
+.check-item input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(117,134,143,.5)}
+.check-item .q{font-weight:650;color:var(--ink)}
+.checkpoint{margin-top:20px;padding:15px 17px;border:1px solid #bfe0cf;border-radius:12px;background:linear-gradient(135deg,var(--green-soft),#f4fbf7)}
+.checkpoint h4{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--green)}
+.checkpoint .checklist{margin-top:4px}
+.checkpoint .check-item{font-size:11.5px;color:#315d4a}
+.checkpoint .check-item input{accent-color:var(--green)}
+
+/* Details */
+details.answer{margin:7px 0 0;border:1px solid var(--line);border-radius:9px;background:#fafcfd;padding:9px 12px}
+details.answer summary{cursor:pointer;font-size:11.5px;font-weight:650;color:var(--teal-deep)}
+details.answer summary::marker{color:var(--teal)}
+details.answer p{margin:7px 0 0;font-size:11.5px;color:var(--ink-soft)}
+
+/* Inline utilities */
+.kbd{display:inline-block;padding:1px 5px;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:4px;background:#fff;font-family:var(--font-mono);font-size:10px;color:var(--ink);white-space:nowrap}
+.pill-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.pill{padding:4px 9px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:10px;font-weight:600;color:var(--ink-soft)}
+.pill.teal{background:var(--teal-soft);border-color:#c3e8f4;color:var(--teal-deep)}
+.pill.amber{background:var(--amber-soft);border-color:#f0dcae;color:#8a6514}
+.pill.green{background:var(--green-soft);border-color:#bfe0cf;color:var(--green)}
+.pill.coral{background:var(--coral-soft);border-color:#f0cbb4;color:#984823}
+.inline-code{padding:1px 5px;border-radius:4px;background:var(--surface-2);border:1px solid var(--line);color:var(--teal-deep);font-size:.88em;white-space:nowrap}
+hr.rule{border:none;border-top:1px solid var(--line);margin:24px 0}
+.section-divider{display:flex;align-items:center;gap:10px;margin:26px 0 0;color:var(--muted);font-size:9.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.section-divider::before,.section-divider::after{content:"";height:1px;flex:1;background:var(--line)}
+
+/* Final */
+.final-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.final-card{padding:18px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.final-card h3{display:flex;align-items:center;gap:7px;margin:0 0 8px;font-size:13.5px}
+.final-card p{font-size:11.5px;color:var(--ink-soft)}
+.structure{background:#0f1720;border-radius:11px;padding:14px 16px;color:#dbe8ed;font-family:var(--font-mono);font-size:11px;line-height:1.65;white-space:pre;overflow:auto}
+.qa{display:grid;gap:6px;margin-top:8px}
+.qa details{border:1px solid var(--line);border-radius:8px;background:#fbfcfd;padding:8px 11px}
+.qa summary{cursor:pointer;font-size:11.3px;font-weight:600;color:var(--ink)}
+.qa p{margin:6px 0 0;font-size:11px;color:var(--ink-soft)}
+
+/* Footer */
+.footer{margin-top:38px;padding:22px 4px 0;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.footer p{margin:0;font-size:10.5px;color:var(--muted)}
+.footer a{font-size:10.5px;font-weight:600;text-decoration:none}
+
+/* Overlay / mobile */
+.sidebar-overlay{display:none;position:fixed;inset:0;z-index:55;background:rgba(9,20,25,.55);opacity:0;transition:opacity .2s}
+.sidebar-overlay.show{display:block;opacity:1}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:1080px){
+  :root{--sidebar:260px}
+  .content{padding:26px 26px 70px}
+  .hero{padding:34px 30px}
+  .hero-grid{grid-template-columns:1fr;gap:28px}
+  .browser{max-width:520px}
+  .exercise{padding:28px 26px}
+}
+@media(max-width:860px){
+  .sidebar{transform:translateX(-100%);transition:transform .24s ease;box-shadow:var(--shadow-lg)}
+  .sidebar.open{transform:translateX(0)}
+  .main-shell{margin-left:0}
+  .read-progress{left:0}
+  .menu-btn{display:inline-grid;place-items:center}
+  .topbar{padding:10px 16px}
+  .content{padding:20px 16px 60px}
+  .hero{padding:28px 22px;border-radius:18px}
+  .card-grid{grid-template-columns:1fr 1fr}
+  .architecture-grid,.final-grid{grid-template-columns:1fr}
+  .brief-grid{grid-template-columns:1fr}
+  .top-btn .label{display:none}
+}
+@media(max-width:560px){
+  .hero h1{font-size:2.25rem}
+  .hero-lede{font-size:13px}
+  .exercise{padding:23px 18px}
+  .section-head{gap:11px}
+  .section-num{width:40px;height:40px;border-radius:11px;font-size:13px}
+  .card-grid{grid-template-columns:1fr}
+  .flow-item{grid-template-columns:26px minmax(0,1fr)}
+  .flow-num{width:26px;height:26px}
+  .flow-item:not(:last-child)::before{left:12px}
+  pre{font-size:10.5px;padding:12px}
+  .footer{flex-direction:column;align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+
+/* ============================================================
+   PRINT
+   ============================================================ */
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff;font-size:10.5pt}
+  .sidebar,.topbar,.read-progress,.menu-btn,.sidebar-overlay,.copy-btn,.cta-row,.hero-note,.print-link{display:none!important}
+  .main-shell{margin-left:0}
+  .content{max-width:none;padding:0}
+  .hero,.exercise,.final-card,.figure,.shot-frame{box-shadow:none;border-color:#ccc}
+  .hero{padding:20px;border-radius:0}
+  .hero-grid{grid-template-columns:1fr}
+  .browser{max-width:420px;transform:none}
+  .exercise{margin-top:16px;padding:18px;border-radius:0;break-before:page}
+  .section{margin-top:0}
+  .code-card{break-inside:avoid}
+  pre{max-height:none;white-space:pre-wrap;word-break:break-word;font-size:8.5pt}
+  a{color:inherit;text-decoration:none}
+  .checkpoint,.callout,.table-wrap,.figure,.shot-frame{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to lab content</a>
+<div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+
+<aside class="sidebar" id="sidebar" aria-label="Lab guide navigation">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">M</div>
+    <div>
+      <div class="brand-name">MERN Lab Guide</div>
+      <p>Day 04 &middot; Student Management System</p>
+    </div>
+  </div>
+  <div class="side-label">Start here</div>
+  <nav class="side-nav">
+    <a class="side-link active" href="#overview" data-section="overview"><span class="n">00</span><span>Lab overview</span></a>
+  </nav>
+  <div class="side-label">Exercises</div>
+  <nav class="side-nav">
+    <a class="side-link" href="#exercise-1" data-section="exercise-1"><span class="n">01</span><span>ES6+ &amp; modules</span></a>
+    <a class="side-link" href="#exercise-2" data-section="exercise-2"><span class="n">02</span><span>Promises &amp; async</span></a>
+    <a class="side-link" href="#exercise-3" data-section="exercise-3"><span class="n">03</span><span>Async/Await &amp; Fetch</span></a>
+    <a class="side-link" href="#exercise-4" data-section="exercise-4"><span class="n">04</span><span>Error handling</span></a>
+    <a class="side-link" href="#exercise-5" data-section="exercise-5"><span class="n">05</span><span>Map, filter, reduce</span></a>
+    <a class="side-link" href="#exercise-6" data-section="exercise-6"><span class="n">06</span><span>ESM, CJS &amp; bundling</span></a>
+  </nav>
+  <div class="side-label">Wrap up</div>
+  <nav class="side-nav">
+    <a class="side-link" href="#final-project" data-section="final-project"><span class="n">&#10003;</span><span>Final project &amp; review</span></a>
+  </nav>
+  <div class="side-progress">
+    <div class="side-progress-top"><span>Reading progress</span><strong id="sidePercent">0%</strong></div>
+    <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="sideFill"></div></div>
+    <p>Follow the guide from top to bottom. Your place is tracked as you scroll.</p>
+    <button class="print-link" type="button" onclick="window.print()"><span aria-hidden="true">&#128424;</span> Print / Save PDF</button>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="main-shell">
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;min-width:0">
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">&#9776;</button>
+      <div class="breadcrumb">
+        <span>MERN Stack ILT</span><span class="sep">/</span><span>Day 4</span><span class="sep">/</span><strong>Modern JavaScript &amp; Asynchronous Code</strong>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a class="top-btn" href="#final-project"><span aria-hidden="true">&#10003;</span><span class="label">Final checklist</span></a>
+      <button class="top-btn primary" type="button" onclick="window.print()"><span aria-hidden="true">&#128424;</span><span class="label">Print guide</span></button>
+    </div>
+  </header>
+  <main class="content" id="main">
+    
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> MERN Stack ILT &middot; Day 4</div>
+          <h1 id="heroTitle">Modern JavaScript<br><span>&amp; Asynchronous Code</span></h1>
+          <p class="hero-lede">
+            Enhance the existing <strong>Student Management System</strong> with ES6+ features,
+            modules, Promises, Async/Await, Fetch API, error handling, functional array methods,
+            and a practical look at ESM vs CommonJS and bundling.
+          </p>
+          <div class="meta-row" aria-label="Lab details">
+            <span class="meta-chip"><strong>Level</strong> Beginner&ndash;Intermediate</span>
+            <span class="meta-chip"><strong>Time</strong> 5&ndash;6 hours</span>
+            <span class="meta-chip"><strong>Exercises</strong> 6</span>
+            <span class="meta-chip"><strong>Project</strong> Student Management System</span>
+          </div>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#exercise-1">Start Exercise 1 <span aria-hidden="true">&rarr;</span></a>
+            <button class="btn btn-ghost" type="button" onclick="window.print()"><span aria-hidden="true">&#128424;</span> Print / Save PDF</button>
+          </div>
+          <p class="hero-note"><span class="tick">&#10003;</span><span>Continue in the same <code class="inline-code">student-management</code> project from Days 1&ndash;3.</span></p>
+        </div>
+        <div>
+          <div class="browser" aria-hidden="true">
+            <div class="browser-bar"><div class="browser-dots"><i></i><i></i><i></i></div><div class="browser-url">localhost:3000/index.html</div></div>
+            <div class="mini-app" style="background:#f4f4f4;min-height:300px">
+              <div class="mini-head"><h4>Student Management System</h4><p>Manage student information easily</p></div>
+              <div class="mini-nav" style="justify-content:center;gap:18px"><span>Home</span><span>About</span><span>Register</span></div>
+              <div class="mini-main" style="padding:10px">
+                <div class="mini-card" style="padding:9px 10px;margin-bottom:8px">
+                  <h5 style="margin-bottom:6px">Students from External API</h5>
+                  <div class="mini-btn" style="width:86px;margin-bottom:7px"></div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+                    <div style="border:1px solid #e3e8eb;border-radius:4px;padding:6px;background:#fbfcfd"><div style="font-size:6.6px;font-weight:700;color:#24343d">Leanne Graham</div><div style="font-size:5.5px;color:#7a8990">Sincere@april.biz</div></div>
+                    <div style="border:1px solid #e3e8eb;border-radius:4px;padding:6px;background:#fbfcfd"><div style="font-size:6.6px;font-weight:700;color:#24343d">Ervin Howell</div><div style="font-size:5.5px;color:#7a8990">Shanna@melissa.tv</div></div>
+                  </div>
+                </div>
+                <div class="mini-card" style="padding:9px 10px"><h5 style="margin-bottom:4px">Student Statistics</h5><div style="font-size:6px;color:#6a7a82">Total: 4 &middot; Avg: 78 &middot; MERN: 2</div></div>
+              </div>
+              <div class="mini-foot">&copy; 2026 Student Management System</div>
+            </div>
+          </div>
+          <div class="browser-caption"><span class="live"></span> The Day 4 result: API data, statistics and modular JavaScript</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="overview" aria-labelledby="overviewTitle">
+      <div class="section-head">
+        <div class="section-num" aria-hidden="true">00</div>
+        <div>
+          <span class="kicker">Orientation</span>
+          <h2 id="overviewTitle">Lab overview</h2>
+          <p>Today you organize JavaScript into modules, work with asynchronous code, call APIs, handle errors, process data with array methods, and learn how bundling fits in.</p>
+        </div>
+      </div>
+      <div class="card-grid">
+        <div class="info-card"><div class="mark">P</div><h4>Project</h4><p>Student Management System &mdash; continue in the same project from Days 1&ndash;3.</p></div>
+        <div class="info-card"><div class="mark">O</div><h4>Objective</h4><p>Use modern ES6+ syntax, async patterns, Fetch API, error handling, array methods and module systems.</p></div>
+        <div class="info-card"><div class="mark">C</div><h4>Continuity</h4><p>Keep the existing HTML/CSS. Organize JS into modules, fetch external student data, and display statistics.</p></div>
+      </div>
+      <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>Project continuity:</strong> Continue working on the same <code class="inline-code">student-management</code> project from Days 1&ndash;3. In this lab, students will organize JavaScript code into separate modules, retrieve student information from an external API, process records using array methods, and handle asynchronous operations.</p></div>
+      <h3 style="margin:22px 0 8px;font-size:15px">Requirements</h3>
+      <div class="pill-row">
+        <span class="pill teal">Existing project</span><span class="pill teal">Node.js &amp; npm</span><span class="pill teal">Visual Studio Code</span><span class="pill teal">Web browser</span><span class="pill teal">Basic JS &amp; DOM</span><span class="pill teal">Internet (API exercises)</span>
+      </div>
+      <h3 style="margin:22px 0 8px;font-size:15px">Lab roadmap</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Exercise</th><th>Focus</th><th>Approx. time</th><th>Application milestone</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1</strong></td><td>Arrow functions, template strings, ES modules</td><td>50 min</td><td>Clean, modular <code class="inline-code">app.js</code> + <code class="inline-code">studentUtils.js</code></td></tr>
+          <tr><td><strong>2</strong></td><td>Promises &amp; asynchronous JavaScript</td><td>45 min</td><td>Understand async flow and Promise states</td></tr>
+          <tr><td><strong>3</strong></td><td>Async/Await &amp; Fetch API</td><td>60 min</td><td>Load external student records onto the page</td></tr>
+          <tr><td><strong>4</strong></td><td>Error handling with try/catch</td><td>40 min</td><td>Graceful API failures and loading states</td></tr>
+          <tr><td><strong>5</strong></td><td>map, filter, reduce</td><td>55 min</td><td>Student statistics computed from data</td></tr>
+          <tr><td><strong>6</strong></td><td>ESM vs CommonJS &amp; bundling</td><td>50 min</td><td>Bundled output with esbuild</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout warning"><span class="ic" aria-hidden="true">&#9888;</span><p><strong>Use a local server:</strong> ES module imports and Fetch requests should be tested through a local dev server (for example <code class="inline-code">npx serve .</code>), not by opening HTML directly via <code class="inline-code">file://</code>.</p></div>
+    </section>
+
+    
+    <section class="section exercise" id="exercise-1" aria-labelledby="ex1Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">01</div><div><span class="kicker">Exercise 1 &middot; ES6+</span><h2 id="ex1Title">Arrow Functions, Template Strings &amp; Modules</h2><p>Write cleaner JavaScript and split the application into reusable files.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>The Student Management System has become larger. The institute wants developers to write cleaner JavaScript code and organize application functionality into reusable files.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Understand modern JavaScript syntax and divide application code into separate modules.</p></div>
+      </div>
+
+      <div class="section-divider">Part A &middot; Arrow functions</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Understand arrow functions</h3><div class="step-body">
+        <p>Arrow functions provide a shorter syntax for writing JavaScript functions. Open <code class="inline-code">js/script.js</code> and add:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> Normal vs arrow function</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>// Normal function
+function calculateFees(fees, discount) {
+
+    return fees - (fees * discount / 100);
+
+}
+
+// Arrow function
+const calculateFeesArrow = (fees, discount) =&gt; {
+
+    return fees - (fees * discount / 100);
+
+};
+
+console.log(calculateFees(20000, 10));
+
+console.log(calculateFeesArrow(20000, 10));</code></pre></div>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Expected output</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>18000
+18000</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Create different arrow function examples</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> Arrow function forms</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>// No parameters
+const welcome = () =&gt; {
+
+    return "Welcome to Student Management System";
+
+};
+
+// Single parameter
+const greetStudent = name =&gt; {
+
+    return `Welcome ${name}`;
+
+};
+
+// Multiple parameters
+const addMarks = (mark1, mark2) =&gt; {
+
+    return mark1 + mark2;
+
+};
+
+console.log(welcome());
+
+console.log(greetStudent("Rahul"));
+
+console.log(addMarks(80, 90));</code></pre></div>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Expected output</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>Welcome to Student Management System
+Welcome Rahul
+170</code></pre></div>
+      </div></div>
+
+      <div class="section-divider">Part B &middot; Template strings</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Understand template strings</h3><div class="step-body">
+        <p>Template strings allow developers to insert variables and expressions directly inside strings using backticks.</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> Template string</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const studentName = "Rahul";
+
+const course = "MERN Stack";
+
+const fees = 20000;
+
+const message = `Student ${studentName} has enrolled
+in ${course}. Course fees: ${fees}`;
+
+console.log(message);</code></pre></div>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Expected output</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>Student Rahul has enrolled
+in MERN Stack. Course fees: 20000</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Generate student information using template strings</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> Student info template</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const student = {
+
+    name: "Amit",
+
+    email: "amit@gmail.com",
+
+    course: "React"
+
+};
+
+const studentInfo = `
+    Student Name: ${student.name}
+    Email: ${student.email}
+    Course: ${student.course}
+`;
+
+console.log(studentInfo);</code></pre></div>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Expected output</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>Student Name: Amit
+Email: amit@gmail.com
+Course: React</code></pre></div>
+      </div></div>
+
+      <div class="section-divider">Part C &middot; JavaScript modules</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 5</span> Understand JavaScript modules</h3><div class="step-body">
+        <p>Modules allow developers to divide a large application into smaller, reusable JavaScript files.</p>
+        <p>For example:</p>
+        <ul>
+          <li>One file handles student information.</li>
+          <li>One file handles fee calculations.</li>
+          <li>One file handles application initialization.</li>
+        </ul>
+        <figure class="media-frame">
+          <img src="assets/day4-modules.jpg" alt="Diagram showing a JavaScript application split into separate module files for student info, fees, and app initialization" loading="lazy">
+          <figcaption>Modules split a growing codebase into focused, reusable files.</figcaption>
+        </figure>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 6</span> Create a student utility module</h3><div class="step-body">
+        <p>Inside the existing <code class="inline-code">js</code> folder, create <code class="inline-code">js/studentUtils.js</code>.</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> js/studentUtils.js</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>// Student utility functions
+
+export const displayStudent = (name, course) =&gt; {
+
+    return `Student: ${name}, Course: ${course}`;
+
+};
+
+export const calculateFees = (fees, discount) =&gt; {
+
+    return fees - (fees * discount / 100);
+
+};
+
+export const instituteName = "ABC Training Institute";</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 7</span> Import the module into another file</h3><div class="step-body">
+        <p>Create <code class="inline-code">js/app.js</code> and add:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> js/app.js</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import {
+    displayStudent,
+    calculateFees,
+    instituteName
+} from "./studentUtils.js";
+
+console.log(instituteName);
+
+console.log(
+    displayStudent("Rahul", "MERN Stack")
+);
+
+console.log(
+    calculateFees(20000, 10)
+);</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 8</span> Connect the module to HTML</h3><div class="step-body">
+        <p>Open <code class="inline-code">index.html</code>. Remove the earlier JavaScript script reference:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">HTML</span> Remove old script</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;script src="js/script.js"&gt;&lt;/script&gt;</code></pre></div>
+        <p>Replace it with:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">HTML</span> Module entry point</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;script type="module" src="js/app.js"&gt;&lt;/script&gt;</code></pre></div>
+        <div class="callout warning"><span class="ic" aria-hidden="true">&#9888;</span><p><strong>Important:</strong> For this exercise, <code class="inline-code">app.js</code> is the entry point. It imports <code class="inline-code">studentUtils.js</code> automatically. Do not include both files separately in HTML.</p></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 9</span> Run the application</h3><div class="step-body">
+        <p>JavaScript modules should be tested through a local development server rather than opening the HTML file directly using <code class="inline-code">file://</code>.</p>
+        <p>Since Node.js is installed, execute:</p>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Terminal</span> Start local server</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>npx serve .</code></pre></div>
+        <p>Open the local URL displayed in the terminal. Open browser Developer Tools and check the Console.</p>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Expected output</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>ABC Training Institute
+
+Student: Rahul, Course: MERN Stack
+
+18000</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 10</span> Student practice tasks</h3><div class="step-body"><ol>
+        <li>Create an arrow function to calculate student fees.</li>
+        <li>Create an arrow function to calculate total marks.</li>
+        <li>Display student details using template strings.</li>
+        <li>Create a <code class="inline-code">courseUtils.js</code> file.</li>
+        <li>Export a function to calculate course duration.</li>
+        <li>Import the function into <code class="inline-code">app.js</code>.</li>
+        <li>Display the result in the browser console.</li>
+      </ol></div></div>
+      <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Expected outcome:</strong> Students understand arrow functions, template strings, and the basic import/export mechanism of ES6 modules.</p></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Exercise checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex1-arrow"><span>I used arrow functions and template strings.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex1-module"><span>I created <code class="inline-code">studentUtils.js</code> and imported it in <code class="inline-code">app.js</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex1-serve"><span>The module loaded via <code class="inline-code">npx serve .</code> (not <code class="inline-code">file://</code>).</span></label></li>
+      </ul></div>
+    </section>
+
+    
+    <section class="section exercise" id="exercise-2" aria-labelledby="ex2Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">02</div><div><span class="kicker">Exercise 2 &middot; Async basics</span><h2 id="ex2Title">Promises &amp; Asynchronous JavaScript</h2><p>Understand how JavaScript handles time-consuming work without blocking the page.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>The institute wants to retrieve student information from an external system. However, API requests take time to complete. The application should continue executing other operations instead of waiting for the response.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Understand synchronous and asynchronous JavaScript, Promises, and Promise states.</p></div>
+      </div>
+
+      <div class="section-divider">Part A &middot; Synchronous JavaScript</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Execute synchronous code</h3><div class="step-body">
+        <p>Open <code class="inline-code">js/app.js</code> and add:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> Synchronous execution</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>console.log("Step 1: Start");
+
+console.log("Step 2: Process Student");
+
+console.log("Step 3: Finish");</code></pre></div>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Expected output</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>Step 1: Start
+Step 2: Process Student
+Step 3: Finish</code></pre></div>
+        <p class="small muted">JavaScript executes these statements one after another.</p>
+      </div></div>
+
+      <div class="section-divider">Part B &middot; Asynchronous JavaScript</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Create an asynchronous example</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> setTimeout</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>console.log("Step 1: Start");
+
+setTimeout(() =&gt; {
+
+    console.log("Step 2: Student Data Loaded");
+
+}, 2000);
+
+console.log("Step 3: Finish");</code></pre></div>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Expected output</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>Step 1: Start
+Step 3: Finish
+
+Step 2: Student Data Loaded</code></pre></div>
+        <p class="small muted">JavaScript schedules the callback and continues executing the remaining code without waiting for the timer.</p>
+      </div></div>
+
+      <div class="section-divider">Part C &middot; Promises</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Understand Promise states</h3><div class="step-body">
+        <p>A Promise represents the eventual result of an asynchronous operation.</p>
+        <figure class="media-frame">
+          <img src="assets/day4-promise-states.jpg" alt="Diagram showing Promise states: pending, fulfilled, and rejected" loading="lazy">
+          <figcaption>A Promise starts pending, then settles as fulfilled or rejected.</figcaption>
+        </figure>
+        <div class="table-wrap"><table><thead><tr><th>State</th><th>Meaning</th></tr></thead><tbody>
+          <tr><td>Pending</td><td>Operation is still in progress</td></tr>
+          <tr><td>Fulfilled</td><td>Operation completed successfully</td></tr>
+          <tr><td>Rejected</td><td>Operation failed</td></tr>
+        </tbody></table></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Create a Promise</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> Resolve a Promise</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const studentPromise = new Promise((resolve, reject) =&gt; {
+
+    const isRegistered = true;
+
+    if (isRegistered) {
+
+        resolve("Student registered successfully");
+
+    } else {
+
+        reject("Student registration failed");
+
+    }
+
+});
+
+studentPromise
+    .then((message) =&gt; {
+
+        console.log(message);
+
+    })
+    .catch((error) =&gt; {
+
+        console.log(error);
+
+    });</code></pre></div>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Expected output</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>Student registered successfully</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 5</span> Test the rejected Promise</h3><div class="step-body">
+        <p>Change:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> Reject case</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const isRegistered = false;</code></pre></div>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Expected output</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>Student registration failed</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 6</span> Understand Promise chaining</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> Chaining</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const getStudent = () =&gt; {
+
+    return new Promise((resolve) =&gt; {
+
+        resolve({
+            name: "Rahul",
+            course: "MERN Stack"
+        });
+
+    });
+
+};
+
+getStudent()
+    .then((student) =&gt; {
+
+        console.log("Student Name:", student.name);
+
+        return student;
+
+    })
+    .then((student) =&gt; {
+
+        console.log("Course:", student.course);
+
+    })
+    .catch((error) =&gt; {
+
+        console.log(error);
+
+    });</code></pre></div>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Expected output</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>Student Name: Rahul
+Course: MERN Stack</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 7</span> Student practice tasks</h3><div class="step-body"><ol>
+        <li>Create a Promise to check whether a student is registered.</li>
+        <li>Resolve the Promise when registration is successful.</li>
+        <li>Reject the Promise when registration fails.</li>
+        <li>Handle the result using <code class="inline-code">.then()</code>.</li>
+        <li>Handle errors using <code class="inline-code">.catch()</code>.</li>
+        <li>Create a Promise that returns student details.</li>
+        <li>Use Promise chaining to display student name and course.</li>
+      </ol></div></div>
+      <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Expected outcome:</strong> Students understand asynchronous execution, Promise states, resolve, reject, and Promise chaining.</p></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Exercise checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex2-async"><span>I saw synchronous vs asynchronous execution order.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex2-promise"><span>I created a Promise with resolve/reject and handled it.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex2-chain"><span>I chained Promises to read student details.</span></label></li>
+      </ul></div>
+    </section>
+
+    
+    <section class="section exercise" id="exercise-3" aria-labelledby="ex3Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">03</div><div><span class="kicker">Exercise 3 &middot; API communication</span><h2 id="ex3Title">Async/Await &amp; Fetch API</h2><p>Retrieve and send student data using modern asynchronous syntax and HTTP requests.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>The institute wants to retrieve student information from an external API instead of maintaining all student details manually. The application should fetch student records and display them on the dashboard.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Understand Async/Await, Fetch API, HTTP responses, and how JavaScript communicates with external APIs.</p></div>
+      </div>
+
+      <div class="section-divider">Part A &middot; Understand Async/Await</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Understand async and await</h3><div class="step-body">
+        <ul>
+          <li><code class="inline-code">async</code> is used to declare an asynchronous function.</li>
+          <li><code class="inline-code">await</code> pauses execution inside an async function until a Promise settles.</li>
+          <li>It makes asynchronous code easier to read and manage.</li>
+        </ul>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Create an async function</h3><div class="step-body">
+        <p>Open <code class="inline-code">js/app.js</code> and add:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> Async function</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const getStudentDetails = async () =&gt; {
+
+    return {
+        name: "Rahul",
+        course: "MERN Stack"
+    };
+
+};
+
+getStudentDetails().then((student) =&gt; {
+
+    console.log(student);
+
+});</code></pre></div>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Expected output</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>{
+    name: "Rahul",
+    course: "MERN Stack"
+}</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Use await with a Promise</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> await</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const getStudent = () =&gt; {
+
+    return new Promise((resolve) =&gt; {
+
+        setTimeout(() =&gt; {
+
+            resolve({
+                name: "Amit",
+                course: "Java"
+            });
+
+        }, 2000);
+
+    });
+
+};
+
+const displayStudent = async () =&gt; {
+
+    console.log("Fetching student details...");
+
+    const student = await getStudent();
+
+    console.log(student);
+
+    console.log("Student details received");
+
+};
+
+displayStudent();</code></pre></div>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Expected output</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>Fetching student details...
+
+After 2 seconds:
+
+{ name: "Amit", course: "Java" }
+
+Student details received</code></pre></div>
+      </div></div>
+
+      <div class="section-divider">Part B &middot; Understand Fetch API</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Understand API communication</h3><div class="step-body">
+        <p>The Fetch API allows JavaScript to send HTTP requests and receive responses from external servers.</p>
+        <figure class="media-frame">
+          <img src="assets/day4-fetch-flow.jpg" alt="Diagram showing browser sending HTTP request to API server and receiving JSON response" loading="lazy">
+          <figcaption>Fetch sends a request, the server responds, and JavaScript reads and displays the data.</figcaption>
+        </figure>
+        <p>Understand the basic flow:</p>
+        <ol>
+          <li>JavaScript sends a request to an API.</li>
+          <li>The API server processes the request.</li>
+          <li>The server sends an HTTP response.</li>
+          <li>JavaScript reads the response.</li>
+          <li>The application displays the received information.</li>
+        </ol>
+        <p>For this exercise, use the free testing API:</p>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">URL</span> JSONPlaceholder users</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>https://jsonplaceholder.typicode.com/users</code></pre></div>
+        <p class="small muted">This API provides sample user records for practice.</p>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 5</span> Fetch student information</h3><div class="step-body">
+        <p>Open <code class="inline-code">js/app.js</code> and add:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> fetchStudents()</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const fetchStudents = async () =&gt; {
+
+    const response = await fetch(
+        "https://jsonplaceholder.typicode.com/users"
+    );
+
+    const students = await response.json();
+
+    console.log(students);
+
+};
+
+fetchStudents();</code></pre></div>
+        <p><strong>Expected output:</strong> The browser console should display an array of 10 sample user objects containing information such as:</p>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Sample response (truncated)</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>[
+    {
+        id: 1,
+        name: "Leanne Graham",
+        email: "Sincere@april.biz",
+        username: "Bret"
+    },
+    {
+        id: 2,
+        name: "Ervin Howell",
+        email: "Shanna@melissa.tv",
+        username: "Antonette"
+    }
+]</code></pre></div>
+        <p class="small muted">The API returns additional records as well.</p>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 6</span> Understand the Fetch response</h3><div class="step-body">
+        <div class="table-wrap"><table><thead><tr><th>Code</th><th>Purpose</th></tr></thead><tbody>
+          <tr><td><code>fetch()</code></td><td>Sends an HTTP request</td></tr>
+          <tr><td><code>response</code></td><td>Contains the server response</td></tr>
+          <tr><td><code>response.ok</code></td><td>Checks whether HTTP status is successful</td></tr>
+          <tr><td><code>response.status</code></td><td>Returns HTTP status code</td></tr>
+          <tr><td><code>response.json()</code></td><td>Reads the response body as JSON</td></tr>
+        </tbody></table></div>
+        <div class="callout warning"><span class="ic" aria-hidden="true">&#9888;</span><p><strong>Important:</strong> Fetch does not automatically reject a Promise for HTTP errors such as 404 or 500. Students must check <code class="inline-code">response.ok</code> themselves.</p></div>
+      </div></div>
+
+      <div class="section-divider">Part C &middot; Display API data on the webpage</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 7</span> Create an API student section</h3><div class="step-body">
+        <p>Open <code class="inline-code">index.html</code>. Add the following section inside <code class="inline-code">&lt;main&gt;</code>:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">HTML</span> API students section</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;section id="apiStudents"&gt;
+
+    &lt;h2&gt;Students from External API&lt;/h2&gt;
+
+    &lt;button id="loadStudentsBtn" type="button"&gt;
+        Load Students
+    &lt;/button&gt;
+
+    &lt;div id="apiStudentContainer"
+         class="dashboard-cards"&gt;
+
+    &lt;/div&gt;
+
+&lt;/section&gt;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 8</span> Fetch and display students</h3><div class="step-body">
+        <p>Add the following code to <code class="inline-code">js/app.js</code>:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> Load and render API students</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const loadStudentsButton =
+    document.getElementById("loadStudentsBtn");
+
+const apiStudentContainer =
+    document.getElementById("apiStudentContainer");
+
+const loadStudents = async () =&gt; {
+
+    const response = await fetch(
+        "https://jsonplaceholder.typicode.com/users"
+    );
+
+    const students = await response.json();
+
+    apiStudentContainer.innerHTML = "";
+
+    students.forEach((student) =&gt; {
+
+        const card = document.createElement("div");
+
+        card.className = "card";
+
+        const heading = document.createElement("h3");
+
+        heading.textContent = student.name;
+
+        const email = document.createElement("p");
+
+        email.textContent = student.email;
+
+        const city = document.createElement("p");
+
+        city.textContent = student.address.city;
+
+        card.appendChild(heading);
+
+        card.appendChild(email);
+
+        card.appendChild(city);
+
+        apiStudentContainer.appendChild(card);
+
+    });
+
+};
+
+loadStudentsButton.addEventListener(
+    "click",
+    loadStudents
+);</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 9</span> Run and observe the application</h3><div class="step-body">
+        <ol>
+          <li>Start the local development server.</li>
+          <li>Open the Student Management System.</li>
+          <li>Scroll to Students from External API.</li>
+          <li>Click <strong>Load Students</strong>.</li>
+          <li>Observe the student cards.</li>
+          <li>Open Developer Tools and inspect the API response in the Network tab.</li>
+        </ol>
+        <figure class="media-frame">
+          <img src="assets/day4-api-students.jpg" alt="Student Management System page showing API student cards loaded from JSONPlaceholder" loading="lazy">
+          <figcaption>Expected result: student cards rendered from the external API response.</figcaption>
+        </figure>
+        <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Expected outcome:</strong> Ten sample student cards should appear with their names, email addresses, and cities.</p></div>
+      </div></div>
+
+      <div class="section-divider">Part D &middot; Send data using Fetch API</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 10</span> Understand HTTP methods</h3><div class="step-body">
+        <div class="table-wrap"><table><thead><tr><th>Method</th><th>Purpose</th></tr></thead><tbody>
+          <tr><td>GET</td><td>Retrieve data</td></tr>
+          <tr><td>POST</td><td>Send or create data</td></tr>
+          <tr><td>PUT</td><td>Replace existing data</td></tr>
+          <tr><td>PATCH</td><td>Partially update data</td></tr>
+          <tr><td>DELETE</td><td>Delete data</td></tr>
+        </tbody></table></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 11</span> Send student information using POST</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> POST request</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const addStudent = async () =&gt; {
+
+    const newStudent = {
+
+        name: "Rahul Kumar",
+
+        email: "rahul@gmail.com",
+
+        course: "MERN Stack"
+
+    };
+
+    const response = await fetch(
+        "https://jsonplaceholder.typicode.com/users",
+        {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(newStudent)
+        }
+    );
+
+    const result = await response.json();
+
+    console.log("Student Created:", result);
+
+};
+
+addStudent();</code></pre></div>
+        <p><strong>Expected output:</strong> The console should display the submitted student information along with a generated ID.</p>
+        <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>Important:</strong> JSONPlaceholder is a testing API. It simulates creating a record but does not permanently save it on its server.</p></div>
+      </div></div>
+
+      <div class="section-divider">Part E &middot; Student practice tasks</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Practice</span> Student practice tasks</h3><div class="step-body"><ol>
+        <li>Create an async function that returns student information.</li>
+        <li>Use <code class="inline-code">await</code> to retrieve the result of a Promise.</li>
+        <li>Fetch records from the JSONPlaceholder API.</li>
+        <li>Display the API response in the browser console.</li>
+        <li>Create a section to display API student cards.</li>
+        <li>Add a button to load student information.</li>
+        <li>Display student name, email, and city.</li>
+        <li>Use the Network tab to inspect the GET request.</li>
+        <li>Send student information using a POST request.</li>
+        <li>Observe the response returned by the server.</li>
+      </ol></div></div>
+      <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Expected outcome:</strong> Students understand Async/Await and Fetch API and can retrieve and send JSON data using HTTP requests.</p></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Exercise checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex3-await"><span>I used <code class="inline-code">async</code>/<code class="inline-code">await</code> with a Promise.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex3-fetch"><span>I fetched users from JSONPlaceholder and rendered cards.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex3-post"><span>I sent a POST request and inspected the response.</span></label></li>
+      </ul></div>
+    </section>
+
+    
+    <section class="section exercise" id="exercise-4" aria-labelledby="ex4Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">04</div><div><span class="kicker">Exercise 4 &middot; Reliability</span><h2 id="ex4Title">Error Handling Using Try/Catch</h2><p>Make the application resilient when APIs fail or unexpected errors happen.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>Sometimes the external student API may be unavailable, the internet connection may fail, or the server may return an error. The application should display meaningful messages instead of stopping unexpectedly.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Handle JavaScript errors using try, catch, and finally, particularly when working with asynchronous operations.</p></div>
+      </div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Understand error handling</h3><div class="step-body">
+        <p>JavaScript uses error handling to manage unexpected problems during execution.</p>
+        <div class="table-wrap"><table><thead><tr><th>Keyword</th><th>Purpose</th></tr></thead><tbody>
+          <tr><td><code>try</code></td><td>Contains code that may produce an error</td></tr>
+          <tr><td><code>catch</code></td><td>Handles the error</td></tr>
+          <tr><td><code>finally</code></td><td>Executes whether an error occurs or not</td></tr>
+          <tr><td><code>throw</code></td><td>Creates a custom error</td></tr>
+        </tbody></table></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Create a basic try/catch example</h3><div class="step-body">
+        <p>Open <code class="inline-code">js/app.js</code> and add:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> try/catch</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>try {
+
+    let result = studentName.toUpperCase();
+
+    console.log(result);
+
+} catch (error) {
+
+    console.log("Something went wrong");
+
+    console.log(error.message);
+
+}</code></pre></div>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Expected output</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>Something went wrong
+studentName is not defined</code></pre></div>
+        <p class="small muted">The exact error wording may vary by browser. Since <code class="inline-code">studentName</code> has not been declared, JavaScript generates a ReferenceError. The <code class="inline-code">catch</code> block handles it.</p>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Understand finally</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> finally</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>try {
+
+    console.log("Fetching student information");
+
+    throw new Error("Unable to fetch records");
+
+} catch (error) {
+
+    console.log("Error:", error.message);
+
+} finally {
+
+    console.log("Request completed");
+
+}</code></pre></div>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Expected output</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>Fetching student information
+Error: Unable to fetch records
+Request completed</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Handle Fetch API errors</h3><div class="step-body">
+        <p>Update the <code class="inline-code">loadStudents</code> function created in Exercise 3. Replace it with:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> loadStudents() with try/catch</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const loadStudents = async () =&gt; {
+
+    try {
+
+        apiStudentContainer.textContent =
+            "Loading students...";
+
+        const response = await fetch(
+            "https://jsonplaceholder.typicode.com/users"
+        );
+
+        if (!response.ok) {
+
+            throw new Error(
+                `HTTP Error: ${response.status}`
+            );
+
+        }
+
+        const students = await response.json();
+
+        apiStudentContainer.innerHTML = "";
+
+        students.forEach((student) =&gt; {
+
+            const card = document.createElement("div");
+
+            card.className = "card";
+
+            const heading = document.createElement("h3");
+
+            heading.textContent = student.name;
+
+            const email = document.createElement("p");
+
+            email.textContent = student.email;
+
+            card.appendChild(heading);
+
+            card.appendChild(email);
+
+            apiStudentContainer.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        apiStudentContainer.textContent =
+            "Unable to load student records. Please try again.";
+
+        console.log("Error:", error.message);
+
+    } finally {
+
+        console.log("Student API request completed");
+
+    }
+
+};</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 5</span> Test successful API communication</h3><div class="step-body">
+        <ol>
+          <li>Start the application.</li>
+          <li>Click <strong>Load Students</strong>.</li>
+          <li>Observe the loading message.</li>
+          <li>Observe the student cards after the API response arrives.</li>
+          <li>Open the browser console.</li>
+        </ol>
+        <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Expected output:</strong> Student cards should appear, and the console should display <code class="inline-code">Student API request completed</code>.</p></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 6</span> Test error handling</h3><div class="step-body">
+        <p>Temporarily replace the API URL with:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> Invalid endpoint</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const response = await fetch(
+    "https://jsonplaceholder.typicode.com/invalid-endpoint"
+);</code></pre></div>
+        <p>The API will return an HTTP 404 response. Because of the <code class="inline-code">response.ok</code> check, the code should throw an error.</p>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Output</span> Expected</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>Unable to load student records. Please try again.
+
+Console:
+Error: HTTP Error: 404</code></pre></div>
+        <div class="callout warning"><span class="ic" aria-hidden="true">&#9888;</span><p><strong>Important:</strong> A 404 response does not automatically enter the <code class="inline-code">catch</code> block in Fetch API. The explicit <code class="inline-code">response.ok</code> check handles this situation.</p></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 7</span> Student practice tasks</h3><div class="step-body"><ol>
+        <li>Create a try/catch block for student information.</li>
+        <li>Generate a custom error using <code class="inline-code">throw</code>.</li>
+        <li>Add a <code class="inline-code">finally</code> block.</li>
+        <li>Fetch student data from JSONPlaceholder.</li>
+        <li>Check the response using <code class="inline-code">response.ok</code>.</li>
+        <li>Display a loading message before the API response arrives.</li>
+        <li>Display a meaningful error message when the API request fails.</li>
+        <li>Test the application using an invalid API endpoint.</li>
+      </ol></div></div>
+      <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Expected outcome:</strong> Students can handle runtime errors, API errors, and failed asynchronous operations gracefully.</p></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Exercise checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex4-try"><span>I used try/catch/finally and threw a custom error.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex4-ok"><span>I checked <code class="inline-code">response.ok</code> and handled HTTP errors.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex4-ui"><span>The UI shows loading and a friendly error message on failure.</span></label></li>
+      </ul></div>
+    </section>
+
+    
+    <section class="section exercise" id="exercise-5" aria-labelledby="ex5Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">05</div><div><span class="kicker">Exercise 5 &middot; Array methods</span><h2 id="ex5Title">Functional Array Methods &ndash; Map, Filter &amp; Reduce</h2><p>Transform, filter and summarize student records with clean functional code.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>The institute receives student records from an API. The administrator wants to display student names, search for students, filter students by course, and calculate the total marks of students.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Understand and implement JavaScript functional array methods: <code class="inline-code">map()</code>, <code class="inline-code">filter()</code>, and <code class="inline-code">reduce()</code>.</p></div>
+      </div>
+      <div class="section-divider">Part A &middot; Understand map()</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Understand the map() method</h3><div class="step-body">
+        <p>The <code class="inline-code">map()</code> method creates a new array by performing an operation on every element of an existing array.</p>
+        <ul><li>Convert student names into uppercase.</li><li>Extract student names from student objects.</li><li>Generate HTML elements from student records.</li></ul>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Create a student array</h3><div class="step-body">
+        <p>Open <code class="inline-code">js/app.js</code> and add:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> Student data</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const students = [
+    {
+        id: 1,
+        name: "Rahul",
+        course: "MERN Stack",
+        marks: 85
+    },
+    {
+        id: 2,
+        name: "Amit",
+        course: "Java",
+        marks: 72
+    },
+    {
+        id: 3,
+        name: "Priya",
+        course: "MERN Stack",
+        marks: 90
+    },
+    {
+        id: 4,
+        name: "Neha",
+        course: "Python",
+        marks: 65
+    }
+];</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Extract student names using map()</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> map() names</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const studentNames = students.map((student) =&gt; {
+
+    return student.name;
+
+});
+
+console.log(studentNames);</code></pre></div>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Expected output</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>["Rahul", "Amit", "Priya", "Neha"]</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Convert student names into uppercase</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> map() uppercase</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const upperCaseNames = students.map((student) =&gt; {
+
+    return student.name.toUpperCase();
+
+});
+
+console.log(upperCaseNames);</code></pre></div>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Expected output</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>["RAHUL", "AMIT", "PRIYA", "NEHA"]</code></pre></div>
+      </div></div>
+      <div class="section-divider">Part B &middot; Understand filter()</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 5</span> Understand the filter() method</h3><div class="step-body">
+        <p>The <code class="inline-code">filter()</code> method creates a new array containing only those elements that satisfy a given condition.</p>
+        <ul><li>Find students enrolled in MERN Stack.</li><li>Find students who scored more than 80 marks.</li><li>Find students whose names match a search keyword.</li></ul>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 6</span> Filter students by course</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> filter() by course</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const mernStudents = students.filter((student) =&gt; {
+
+    return student.course === "MERN Stack";
+
+});
+
+console.log(mernStudents);</code></pre></div>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Expected output</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>[
+    {
+        id: 1,
+        name: "Rahul",
+        course: "MERN Stack",
+        marks: 85
+    },
+    {
+        id: 3,
+        name: "Priya",
+        course: "MERN Stack",
+        marks: 90
+    }
+]</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 7</span> Filter students based on marks</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> filter() by marks</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const topStudents = students.filter((student) =&gt; {
+
+    return student.marks &gt; 80;
+
+});
+
+console.log(topStudents);</code></pre></div>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Expected output</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>[
+    { id: 1, name: "Rahul", course: "MERN Stack", marks: 85 },
+    { id: 3, name: "Priya", course: "MERN Stack", marks: 90 }
+]</code></pre></div>
+      </div></div>
+      <div class="section-divider">Part C &middot; Understand reduce()</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 8</span> Understand the reduce() method</h3><div class="step-body">
+        <p>The <code class="inline-code">reduce()</code> method processes all array elements and produces a single accumulated result.</p>
+        <ul><li>Calculate total marks.</li><li>Calculate average marks.</li><li>Calculate total course fees.</li><li>Count the number of students enrolled in different courses.</li></ul>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 9</span> Calculate total marks</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> reduce() total</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const totalMarks = students.reduce((total, student) =&gt; {
+
+    return total + student.marks;
+
+}, 0);
+
+console.log("Total Marks:", totalMarks);</code></pre></div>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Expected output</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>Total Marks: 312</code></pre></div>
+        <p class="small muted">Explanation: <code class="inline-code">total</code> stores the accumulated value, <code class="inline-code">student</code> represents the current student, and <code class="inline-code">0</code> is the initial accumulator value.</p>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 10</span> Calculate average marks</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> Average marks</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const averageMarks = students.reduce((total, student) =&gt; {
+
+    return total + student.marks;
+
+}, 0) / students.length;
+
+console.log("Average Marks:", averageMarks);</code></pre></div>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Expected output</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>Average Marks: 78</code></pre></div>
+      </div></div>
+      <div class="section-divider">Part D &middot; Combine map(), filter() and reduce()</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 11</span> Find total marks of MERN students</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> Chained methods</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const mernTotalMarks = students
+    .filter((student) =&gt; {
+
+        return student.course === "MERN Stack";
+
+    })
+    .map((student) =&gt; {
+
+        return student.marks;
+
+    })
+    .reduce((total, marks) =&gt; {
+
+        return total + marks;
+
+    }, 0);
+
+console.log("MERN Students Total Marks:", mernTotalMarks);</code></pre></div>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Expected output</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>MERN Students Total Marks: 175</code></pre></div>
+        <p class="small muted">Explanation: 1) <code class="inline-code">filter()</code> selects only MERN students. 2) <code class="inline-code">map()</code> extracts their marks. 3) <code class="inline-code">reduce()</code> calculates the total marks.</p>
+      </div></div>
+      <div class="section-divider">Part E &middot; Apply array methods to the Student Dashboard</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 12</span> Create a student statistics section</h3><div class="step-body">
+        <p>Add the following HTML inside <code class="inline-code">index.html</code>:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">HTML</span> Statistics section</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;section id="studentStatistics"&gt;
+
+    &lt;h2&gt;Student Statistics&lt;/h2&gt;
+
+    &lt;p id="totalStudents"&gt;&lt;/p&gt;
+
+    &lt;p id="averageMarks"&gt;&lt;/p&gt;
+
+    &lt;p id="mernCount"&gt;&lt;/p&gt;
+
+&lt;/section&gt;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 13</span> Display statistics using array methods</h3><div class="step-body">
+        <p>Add to <code class="inline-code">js/app.js</code>:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> Compute and render stats</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const totalStudentCount = students.length;
+
+const averageStudentMarks = students.reduce(
+    (total, student) =&gt; {
+
+        return total + student.marks;
+
+    },
+    0
+) / students.length;
+
+const mernStudentCount = students.filter(
+    (student) =&gt; {
+
+        return student.course === "MERN Stack";
+
+    }
+).length;
+
+document.getElementById("totalStudents").textContent =
+    `Total Students: ${totalStudentCount}`;
+
+document.getElementById("averageMarks").textContent =
+    `Average Marks: ${averageStudentMarks}`;
+
+document.getElementById("mernCount").textContent =
+    `MERN Students: ${mernStudentCount}`;</code></pre></div>
+        <div class="preview-panel" aria-label="Expected statistics output"><div class="preview-head"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><span class="label">Expected page output</span></div><div class="preview-body" style="padding:18px 20px;font-family:Arial,sans-serif;color:#1f2937">
+          <h3 style="margin:0 0 10px;font-size:1.3rem">Student Statistics</h3>
+          <p style="margin:0 0 6px">Total Students: 4</p>
+          <p style="margin:0 0 6px">Average Marks: 78</p>
+          <p style="margin:0">MERN Students: 2</p>
+        </div></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 14</span> Student practice tasks</h3><div class="step-body"><ol>
+        <li>Create an array containing at least five student objects.</li>
+        <li>Use <code class="inline-code">map()</code> to extract all student names.</li>
+        <li>Use <code class="inline-code">map()</code> to convert names into uppercase.</li>
+        <li>Use <code class="inline-code">filter()</code> to find students enrolled in Java.</li>
+        <li>Use <code class="inline-code">filter()</code> to find students who scored above 75.</li>
+        <li>Use <code class="inline-code">reduce()</code> to calculate total marks.</li>
+        <li>Calculate average marks using <code class="inline-code">reduce()</code>.</li>
+        <li>Find the number of students enrolled in MERN Stack.</li>
+        <li>Combine <code class="inline-code">filter()</code>, <code class="inline-code">map()</code>, and <code class="inline-code">reduce()</code> to calculate marks for a selected course.</li>
+        <li>Display the statistics on the Student Management System webpage.</li>
+      </ol></div></div>
+      <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Expected outcome:</strong> Students understand how to transform, filter, and summarize arrays using functional programming methods.</p></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Exercise checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex5-map"><span>I used <code class="inline-code">map()</code> to transform student data.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex5-filter"><span>I used <code class="inline-code">filter()</code> to select matching students.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex5-reduce"><span>I used <code class="inline-code">reduce()</code> and displayed statistics on the page.</span></label></li>
+      </ul></div>
+    </section>
+
+    
+    <section class="section exercise" id="exercise-6" aria-labelledby="ex6Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">06</div><div><span class="kicker">Exercise 6 &middot; Module systems</span><h2 id="ex6Title">ESM vs CommonJS &amp; Module Bundling</h2><p>Understand how JavaScript modules work in browsers and Node.js, then bundle the app with esbuild.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>As the Student Management System grows, developers need to organize JavaScript code into multiple files. They also need to understand how different JavaScript environments handle modules and how bundlers combine multiple files into optimized application files.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Understand ECMAScript Modules (ESM), CommonJS, and the basic concept of JavaScript module bundling using esbuild.</p></div>
+      </div>
+      <div class="section-divider">Part A &middot; Understand ESM</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Understand ECMAScript Modules</h3><div class="step-body">
+        <p>ESM is the standard JavaScript module system. It uses <code class="inline-code">export</code> to share functions, variables, or classes and <code class="inline-code">import</code> to use exported functionality.</p>
+        <p>File: <code class="inline-code">js/courseUtils.js</code></p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> js/courseUtils.js (ESM)</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>export const getCourseName = () =&gt; {
+
+    return "MERN Stack";
+
+};
+
+export const getCourseFees = () =&gt; {
+
+    return 20000;
+
+};</code></pre></div>
+        <p>File: <code class="inline-code">js/app.js</code></p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> Import ESM</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import {
+    getCourseName,
+    getCourseFees
+} from "./courseUtils.js";
+
+console.log(getCourseName());
+
+console.log(getCourseFees());</code></pre></div>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Expected output</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>MERN Stack
+20000</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Understand ESM characteristics</h3><div class="step-body">
+        <ul><li>Uses <code class="inline-code">import</code> and <code class="inline-code">export</code>.</li><li>Supported natively by modern browsers.</li><li>Supported by modern Node.js.</li><li>Supports static module imports.</li><li>Supports dynamic imports using <code class="inline-code">import()</code>.</li></ul>
+      </div></div>
+      <div class="section-divider">Part B &middot; Understand CommonJS</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Understand CommonJS</h3><div class="step-body">
+        <p>CommonJS is a traditional module system widely used in Node.js applications. It uses <code class="inline-code">module.exports</code> to export functionality and <code class="inline-code">require()</code> to import functionality.</p>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Create a CommonJS module</h3><div class="step-body">
+        <p>Inside the <code class="inline-code">js</code> folder, create <code class="inline-code">js/courseUtils.cjs</code>.</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> js/courseUtils.cjs</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const getCourseName = () =&gt; {
+
+    return "MERN Stack";
+
+};
+
+const getCourseFees = () =&gt; {
+
+    return 20000;
+
+};
+
+module.exports = {
+    getCourseName,
+    getCourseFees
+};</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 5</span> Import the CommonJS module</h3><div class="step-body">
+        <p>Create <code class="inline-code">js/commonjsDemo.cjs</code> and add:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JavaScript</span> js/commonjsDemo.cjs</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const {
+    getCourseName,
+    getCourseFees
+} = require("./courseUtils.cjs");
+
+console.log(getCourseName());
+
+console.log(getCourseFees());</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 6</span> Execute the CommonJS file</h3><div class="step-body">
+        <p>Open the VS Code terminal and execute:</p>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Terminal</span> Run with Node</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>node js/commonjsDemo.cjs</code></pre></div>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Output</span> Expected</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>MERN Stack
+20000</code></pre></div>
+        <p class="small muted">Node.js executes the CommonJS module and imports the exported functions using <code class="inline-code">require()</code>.</p>
+      </div></div>
+      <div class="section-divider">Part C &middot; ESM vs CommonJS</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 7</span> Compare both module systems</h3><div class="step-body">
+        <div class="table-wrap"><table><thead><tr><th>Feature</th><th>ESM</th><th>CommonJS</th></tr></thead><tbody>
+          <tr><td>Full form</td><td>ECMAScript Modules</td><td>CommonJS</td></tr>
+          <tr><td>Import</td><td><code>import</code></td><td><code>require()</code></td></tr>
+          <tr><td>Export</td><td><code>export</code></td><td><code>module.exports</code></td></tr>
+          <tr><td>Main usage</td><td>Browsers and Node.js</td><td>Primarily Node.js</td></tr>
+          <tr><td>Loading</td><td>Supports static and dynamic imports</td><td>Traditionally synchronous <code>require()</code></td></tr>
+          <tr><td>File extensions</td><td><code>.js</code>, <code>.mjs</code></td><td><code>.js</code>, <code>.cjs</code></td></tr>
+          <tr><td>Tree shaking</td><td>Supported by bundlers</td><td>Less straightforward</td></tr>
+        </tbody></table></div>
+        <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>Important:</strong> Modern Node.js supports both ESM and CommonJS. File extensions and <code class="inline-code">package.json</code> configuration help determine how <code class="inline-code">.js</code> files are interpreted.</p></div>
+      </div></div>
+      <div class="section-divider">Part D &middot; Understand module bundling</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 8</span> What is module bundling?</h3><div class="step-body">
+        <p>Module bundling is the process of combining multiple JavaScript modules and their dependencies into one or more output files.</p>
+        <figure class="media-frame">
+          <img src="assets/day4-bundling.jpg" alt="Diagram showing multiple JavaScript module files bundled into a single output bundle file" loading="lazy">
+          <figcaption>Bundlers combine many source modules into optimized output files for the browser.</figcaption>
+        </figure>
+        <p><strong>Before bundling:</strong></p>
+        <div class="code-card file-tree"><div class="code-head"><div class="code-file"><span class="lang">Structure</span> Before bundling</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>js/
+│
+├── app.js
+├── studentUtils.js
+├── courseUtils.js
+└── validation.js</code></pre></div>
+        <p><strong>After bundling:</strong></p>
+        <div class="code-card file-tree"><div class="code-head"><div class="code-file"><span class="lang">Structure</span> After bundling</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>dist/
+│
+└── app.bundle.js</code></pre></div>
+        <p><strong>Why do developers use bundlers?</strong></p>
+        <ul><li>Combine module dependencies.</li><li>Reduce the number of files requested by the browser.</li><li>Optimize application code.</li><li>Support minification.</li><li>Help manage larger frontend applications.</li></ul>
+        <p><strong>Common bundlers include:</strong> Vite (uses Rollup for production builds), Webpack, esbuild, Rollup.</p>
+      </div></div>
+      <div class="section-divider">Part E &middot; Perform bundling using esbuild</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 9</span> Initialize npm in the project</h3><div class="step-body">
+        <p>Open the terminal in the project root:</p>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Terminal</span> npm init</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>npm init -y</code></pre></div>
+        <p class="small muted">This creates <code class="inline-code">package.json</code>.</p>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 10</span> Install esbuild</h3><div class="step-body">
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Terminal</span> Install esbuild</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>npm install --save-dev esbuild</code></pre></div>
+        <p class="small muted">Expected output: esbuild is installed as a development dependency.</p>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 11</span> Create the bundling output folder</h3><div class="step-body">
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Terminal</span> Create dist</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>mkdir dist</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 12</span> Bundle the JavaScript files</h3><div class="step-body">
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Terminal</span> esbuild bundle</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>npx esbuild js/app.js --bundle --format=esm --outfile=dist/app.bundle.js</code></pre></div>
+        <div class="table-wrap"><table><thead><tr><th>Command</th><th>Purpose</th></tr></thead><tbody>
+          <tr><td><code>npx esbuild</code></td><td>Runs esbuild</td></tr>
+          <tr><td><code>js/app.js</code></td><td>Entry point</td></tr>
+          <tr><td><code>--bundle</code></td><td>Includes imported dependencies</td></tr>
+          <tr><td><code>--format=esm</code></td><td>Generates an ESM output bundle</td></tr>
+          <tr><td><code>--outfile</code></td><td>Specifies the output file</td></tr>
+        </tbody></table></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 13</span> Observe the bundled file</h3><div class="step-body">
+        <p>Open <code class="inline-code">dist/app.bundle.js</code>. Observe that imported module code and application code are included in the generated output.</p>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 14</span> Connect the bundled file to HTML</h3><div class="step-body">
+        <p>Open <code class="inline-code">index.html</code>. Replace:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">HTML</span> Before</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;script type="module" src="js/app.js"&gt;&lt;/script&gt;</code></pre></div>
+        <p>With:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">HTML</span> After</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;script type="module" src="dist/app.bundle.js"&gt;&lt;/script&gt;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 15</span> Test the application</h3><div class="step-body">
+        <p>Execute:</p>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Terminal</span> Serve</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>npx serve .</code></pre></div>
+        <p>Open the local application URL. Verify:</p>
+        <ol>
+          <li>The application loads successfully.</li>
+          <li>Student functionality still works.</li>
+          <li>JavaScript modules are included in the bundle.</li>
+          <li>The browser Network tab shows <code class="inline-code">app.bundle.js</code> being loaded instead of the original application entry module.</li>
+        </ol>
+        <div class="callout warning"><span class="ic" aria-hidden="true">&#9888;</span><p>For this exercise, <code class="inline-code">app.js</code> and its imported files must be compatible with browser ESM. The CommonJS demonstration is executed separately through Node.js and is not imported into the browser bundle.</p></div>
+      </div></div>
+      <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Expected outcome:</strong> Students understand the difference between ESM and CommonJS and can bundle browser-compatible JavaScript modules using esbuild.</p></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Exercise checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex6-esm"><span>I can explain and use ESM <code class="inline-code">import</code>/<code class="inline-code">export</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex6-cjs"><span>I ran the CommonJS demo with Node using <code class="inline-code">require()</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex6-bundle"><span>I bundled with esbuild and loaded <code class="inline-code">dist/app.bundle.js</code>.</span></label></li>
+      </ul></div>
+    </section>
+
+    
+    <section class="section" id="final-project" aria-labelledby="finalTitle">
+      <div class="section-head"><div class="section-num" aria-hidden="true">&#10003;</div><div><span class="kicker">Wrap up</span><h2 id="finalTitle">Final project structure &amp; review</h2><p>Confirm the Day 4 outcome and the project state before moving to the next module.</p></div></div>
+      <h3 style="margin:0 0 10px;font-size:15px">Final Project Structure &ndash; Day 4</h3>
+      <p class="muted" style="margin:0 0 12px;font-size:13px">After completing all exercises, the project may look like this (including the module and bundling files created during the lab):</p>
+      <div class="code-card file-tree"><div class="code-head"><div class="code-file"><span class="lang">Structure</span> Final project structure</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>student-management/
+│
+├── index.html
+├── about.html
+├── package.json
+│
+├── css/
+│   └── style.css
+│
+├── js/
+│   ├── app.js
+│   ├── script.js              (earlier Day 3 work; app.js becomes the module entry point)
+│   ├── studentUtils.js
+│   ├── courseUtils.js         (ESM practice)
+│   ├── courseUtils.cjs        (CommonJS demo)
+│   └── commonjsDemo.cjs       (CommonJS demo)
+│
+├── dist/
+│   └── app.bundle.js          (esbuild output)
+│
+├── images/
+│   └── students.jpg
+│
+└── README.md</code></pre></div>
+      <div class="callout success" style="margin-top:18px"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Day 4 outcome:</strong> The Student Management System now uses modern ES6+ JavaScript, modular code organization, asynchronous API communication with proper error handling, functional data processing, and a bundled build output.</p></div>
+      <div class="deliverables"><h4>Final review checklist</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-modules"><span>ES module entry point (<code class="inline-code">js/app.js</code>) loads via a local server.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-fetch"><span>API students load with Fetch + Async/Await and errors are handled gracefully.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-stats"><span>Statistics are calculated with <code class="inline-code">map</code>/<code class="inline-code">filter</code>/<code class="inline-code">reduce</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-bundle"><span>esbuild produces <code class="inline-code">dist/app.bundle.js</code> and the app works with it.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-cjs"><span>CommonJS demo runs separately in Node (not imported into the browser bundle).</span></label></li>
+      </ul></div>
+      <div class="next-steps">
+        <div class="next-card"><h5>What you built</h5><p>A modular, API-connected Student Management System with async data loading, robust error handling, and data-driven statistics.</p></div>
+        <div class="next-card"><h5>What comes next</h5><p>Next modules can connect the frontend to a real backend API and database so records are stored and retrieved from a server.</p></div>
+      </div>
+      <div class="complete-banner"><div><h4>Day 4 lab complete</h4><p>Your Student Management System now uses modern JavaScript and asynchronous workflows. Keep the same project for the next MERN module.</p></div><div class="done-actions"><button class="btn btn-primary" id="resetChecks" type="button">Reset checklist progress</button><button class="btn btn-ghost" type="button" onclick="window.print()">Print / Save PDF</button></div></div>
+    </section>
+
+  </main>
+</div>
+<script>
+(function () {
+  "use strict";
+
+  var sidebar = document.getElementById("sidebar");
+  var overlay = document.getElementById("sidebarOverlay");
+  var menuBtn = document.getElementById("menuBtn");
+  var progress = document.getElementById("readProgress");
+  var sidePercent = document.getElementById("sidePercent");
+  var sideFill = document.getElementById("sideFill");
+  var sections = Array.prototype.slice.call(document.querySelectorAll("[data-nav-section], .section[id], .hero[id]"));
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll(".side-link"));
+
+  function closeNav() {
+    if (!sidebar) return;
+    sidebar.classList.remove("open");
+    if (overlay) overlay.classList.remove("show");
+    if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+    document.body.style.overflow = "";
+  }
+
+  if (menuBtn) {
+    menuBtn.addEventListener("click", function () {
+      var open = !sidebar.classList.contains("open");
+      sidebar.classList.toggle("open", open);
+      if (overlay) overlay.classList.toggle("show", open);
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      document.body.style.overflow = open ? "hidden" : "";
+    });
+  }
+  if (overlay) overlay.addEventListener("click", closeNav);
+  navLinks.forEach(function (link) {
+    link.addEventListener("click", function () {
+      if (window.matchMedia("(max-width: 860px)").matches) closeNav();
+    });
+  });
+
+  var ticking = false;
+  function updateScrollUI() {
+    var scrollTop = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var docHeight = Math.max(
+      document.body.scrollHeight,
+      document.documentElement.scrollHeight,
+      document.body.offsetHeight,
+      document.documentElement.offsetHeight,
+      document.body.clientHeight,
+      document.documentElement.clientHeight
+    );
+    var max = Math.max(1, docHeight - window.innerHeight);
+    var pct = Math.min(100, Math.max(0, Math.round((scrollTop / max) * 100)));
+
+    if (progress) progress.style.width = pct + "%";
+    if (sidePercent) sidePercent.textContent = pct + "%";
+    if (sideFill) sideFill.style.width = pct + "%";
+
+    var current = sections[0];
+    sections.forEach(function (section) {
+      if (section.getBoundingClientRect().top <= 140) current = section;
+    });
+
+    if (current) {
+      var currentId = current.id;
+      navLinks.forEach(function (link) {
+        var isActive = link.getAttribute("href") === "#" + currentId;
+        link.classList.toggle("active", isActive);
+        if (isActive) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      });
+    }
+    ticking = false;
+  }
+
+  function requestScrollUpdate() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(updateScrollUI);
+    }
+  }
+
+  window.addEventListener("scroll", requestScrollUpdate, { passive: true });
+  window.addEventListener("resize", requestScrollUpdate);
+  updateScrollUI();
+
+  // Copy buttons
+  document.querySelectorAll(".code-card").forEach(function (card) {
+    var btn = card.querySelector(".copy-btn");
+    var code = card.querySelector("pre code");
+    if (!btn || !code) return;
+
+    btn.addEventListener("click", function () {
+      var text = code.textContent;
+      var done = function () {
+        var original = btn.textContent;
+        btn.textContent = "Copied!";
+        window.setTimeout(function () { btn.textContent = original; }, 1400);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+      } else {
+        fallbackCopy(text, done);
+      }
+    });
+  });
+
+  function fallbackCopy(text, done) {
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.left = "-9999px";
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand("copy"); done(); } catch (error) { /* no-op */ }
+    document.body.removeChild(area);
+  }
+
+  // Persist checklist progress
+  var checks = Array.prototype.slice.call(document.querySelectorAll(".task-check"));
+  checks.forEach(function (box) {
+    var key = "mern-day4-es6-" + (box.getAttribute("data-task") || checks.indexOf(box));
+    try {
+      if (localStorage.getItem(key) === "1") box.checked = true;
+    } catch (error) { /* storage may be unavailable */ }
+
+    box.addEventListener("change", function () {
+      try { localStorage.setItem(key, box.checked ? "1" : "0"); } catch (error) { /* no-op */ }
+    });
+  });
+
+  var resetBtn = document.getElementById("resetChecks");
+  if (resetBtn) {
+    resetBtn.addEventListener("click", function () {
+      checks.forEach(function (box, index) {
+        box.checked = false;
+        var key = "mern-day4-es6-" + (box.getAttribute("data-task") || index);
+        try { localStorage.removeItem(key); } catch (error) { /* no-op */ }
+      });
+      resetBtn.textContent = "Checklist reset";
+      window.setTimeout(function () { resetBtn.textContent = "Reset checklist progress"; }, 1600);
+    });
+  }
+})();
+</script>
+</body>
+</html>
