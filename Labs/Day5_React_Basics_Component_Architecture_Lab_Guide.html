@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 5 Lab Guide | React.js Basics &amp; Component Architecture</title>
+<meta name="description" content="Hands-on Day 5 lab guide for the Student Management System: React introduction, ecosystem, JSX, Virtual DOM, functional components, props, useState, events and component composition.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root{
+  --ink:#182830;
+  --ink-soft:#4d6069;
+  --muted:#75868f;
+  --paper:#f4f8fa;
+  --surface:#ffffff;
+  --surface-2:#eef5f8;
+  --teal:#0788b8;
+  --teal-deep:#06688f;
+  --teal-soft:#e6f6fb;
+  --amber:#d99b22;
+  --amber-soft:#fdf4dc;
+  --coral:#d87838;
+  --coral-soft:#fdf0e5;
+  --green:#2e8961;
+  --green-soft:#e6f5ed;
+  --red:#b64b43;
+  --red-soft:#fbeae8;
+  --violet:#6a5bb5;
+  --violet-soft:#efecfa;
+  --line:#d9e4e8;
+  --line-strong:#c8d8de;
+  --shadow-sm:0 1px 2px rgba(24,40,48,.03),0 8px 24px rgba(24,40,48,.05);
+  --shadow-lg:0 24px 60px rgba(24,40,48,.12);
+  --radius:18px;
+  --radius-sm:12px;
+  --sidebar:292px;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'Space Grotesk',var(--font-body);
+  --font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:var(--font-body);
+  color:var(--ink);
+  background:
+    radial-gradient(900px 600px at 92% -10%,rgba(7,136,184,.09),transparent 62%),
+    radial-gradient(700px 480px at 0% 100%,rgba(217,155,34,.05),transparent 64%),
+    var(--paper);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+::selection{background:rgba(7,136,184,.2)}
+a{color:var(--teal-deep)}
+a:hover{color:var(--teal)}
+button{font:inherit;cursor:pointer}
+img{max-width:100%}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.16;letter-spacing:-.02em;margin:0}
+p{margin:0 0 12px}
+p:last-child{margin-bottom:0}
+code{font-family:var(--font-mono)}
+.skip-link{
+  position:fixed;left:12px;top:-60px;z-index:999;background:var(--ink);color:#fff;
+  padding:9px 14px;border-radius:8px;text-decoration:none;transition:top .2s
+}
+.skip-link:focus{top:12px}
+:focus-visible{outline:3px solid rgba(7,136,184,.5);outline-offset:2px}
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+.sidebar{
+  position:fixed;inset:0 auto 0 0;z-index:60;width:var(--sidebar);
+  display:flex;flex-direction:column;overflow-y:auto;
+  color:#d8e6eb;
+  background:
+    radial-gradient(500px 320px at 20% 0%,rgba(7,136,184,.2),transparent 70%),
+    linear-gradient(180deg,#10232c 0%,#0d1c23 100%);
+  border-right:1px solid rgba(255,255,255,.07);
+  padding:22px 16px 18px;
+  scrollbar-width:thin;scrollbar-color:#35515d transparent;
+}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-thumb{background:#35515d;border-radius:6px}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 20px;border-bottom:1px solid rgba(255,255,255,.09)}
+.brand-mark{
+  width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;
+  font-family:var(--font-head);font-weight:700;font-size:17px;color:#fff;
+  background:linear-gradient(135deg,var(--teal),#0b6f95);
+  box-shadow:0 8px 20px rgba(7,136,184,.35)
+}
+.brand-name{font-family:var(--font-head);font-size:14px;font-weight:700;color:#fff;letter-spacing:-.01em;line-height:1.2}
+.brand p{margin:2px 0 0;font-size:10.5px;color:#8fa6b0;line-height:1.35}
+.side-label{
+  margin:22px 10px 8px;font-size:9.5px;font-weight:800;letter-spacing:.16em;
+  text-transform:uppercase;color:#6f8792
+}
+.side-nav{display:grid;gap:3px}
+.side-link{
+  position:relative;display:flex;align-items:center;gap:10px;padding:9px 11px;
+  border-radius:9px;color:#a9bdc6;text-decoration:none;font-size:12.3px;font-weight:500;
+  transition:background .16s,color .16s,transform .16s
+}
+.side-link .n{
+  width:24px;height:24px;flex:none;border-radius:7px;display:grid;place-items:center;
+  font-family:var(--font-head);font-size:10px;font-weight:700;
+  background:rgba(255,255,255,.06);color:#8fa6b0;transition:.16s
+}
+.side-link:hover{background:rgba(255,255,255,.055);color:#fff;transform:translateX(2px)}
+.side-link.active{background:rgba(7,136,184,.17);color:#fff}
+.side-link.active .n{background:var(--teal);color:#fff;box-shadow:0 2px 8px rgba(7,136,184,.35)}
+.side-link.active::before{
+  content:"";position:absolute;left:-16px;top:8px;bottom:8px;width:3px;
+  border-radius:0 4px 4px 0;background:var(--teal)
+}
+.side-progress{
+  margin-top:auto;padding:15px 13px;border:1px solid rgba(255,255,255,.1);
+  border-radius:13px;background:rgba(255,255,255,.045)
+}
+.side-progress-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10.5px;color:#a9bdc6}
+.side-progress-top strong{font-family:var(--font-head);font-size:13px;color:#fff}
+.progress-track{height:5px;margin:9px 0 8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.progress-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--teal),#4fc3e8);transition:width .15s}
+.side-progress p{margin:0;font-size:9.8px;line-height:1.45;color:#7f97a2}
+.print-link{
+  display:flex;align-items:center;justify-content:center;gap:7px;margin-top:10px;
+  padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.055);color:#d8e6eb;font-size:10.5px;font-weight:600
+}
+.print-link:hover{background:rgba(7,136,184,.22);border-color:rgba(7,136,184,.45);color:#fff}
+
+/* ============================================================
+   MAIN + TOPBAR
+   ============================================================ */
+.main-shell{margin-left:var(--sidebar);min-height:100vh}
+.topbar{
+  position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;
+  gap:16px;padding:12px 34px;background:rgba(244,248,250,.88);
+  border-bottom:1px solid rgba(217,228,232,.9);backdrop-filter:blur(12px)
+}
+.breadcrumb{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted);min-width:0}
+.breadcrumb strong{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.breadcrumb .sep{opacity:.45}
+.top-actions{display:flex;align-items:center;gap:8px}
+.top-btn{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;
+  border:1px solid var(--line-strong);background:#fff;color:var(--ink-soft);
+  font-size:11px;font-weight:600;text-decoration:none;transition:.16s
+}
+.top-btn:hover{border-color:var(--teal);color:var(--teal-deep);background:var(--teal-soft)}
+.top-btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.top-btn.primary:hover{background:var(--teal-deep);border-color:var(--teal-deep);color:#fff}
+.menu-btn{display:none;width:36px;height:36px;border:1px solid var(--line-strong);background:#fff;border-radius:8px;color:var(--ink);font-size:17px}
+.read-progress{position:fixed;left:var(--sidebar);right:0;top:0;height:3px;z-index:70;background:transparent}
+.read-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--amber),var(--coral));transition:width .12s}
+.content{max-width:1120px;margin:0 auto;padding:30px 38px 84px}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{
+  position:relative;overflow:hidden;padding:42px 40px;border:1px solid var(--line);
+  border-radius:24px;background:linear-gradient(135deg,#fff 0%,#f4fbfd 58%,#eef7fa 100%);
+  box-shadow:var(--shadow-sm)
+}
+.hero::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(7,136,184,.13) 1px,transparent 1px);
+  background-size:22px 22px;opacity:.35;
+  mask-image:linear-gradient(90deg,transparent 40%,#000 100%)
+}
+.hero::after{
+  content:"";position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--teal) 0%,var(--teal) 72%,var(--amber) 72%,var(--coral) 100%)
+}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);gap:38px;align-items:center}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border-radius:99px;
+  background:var(--teal-soft);color:var(--teal-deep);font-size:10px;font-weight:800;
+  letter-spacing:.13em;text-transform:uppercase;margin-bottom:15px
+}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(7,136,184,.12)}
+.hero h1{font-size:clamp(2.5rem,4.9vw,4.2rem);line-height:.98;letter-spacing:-.045em}
+.hero h1 span{color:var(--teal)}
+.hero-lede{max-width:560px;margin:18px 0 0;color:var(--ink-soft);font-size:14.5px;line-height:1.7}
+.meta-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:20px}
+.meta-chip{
+  display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;
+  border:1px solid var(--line);background:rgba(255,255,255,.82);color:var(--ink-soft);
+  font-size:10.5px;font-weight:600
+}
+.meta-chip strong{color:var(--ink);font-weight:700}
+.cta-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:24px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 16px;
+  border-radius:9px;border:1px solid transparent;font-size:12px;font-weight:700;text-decoration:none;
+  transition:transform .16s,box-shadow .16s,background .16s
+}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--ink);color:#fff;box-shadow:0 8px 20px rgba(24,40,48,.18)}
+.btn-primary:hover{background:var(--teal-deep);color:#fff;box-shadow:0 10px 24px rgba(7,136,184,.25)}
+.btn-ghost{background:#fff;border-color:var(--line-strong);color:var(--ink-soft)}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal-deep);background:var(--teal-soft)}
+.hero-note{display:flex;align-items:flex-start;gap:7px;margin-top:16px;font-size:10.5px;color:var(--muted)}
+.hero-note .tick{color:var(--green);font-weight:800}
+
+/* ============================================================
+   CONTENT BLOCKS
+   ============================================================ */
+.section{margin-top:28px;scroll-margin-top:92px}
+.section-head{display:flex;align-items:flex-start;gap:15px;margin-bottom:18px}
+.section-num{
+  width:47px;height:47px;flex:none;border-radius:14px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--teal),var(--teal-deep));color:#fff;
+  font-family:var(--font-head);font-size:15px;font-weight:700;
+  box-shadow:0 8px 18px rgba(7,136,184,.22)
+}
+.section-head .kicker{display:block;margin:0 0 3px;font-size:9.5px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--teal-deep)}
+.section-head h2{font-size:clamp(1.4rem,2.2vw,1.85rem)}
+.section-head p{margin:4px 0 0;color:var(--ink-soft);font-size:12.5px}
+.exercise{
+  padding:34px 36px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow-sm)
+}
+.brief-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-bottom:22px}
+.brief{padding:15px 16px;border:1px solid;border-radius:var(--radius-sm)}
+.brief.scenario{background:var(--amber-soft);border-color:#f0dcae}
+.brief.objective{background:var(--teal-soft);border-color:#c3e8f4}
+.brief h4{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.brief.scenario h4{color:#8a6514}
+.brief.objective h4{color:var(--teal-deep)}
+.brief p{margin:0;color:var(--ink-soft);font-size:12px;line-height:1.6}
+.step{margin-top:25px}
+.step-title{display:flex;align-items:center;gap:9px;margin:0 0 10px;font-family:var(--font-head);font-size:15px;font-weight:700;color:var(--ink)}
+.step-badge{
+  flex:none;padding:4px 8px;border-radius:6px;background:var(--teal-soft);color:var(--teal-deep);
+  font-family:var(--font-body);font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase
+}
+.step-body{padding-left:0}
+.step-body > p,.step-body > ul,.step-body > ol{color:var(--ink-soft);font-size:12.7px}
+.step-body > p{margin-bottom:10px}
+.step-body ul,.step-body ol{padding-left:20px}
+.step-body li{margin-bottom:4px}
+.muted{color:var(--muted)}
+.small{font-size:11.5px}
+
+/* Cards */
+.card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:12px 0 16px}
+.info-card{padding:15px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 2px 0 rgba(24,40,48,.02)}
+.info-card .mark{display:inline-grid;place-items:center;width:29px;height:29px;margin-bottom:8px;border-radius:8px;background:var(--teal-soft);color:var(--teal-deep);font-family:var(--font-head);font-size:10px;font-weight:700}
+.info-card h4{margin:0 0 3px;font-size:12.5px}
+.info-card p{margin:0;color:var(--ink-soft);font-size:11.2px;line-height:1.55}
+
+/* Callouts */
+.callout{display:flex;gap:11px;padding:13px 15px;border-left:4px solid;border-radius:0 10px 10px 0;margin:14px 0;font-size:12px;line-height:1.6}
+.callout .ic{flex:none;font-weight:800;font-size:13px;line-height:1.4}
+.callout.info{background:var(--teal-soft);border-color:var(--teal);color:#145a76}
+.callout.success{background:var(--green-soft);border-color:var(--green);color:#1d5d43}
+.callout.warning{background:var(--amber-soft);border-color:var(--amber);color:#785613}
+.callout.danger{background:var(--red-soft);border-color:var(--red);color:#83322d}
+.callout strong{color:inherit}
+.callout p{margin:0}
+
+/* Tables */
+.table-wrap{margin:12px 0 16px;overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+thead th{padding:9px 12px;background:var(--surface-2);border-bottom:1px solid var(--line-strong);text-align:left;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink-soft);line-height:1.5}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:nth-child(even) td{background:#fbfcfd}
+td strong{color:var(--ink);font-weight:650}
+td code,th code{font-size:10.5px;padding:1px 5px;border-radius:4px;background:var(--teal-soft);color:var(--teal-deep);white-space:nowrap}
+.table-wrap.compact td,.table-wrap.compact th{padding:7px 10px}
+.table-wrap.compact table{font-size:10.8px}
+
+/* Code */
+.code-card{margin:13px 0 17px;overflow:hidden;border:1px solid #223842;border-radius:11px;background:#0f1720;box-shadow:0 12px 26px rgba(15,23,32,.14)}
+.code-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:linear-gradient(90deg,#172831,#20343e);border-bottom:1px solid #29434f}
+.code-file{display:flex;align-items:center;gap:7px;min-width:0;font-family:var(--font-mono);font-size:10.5px;color:#8fd4ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.code-file .lang{padding:2px 6px;border-radius:4px;background:rgba(255,255,255,.06);color:#8fa7b2;font-size:8px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.copy-btn{flex:none;padding:4px 9px;border-radius:5px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#b8c9d1;font-size:9px;font-weight:600;transition:.15s}
+.copy-btn:hover{background:var(--teal);border-color:var(--teal);color:#fff}
+pre{margin:0;padding:15px 17px;overflow:auto;max-height:650px;background:#0f1720;color:#dbe8ed;font-family:var(--font-mono);font-size:11.5px;line-height:1.65;tab-size:2;white-space:pre}
+pre code{font-family:inherit;font-size:inherit;color:inherit;background:none;padding:0}
+pre::-webkit-scrollbar{width:7px;height:7px}
+pre::-webkit-scrollbar-thumb{background:#36505c;border-radius:6px}
+.terminal pre{color:#d7e9ef}
+.terminal .code-file{color:#9ee0a9}
+.terminal-ok{color:#7ee2a8}
+.file-tree pre{font-size:11.2px;line-height:1.55;color:#cfe4eb}
+
+/* Figures */
+.figure{margin:14px 0 18px;border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#fff;box-shadow:0 8px 24px rgba(24,40,48,.06)}
+.figure img{display:block;width:100%;height:auto}
+.figure figcaption{padding:9px 13px;border-top:1px solid var(--line);background:#fafcfd;color:var(--muted);font-size:10.5px;line-height:1.5}
+.media-frame{margin:14px 0 18px;border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#fff;box-shadow:0 8px 24px rgba(24,40,48,.06)}
+.media-frame img{display:block;width:100%;height:auto}
+.media-frame figcaption{padding:9px 13px;border-top:1px solid var(--line);background:#fafcfd;color:var(--muted);font-size:10.5px;line-height:1.5}
+.architecture-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:16px;align-items:start;margin-top:12px}
+.architecture-grid .figure{margin:0}
+.shot-frame{margin:14px 0 18px;padding:10px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#f7fbfc,#eef6f9);box-shadow:0 12px 30px rgba(24,40,48,.08)}
+.shot-bar{display:flex;align-items:center;gap:6px;padding:0 2px 8px}
+.shot-bar .dots{display:flex;gap:4px}
+.shot-bar .dots i{width:7px;height:7px;border-radius:50%;display:block}
+.shot-bar .dots i:nth-child(1){background:#ef6b5d}
+.shot-bar .dots i:nth-child(2){background:#efbf4d}
+.shot-bar .dots i:nth-child(3){background:#61c455}
+.shot-bar span{margin-left:4px;font-family:var(--font-mono);font-size:9px;color:var(--muted)}
+.shot-frame a{display:block;border-radius:9px;overflow:hidden;border:1px solid var(--line-strong);background:#fff}
+.shot-frame img{display:block;width:100%;height:auto}
+.shot-frame .caption{padding:8px 4px 0;font-size:10px;color:var(--muted)}
+
+/* Flow */
+.flow-list{display:grid;gap:0;margin:4px 0 8px}
+.flow-item{position:relative;display:grid;grid-template-columns:29px minmax(0,1fr);gap:10px;padding-bottom:12px}
+.flow-item:last-child{padding-bottom:0}
+.flow-item:not(:last-child)::before{content:"";position:absolute;left:14px;top:27px;bottom:0;width:2px;background:linear-gradient(var(--teal),rgba(7,136,184,.15))}
+.flow-num{position:relative;z-index:1;display:grid;place-items:center;width:29px;height:29px;border-radius:8px;background:var(--teal-soft);border:1px solid #c3e8f4;color:var(--teal-deep);font-family:var(--font-head);font-size:10px;font-weight:700}
+.flow-item strong{display:block;font-size:11.5px;color:var(--ink);margin-bottom:1px}
+.flow-item p{margin:0;font-size:11px;color:var(--ink-soft);line-height:1.5}
+
+/* Checklist */
+.checklist{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:5px}
+.checklist li{margin:0}
+.check-item{display:flex;align-items:flex-start;gap:9px;padding:7px 9px;border-radius:8px;font-size:11.5px;color:var(--ink-soft);line-height:1.5;cursor:pointer;transition:background .15s}
+.check-item:hover{background:var(--surface-2)}
+.check-item input{width:16px;height:16px;margin:1px 0 0;flex:none;accent-color:var(--teal);cursor:pointer}
+.check-item input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(117,134,143,.5)}
+.check-item .q{font-weight:650;color:var(--ink)}
+.checkpoint{margin-top:20px;padding:15px 17px;border:1px solid #bfe0cf;border-radius:12px;background:linear-gradient(135deg,var(--green-soft),#f4fbf7)}
+.checkpoint h4{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--green)}
+.checkpoint .checklist{margin-top:4px}
+.checkpoint .check-item{font-size:11.5px;color:#315d4a}
+.checkpoint .check-item input{accent-color:var(--green)}
+
+/* Details */
+details.answer{margin:7px 0 0;border:1px solid var(--line);border-radius:9px;background:#fafcfd;padding:9px 12px}
+details.answer summary{cursor:pointer;font-size:11.5px;font-weight:650;color:var(--teal-deep)}
+details.answer summary::marker{color:var(--teal)}
+details.answer p{margin:7px 0 0;font-size:11.5px;color:var(--ink-soft)}
+
+/* Inline utilities */
+.kbd{display:inline-block;padding:1px 5px;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:4px;background:#fff;font-family:var(--font-mono);font-size:10px;color:var(--ink);white-space:nowrap}
+.pill-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.pill{padding:4px 9px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:10px;font-weight:600;color:var(--ink-soft)}
+.pill.teal{background:var(--teal-soft);border-color:#c3e8f4;color:var(--teal-deep)}
+.pill.amber{background:var(--amber-soft);border-color:#f0dcae;color:#8a6514}
+.pill.green{background:var(--green-soft);border-color:#bfe0cf;color:var(--green)}
+.pill.coral{background:var(--coral-soft);border-color:#f0cbb4;color:#984823}
+.pill.violet{background:var(--violet-soft);border-color:#d6d0f0;color:var(--violet)}
+.inline-code{padding:1px 5px;border-radius:4px;background:var(--surface-2);border:1px solid var(--line);color:var(--teal-deep);font-size:.88em;white-space:nowrap}
+hr.rule{border:none;border-top:1px solid var(--line);margin:24px 0}
+.section-divider{display:flex;align-items:center;gap:10px;margin:26px 0 0;color:var(--muted);font-size:9.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.section-divider::before,.section-divider::after{content:"";height:1px;flex:1;background:var(--line)}
+
+/* ============================================================
+   REACT DEMO / LIVE PREVIEW COMPONENTS
+   ============================================================ */
+.browser{
+  position:relative;border:1px solid #cbdbe1;border-radius:15px;overflow:hidden;background:#fff;
+  box-shadow:0 26px 60px rgba(24,40,48,.17);transform:rotate(-1deg)
+}
+.browser-bar{display:flex;align-items:center;gap:6px;padding:8px 11px;background:#e9f0f3;border-bottom:1px solid #d4e0e4}
+.browser-dots{display:flex;gap:4px}
+.browser-dots i{width:7px;height:7px;border-radius:50%;display:block}
+.browser-dots i:nth-child(1){background:#ef6b5d}
+.browser-dots i:nth-child(2){background:#efbf4d}
+.browser-dots i:nth-child(3){background:#61c455}
+.browser-url{
+  flex:1;margin-left:6px;padding:4px 8px;border-radius:5px;background:#fff;border:1px solid #d4e0e4;
+  font-family:var(--font-mono);font-size:8px;color:#6f818a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.browser-caption{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:10px;font-size:9.5px;color:var(--muted)}
+.browser-caption .live{width:5px;height:5px;border-radius:50%;background:var(--green)}
+
+/* React mini app (hero) */
+.react-app{background:#eef1f4;min-height:310px;display:flex;flex-direction:column;font-family:var(--font-body)}
+.react-app-head{background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff;padding:14px 14px 12px;text-align:center}
+.react-app-head h4{font-family:var(--font-body);font-size:12px;font-weight:800;letter-spacing:-.01em}
+.react-app-head p{margin:2px 0 0;font-size:7.5px;opacity:.8}
+.react-app-nav{display:flex;justify-content:center;gap:14px;padding:7px 8px;background:#1f2937;color:#e5e7eb;font-size:7.5px;font-weight:600}
+.react-app-nav span:first-child{color:#7dd3fc}
+.react-app-main{padding:11px;flex:1}
+.react-app-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.react-app-title h5{font-family:var(--font-body);font-size:9.5px;color:#24343d;margin:0}
+.react-app-title span{font-family:var(--font-mono);font-size:6.5px;background:#dbeafe;color:#1d4ed8;padding:2px 6px;border-radius:99px;font-weight:700}
+.react-card{display:flex;align-items:center;gap:8px;padding:8px 9px;margin-bottom:6px;border:1px solid #e2e8ec;border-radius:6px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.react-card .avatar{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;background:#dbeafe;color:#1d4ed8;font-size:7.5px;font-weight:800}
+.react-card .info{min-width:0;flex:1}
+.react-card .info b{display:block;font-size:8.5px;color:#1f2937;line-height:1.3}
+.react-card .info span{display:block;font-size:6.5px;color:#7a8990;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.react-card .course{font-family:var(--font-mono);font-size:6px;font-weight:700;padding:2px 5px;border-radius:99px;background:#ecfdf5;color:#047857;white-space:nowrap}
+.react-card .course.react{background:#e0f2fe;color:#0369a1}
+.react-card .course.angular{background:#fef3c7;color:#92400e}
+.react-app-foot{background:#1f2937;color:#9ca3af;text-align:center;padding:6px;font-size:6px}
+
+/* Preview panel (browser-like frame for live demos) */
+.preview-panel{margin:14px 0 18px;border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 14px 32px rgba(24,40,48,.08)}
+.preview-head{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#e9f0f3;border-bottom:1px solid #d4e0e4}
+.preview-head .dots{display:flex;gap:4px}
+.preview-head .dots span{width:7px;height:7px;border-radius:50%;display:block}
+.preview-head .dots span:nth-child(1){background:#ef6b5d}
+.preview-head .dots span:nth-child(2){background:#efbf4d}
+.preview-head .dots span:nth-child(3){background:#61c455}
+.preview-head .label{margin-left:4px;font-family:var(--font-mono);font-size:9px;color:#6f818a}
+.preview-body{padding:18px 20px;background:#fff}
+.preview-body.alt{background:#f4f7f9}
+
+/* Demo quick class */
+.demo-note{display:flex;align-items:center;gap:7px;margin:0 0 12px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.demo-note::before{content:"";width:14px;height:14px;border-radius:4px;background:var(--teal-soft);border:1px solid #c3e8f4}
+.demo-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.demo-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 13px;border-radius:7px;border:1px solid #1e3a8a;background:#1e3a8a;color:#fff;font-size:11.5px;font-weight:600;transition:.15s}
+.demo-btn:hover{background:#1d4ed8;border-color:#1d4ed8}
+.demo-btn.light{background:#fff;border-color:var(--line-strong);color:var(--ink-soft)}
+.demo-btn.light:hover{border-color:var(--teal);color:var(--teal-deep);background:var(--teal-soft)}
+.demo-btn.ghost{background:transparent;border-color:#cbd5e1;color:#475569}
+.demo-output{padding:13px 15px;margin-top:10px;border:1px dashed var(--line-strong);border-radius:9px;background:#f8fbfc;font-size:12.5px;color:var(--ink-soft)}
+.demo-output strong{color:#1e3a8a;font-size:15px}
+.react-state-box{padding:16px;border:1px solid #dbeafe;border-radius:10px;background:linear-gradient(135deg,#f8fbff,#eef6ff)}
+.react-state-box h4{font-family:var(--font-body);font-size:14px;margin:0 0 4px;color:#1f2937}
+.react-state-box .value{font-family:var(--font-mono);font-size:12px;color:#1d4ed8}
+.react-state-box .value b{font-size:16px}
+.demo-input{width:100%;max-width:330px;padding:9px 11px;border:1px solid #cbd5e1;border-radius:7px;font:inherit;font-size:12.5px;color:var(--ink);background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
+.demo-input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(7,136,184,.14)}
+.demo-input-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.form-demo{display:grid;gap:9px;max-width:420px}
+.form-demo .demo-input{max-width:none}
+.demo-student-list{display:grid;gap:8px;margin-top:12px}
+.demo-student{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid #e2e8ec;border-radius:8px;background:#fff}
+.demo-student .avatar{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:#dbeafe;color:#1d4ed8;font-size:11px;font-weight:800}
+.demo-student b{display:block;font-size:12px;color:#1f2937;line-height:1.35}
+.demo-student span{display:block;font-size:10px;color:#7a8990;line-height:1.4}
+.demo-student .badge{margin-left:auto;font-family:var(--font-mono);font-size:9px;font-weight:700;padding:2px 7px;border-radius:99px;background:#ecfdf5;color:#047857;white-space:nowrap}
+.demo-toast{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:8px 12px;border-radius:8px;background:var(--green-soft);border:1px solid #bfe0cf;color:#1d5d43;font-size:11.5px;font-weight:600;opacity:0;transform:translateY(4px);transition:.2s}
+.demo-toast.show{opacity:1;transform:translateY(0)}
+.demo-empty{padding:16px;text-align:center;border:1px dashed var(--line-strong);border-radius:8px;color:var(--muted);font-size:11.5px;background:#fbfcfd}
+
+/* Component tree */
+.component-tree{margin:12px 0 16px;padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,#fbfdfe,#f2f8fa);overflow-x:auto}
+.ctree,.ctree ul{list-style:none;margin:0;padding:0}
+.ctree ul{margin-left:22px;padding-left:16px;border-left:1px dashed #b9d3dc}
+.ctree li{position:relative;margin:6px 0}
+.ctree .node{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:7px;border:1px solid #cfe3ea;background:#fff;font-family:var(--font-mono);font-size:10.5px;font-weight:600;color:#17455a;box-shadow:0 1px 2px rgba(24,40,48,.04)}
+.ctree .node.root{border-color:#9ccfe0;background:var(--teal-soft);color:var(--teal-deep)}
+.ctree .node.child{border-color:#d6d0f0;background:var(--violet-soft);color:#554a99}
+.ctree .node.leaf{border-color:#f0dcae;background:var(--amber-soft);color:#8a6514}
+.ctree .node .tag{font-family:var(--font-body);font-size:8px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.ctree .node .count{font-family:var(--font-mono);font-size:8px;padding:1px 5px;border-radius:99px;background:rgba(24,40,48,.07)}
+
+/* Virtual DOM flow */
+.vdom-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:12px 0 16px}
+.vdom-card{padding:14px 15px;border:1px solid var(--line);border-radius:11px;background:#fff}
+.vdom-card h5{margin:0 0 6px;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.vdom-card .node-line{font-family:var(--font-mono);font-size:10.5px;color:#17455a;background:#f4f9fb;border:1px solid #e1edf1;border-radius:6px;padding:6px 9px;margin-bottom:5px;transition:.25s}
+.vdom-card .node-line.changed{background:#fff7e3;border-color:#f0d69b;color:#8a6514;box-shadow:0 0 0 3px rgba(217,155,34,.12)}
+.vdom-card .node-line.flash{animation:vflash .6s ease}
+@keyframes vflash{0%{background:#d9f2fb}100%{background:#fff7e3}}
+
+/* Compare columns */
+.compare-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:14px 0}
+.compare-col{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.compare-col header{padding:9px 13px;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:7px}
+.compare-col.fn header{background:var(--teal-soft);color:var(--teal-deep)}
+.compare-col.cls header{background:var(--violet-soft);color:#554a99}
+.compare-col .compare-body{padding:13px 14px;font-size:11.5px;color:var(--ink-soft);line-height:1.55}
+.compare-col .compare-body ul{padding-left:16px;margin:0}
+.compare-col .compare-body li{margin-bottom:3px}
+.compare-col .tag{font-family:var(--font-mono);font-size:8px;padding:1px 5px;border-radius:99px;background:#fff;border:1px solid var(--line);color:var(--muted);margin-left:auto}
+
+/* Tabs */
+.demo-tabs{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);margin-bottom:12px}
+.demo-tab{padding:5px 11px;border:none;border-radius:6px;background:transparent;color:var(--ink-soft);font-size:11px;font-weight:600;transition:.15s}
+.demo-tab.active{background:#fff;color:var(--teal-deep);box-shadow:0 1px 3px rgba(24,40,48,.1)}
+.demo-pane{display:none}
+.demo-pane.active{display:block}
+
+/* Final */
+.final-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.final-card{padding:18px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.final-card h3{display:flex;align-items:center;gap:7px;margin:0 0 8px;font-size:13.5px}
+.final-card p{font-size:11.5px;color:var(--ink-soft)}
+.structure{background:#0f1720;border-radius:11px;padding:14px 16px;color:#dbe8ed;font-family:var(--font-mono);font-size:11px;line-height:1.65;white-space:pre;overflow:auto}
+.qa{display:grid;gap:6px;margin-top:8px}
+.qa details{border:1px solid var(--line);border-radius:8px;background:#fbfcfd;padding:8px 11px}
+.qa summary{cursor:pointer;font-size:11.3px;font-weight:600;color:var(--ink)}
+.qa p{margin:6px 0 0;font-size:11px;color:var(--ink-soft)}
+.deliverables{margin-top:18px;padding:17px 19px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.deliverables h4{margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-deep)}
+.next-steps{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:16px}
+.next-card{padding:15px 16px;border:1px solid var(--line);border-radius:11px;background:linear-gradient(135deg,#fff,#f7fbfc)}
+.next-card h5{margin:0 0 4px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.next-card p{margin:0;font-size:11.5px;color:var(--ink-soft);line-height:1.55}
+.complete-banner{margin-top:20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 20px;border-radius:13px;background:linear-gradient(135deg,#10232c,#16333f);color:#d8e6eb}
+.complete-banner h4{margin:0 0 3px;font-size:14px;color:#fff}
+.complete-banner p{margin:0;font-size:11px;color:#9fb4be;max-width:520px}
+.complete-banner .done-actions{display:flex;gap:8px;flex-wrap:wrap}
+.complete-banner .btn-primary{background:var(--teal);box-shadow:0 8px 20px rgba(7,136,184,.3)}
+.complete-banner .btn-primary:hover{background:#0a9fd4}
+.complete-banner .btn-ghost{background:transparent;border-color:rgba(255,255,255,.24);color:#e5eff3}
+.complete-banner .btn-ghost:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.4);color:#fff}
+
+/* Footer */
+.footer{margin-top:38px;padding:22px 4px 0;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.footer p{margin:0;font-size:10.5px;color:var(--muted)}
+.footer a{font-size:10.5px;font-weight:600;text-decoration:none}
+
+/* Overlay / mobile */
+.sidebar-overlay{display:none;position:fixed;inset:0;z-index:55;background:rgba(9,20,25,.55);opacity:0;transition:opacity .2s}
+.sidebar-overlay.show{display:block;opacity:1}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:1080px){
+  :root{--sidebar:260px}
+  .content{padding:26px 26px 70px}
+  .hero{padding:34px 30px}
+  .hero-grid{grid-template-columns:1fr;gap:28px}
+  .browser{max-width:520px;transform:none}
+  .exercise{padding:28px 26px}
+}
+@media(max-width:860px){
+  .sidebar{transform:translateX(-100%);transition:transform .24s ease;box-shadow:var(--shadow-lg)}
+  .sidebar.open{transform:translateX(0)}
+  .main-shell{margin-left:0}
+  .read-progress{left:0}
+  .menu-btn{display:inline-grid;place-items:center}
+  .topbar{padding:10px 16px}
+  .content{padding:20px 16px 60px}
+  .hero{padding:28px 22px;border-radius:18px}
+  .card-grid{grid-template-columns:1fr 1fr}
+  .architecture-grid,.final-grid,.vdom-grid,.compare-grid{grid-template-columns:1fr}
+  .brief-grid{grid-template-columns:1fr}
+  .top-btn .label{display:none}
+}
+@media(max-width:560px){
+  .hero h1{font-size:2.25rem}
+  .hero-lede{font-size:13px}
+  .exercise{padding:23px 18px}
+  .section-head{gap:11px}
+  .section-num{width:40px;height:40px;border-radius:11px;font-size:13px}
+  .card-grid{grid-template-columns:1fr}
+  .flow-item{grid-template-columns:26px minmax(0,1fr)}
+  .flow-num{width:26px;height:26px}
+  .flow-item:not(:last-child)::before{left:12px}
+  pre{font-size:10.5px;padding:12px}
+  .footer{flex-direction:column;align-items:flex-start}
+  .next-steps{grid-template-columns:1fr}
+  .complete-banner{flex-direction:column;align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+
+/* ============================================================
+   PRINT
+   ============================================================ */
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff;font-size:10.5pt}
+  .sidebar,.topbar,.read-progress,.menu-btn,.sidebar-overlay,.copy-btn,.cta-row,.hero-note,.print-link{display:none!important}
+  .main-shell{margin-left:0}
+  .content{max-width:none;padding:0}
+  .hero,.exercise,.final-card,.figure,.shot-frame,.preview-panel,.deliverables{box-shadow:none;border-color:#ccc}
+  .hero{padding:20px;border-radius:0}
+  .hero-grid{grid-template-columns:1fr}
+  .browser{max-width:420px;transform:none}
+  .exercise{margin-top:16px;padding:18px;border-radius:0;break-before:page}
+  .section{margin-top:0}
+  .code-card{break-inside:avoid}
+  pre{max-height:none;white-space:pre-wrap;word-break:break-word;font-size:8.5pt}
+  a{color:inherit;text-decoration:none}
+  .checkpoint,.callout,.table-wrap,.figure,.shot-frame,.preview-panel,.demo-tabs,.demo-pane{break-inside:avoid}
+  .demo-pane{display:block!important}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to lab content</a>
+<div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+
+<aside class="sidebar" id="sidebar" aria-label="Lab guide navigation">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">M</div>
+    <div>
+      <div class="brand-name">MERN Lab Guide</div>
+      <p>Day 05 &middot; Student Management System</p>
+    </div>
+  </div>
+  <div class="side-label">Start here</div>
+  <nav class="side-nav">
+    <a class="side-link active" href="#overview" data-section="overview"><span class="n">00</span><span>Lab overview</span></a>
+  </nav>
+  <div class="side-label">Exercises</div>
+  <nav class="side-nav">
+    <a class="side-link" href="#exercise-1" data-section="exercise-1"><span class="n">01</span><span>React &amp; ecosystem</span></a>
+    <a class="side-link" href="#exercise-2" data-section="exercise-2"><span class="n">02</span><span>Functional vs class</span></a>
+    <a class="side-link" href="#exercise-3" data-section="exercise-3"><span class="n">03</span><span>JSX &amp; Virtual DOM</span></a>
+    <a class="side-link" href="#exercise-4" data-section="exercise-4"><span class="n">04</span><span>Components &amp; props</span></a>
+    <a class="side-link" href="#exercise-5" data-section="exercise-5"><span class="n">05</span><span>State &amp; useState</span></a>
+    <a class="side-link" href="#exercise-6" data-section="exercise-6"><span class="n">06</span><span>Event handling</span></a>
+    <a class="side-link" href="#exercise-7" data-section="exercise-7"><span class="n">07</span><span>Component composition</span></a>
+  </nav>
+  <div class="side-label">Wrap up</div>
+  <nav class="side-nav">
+    <a class="side-link" href="#final-project" data-section="final-project"><span class="n">&#10003;</span><span>Final project &amp; review</span></a>
+  </nav>
+  <div class="side-progress">
+    <div class="side-progress-top"><span>Reading progress</span><strong id="sidePercent">0%</strong></div>
+    <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="sideFill"></div></div>
+    <p>Follow the guide from top to bottom. Your place is tracked as you scroll.</p>
+    <button class="print-link" type="button" onclick="window.print()"><span aria-hidden="true">&#128424;</span> Print / Save PDF</button>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="main-shell">
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;min-width:0">
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">&#9776;</button>
+      <div class="breadcrumb">
+        <span>MERN Stack ILT</span><span class="sep">/</span><span>Day 5</span><span class="sep">/</span><strong>React.js Basics &amp; Component Architecture</strong>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a class="top-btn" href="#final-project"><span aria-hidden="true">&#10003;</span><span class="label">Final checklist</span></a>
+      <button class="top-btn primary" type="button" onclick="window.print()"><span aria-hidden="true">&#128424;</span><span class="label">Print guide</span></button>
+    </div>
+  </header>
+  <main class="content" id="main">
+
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> MERN Stack ILT &middot; Day 5</div>
+          <h1 id="heroTitle">React.js Basics<br><span>&amp; Component Architecture</span></h1>
+          <p class="hero-lede">
+            Rebuild the existing <strong>Student Management System</strong> as a React application.
+            Learn the React ecosystem, functional components, JSX, the Virtual DOM, props,
+            <code class="inline-code">useState</code>, event handling, and component composition.
+          </p>
+          <div class="meta-row" aria-label="Lab details">
+            <span class="meta-chip"><strong>Level</strong> Beginner</span>
+            <span class="meta-chip"><strong>Time</strong> 5&ndash;6 hours</span>
+            <span class="meta-chip"><strong>Exercises</strong> 7</span>
+            <span class="meta-chip"><strong>Project</strong> Student Management System</span>
+          </div>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#exercise-1">Start Exercise 1 <span aria-hidden="true">&rarr;</span></a>
+            <button class="btn btn-ghost" type="button" onclick="window.print()"><span aria-hidden="true">&#128424;</span> Print / Save PDF</button>
+          </div>
+          <p class="hero-note"><span class="tick">&#10003;</span><span>Continue the Student Management System from Days 1&ndash;4, rebuilt with React and Vite.</span></p>
+        </div>
+        <div>
+          <div class="browser" aria-hidden="true">
+            <div class="browser-bar"><div class="browser-dots"><i></i><i></i><i></i></div><div class="browser-url">localhost:5173</div></div>
+            <div class="react-app">
+              <div class="react-app-head"><h4>Student Management System</h4><p>Manage student records</p></div>
+              <div class="react-app-nav"><span>Home</span><span>Students</span><span>Register</span></div>
+              <div class="react-app-main">
+                <div class="react-app-title"><h5>Student List</h5><span>3 records</span></div>
+                <div class="react-card"><div class="avatar">R</div><div class="info"><b>Rahul</b><span>rahul@gmail.com</span></div><span class="course">MERN Stack</span></div>
+                <div class="react-card"><div class="avatar">P</div><div class="info"><b>Priya</b><span>priya@gmail.com</span></div><span class="course react">React JS</span></div>
+                <div class="react-card"><div class="avatar">A</div><div class="info"><b>Amit</b><span>amit@gmail.com</span></div><span class="course angular">Angular</span></div>
+              </div>
+              <div class="react-app-foot">&copy; 2026 Student Management System</div>
+            </div>
+          </div>
+          <div class="browser-caption"><span class="live"></span> The Day 5 result: a component-based React application</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="overview" aria-labelledby="overviewTitle">
+      <div class="section-head">
+        <div class="section-num" aria-hidden="true">00</div>
+        <div>
+          <span class="kicker">Orientation</span>
+          <h2 id="overviewTitle">Lab overview &amp; objectives</h2>
+          <p>Convert the Day 1&ndash;4 HTML, CSS and JavaScript application into a React application built from reusable components.</p>
+        </div>
+      </div>
+      <div class="card-grid">
+        <div class="info-card"><div class="mark">P</div><h4>Project</h4><p>Student Management System &mdash; same project, now rebuilt with React and Vite.</p></div>
+        <div class="info-card"><div class="mark">O</div><h4>Objective</h4><p>Understand React fundamentals and build reusable functional components using JSX, props and state.</p></div>
+        <div class="info-card"><div class="mark">C</div><h4>Continuity</h4><p>Reuse the student data and visual design from Days 1&ndash;4, but render it with React components.</p></div>
+      </div>
+      <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>Why React?</strong> Instead of one large HTML page with scattered JavaScript updates, we split the interface into small, independent components such as <code class="inline-code">Header</code>, <code class="inline-code">StudentList</code>, <code class="inline-code">StudentCard</code> and <code class="inline-code">Footer</code>. Each component manages its own part of the UI.</p></div>
+      <h3 style="margin:22px 0 8px;font-size:15px">By the end of this lab, students will be able to</h3>
+      <ol style="margin:0 0 16px;padding-left:20px;color:var(--ink-soft);font-size:12.5px;line-height:1.75">
+        <li>Understand React and its ecosystem.</li>
+        <li>Differentiate functional and class components.</li>
+        <li>Create React components using JSX.</li>
+        <li>Understand the Virtual DOM and component tree.</li>
+        <li>Manage component data using <code class="inline-code">useState</code>.</li>
+        <li>Pass data between components using props.</li>
+        <li>Handle user events in React.</li>
+        <li>Build reusable components using component composition.</li>
+      </ol>
+      <h3 style="margin:22px 0 8px;font-size:15px">Requirements</h3>
+      <div class="pill-row">
+        <span class="pill teal">Node.js &amp; npm</span><span class="pill teal">Visual Studio Code</span><span class="pill teal">Web browser</span><span class="pill teal">Basic HTML, CSS &amp; JS</span><span class="pill teal">Day 1&ndash;4 project</span><span class="pill teal">Terminal</span>
+      </div>
+      <h3 style="margin:22px 0 8px;font-size:15px">Lab roadmap</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Exercise</th><th>Focus</th><th>Approx. time</th><th>Application milestone</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1</strong></td><td>React introduction, ecosystem, Vite project</td><td>45 min</td><td>First React app running on <code class="inline-code">localhost:5173</code></td></tr>
+          <tr><td><strong>2</strong></td><td>Functional vs class components</td><td>35 min</td><td><code class="inline-code">Header</code> component created and reused</td></tr>
+          <tr><td><strong>3</strong></td><td>JSX, Virtual DOM, component tree</td><td>40 min</td><td>Student details rendered with JSX expressions</td></tr>
+          <tr><td><strong>4</strong></td><td>Components, props &amp; destructuring</td><td>50 min</td><td>Reusable <code class="inline-code">StudentCard</code> with three records</td></tr>
+          <tr><td><strong>5</strong></td><td>State with <code class="inline-code">useState</code></td><td>55 min</td><td>Interactive name changer + controlled input</td></tr>
+          <tr><td><strong>6</strong></td><td>Event handling (click &amp; submit)</td><td>45 min</td><td>Student registration form with submit handling</td></tr>
+          <tr><td><strong>7</strong></td><td>Component composition</td><td>55 min</td><td>Header + StudentList + Footer assembled in App</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout warning"><span class="ic" aria-hidden="true">&#9888;</span><p><strong>Prerequisites:</strong> Node.js (LTS) and npm must be installed. Verify with <code class="inline-code">node -v</code> and <code class="inline-code">npm -v</code> before starting Exercise 1.</p></div>
+    </section>
+
+    <section class="section exercise" id="exercise-1" aria-labelledby="ex1Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">01</div><div><span class="kicker">Exercise 1 &middot; Getting started</span><h2 id="ex1Title">Introduction to React and its Ecosystem</h2><p>Understand why React exists, meet the tools around it, and create the project with Vite.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>The existing Student Management System uses HTML, CSS and JavaScript. As the application grows, managing UI updates and reusable sections becomes difficult. React helps us build the application using independent and reusable UI components.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Understand React, its ecosystem, and create and run a React development project using Vite.</p></div>
+      </div>
+
+      <div class="section-divider">Part A &middot; Understand React</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> What is React?</h3><div class="step-body">
+        <p><strong>React</strong> is a JavaScript library used to build user interfaces.</p>
+        <p>Instead of writing one large HTML page, we divide the application into smaller components:</p>
+        <div class="pill-row">
+          <span class="pill teal">Header</span><span class="pill teal">Navigation</span><span class="pill teal">Student List</span><span class="pill teal">Student Card</span><span class="pill teal">Add Student Form</span><span class="pill teal">Footer</span>
+        </div>
+        <p>Each component manages a specific part of the user interface. This makes the UI easier to reuse, test and maintain.</p>
+        <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>Component thinking:</strong> Before writing any React code, look at a page and ask: <em>&ldquo;Which parts repeat, and which parts can stand alone?&rdquo;</em> Those become your components.</p></div>
+      </div></div>
+
+      <div class="section-divider">Part B &middot; The React ecosystem</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Understand the React ecosystem</h3><div class="step-body">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Technology</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><strong>React</strong></td><td>Build user interfaces</td></tr>
+            <tr><td><strong>React DOM</strong></td><td>Display React components in the browser</td></tr>
+            <tr><td><strong>Node.js</strong></td><td>Run JavaScript tools outside the browser</td></tr>
+            <tr><td><strong>npm</strong></td><td>Install and manage packages</td></tr>
+            <tr><td><strong>Vite</strong></td><td>Create and run React development projects</td></tr>
+            <tr><td><strong>React Router</strong></td><td>Manage navigation between pages</td></tr>
+            <tr><td><strong>Redux / Context API</strong></td><td>Manage shared application state</td></tr>
+          </tbody>
+        </table></div>
+        <p class="small muted">In this lab we use React, React DOM, Node.js, npm and Vite. React Router and state libraries are introduced in later modules.</p>
+      </div></div>
+
+      <div class="section-divider">Part C &middot; Create the React project</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Create a React project with Vite</h3><div class="step-body">
+        <p>Open the terminal and execute:</p>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Terminal</span> Create Vite project</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>npm create vite@latest student-management-react -- --template react</code></pre></div>
+        <p>Navigate into the project:</p>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Terminal</span> Enter project folder</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>cd student-management-react</code></pre></div>
+        <p>Install dependencies:</p>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Terminal</span> Install packages</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>npm install</code></pre></div>
+        <p>Start the development server:</p>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Terminal</span> Run dev server</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>npm run dev</code></pre></div>
+        <p>Open the URL displayed in the terminal, usually:</p>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">URL</span> Local development server</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>http://localhost:5173</code></pre></div>
+        <div class="callout warning"><span class="ic" aria-hidden="true">&#9888;</span><p><strong>Keep the server running.</strong> Leave the <code class="inline-code">npm run dev</code> terminal open while you work. Vite reloads the page automatically whenever you save a file.</p></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Understand the project structure</h3><div class="step-body">
+        <p>Explore the generated files:</p>
+        <div class="code-card file-tree"><div class="code-head"><div class="code-file"><span class="lang">Structure</span> student-management-react/</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>student-management-react/
+│
+├── public/
+├── src/
+│   ├── assets/
+│   ├── App.jsx
+│   ├── App.css
+│   ├── index.css
+│   └── main.jsx
+│
+├── index.html
+├── package.json
+└── vite.config.js</code></pre></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>main.jsx</code></td><td>Entry point of the React application</td></tr>
+            <tr><td><code>App.jsx</code></td><td>Main application component</td></tr>
+            <tr><td><code>App.css</code></td><td>Styles for the App component</td></tr>
+            <tr><td><code>index.css</code></td><td>Global CSS styles</td></tr>
+            <tr><td><code>package.json</code></td><td>Project dependencies and scripts</td></tr>
+          </tbody>
+        </table></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 5</span> Display your first React application</h3><div class="step-body">
+        <p>Open <code class="inline-code">src/App.jsx</code> and replace the existing code:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/App.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const App = () =&gt; {
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;Student Management System&lt;/h1&gt;
+      &lt;p&gt;Welcome to our React application.&lt;/p&gt;
+    &lt;/div&gt;
+  );
+};
+
+export default App;</code></pre></div>
+        <p>Observe the output in the browser:</p>
+        <div class="preview-panel"><div class="preview-head"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><span class="label">localhost:5173</span></div><div class="preview-body">
+          <h2 style="margin:0 0 8px;font-size:1.5rem;color:#182830">Student Management System</h2>
+          <p style="margin:0;color:#4d6069">Welcome to our React application.</p>
+        </div></div>
+        <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>React application running:</strong> The page now renders the heading and paragraph from <code class="inline-code">App.jsx</code>. If you edit the text and save, Vite updates the browser instantly.</p></div>
+        <div class="callout info"><span class="ic" aria-hidden="true">&#128221;</span><p><strong>Student task:</strong> Change the heading and paragraph. Display your name as the application developer, for example <em>&ldquo;Student Management System &mdash; developed by Your Name&rdquo;</em>.</p></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Practice</span> Student practice tasks</h3><div class="step-body"><ol>
+        <li>Create the Vite React project named <code class="inline-code">student-management-react</code>.</li>
+        <li>Run <code class="inline-code">npm install</code> and <code class="inline-code">npm run dev</code>.</li>
+        <li>Open <code class="inline-code">localhost:5173</code> in the browser.</li>
+        <li>Identify the entry point file of the application.</li>
+        <li>Change the heading and paragraph in <code class="inline-code">App.jsx</code>.</li>
+        <li>Display your name as the application developer.</li>
+      </ol></div></div>
+      <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Expected outcome:</strong> Students can explain what React is, name the core tools in its ecosystem, and run a Vite React project locally.</p></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Exercise checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex1-create"><span>I created the Vite React project and installed dependencies.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex1-run"><span>The dev server runs at <code class="inline-code">localhost:5173</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex1-edit"><span>I edited <code class="inline-code">App.jsx</code> and displayed my name.</span></label></li>
+      </ul></div>
+    </section>
+
+    <section class="section exercise" id="exercise-2" aria-labelledby="ex2Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">02</div><div><span class="kicker">Exercise 2 &middot; Component styles</span><h2 id="ex2Title">Functional Components vs Class Components</h2><p>Create independent components for the Header, and understand why modern React prefers functions.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>The Student Management System contains different sections such as Header, Student List and Footer. We need to create independent components for these sections.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Understand functional and class components, and create the first reusable component using an arrow function.</p></div>
+      </div>
+
+      <div class="section-divider">Part A &middot; Functional components</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Understand functional components</h3><div class="step-body">
+        <p>A functional component is a JavaScript function that returns JSX. In this project we write them as arrow functions.</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/App.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const Header = () =&gt; {
+  return (
+    &lt;header&gt;
+      &lt;h1&gt;Student Management System&lt;/h1&gt;
+    &lt;/header&gt;
+  );
+};
+
+const App = () =&gt; {
+  return (
+    &lt;div&gt;
+      &lt;Header /&gt;
+      &lt;p&gt;Manage your students easily.&lt;/p&gt;
+    &lt;/div&gt;
+  );
+};
+
+export default App;</code></pre></div>
+        <p>Observe the output:</p>
+        <ul>
+          <li>The application displays the heading.</li>
+          <li>The <code class="inline-code">Header</code> component displays the application title.</li>
+          <li>The <code class="inline-code">App</code> component uses the <code class="inline-code">Header</code> component.</li>
+        </ul>
+        <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>Naming rule:</strong> Component names must start with a capital letter. <code class="inline-code">&lt;Header /&gt;</code> is a component; <code class="inline-code">&lt;header&gt;</code> is a normal HTML element.</p></div>
+      </div></div>
+
+      <div class="section-divider">Part B &middot; Class components</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Understand class components</h3><div class="step-body">
+        <p>Class components use JavaScript classes and extend <code class="inline-code">React.Component</code>. Example for understanding only:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> Class component example</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import React from "react";
+
+class Header extends React.Component {
+  render() {
+    return (
+      &lt;header&gt;
+        &lt;h1&gt;Student Management System&lt;/h1&gt;
+      &lt;/header&gt;
+    );
+  }
+}</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Compare functional and class components</h3><div class="step-body">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Functional components</th><th>Class components</th></tr></thead>
+          <tbody>
+            <tr><td>Created using functions</td><td>Created using classes</td></tr>
+            <tr><td>Use Hooks such as <code>useState</code></td><td>Traditionally use <code>this.state</code></td></tr>
+            <tr><td>No <code>this</code> keyword required</td><td>Uses <code>this</code> in many cases</td></tr>
+            <tr><td>Less code and simpler syntax</td><td>More boilerplate code</td></tr>
+            <tr><td>Recommended for modern React development</td><td>Still supported in React</td></tr>
+          </tbody>
+        </table></div>
+        <div class="compare-grid">
+          <div class="compare-col fn"><header><span aria-hidden="true">&#10003;</span> Functional &mdash; use this <span class="tag">recommended</span></header><div class="compare-body">
+            <ul>
+              <li>Short arrow function syntax.</li>
+              <li>Hooks for state and lifecycle.</li>
+              <li>Easy to read, test and reuse.</li>
+            </ul>
+          </div></div>
+          <div class="compare-col cls"><header><span aria-hidden="true">&#9432;</span> Class &mdash; know the concept <span class="tag">legacy style</span></header><div class="compare-body">
+            <ul>
+              <li>Requires a class and <code class="inline-code">render()</code>.</li>
+              <li>Uses <code class="inline-code">this.state</code> and lifecycle methods.</li>
+              <li>Common in older codebases.</li>
+            </ul>
+          </div></div>
+        </div>
+        <div class="callout warning"><span class="ic" aria-hidden="true">&#9888;</span><p><strong>Important:</strong> For this project, students must use <strong>functional components and arrow functions</strong>. Class components are covered only to understand the difference.</p></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Practice</span> Student practice tasks</h3><div class="step-body"><ol>
+        <li>Create a <code class="inline-code">Header</code> functional component.</li>
+        <li>Display the application title inside it.</li>
+        <li>Use <code class="inline-code">&lt;Header /&gt;</code> inside the <code class="inline-code">App</code> component.</li>
+        <li>Create a <code class="inline-code">Footer</code> functional component.</li>
+        <li>Add the footer below the paragraph.</li>
+        <li>Write down one advantage of functional components.</li>
+      </ol></div></div>
+      <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Expected outcome:</strong> Students can create a functional component, use it in another component, and explain how it differs from a class component.</p></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Exercise checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex2-header"><span>I created a <code class="inline-code">Header</code> arrow-function component.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex2-use"><span>I rendered <code class="inline-code">&lt;Header /&gt;</code> inside <code class="inline-code">App</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex2-compare"><span>I can explain two differences between functional and class components.</span></label></li>
+      </ul></div>
+    </section>
+
+    <section class="section exercise" id="exercise-3" aria-labelledby="ex3Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">03</div><div><span class="kicker">Exercise 3 &middot; Rendering</span><h2 id="ex3Title">JSX, Virtual DOM &amp; the Component Tree</h2><p>Display student information with JSX and understand how React updates the page efficiently.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>We want to display student information using React. Before creating multiple components, students must understand how React represents and updates the UI.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Understand JSX rules, the Virtual DOM update process, and how components are nested in a component tree.</p></div>
+      </div>
+
+      <div class="section-divider">Part A &middot; JSX</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Understand JSX</h3><div class="step-body">
+        <p><strong>JSX</strong> stands for JavaScript XML. It allows us to write HTML-like syntax inside JavaScript.</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/App.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const App = () =&gt; {
+
+  const studentName = "Rahul";
+  const course = "MERN Stack";
+
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;Student Details&lt;/h1&gt;
+
+      &lt;h2&gt;{studentName}&lt;/h2&gt;
+
+      &lt;p&gt;Course: {course}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+};
+
+export default App;</code></pre></div>
+        <p>Observe the output:</p>
+        <div class="preview-panel"><div class="preview-head"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><span class="label">Rendered output</span></div><div class="preview-body">
+          <h3 style="margin:0 0 8px;font-size:1.15rem;color:#182830">Student Details</h3>
+          <h2 style="margin:0 0 6px;font-size:1.5rem;color:#0788b8" id="jsxPreviewName">Rahul</h2>
+          <p style="margin:0;color:#4d6069">Course: MERN Stack</p>
+        </div></div>
+        <h4 style="margin:18px 0 8px;font-size:12.5px">Understand these JSX rules</h4>
+        <ol>
+          <li>JSX must return one parent element.</li>
+          <li>Use <code class="inline-code">className</code> instead of HTML <code class="inline-code">class</code>.</li>
+          <li>JavaScript expressions are written inside <code class="inline-code">{ }</code>.</li>
+          <li>All elements must be properly closed.</li>
+          <li>Use <code class="inline-code">htmlFor</code> instead of HTML <code class="inline-code">for</code> when working with labels.</li>
+        </ol>
+      </div></div>
+
+      <div class="section-divider">Part B &middot; The Virtual DOM</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Understand the Virtual DOM</h3><div class="step-body">
+        <p>The <strong>Virtual DOM</strong> is a lightweight representation of the UI that React uses to determine what needs to change.</p>
+        <p>Consider this example: initially the page displays Rahul&rsquo;s details. The student name changes to Amit. React compares the previous and next UI representations and updates only the necessary parts of the actual DOM.</p>
+        <p class="demo-note">Try it &mdash; simulate a state change</p>
+        <div class="demo-row">
+          <button class="demo-btn" id="vdomUpdate" type="button">Change name to Amit</button>
+          <button class="demo-btn light" id="vdomReset" type="button">Reset to Rahul</button>
+        </div>
+        <div class="vdom-grid" style="margin-top:12px">
+          <div class="vdom-card"><h5>Previous Virtual DOM</h5><div class="node-line">&lt;h2&gt;Rahul&lt;/h2&gt;</div><div class="node-line">&lt;p&gt;Course: MERN Stack&lt;/p&gt;</div></div>
+          <div class="vdom-card"><h5>Next Virtual DOM</h5><div class="node-line" id="vdomNextName">&lt;h2&gt;Rahul&lt;/h2&gt;</div><div class="node-line">&lt;p&gt;Course: MERN Stack&lt;/p&gt;</div></div>
+        </div>
+        <div class="demo-output" id="vdomResult">React compares both trees. Only the text inside <code class="inline-code">&lt;h2&gt;</code> needs to change &mdash; the heading and course paragraph stay untouched.</div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> How React updates the UI</h3><div class="step-body">
+        <div class="flow-list">
+          <div class="flow-item"><div class="flow-num">1</div><div><strong>State or props change</strong><p>A value used by the UI is updated.</p></div></div>
+          <div class="flow-item"><div class="flow-num">2</div><div><strong>React creates the next UI representation</strong><p>A new Virtual DOM tree is produced.</p></div></div>
+          <div class="flow-item"><div class="flow-num">3</div><div><strong>React determines the required DOM changes</strong><p>It compares previous and next trees (reconciliation).</p></div></div>
+          <div class="flow-item"><div class="flow-num">4</div><div><strong>Browser displays the updated UI</strong><p>Only the changed parts are applied to the real DOM.</p></div></div>
+        </div>
+        <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>Why it matters:</strong> Directly changing many DOM elements is slow. React batches and minimizes real DOM updates, which keeps larger interfaces responsive.</p></div>
+      </div></div>
+
+      <div class="section-divider">Part C &middot; Component tree</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Understand the component tree</h3><div class="step-body">
+        <p>A component tree represents how components are nested inside one another. For our Student Management System:</p>
+        <div class="component-tree">
+          <ul class="ctree">
+            <li><span class="node root"><span class="tag">root</span> App</span>
+              <ul>
+                <li><span class="node child">Header</span></li>
+                <li><span class="node child">StudentList</span>
+                  <ul>
+                    <li><span class="node leaf">StudentCard <span class="count">1</span></span></li>
+                    <li><span class="node leaf">StudentCard <span class="count">2</span></span></li>
+                    <li><span class="node leaf">StudentCard <span class="count">3</span></span></li>
+                  </ul>
+                </li>
+                <li><span class="node child">Footer</span></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+        <p>The <code class="inline-code">App</code> component is the parent component. Other components are its children or descendants.</p>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Practice</span> Student practice tasks</h3><div class="step-body"><ol>
+        <li>Create variables for a student name and course.</li>
+        <li>Display them using JSX expressions.</li>
+        <li>Display the student&rsquo;s email and city as well.</li>
+        <li>Change one value and observe the page update.</li>
+        <li>Draw the component tree for the current application.</li>
+        <li>Explain in your own words what the Virtual DOM does.</li>
+      </ol></div></div>
+      <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Expected outcome:</strong> Students can render dynamic values in JSX, follow the Virtual DOM update flow, and describe the component tree.</p></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Exercise checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex3-jsx"><span>I rendered variables with <code class="inline-code">{ }</code> in JSX.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex3-vdom"><span>I can explain the Virtual DOM update steps.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex3-tree"><span>I drew the component tree.</span></label></li>
+      </ul></div>
+    </section>
+
+    <section class="section exercise" id="exercise-4" aria-labelledby="ex4Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">04</div><div><span class="kicker">Exercise 4 &middot; Props</span><h2 id="ex4Title">Creating Components &amp; Passing Props</h2><p>Replace repeated student HTML with one reusable <code class="inline-code">StudentCard</code> component.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>The application needs to display multiple student records. Instead of writing the same student HTML repeatedly, we will create one reusable StudentCard component.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Create a child component, pass data to it using props, and simplify the component using props destructuring.</p></div>
+      </div>
+
+      <div class="section-divider">Part A &middot; Create the StudentCard component</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Create the components folder</h3><div class="step-body">
+        <p>Inside <code class="inline-code">src</code>, create a folder called <code class="inline-code">components</code> and add the file below:</p>
+        <div class="code-card file-tree"><div class="code-head"><div class="code-file"><span class="lang">Structure</span> src/</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>src/
+│
+├── components/
+│   └── StudentCard.jsx
+│
+└── App.jsx</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Create the StudentCard component</h3><div class="step-body">
+        <p>File: <code class="inline-code">src/components/StudentCard.jsx</code></p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/components/StudentCard.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const StudentCard = (props) =&gt; {
+
+  return (
+    &lt;div className="student-card"&gt;
+
+      &lt;h3&gt;{props.name}&lt;/h3&gt;
+
+      &lt;p&gt;Email: {props.email}&lt;/p&gt;
+
+      &lt;p&gt;Course: {props.course}&lt;/p&gt;
+
+    &lt;/div&gt;
+  );
+};
+
+export default StudentCard;</code></pre></div>
+        <p>Here, <code class="inline-code">props</code> is an object containing data passed from the parent component.</p>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Use StudentCard inside App</h3><div class="step-body">
+        <p>File: <code class="inline-code">src/App.jsx</code></p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/App.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import StudentCard from "./components/StudentCard";
+
+const App = () =&gt; {
+
+  return (
+    &lt;div&gt;
+
+      &lt;h1&gt;Student Management System&lt;/h1&gt;
+
+      &lt;StudentCard
+        name="Rahul"
+        email="rahul@gmail.com"
+        course="MERN Stack"
+      /&gt;
+
+      &lt;StudentCard
+        name="Priya"
+        email="priya@gmail.com"
+        course="React JS"
+      /&gt;
+
+      &lt;StudentCard
+        name="Amit"
+        email="amit@gmail.com"
+        course="Angular"
+      /&gt;
+
+    &lt;/div&gt;
+  );
+};
+
+export default App;</code></pre></div>
+        <p>Observe the output:</p>
+        <div class="preview-panel"><div class="preview-head"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><span class="label">Rendered output</span></div><div class="preview-body">
+          <h2 style="margin:0 0 12px;font-size:1.35rem;color:#182830">Student Management System</h2>
+          <div class="demo-student-list" style="margin-top:0">
+            <div class="demo-student"><div class="avatar">R</div><div><b>Rahul</b><span>Email: rahul@gmail.com &middot; Course: MERN Stack</span></div></div>
+            <div class="demo-student"><div class="avatar">P</div><div><b>Priya</b><span>Email: priya@gmail.com &middot; Course: React JS</span></div></div>
+            <div class="demo-student"><div class="avatar">A</div><div><b>Amit</b><span>Email: amit@gmail.com &middot; Course: Angular</span></div></div>
+          </div>
+        </div></div>
+        <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>Observe carefully:</strong> Only one <code class="inline-code">StudentCard</code> component was created. The parent passed different values, and React displayed three student cards. The same component is reused with different data.</p></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Use props destructuring</h3><div class="step-body">
+        <p>We can simplify the component by extracting values directly from props. Update <code class="inline-code">StudentCard.jsx</code>:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/components/StudentCard.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const StudentCard = ({ name, email, course }) =&gt; {
+
+  return (
+    &lt;div className="student-card"&gt;
+
+      &lt;h3&gt;{name}&lt;/h3&gt;
+
+      &lt;p&gt;Email: {email}&lt;/p&gt;
+
+      &lt;p&gt;Course: {course}&lt;/p&gt;
+
+    &lt;/div&gt;
+  );
+};
+
+export default StudentCard;</code></pre></div>
+        <p class="demo-note">Try props in action &mdash; one component, many records</p>
+        <div class="demo-tabs" role="tablist" aria-label="Props demo">
+          <button class="demo-tab active" type="button" data-props-tab="render">Rendered cards</button>
+          <button class="demo-tab" type="button" data-props-tab="source">Component usage</button>
+        </div>
+        <div class="demo-pane active" data-props-pane="render">
+          <div class="demo-student-list" id="propsCards" style="margin-top:0"></div>
+        </div>
+        <div class="demo-pane" data-props-pane="source">
+          <div class="code-card" style="margin-top:0"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> One component, three usages</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;StudentCard name="Rahul" email="rahul@gmail.com" course="MERN Stack" /&gt;
+&lt;StudentCard name="Priya" email="priya@gmail.com" course="React JS" /&gt;
+&lt;StudentCard name="Amit"  email="amit@gmail.com"  course="Angular" /&gt;</code></pre></div>
+        </div>
+        <div class="callout warning"><span class="ic" aria-hidden="true">&#9888;</span><p><strong>Important:</strong> Props are read-only. A child component should not directly modify the props received from its parent.</p></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Practice</span> Student practice tasks</h3><div class="step-body"><ol>
+        <li>Create <code class="inline-code">src/components/StudentCard.jsx</code>.</li>
+        <li>Pass name, email and course as props.</li>
+        <li>Display three students using the same component.</li>
+        <li>Add a <code class="inline-code">phone</code> prop to the card.</li>
+        <li>Refactor the component to use destructuring.</li>
+        <li>Add a fourth student record.</li>
+        <li>Explain why props must not be modified by the child.</li>
+      </ol></div></div>
+      <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Expected outcome:</strong> Students can create a reusable component and pass different data to it using props.</p></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Exercise checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex4-card"><span>I created <code class="inline-code">StudentCard.jsx</code> and imported it in <code class="inline-code">App.jsx</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex4-props"><span>I passed different props to three cards.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex4-destructure"><span>I used props destructuring in the component.</span></label></li>
+      </ul></div>
+    </section>
+
+    <section class="section exercise" id="exercise-5" aria-labelledby="ex5Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">05</div><div><span class="kicker">Exercise 5 &middot; State</span><h2 id="ex5Title">Managing State using useState</h2><p>Make components interactive and control input fields with the <code class="inline-code">useState</code> Hook.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>The application currently displays fixed student details. We now want to allow users to enter a student name and update the displayed name when they click a button.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Understand component state, import and use <code class="inline-code">useState</code>, and build a controlled input field.</p></div>
+      </div>
+
+      <div class="section-divider">Part A &middot; Understand state</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Understand state</h3><div class="step-body">
+        <p><strong>State</strong> is data managed by a component. When state changes, React schedules the component to render again so the UI can reflect the new value.</p>
+        <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>Remember:</strong> Never update state directly with <code class="inline-code">studentName = "Amit"</code>. Always call the setter function: <code class="inline-code">setStudentName("Amit")</code>.</p></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Import and use useState</h3><div class="step-body">
+        <p>File: <code class="inline-code">src/App.jsx</code></p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/App.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import { useState } from "react";
+
+const App = () =&gt; {
+
+  const [studentName, setStudentName] = useState("Rahul");
+
+  return (
+    &lt;div&gt;
+
+      &lt;h1&gt;Student Management System&lt;/h1&gt;
+
+      &lt;h2&gt;Student Name: {studentName}&lt;/h2&gt;
+
+      &lt;button onClick={() =&gt; setStudentName("Amit")}&gt;
+        Change Student Name
+      &lt;/button&gt;
+
+    &lt;/div&gt;
+  );
+};
+
+export default App;</code></pre></div>
+        <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>Observe:</strong> Clicking the button calls <code class="inline-code">setStudentName("Amit")</code>. React re-renders the component and the heading updates &mdash; no <code class="inline-code">document.getElementById</code> required.</p></div>
+        <p class="demo-note">Interactive example &mdash; change the state</p>
+        <div class="preview-panel" style="margin-top:0"><div class="preview-head"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><span class="label">Rendered component</span></div><div class="preview-body">
+          <div class="react-state-box">
+            <h4>Student Management System</h4>
+            <p class="value" style="margin:6px 0 12px">Student Name: <b id="stateNameValue">Rahul</b></p>
+            <div class="demo-row">
+              <button class="demo-btn" type="button" data-set-name="Amit">Change to Amit</button>
+              <button class="demo-btn light" type="button" data-set-name="Priya">Change to Priya</button>
+              <button class="demo-btn ghost" type="button" data-set-name="Rahul">Reset</button>
+            </div>
+          </div>
+          <p class="small muted" style="margin:9px 0 0">Click the buttons to see how state changes update the displayed value.</p>
+        </div></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Understand the useState syntax</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> useState syntax</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const [studentName, setStudentName] = useState("Rahul");</code></pre></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Part</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>studentName</code></td><td>Current state value</td></tr>
+            <tr><td><code>setStudentName</code></td><td>Function used to update state</td></tr>
+            <tr><td><code>"Rahul"</code></td><td>Initial state value</td></tr>
+          </tbody>
+        </table></div>
+      </div></div>
+
+      <div class="section-divider">Part B &middot; Controlled input</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Create an input field using useState</h3><div class="step-body">
+        <p>Replace the previous code with:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/App.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import { useState } from "react";
+
+const App = () =&gt; {
+
+  const [studentName, setStudentName] = useState("");
+
+  return (
+    &lt;div&gt;
+
+      &lt;h1&gt;Student Registration&lt;/h1&gt;
+
+      &lt;input
+        type="text"
+        placeholder="Enter student name"
+        value={studentName}
+        onChange={(e) =&gt; setStudentName(e.target.value)}
+      /&gt;
+
+      &lt;h3&gt;Entered Name: {studentName}&lt;/h3&gt;
+
+    &lt;/div&gt;
+  );
+};
+
+export default App;</code></pre></div>
+        <p>Observe the output:</p>
+        <ol>
+          <li>Enter a student name.</li>
+          <li>Notice that the displayed name changes as you type.</li>
+          <li>Clear the input.</li>
+          <li>Observe that the displayed name also becomes empty.</li>
+        </ol>
+        <p class="demo-note">Interactive example &mdash; controlled input</p>
+        <div class="preview-panel" style="margin-top:0"><div class="preview-head"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><span class="label">Rendered component</span></div><div class="preview-body">
+          <h4 style="margin:0 0 10px;font-size:1.1rem;color:#182830">Student Registration</h4>
+          <input class="demo-input" id="liveNameInput" type="text" placeholder="Enter student name" autocomplete="off">
+          <p style="margin:10px 0 0;font-size:12.5px;color:#4d6069">Entered Name: <strong id="liveNameOutput" style="color:#1d4ed8">(empty)</strong></p>
+        </div></div>
+        <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Controlled input:</strong> The input&rsquo;s <code class="inline-code">value</code> comes from state, and every keystroke updates state through <code class="inline-code">onChange</code>. State is always the single source of truth.</p></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Practice</span> Student practice tasks</h3><div class="step-body"><ol>
+        <li>Create a state variable for the student name.</li>
+        <li>Display the name in an <code class="inline-code">&lt;h2&gt;</code>.</li>
+        <li>Add a button that changes the name.</li>
+        <li>Add a reset button.</li>
+        <li>Create a controlled text input.</li>
+        <li>Display the typed value below the input.</li>
+        <li>Add a second state variable for the student&rsquo;s course.</li>
+      </ol></div></div>
+      <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Expected outcome:</strong> Students can create state with <code class="inline-code">useState</code>, update it through event handlers, and build a controlled input.</p></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Exercise checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex5-state"><span>I created state with <code class="inline-code">useState</code> and updated it with the setter.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex5-buttons"><span>The buttons change and reset the student name.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex5-input"><span>I built a controlled input with <code class="inline-code">value</code> and <code class="inline-code">onChange</code>.</span></label></li>
+      </ul></div>
+    </section>
+
+    <section class="section exercise" id="exercise-6" aria-labelledby="ex6Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">06</div><div><span class="kicker">Exercise 6 &middot; Events</span><h2 id="ex6Title">Event Handling in React</h2><p>Respond to clicks and form submissions using React&rsquo;s camelCase event handlers.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>The Student Management System should allow users to add a student by clicking a button and to register a student through a form.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Handle <code class="inline-code">onClick</code>, <code class="inline-code">onChange</code> and <code class="inline-code">onSubmit</code>, and prevent default browser behaviour with <code class="inline-code">e.preventDefault()</code>.</p></div>
+      </div>
+
+      <div class="section-divider">Part A &middot; React events</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Understand React event handling</h3><div class="step-body">
+        <p>React event names use camelCase:</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>HTML event</th><th>React event</th></tr></thead>
+          <tbody>
+            <tr><td><code>onclick</code></td><td><code>onClick</code></td></tr>
+            <tr><td><code>onchange</code></td><td><code>onChange</code></td></tr>
+            <tr><td><code>onsubmit</code></td><td><code>onSubmit</code></td></tr>
+            <tr><td><code>onmouseover</code></td><td><code>onMouseOver</code></td></tr>
+          </tbody>
+        </table></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Handle a button click</h3><div class="step-body">
+        <p>File: <code class="inline-code">src/App.jsx</code></p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/App.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const App = () =&gt; {
+
+  const handleClick = () =&gt; {
+    alert("Student added successfully!");
+  };
+
+  return (
+    &lt;div&gt;
+
+      &lt;h1&gt;Student Management System&lt;/h1&gt;
+
+      &lt;button onClick={handleClick}&gt;
+        Add Student
+      &lt;/button&gt;
+
+    &lt;/div&gt;
+  );
+};
+
+export default App;</code></pre></div>
+        <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>Note:</strong> Pass the function itself &mdash; <code class="inline-code">onClick={handleClick}</code> &mdash; not the result of calling it. Use <code class="inline-code">onClick={() =&gt; handleClick()}</code> only when you need to pass arguments.</p></div>
+      </div></div>
+
+      <div class="section-divider">Part B &middot; Form submission</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Handle form submission</h3><div class="step-body">
+        <p>Replace the previous code:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/App.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import { useState } from "react";
+
+const App = () =&gt; {
+
+  const [name, setName] = useState("");
+
+  const handleSubmit = (e) =&gt; {
+
+    e.preventDefault();
+
+    alert(`Student ${name} added successfully!`);
+
+    setName("");
+  };
+
+  return (
+    &lt;div&gt;
+
+      &lt;h1&gt;Student Registration&lt;/h1&gt;
+
+      &lt;form onSubmit={handleSubmit}&gt;
+
+        &lt;input
+          type="text"
+          placeholder="Enter student name"
+          value={name}
+          onChange={(e) =&gt; setName(e.target.value)}
+          required
+        /&gt;
+
+        &lt;button type="submit"&gt;
+          Register Student
+        &lt;/button&gt;
+
+      &lt;/form&gt;
+
+    &lt;/div&gt;
+  );
+};
+
+export default App;</code></pre></div>
+        <p>Observe the output:</p>
+        <ol>
+          <li>Enter <em>Rahul</em> in the input field.</li>
+          <li>Click <strong>Register Student</strong>.</li>
+          <li>Observe the confirmation message.</li>
+          <li>Notice that the input field is cleared.</li>
+        </ol>
+        <div class="callout warning"><span class="ic" aria-hidden="true">&#9888;</span><p><strong>Important:</strong> <code class="inline-code">e.preventDefault()</code> prevents the browser&rsquo;s default form submission, which would otherwise reload the page.</p></div>
+        <p class="demo-note">Try the form &mdash; submit adds a record</p>
+        <div class="preview-panel" style="margin-top:0"><div class="preview-head"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><span class="label">Rendered component</span></div><div class="preview-body">
+          <h4 style="margin:0 0 10px;font-size:1.1rem;color:#182830">Student Registration</h4>
+          <form class="form-demo" id="demoRegisterForm">
+            <input class="demo-input" id="demoRegisterInput" type="text" placeholder="Enter student name" autocomplete="off" required>
+            <div><button class="demo-btn" type="submit">Register Student</button></div>
+          </form>
+          <div class="demo-toast" id="demoRegisterToast"><span aria-hidden="true">&#10003;</span> <span id="demoRegisterToastText">Student added successfully!</span></div>
+          <div class="demo-student-list" id="demoRegisteredList"></div>
+        </div></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Practice</span> Student practice tasks</h3><div class="step-body"><ol>
+        <li>Create a button with an <code class="inline-code">onClick</code> handler.</li>
+        <li>Display a confirmation when the button is clicked.</li>
+        <li>Create a registration form with an input and a submit button.</li>
+        <li>Store the input value in state.</li>
+        <li>Prevent the default form submission.</li>
+        <li>Clear the input after submitting.</li>
+        <li>Display a message using the entered name.</li>
+      </ol></div></div>
+      <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Expected outcome:</strong> Students can handle click and submit events, read input values from state, and prevent unwanted page reloads.</p></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Exercise checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex6-click"><span>I handled a button <code class="inline-code">onClick</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex6-submit"><span>I handled <code class="inline-code">onSubmit</code> with <code class="inline-code">e.preventDefault()</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex6-clear"><span>The input clears after a successful submission.</span></label></li>
+      </ul></div>
+    </section>
+
+    <section class="section exercise" id="exercise-7" aria-labelledby="ex7Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">07</div><div><span class="kicker">Exercise 7 &middot; Composition</span><h2 id="ex7Title">Component Composition &amp; Reusable Components</h2><p>Organize the application into Header, StudentList, StudentCard and Footer, then combine them in App.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>Our application now has several components. We want to organize the application properly so that the Header, Student List, Student Card and Footer can be maintained independently.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Understand component composition: combine smaller components to build a larger user interface.</p></div>
+      </div>
+
+      <div class="section-divider">Part A &middot; Build the component files</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Create the component files</h3><div class="step-body">
+        <div class="code-card file-tree"><div class="code-head"><div class="code-file"><span class="lang">Structure</span> src/</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>src/
+│
+├── components/
+│   ├── Header.jsx
+│   ├── StudentCard.jsx
+│   ├── StudentList.jsx
+│   └── Footer.jsx
+│
+├── App.jsx
+├── App.css
+└── main.jsx</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Create the Header component</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/components/Header.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const Header = () =&gt; {
+
+  return (
+    &lt;header&gt;
+      &lt;h1&gt;Student Management System&lt;/h1&gt;
+      &lt;p&gt;Manage student records&lt;/p&gt;
+    &lt;/header&gt;
+  );
+};
+
+export default Header;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Create the StudentCard component</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/components/StudentCard.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const StudentCard = ({ name, email, course }) =&gt; {
+
+  return (
+    &lt;div className="student-card"&gt;
+
+      &lt;h3&gt;{name}&lt;/h3&gt;
+
+      &lt;p&gt;{email}&lt;/p&gt;
+
+      &lt;p&gt;Course: {course}&lt;/p&gt;
+
+    &lt;/div&gt;
+  );
+};
+
+export default StudentCard;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Create the StudentList component</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/components/StudentList.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import StudentCard from "./StudentCard";
+
+const StudentList = () =&gt; {
+
+  const students = [
+    {
+      id: 1,
+      name: "Rahul",
+      email: "rahul@gmail.com",
+      course: "MERN Stack"
+    },
+    {
+      id: 2,
+      name: "Priya",
+      email: "priya@gmail.com",
+      course: "React JS"
+    },
+    {
+      id: 3,
+      name: "Amit",
+      email: "amit@gmail.com",
+      course: "Angular"
+    }
+  ];
+
+  return (
+    &lt;div&gt;
+
+      &lt;h2&gt;Student List&lt;/h2&gt;
+
+      {students.map((student) =&gt; (
+        &lt;StudentCard
+          key={student.id}
+          name={student.name}
+          email={student.email}
+          course={student.course}
+        /&gt;
+      ))}
+
+    &lt;/div&gt;
+  );
+};
+
+export default StudentList;</code></pre></div>
+        <p>Understand the code:</p>
+        <ul>
+          <li><code class="inline-code">students</code> contains the student records.</li>
+          <li><code class="inline-code">map()</code> loops through the student array.</li>
+          <li><code class="inline-code">StudentCard</code> is reused for every student.</li>
+          <li><code class="inline-code">key</code> helps React identify list items when they change.</li>
+        </ul>
+        <div class="callout warning"><span class="ic" aria-hidden="true">&#9888;</span><p><strong>Keys:</strong> Every item rendered by <code class="inline-code">map()</code> needs a stable, unique <code class="inline-code">key</code>. Use the record&rsquo;s <code class="inline-code">id</code>, not the array index, whenever possible.</p></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 5</span> Create the Footer component</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/components/Footer.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const Footer = () =&gt; {
+
+  return (
+    &lt;footer&gt;
+      &lt;p&gt;&copy; 2026 Student Management System&lt;/p&gt;
+    &lt;/footer&gt;
+  );
+};
+
+export default Footer;</code></pre></div>
+      </div></div>
+
+      <div class="section-divider">Part B &middot; Combine and style the components</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 6</span> Combine all components</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/App.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import Header from "./components/Header";
+import StudentList from "./components/StudentList";
+import Footer from "./components/Footer";
+import "./App.css";
+
+const App = () =&gt; {
+
+  return (
+    &lt;div&gt;
+
+      &lt;Header /&gt;
+
+      &lt;main&gt;
+        &lt;StudentList /&gt;
+      &lt;/main&gt;
+
+      &lt;Footer /&gt;
+
+    &lt;/div&gt;
+  );
+};
+
+export default App;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 7</span> Add basic styling</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">CSS</span> src/App.css</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>header {
+  background: #1e3a8a;
+  color: white;
+  padding: 20px;
+  text-align: center;
+}
+
+main {
+  padding: 20px;
+}
+
+.student-card {
+  border: 1px solid #ccc;
+  padding: 15px;
+  margin: 10px 0;
+  border-radius: 8px;
+}
+
+footer {
+  background: #eeeeee;
+  padding: 15px;
+  text-align: center;
+}</code></pre></div>
+        <p>Make sure <code class="inline-code">App.css</code> is imported in <code class="inline-code">App.jsx</code>: <code class="inline-code">import "./App.css";</code></p>
+        <p>Observe the output:</p>
+        <div class="preview-panel"><div class="preview-head"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><span class="label">Rendered application</span></div><div class="preview-body alt" style="padding:0">
+          <div style="background:#1e3a8a;color:#fff;padding:18px;text-align:center">
+            <h2 style="margin:0;font-size:1.3rem;color:#fff">Student Management System</h2>
+            <p style="margin:4px 0 0;font-size:11px;opacity:.85">Manage student records</p>
+          </div>
+          <div style="padding:14px 16px">
+            <h3 style="margin:0 0 10px;font-size:1rem;color:#182830">Student List</h3>
+            <div style="border:1px solid #ccc;border-radius:8px;padding:12px 14px;margin-bottom:9px;background:#fff">
+              <h4 style="margin:0 0 3px;font-size:0.95rem;color:#182830">Rahul</h4>
+              <p style="margin:0 0 2px;font-size:11px;color:#4d6069">rahul@gmail.com</p>
+              <p style="margin:0;font-size:11px;color:#4d6069">Course: MERN Stack</p>
+            </div>
+            <div style="border:1px solid #ccc;border-radius:8px;padding:12px 14px;margin-bottom:9px;background:#fff">
+              <h4 style="margin:0 0 3px;font-size:0.95rem;color:#182830">Priya</h4>
+              <p style="margin:0 0 2px;font-size:11px;color:#4d6069">priya@gmail.com</p>
+              <p style="margin:0;font-size:11px;color:#4d6069">Course: React JS</p>
+            </div>
+            <div style="border:1px solid #ccc;border-radius:8px;padding:12px 14px;margin-bottom:9px;background:#fff">
+              <h4 style="margin:0 0 3px;font-size:0.95rem;color:#182830">Amit</h4>
+              <p style="margin:0 0 2px;font-size:11px;color:#4d6069">amit@gmail.com</p>
+              <p style="margin:0;font-size:11px;color:#4d6069">Course: Angular</p>
+            </div>
+          </div>
+          <div style="background:#eee;padding:10px;text-align:center;font-size:10px;color:#4d6069">&copy; 2026 Student Management System</div>
+        </div></div>
+        <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>Observe carefully:</strong> Header, Student List and Footer are separate components. <code class="inline-code">StudentList</code> uses <code class="inline-code">StudentCard</code>. <code class="inline-code">StudentCard</code> is reused three times. <code class="inline-code">App</code> combines all these components.</p></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Practice</span> Student practice tasks</h3><div class="step-body"><ol>
+        <li>Create <code class="inline-code">Header</code>, <code class="inline-code">StudentCard</code>, <code class="inline-code">StudentList</code> and <code class="inline-code">Footer</code> component files.</li>
+        <li>Move the student array into <code class="inline-code">StudentList</code>.</li>
+        <li>Render cards with <code class="inline-code">map()</code> and pass a unique <code class="inline-code">key</code>.</li>
+        <li>Combine every component inside <code class="inline-code">App</code>.</li>
+        <li>Add <code class="inline-code">App.css</code> styles and import it.</li>
+        <li>Add a fourth student to the array.</li>
+        <li>Add a page title inside <code class="inline-code">index.html</code>.</li>
+      </ol></div></div>
+      <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Expected outcome:</strong> Students can split a UI into components, compose them inside <code class="inline-code">App</code>, and reuse a card component for list data.</p></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Exercise checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex7-files"><span>I created all four component files.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex7-map"><span><code class="inline-code">StudentList</code> renders cards with <code class="inline-code">map()</code> and <code class="inline-code">key</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex7-compose"><span><code class="inline-code">App</code> composes Header, StudentList and Footer.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex7-css"><span>I imported <code class="inline-code">App.css</code> and styled the layout.</span></label></li>
+      </ul></div>
+    </section>
+
+    <section class="section" id="final-project" aria-labelledby="finalTitle">
+      <div class="section-head"><div class="section-num" aria-hidden="true">&#10003;</div><div><span class="kicker">Wrap up</span><h2 id="finalTitle">Final project structure &amp; review</h2><p>Confirm the Day 5 outcome and the React project state before moving to the next module.</p></div></div>
+      <h3 style="margin:0 0 10px;font-size:15px">Final project structure &ndash; Day 5</h3>
+      <p class="muted" style="margin:0 0 12px;font-size:13px">After completing all exercises, the React project should look like this:</p>
+      <div class="code-card file-tree"><div class="code-head"><div class="code-file"><span class="lang">Structure</span> Final React project</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>student-management-react/
+│
+├── public/
+│
+├── src/
+│   ├── assets/
+│   │
+│   ├── components/
+│   │   ├── Header.jsx
+│   │   ├── StudentCard.jsx
+│   │   ├── StudentList.jsx
+│   │   └── Footer.jsx
+│   │
+│   ├── App.jsx
+│   ├── App.css
+│   ├── index.css
+│   └── main.jsx
+│
+├── index.html
+├── package.json
+├── package-lock.json
+└── vite.config.js</code></pre></div>
+      <div class="final-grid" style="margin-top:16px">
+        <div class="final-card">
+          <h3><span aria-hidden="true">&#128218;</span> Key concepts recap</h3>
+          <div class="qa">
+            <details><summary>What is a React component?</summary><p>A reusable function (or class) that returns JSX describing part of the UI.</p></details>
+            <details><summary>Why use functional components?</summary><p>They need less code, avoid <code class="inline-code">this</code>, and can use Hooks such as <code class="inline-code">useState</code>.</p></details>
+            <details><summary>What are props?</summary><p>Read-only data passed from a parent component to a child component.</p></details>
+            <details><summary>What does useState return?</summary><p>A pair: the current state value and a setter function to update it.</p></details>
+            <details><summary>Why call e.preventDefault()?</summary><p>To stop the browser&rsquo;s default form submission, which would reload the page.</p></details>
+            <details><summary>What is component composition?</summary><p>Building a larger UI by nesting smaller components inside one another.</p></details>
+          </div>
+        </div>
+        <div class="final-card">
+          <h3><span aria-hidden="true">&#128640;</span> Common mistakes to avoid</h3>
+          <div class="qa">
+            <details><summary>Using class instead of className</summary><p>In JSX write <code class="inline-code">className="student-card"</code>. <code class="inline-code">class</code> is a reserved JavaScript keyword.</p></details>
+            <details><summary>Updating state directly</summary><p>Use <code class="inline-code">setStudentName("Amit")</code>, never <code class="inline-code">studentName = "Amit"</code>.</p></details>
+            <details><summary>Calling the handler immediately</summary><p>Write <code class="inline-code">onClick={handleClick}</code>, not <code class="inline-code">onClick={handleClick()}</code>.</p></details>
+            <details><summary>Forgetting keys in lists</summary><p>Add a stable <code class="inline-code">key</code> such as <code class="inline-code">student.id</code> to each mapped element.</p></details>
+            <details><summary>Returning multiple root elements</summary><p>Wrap siblings in a single parent element or a fragment.</p></details>
+            <details><summary>Lowercase component names</summary><p><code class="inline-code">&lt;header&gt;</code> is an HTML tag; <code class="inline-code">&lt;Header /&gt;</code> is your component.</p></details>
+          </div>
+        </div>
+      </div>
+      <div class="callout success" style="margin-top:18px"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Day 5 outcome:</strong> The Student Management System is now a React application built from reusable functional components, with JSX rendering, props for data flow, <code class="inline-code">useState</code> for interactivity, event handling, and component composition.</p></div>
+      <div class="deliverables"><h4>Final review checklist</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-vite"><span>The React project runs with Vite on <code class="inline-code">localhost:5173</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-functional"><span>All components are functional arrow components.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-props"><span><code class="inline-code">StudentCard</code> receives name, email and course through props.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-state"><span>State is managed with <code class="inline-code">useState</code> and updated with setters.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-events"><span>Click and submit events work, including <code class="inline-code">e.preventDefault()</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-structure"><span>The final structure matches the components folder shown above.</span></label></li>
+      </ul></div>
+      <div class="next-steps">
+        <div class="next-card"><h5>What you built</h5><p>A component-based Student Management System with a Header, reusable StudentCard, data-driven StudentList, Footer, state, and form handling.</p></div>
+        <div class="next-card"><h5>What comes next</h5><p>Next, expand the React app with lists and forms in more depth, then connect it to a backend API so student records are stored in a database.</p></div>
+      </div>
+      <div class="complete-banner"><div><h4>Day 5 lab complete</h4><p>Your Student Management System is now a React application. Keep the same project for the next MERN module.</p></div><div class="done-actions"><button class="btn btn-primary" id="resetChecks" type="button">Reset checklist progress</button><button class="btn btn-ghost" type="button" onclick="window.print()">Print / Save PDF</button></div></div>
+    </section>
+
+    <footer class="footer">
+      <p>MERN Stack ILT &middot; Day 5 &middot; React.js Basics &amp; Component Architecture</p>
+      <a href="#main">Back to top &uarr;</a>
+    </footer>
+
+  </main>
+</div>
+<script>
+(function () {
+  "use strict";
+
+  var sidebar = document.getElementById("sidebar");
+  var overlay = document.getElementById("sidebarOverlay");
+  var menuBtn = document.getElementById("menuBtn");
+  var progress = document.getElementById("readProgress");
+  var sidePercent = document.getElementById("sidePercent");
+  var sideFill = document.getElementById("sideFill");
+  var sections = Array.prototype.slice.call(document.querySelectorAll(".section[id]"));
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll(".side-link"));
+
+  function closeNav() {
+    if (!sidebar) return;
+    sidebar.classList.remove("open");
+    if (overlay) overlay.classList.remove("show");
+    if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+    document.body.style.overflow = "";
+  }
+
+  if (menuBtn) {
+    menuBtn.addEventListener("click", function () {
+      var open = !sidebar.classList.contains("open");
+      sidebar.classList.toggle("open", open);
+      if (overlay) overlay.classList.toggle("show", open);
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      document.body.style.overflow = open ? "hidden" : "";
+    });
+  }
+  if (overlay) overlay.addEventListener("click", closeNav);
+  navLinks.forEach(function (link) {
+    link.addEventListener("click", function () {
+      if (window.matchMedia("(max-width: 860px)").matches) closeNav();
+    });
+  });
+
+  var ticking = false;
+  function updateScrollUI() {
+    var scrollTop = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var docHeight = Math.max(
+      document.body.scrollHeight,
+      document.documentElement.scrollHeight,
+      document.body.offsetHeight,
+      document.documentElement.offsetHeight,
+      document.body.clientHeight,
+      document.documentElement.clientHeight
+    );
+    var max = Math.max(1, docHeight - window.innerHeight);
+    var pct = Math.min(100, Math.max(0, Math.round((scrollTop / max) * 100)));
+
+    if (progress) progress.style.width = pct + "%";
+    if (sidePercent) sidePercent.textContent = pct + "%";
+    if (sideFill) sideFill.style.width = pct + "%";
+
+    var current = sections[0];
+    sections.forEach(function (section) {
+      if (section.getBoundingClientRect().top <= 140) current = section;
+    });
+
+    if (current) {
+      var currentId = current.id;
+      navLinks.forEach(function (link) {
+        var isActive = link.getAttribute("href") === "#" + currentId;
+        link.classList.toggle("active", isActive);
+        if (isActive) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      });
+    }
+    ticking = false;
+  }
+
+  function requestScrollUpdate() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(updateScrollUI);
+    }
+  }
+
+  window.addEventListener("scroll", requestScrollUpdate, { passive: true });
+  window.addEventListener("resize", requestScrollUpdate);
+  updateScrollUI();
+
+  /* ---------- Copy buttons ---------- */
+  document.querySelectorAll(".code-card").forEach(function (card) {
+    var btn = card.querySelector(".copy-btn");
+    var code = card.querySelector("pre code");
+    if (!btn || !code) return;
+
+    btn.addEventListener("click", function () {
+      var text = code.textContent;
+      var done = function () {
+        var original = btn.textContent;
+        btn.textContent = "Copied!";
+        window.setTimeout(function () { btn.textContent = original; }, 1400);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+      } else {
+        fallbackCopy(text, done);
+      }
+    });
+  });
+
+  function fallbackCopy(text, done) {
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.left = "-9999px";
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand("copy"); done(); } catch (error) { /* no-op */ }
+    document.body.removeChild(area);
+  }
+
+  /* ---------- Persist checklist progress ---------- */
+  var checks = Array.prototype.slice.call(document.querySelectorAll(".task-check"));
+  checks.forEach(function (box) {
+    var key = "mern-day5-react-" + (box.getAttribute("data-task") || checks.indexOf(box));
+    try {
+      if (localStorage.getItem(key) === "1") box.checked = true;
+    } catch (error) { /* storage may be unavailable */ }
+
+    box.addEventListener("change", function () {
+      try { localStorage.setItem(key, box.checked ? "1" : "0"); } catch (error) { /* no-op */ }
+    });
+  });
+
+  var resetBtn = document.getElementById("resetChecks");
+  if (resetBtn) {
+    resetBtn.addEventListener("click", function () {
+      checks.forEach(function (box, index) {
+        box.checked = false;
+        var key = "mern-day5-react-" + (box.getAttribute("data-task") || index);
+        try { localStorage.removeItem(key); } catch (error) { /* no-op */ }
+      });
+      resetBtn.textContent = "Checklist reset";
+      window.setTimeout(function () { resetBtn.textContent = "Reset checklist progress"; }, 1600);
+    });
+  }
+
+  /* ============================================================
+     INTERACTIVE DEMOS
+     ============================================================ */
+
+  // Exercise 3 – Virtual DOM simulation
+  var vdomUpdate = document.getElementById("vdomUpdate");
+  var vdomReset = document.getElementById("vdomReset");
+  var vdomNextName = document.getElementById("vdomNextName");
+  var vdomResult = document.getElementById("vdomResult");
+
+  function setVDom(name, message) {
+    if (!vdomNextName) return;
+    vdomNextName.textContent = "<h2>" + name + "</h2>";
+    vdomNextName.classList.remove("changed", "flash");
+    void vdomNextName.offsetWidth;
+    vdomNextName.classList.add("changed", "flash");
+    if (vdomResult) {
+      vdomResult.innerHTML = message;
+    }
+  }
+
+  if (vdomUpdate) {
+    vdomUpdate.addEventListener("click", function () {
+      setVDom("Amit", "Only the text inside <code class=\"inline-code\">&lt;h2&gt;</code> changed. The <code class=\"inline-code\">&lt;p&gt;</code> element and its content are reused &mdash; that is the diffing step in action.");
+    });
+  }
+  if (vdomReset) {
+    vdomReset.addEventListener("click", function () {
+      setVDom("Rahul", "Back to the initial UI. React compares the trees again and updates only the name text.");
+    });
+  }
+
+  // Exercise 4 – props demo tabs and cards
+  function initials(name) {
+    return name ? name.charAt(0).toUpperCase() : "?";
+  }
+
+  function buildStudentRow(student) {
+    var row = document.createElement("div");
+    row.className = "demo-student";
+    var avatar = document.createElement("div");
+    avatar.className = "avatar";
+    avatar.textContent = initials(student.name);
+    var info = document.createElement("div");
+    var name = document.createElement("b");
+    name.textContent = student.name;
+    var detail = document.createElement("span");
+    detail.textContent = "Email: " + student.email + " \u00B7 Course: " + student.course;
+    info.appendChild(name);
+    info.appendChild(detail);
+    row.appendChild(avatar);
+    row.appendChild(info);
+    return row;
+  }
+
+  var propsStudents = [
+    { name: "Rahul", email: "rahul@gmail.com", course: "MERN Stack" },
+    { name: "Priya", email: "priya@gmail.com", course: "React JS" },
+    { name: "Amit", email: "amit@gmail.com", course: "Angular" }
+  ];
+  var propsCards = document.getElementById("propsCards");
+  if (propsCards) {
+    propsStudents.forEach(function (student) {
+      propsCards.appendChild(buildStudentRow(student));
+    });
+  }
+
+  var propTabs = Array.prototype.slice.call(document.querySelectorAll("[data-props-tab]"));
+  var propPanes = Array.prototype.slice.call(document.querySelectorAll("[data-props-pane]"));
+  propTabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      var target = tab.getAttribute("data-props-tab");
+      propTabs.forEach(function (t) { t.classList.toggle("active", t === tab); });
+      propPanes.forEach(function (pane) {
+        pane.classList.toggle("active", pane.getAttribute("data-props-pane") === target);
+      });
+    });
+  });
+
+  // Exercise 5 – useState name demo
+  var stateNameValue = document.getElementById("stateNameValue");
+  document.querySelectorAll("[data-set-name]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      if (!stateNameValue) return;
+      stateNameValue.textContent = button.getAttribute("data-set-name");
+      stateNameValue.style.transition = "none";
+      stateNameValue.style.opacity = ".4";
+      void stateNameValue.offsetWidth;
+      stateNameValue.style.transition = "opacity .25s";
+      stateNameValue.style.opacity = "1";
+    });
+  });
+
+  // Exercise 5 – controlled input demo
+  var liveNameInput = document.getElementById("liveNameInput");
+  var liveNameOutput = document.getElementById("liveNameOutput");
+  if (liveNameInput && liveNameOutput) {
+    liveNameInput.addEventListener("input", function () {
+      liveNameOutput.textContent = liveNameInput.value.trim() || "(empty)";
+    });
+  }
+
+  // Exercise 6 – registration form demo
+  var demoForm = document.getElementById("demoRegisterForm");
+  var demoInput = document.getElementById("demoRegisterInput");
+  var demoToast = document.getElementById("demoRegisterToast");
+  var demoToastText = document.getElementById("demoRegisterToastText");
+  var demoList = document.getElementById("demoRegisteredList");
+  var toastTimer = null;
+
+  if (demoForm && demoInput && demoList) {
+    demoForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var name = demoInput.value.trim();
+      if (!name) return;
+
+      var empty = demoList.querySelector(".demo-empty");
+      if (empty) empty.remove();
+
+      var row = document.createElement("div");
+      row.className = "demo-student";
+      var avatar = document.createElement("div");
+      avatar.className = "avatar";
+      avatar.textContent = initials(name);
+      var info = document.createElement("div");
+      var title = document.createElement("b");
+      title.textContent = name;
+      var detail = document.createElement("span");
+      detail.textContent = "Registered just now";
+      var badge = document.createElement("span");
+      badge.className = "badge";
+      badge.textContent = "new";
+      info.appendChild(title);
+      info.appendChild(detail);
+      row.appendChild(avatar);
+      row.appendChild(info);
+      row.appendChild(badge);
+      demoList.appendChild(row);
+
+      if (demoToast && demoToastText) {
+        demoToastText.textContent = "Student " + name + " added successfully!";
+        demoToast.classList.add("show");
+        if (toastTimer) window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () { demoToast.classList.remove("show"); }, 2600);
+      }
+
+      demoInput.value = "";
+      demoInput.focus();
+    });
+  }
+})();
+</script>
+</body>
+</html>

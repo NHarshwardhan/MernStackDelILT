@@ -1,0 +1,2309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAY 5 ? React.js Basics &amp; Component Architecture | MERN Stack ILT</title>
+<meta name="description" content="Day 5 of the MERN Stack ILT: React introduction and ecosystem, functional and class components, JSX, Virtual DOM, component tree, useState, props, event handling, and component composition for an Employee Management Application.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN SYSTEM
+   ============================================================ */
+:root{
+  --ink:#26343b;
+  --ink-soft:#53636c;
+  --paper:#fafbfc;
+  --paper-2:#eef3f6;
+  --surface:#ffffff;
+  --stage:#1d272e;
+  --stage-2:#2b3942;
+  --teal:#0694d1;
+  --teal-d:#05709d;
+  --teal-l:#e7f5fb;
+  --coral:#df8438;
+  --coral-l:#fdf0e3;
+  --amber:#dca128;
+  --amber-l:#fcf3d9;
+  --green:#2e8a60;
+  --green-l:#e4f3eb;
+  --red:#bd463f;
+  --red-l:#f9e6e4;
+  --blue:#3d6db2;
+  --blue-l:#e7eefb;
+  --line:#dce4e9;
+  --muted:#7a8790;
+  --shadow:0 26px 70px rgba(0,0,0,.46),0 5px 16px rgba(0,0,0,.18);
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'Space Grotesk',var(--font-body);
+  --font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --font-hand:'Caveat',cursive;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html,body{font-size:16px}
+body{
+  font-family:var(--font-body);
+  background:var(--stage);
+  background-image:radial-gradient(1200px 650px at 52% -12%,#2a3b46 0%,transparent 62%),radial-gradient(900px 600px at 100% 100%,rgba(6,148,209,.12),transparent 65%);
+  color:var(--ink);
+  overflow:hidden;
+  height:100vh;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible,.opt:focus-visible{
+  outline:3px solid rgba(6,148,209,.55);
+  outline-offset:2px;
+}
+::selection{background:rgba(6,148,209,.2)}
+
+#deck{position:relative;height:100vh;width:100vw;overflow:hidden}
+.slide{position:absolute;inset:0;display:none;padding:16px 20px 64px;align-items:flex-start;justify-content:center}
+.slide.active{display:flex;animation:slideIn .42s cubic-bezier(.2,.8,.25,1)}
+@keyframes slideIn{from{opacity:0;transform:translateY(14px) scale(.994)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+.sheet{
+  position:relative;width:min(1680px,100%);height:100%;
+  background:#fff;
+  background-image:
+    radial-gradient(rgba(6,148,209,.095) 1px,transparent 1px),
+    radial-gradient(780px 460px at 92% 0%,rgba(6,148,209,.065),transparent 70%),
+    linear-gradient(180deg,#fff 0%,var(--paper) 100%);
+  background-size:22px 22px,100% 100%,100% 100%;
+  border-radius:22px;box-shadow:var(--shadow);overflow:hidden;
+  display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.62);
+}
+.sheet::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;z-index:2;background:linear-gradient(90deg,var(--teal) 0%,var(--teal) 78%,var(--amber) 78%,var(--coral) 100%)}
+.sheet-inner{
+  flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;
+  padding:25px 38px 20px;font-size:15px;line-height:1.6;
+  scrollbar-width:thin;scrollbar-color:#b9c8d2 transparent;
+  scrollbar-gutter:stable;
+}
+.sheet-inner::-webkit-scrollbar{width:8px}
+.sheet-inner::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b9c8d2,#9fb2be);border-radius:8px}
+.sheet-foot{
+  position:relative;flex:0 0 42px;width:100%;height:42px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 30px;border-top:1px solid var(--line);background:rgba(250,251,252,.92);
+  backdrop-filter:blur(5px);font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.035em;z-index:3;
+}
+.sheet-foot .brand{display:flex;align-items:center;gap:9px}
+.brand-mark{
+  width:20px;height:20px;border-radius:6px;display:grid;place-items:center;
+  background:var(--ink);color:#fff;font-family:var(--font-head);font-size:11px;font-weight:700;
+  box-shadow:0 2px 5px rgba(24,36,48,.18)
+}
+.page-num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sheet-foot .foot-right{display:flex;align-items:center;gap:14px}
+.foot-logo{display:block;height:16px;width:auto;opacity:.92}
+.slide.title .sheet-foot .foot-logo,.slide.divider .sheet-foot .foot-logo{background:#fff;border-radius:4px;padding:3px 5px;height:22px;opacity:1}
+
+/* Koenig logo on dark cover / closing slides */
+.partner-logo{
+  position:absolute;top:28px;right:36px;z-index:6;display:flex;align-items:center;
+  background:#fff;border-radius:12px;padding:9px 14px;box-shadow:0 10px 26px rgba(0,0,0,.3)
+}
+.partner-logo img{display:block;height:30px;width:auto}
+
+/* ============================================================
+   TYPE & HEADERS
+   ============================================================ */
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.13;margin:0;letter-spacing:-.015em}
+h1{font-size:clamp(38px,5.2vw,66px);letter-spacing:-.03em}
+h2{font-size:clamp(24px,2.65vw,34px)}
+h3{font-size:17px}
+h4{font-size:14.5px}
+p{line-height:1.6}
+strong{color:var(--ink);font-weight:700}
+.kicker{
+  display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;
+  letter-spacing:.15em;text-transform:uppercase;color:var(--teal);
+  background:var(--teal-l);padding:6px 12px;border-radius:100px;margin-bottom:11px
+}
+.kicker .dot{width:6px;height:6px;border-radius:50%;background:var(--teal)}
+.head-row{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:16px;flex-wrap:wrap}
+.head-row h2{position:relative;padding-bottom:10px;font-size:clamp(24px,2.55vw,33px)}
+.head-row h2::after{content:"";position:absolute;left:0;bottom:0;width:48px;height:3px;border-radius:100px;background:linear-gradient(90deg,var(--teal),var(--amber))}
+.subtitle{font-size:14.5px;color:var(--ink-soft);margin:7px 0 0;max-width:940px;line-height:1.5}
+.lead{font-size:15.5px;line-height:1.65;color:var(--ink-soft)}
+.num{
+  font-family:var(--font-head);font-size:11.5px;font-weight:700;color:var(--muted);
+  border:1px solid var(--line);border-radius:100px;padding:5px 11px;background:linear-gradient(180deg,#fff,var(--paper-2));
+  box-shadow:0 2px 6px rgba(24,36,48,.05);white-space:nowrap
+}
+.hl{background:linear-gradient(transparent 62%,rgba(220,161,40,.32) 62%);font-weight:700}
+.hl-teal{background:linear-gradient(transparent 62%,rgba(6,148,209,.18) 62%);font-weight:700}
+code.inline{
+  font-family:var(--font-mono);font-size:.88em;background:var(--paper-2);border:1px solid var(--line);
+  padding:1px 6px;border-radius:6px;color:var(--teal-d);white-space:nowrap
+}
+.mono{font-family:var(--font-mono)}
+.muted{color:var(--muted)}
+.center{text-align:center}
+.spacer{height:14px}
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.split-wide{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(300px,.78fr);gap:18px;align-items:start}
+.split-code{display:grid;grid-template-columns:minmax(0,1.34fr) minmax(280px,.66fr);gap:18px;align-items:start}
+.span2{grid-column:1 / -1}
+
+/* ============================================================
+   COMPONENTS
+   ============================================================ */
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;
+  box-shadow:0 2px 0 rgba(24,36,48,.03),0 7px 18px rgba(24,36,48,.04);
+  transition:transform .2s,box-shadow .2s,border-color .2s;
+  position:relative;overflow:hidden
+}
+.card::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,var(--teal),#8ad4f0,var(--amber));opacity:.72}
+.card.hoverable{cursor:pointer}
+.card.hoverable:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(24,36,48,.11);border-color:#c9d8d5}
+.card .ico{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  font-size:15px;font-weight:800;margin-bottom:10px;background:var(--teal-l);color:var(--teal-d);
+  font-family:var(--font-head)
+}
+.card h3{font-size:16.5px;margin-bottom:5px}
+.card p{font-size:13.5px;color:var(--ink-soft);margin:0;line-height:1.55}
+
+.bullets{list-style:none;padding:0;margin:8px 0;display:grid;gap:7px}
+.bullets li{position:relative;padding:5px 9px 5px 28px;font-size:14px;color:var(--ink-soft);line-height:1.52;border-radius:8px}
+.bullets li::before{content:"";position:absolute;left:10px;top:12px;width:8px;height:8px;border-radius:3px;background:var(--teal);transform:rotate(45deg)}
+.bullets.coral li::before{background:var(--coral)}
+.bullets.amber li::before{background:var(--amber)}
+.bullets.green li::before{background:var(--green)}
+.bullets.two-col{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
+.bullets li.done{color:var(--muted);text-decoration:line-through;opacity:.72}
+.bullets li.done::before{background:var(--green);transform:rotate(45deg) scale(1.15)}
+
+.callout{
+  border-left:4px solid var(--teal);background:var(--teal-l);border-radius:0 11px 11px 0;
+  padding:11px 15px;font-size:14px;color:#175c7c;line-height:1.55
+}
+.callout.coral{border-color:var(--coral);background:var(--coral-l);color:#874028}
+.callout.amber{border-color:var(--amber);background:var(--amber-l);color:#795615}
+.callout.green{border-color:var(--green);background:var(--green-l);color:#1d5f43}
+.callout strong{color:inherit}
+.section-band{
+  display:inline-flex;align-items:center;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--teal-d);background:var(--teal-l);border-left:4px solid var(--teal);border-radius:7px;
+  padding:7px 11px;margin-bottom:10px;line-height:1.4
+}
+.subhead{
+  font-size:13px;font-weight:750;color:var(--teal-d);border-left:3px solid var(--teal);
+  background:linear-gradient(90deg,rgba(231,245,251,.85),transparent);
+  border-radius:0 8px 8px 0;padding:5px 0 5px 11px;margin:13px 0 7px;line-height:1.35
+}
+.mini-head{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{background:var(--paper-2);border:1px solid var(--line);border-radius:100px;padding:5px 10px;font-size:11.5px;font-weight:650;color:var(--ink-soft)}
+.chip.teal{background:var(--teal-l);border-color:#bfe3f1;color:var(--teal-d)}
+.chip.coral{background:var(--coral-l);border-color:#f0cbb4;color:#984823}
+.chip.amber{background:var(--amber-l);border-color:#ecd39a;color:#7e5a13}
+.chip.green{background:var(--green-l);border-color:#bfe0cf;color:var(--green)}
+.bignum{font-family:var(--font-head);font-size:38px;font-weight:800;color:var(--teal);line-height:1}
+
+/* ============================================================
+   TABLES
+   ============================================================ */
+table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;border:1px solid var(--line);border-radius:11px;overflow:hidden;box-shadow:0 5px 16px rgba(24,36,48,.04)}
+table.tbl th{background:linear-gradient(90deg,var(--ink),#3a4a55);color:#fff;text-align:left;padding:9px 11px;font-weight:650;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
+table.tbl td{border-bottom:1px solid var(--line);padding:8px 11px;vertical-align:top;line-height:1.48}
+table.tbl tbody tr:last-child td{border-bottom:none}
+table.tbl tbody tr:nth-child(even) td{background:rgba(238,243,246,.62)}
+table.tbl td:first-child{font-weight:650;color:var(--ink)}
+table.tbl code{font-family:var(--font-mono);font-size:11.5px;color:var(--teal-d)}
+table.tbl.compact td{padding:7px 10px;font-size:12.5px}
+table.tbl.compact th{padding:8px 10px}
+
+/* ============================================================
+   CODE
+   ============================================================ */
+.code-wrap{position:relative;margin:8px 0 0;border-radius:9px;box-shadow:0 9px 20px rgba(0,0,0,.14)}
+.code-head{
+  display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#2b3a45,var(--stage-2));
+  color:#a9b6c2;padding:7px 11px;border-radius:9px 9px 0 0;font-size:11.5px;font-family:var(--font-mono)
+}
+.code-head .file{color:#79cdf5}
+.copy-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#cfd8e0;border-radius:6px;padding:3px 9px;font-size:10.5px;transition:.2s}
+.copy-btn:hover{background:var(--teal);border-color:var(--teal);color:#fff}
+pre{
+  margin:0;background:#0f1720;color:#dbe4ec;border-radius:0 0 9px 9px;padding:12px 14px;
+  overflow:auto;font-family:var(--font-mono);font-size:12px;line-height:1.62;white-space:pre-wrap;word-break:break-word;
+  border-top:1px solid #1b2833;scrollbar-width:thin;scrollbar-color:#465662 transparent
+}
+pre.small{font-size:10.8px;line-height:1.52;max-height:548px}
+pre.tiny{font-size:10.1px;line-height:1.45;max-height:552px}
+pre .c{color:#6f8193;font-style:italic}
+pre .k{color:#c792ea}
+pre .s{color:#c3e88d}
+pre .f{color:#82aaff}
+pre .n{color:#f78c6c}
+pre .muted-code{color:#8a9bab}
+.code-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.panel{border-radius:12px;padding:12px 14px;border:1px solid}
+.panel.bad{background:var(--red-l);border-color:#f0c4c0}
+.panel.good{background:var(--green-l);border-color:#bfe0cf}
+.panel .tag{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;display:inline-flex;gap:6px;align-items:center;margin-bottom:7px}
+.panel.bad .tag{color:var(--red)}
+.panel.good .tag{color:var(--green)}
+.panel .note{font-size:12.5px;color:var(--ink-soft);margin-top:7px;line-height:1.5}
+
+/* ============================================================
+   IMAGES
+   ============================================================ */
+.illus-frame{
+  background:linear-gradient(180deg,#fff,var(--paper-2));border:1px solid var(--line);
+  border-radius:13px;padding:9px;box-shadow:0 8px 22px rgba(24,36,48,.07);text-align:center
+}
+.illus{display:block;width:100%;max-height:255px;margin:0 auto;border:1px solid var(--line);border-radius:10px;background:#fff;object-fit:contain;cursor:zoom-in;transition:transform .2s,box-shadow .2s}
+.illus:hover{transform:scale(1.012);box-shadow:0 12px 26px rgba(24,36,48,.16)}
+.illus-cap{font-size:11px;color:var(--ink-soft);text-align:center;margin-top:5px;line-height:1.4;font-weight:600}
+.illus-tall{max-height:355px}
+.illus-wide{max-height:295px}
+
+/* ============================================================
+   TITLE & DIVIDERS
+   ============================================================ */
+.slide.title .sheet,.slide.divider .sheet{background:var(--ink);border-color:#2a3947;background-image:none}
+.slide.title .sheet::before{background:linear-gradient(90deg,var(--teal),#8ad4f0 52%,var(--amber) 78%,var(--coral))}
+.slide.divider .sheet::before{background:linear-gradient(90deg,var(--teal),#8ad4f0)}
+.slide.title .sheet-inner{
+  display:flex;align-items:center;overflow:hidden;
+  background-image:radial-gradient(760px 540px at 84% 30%,rgba(6,148,209,.31),transparent 70%),radial-gradient(560px 430px at 6% 100%,rgba(224,132,56,.15),transparent 70%);
+  padding:44px 52px 38px
+}
+.title-grid{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(350px,.86fr);gap:48px;align-items:center;width:100%}
+.title-badge{display:inline-flex;gap:10px;align-items:center;color:#8fd4f5;font-weight:700;letter-spacing:.17em;font-size:12px;text-transform:uppercase;margin-bottom:18px}
+.title-badge .ln{width:34px;height:2px;background:var(--amber)}
+.slide.title h1{color:#fff;max-width:900px;font-size:clamp(40px,5.4vw,72px)}
+.slide.title h1 .em{color:#69c6f2}
+.slide.title .sub{color:#b7c4cf;font-size:17px;margin-top:18px;max-width:680px;line-height:1.6}
+.slide.title .meta{display:flex;gap:9px;margin-top:24px;flex-wrap:wrap}
+.slide.title .meta .m{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:100px;padding:7px 13px;color:#d6e0e7;font-size:12.5px;font-weight:600}
+.slide.title .sheet-foot,.slide.divider .sheet-foot{background:transparent;border-color:#2a3947;color:#7d8b98}
+.slide.title .brand-mark,.slide.divider .brand-mark{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.14)}
+
+.hero-stack{display:grid;gap:12px;perspective:1100px;width:min(415px,100%);margin-left:auto}
+.hero-layer{
+  display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:15px;
+  background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.06));
+  border:1px solid rgba(255,255,255,.18);box-shadow:0 18px 38px rgba(0,0,0,.25);
+  transform:rotateY(-7deg) rotateX(2deg);backdrop-filter:blur(6px)
+}
+.hero-layer:nth-child(2){margin-left:24px}
+.hero-layer:nth-child(3){margin-left:48px}
+.hero-layer .hl-ico{
+  width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;
+  font-family:var(--font-head);font-size:17px;font-weight:800;color:#fff;background:rgba(6,148,209,.9)
+}
+.hero-layer:nth-child(2) .hl-ico{background:rgba(220,161,40,.92);color:#2b2b1b}
+.hero-layer:nth-child(3) .hl-ico{background:rgba(46,138,96,.94)}
+.hero-layer .hl-k{font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#8fd4f5;margin-bottom:2px}
+.hero-layer .hl-t{font-family:var(--font-head);font-size:17px;font-weight:700;color:#fff;line-height:1.2}
+.hero-layer .hl-s{font-size:11.5px;color:#a8b8c4;margin-top:2px}
+.hero-stack-note{margin:12px 4px 0 auto;max-width:365px;color:#8fa2b0;font-size:11.5px;line-height:1.5;text-align:right}
+.hero-stack-wrap{width:100%}
+
+.slide.divider .sheet-inner{
+  position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+  background-image:radial-gradient(650px 430px at 84% 42%,rgba(6,148,209,.3),transparent 70%);
+  padding:54px 58px;overflow:hidden
+}
+.slide.divider h2{color:#fff;font-size:clamp(38px,5.8vw,70px);letter-spacing:-.035em;max-width:900px}
+.slide.divider .kicker{background:rgba(255,255,255,.1);color:#8fd4f5}
+.slide.divider .subtitle{color:#9fb0bd;font-size:16.5px;max-width:720px;margin-top:12px}
+.slide.divider .big-index{position:absolute;right:46px;top:45px;font-family:var(--font-head);font-size:190px;font-weight:700;color:rgba(255,255,255,.05);line-height:1;pointer-events:none}
+.divider-topics{display:flex;gap:7px;flex-wrap:wrap;margin-top:22px}
+.divider-topics span{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#c5d2dc;border-radius:100px;padding:7px 12px;font-size:12px;font-weight:600}
+
+/* ============================================================
+   SPECIAL LAYOUTS
+   ============================================================ */
+.flow-rail{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
+.flow-node{
+  flex:1 0 122px;background:linear-gradient(180deg,#fff,var(--paper-2));border:1px solid var(--line);
+  border-radius:11px;padding:10px 10px 9px;text-align:left;transition:.18s;border-top:3px solid var(--teal);
+  color:var(--ink);box-shadow:0 2px 6px rgba(24,36,48,.04)
+}
+.flow-node:hover{border-color:#b9d8e5;transform:translateY(-2px)}
+.flow-node .fn-num{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:7px;background:var(--teal-l);color:var(--teal-d);font-family:var(--font-head);font-size:10.5px;font-weight:800;margin-bottom:6px}
+.flow-node .fn-t{display:block;font-family:var(--font-head);font-size:11.5px;font-weight:700;line-height:1.28}
+.flow-node.active-step{background:var(--teal-l);border-color:var(--teal);box-shadow:0 0 0 3px rgba(6,148,209,.13)}
+.flow-node.active-step .fn-num{background:var(--teal);color:#fff}
+.flow-detail{
+  background:linear-gradient(135deg,#fff,#f2f8fb);border:1px solid var(--line);border-radius:14px;
+  padding:17px 18px;margin-top:10px;box-shadow:0 7px 18px rgba(24,36,48,.05)
+}
+.flow-detail .fd-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.flow-detail .fd-k{font-size:10.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--teal-d)}
+.flow-detail h3{font-size:18px;color:var(--ink);margin-bottom:5px}
+.flow-detail p{font-size:13.5px;color:var(--ink-soft);margin:0;line-height:1.5}
+.flow-detail code{font-family:var(--font-mono);font-size:11.5px;color:var(--teal-d);background:#fff;border:1px solid var(--line);border-radius:6px;padding:3px 7px;display:inline-block;margin-top:8px}
+.flow-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:8px 13px;font-size:12.5px;font-weight:700;transition:.18s}
+.btn:hover{border-color:var(--teal);background:var(--teal-l);transform:translateY(-1px)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.primary:hover{background:var(--teal-d);border-color:var(--teal-d)}
+
+.role-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.role-card{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:14px;min-height:140px}
+.role-card .rk{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.role-card h3{font-size:16px;margin-bottom:5px}
+.role-card p{margin:0;font-size:12.5px;color:var(--ink-soft);line-height:1.5}
+.role-card.front{border-top:3px solid var(--teal)}
+.role-card.back{border-top:3px solid var(--amber)}
+.role-card.db{border-top:3px solid var(--green)}
+.role-card .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+.role-card .tags span{font-size:10.5px;font-weight:650;padding:3px 7px;border-radius:100px;background:var(--paper-2);color:var(--ink-soft);border:1px solid var(--line)}
+.request-path{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:10px}
+.path-node{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;text-align:center;font-size:11.5px;font-weight:700;box-shadow:0 2px 6px rgba(24,36,48,.04)}
+.path-node .pn-s{display:block;font-size:9.5px;color:var(--muted);font-weight:600;margin-top:2px}
+.path-arr{color:var(--coral);font-weight:800;font-size:16px}
+
+.tech-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tech-card{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:13px;display:flex;gap:12px;align-items:flex-start}
+.tech-mark{
+  width:40px;height:40px;border-radius:11px;flex:none;display:grid;place-items:center;
+  font-family:var(--font-head);font-size:19px;font-weight:800;color:#fff;
+  background:#2e8a60;box-shadow:0 5px 12px rgba(24,36,48,.13)
+}
+.tech-card.express .tech-mark{background:#4a5963}
+.tech-card.react .tech-mark{background:var(--teal)}
+.tech-card.node .tech-mark{background:#4b8b3b}
+.tech-card h3{font-size:15.5px;margin-bottom:3px}
+.tech-card p{font-size:12.5px;color:var(--ink-soft);margin:0;line-height:1.45}
+.tech-card .tech-role{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-d);background:var(--teal-l);border-radius:100px;padding:2px 7px;margin-bottom:4px}
+
+.scenario-card{background:linear-gradient(160deg,#fff,#f1f8fb);border:1px solid var(--line);border-radius:14px;padding:16px}
+.scenario-card .sc-title{display:flex;align-items:center;gap:8px;font-family:var(--font-head);font-weight:800;font-size:16px;margin-bottom:9px}
+.scenario-card .sc-title .badge-s{width:25px;height:25px;border-radius:8px;background:var(--amber-l);color:#7e5a13;display:grid;place-items:center;font-size:11px}
+.scenario-row{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:12.5px;line-height:1.45}
+.scenario-row:last-child{border-bottom:none}
+.scenario-row b{min-width:74px;color:var(--teal-d);font-family:var(--font-head);font-size:12px}
+.scenario-row span{color:var(--ink-soft)}
+
+.terminal{border-radius:10px;overflow:hidden;background:#0f1720;box-shadow:0 9px 20px rgba(0,0,0,.15)}
+.terminal-bar{display:flex;align-items:center;gap:6px;background:#26333d;padding:8px 12px}
+.terminal-bar .t-dot{width:8px;height:8px;border-radius:50%;background:#ff6b6b;opacity:.8}
+.terminal-bar .t-dot:nth-child(2){background:#f6c14f}
+.terminal-bar .t-dot:nth-child(3){background:#48c78e}
+.terminal-bar .t-title{margin-left:8px;font-family:var(--font-mono);font-size:10.5px;color:#9fb0bd}
+.terminal-body{padding:13px 15px;font-family:var(--font-mono);font-size:12px;line-height:1.75;color:#dbe4ec}
+.terminal-line{display:block;white-space:pre-wrap}
+.t-prompt{color:#79cdf5}
+.t-out{color:#c3e88d}
+.t-dim{color:#7d8b98}
+.t-coral{color:#f2a06b}
+
+.tool-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:8px}
+.tool-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;position:relative}
+.tool-card .tool-ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;margin:0 auto 7px;background:var(--teal-l);color:var(--teal-d);font-family:var(--font-head);font-weight:800;font-size:14px}
+.tool-card:nth-child(2) .tool-ico{background:var(--amber-l);color:#7e5a13}
+.tool-card:nth-child(3) .tool-ico{background:var(--coral-l);color:#984823}
+.tool-card:nth-child(4) .tool-ico{background:var(--green-l);color:var(--green)}
+.tool-card .tool-name{font-family:var(--font-head);font-size:13.5px;font-weight:700}
+.tool-card .tool-role{font-size:10.5px;color:var(--muted);margin-top:2px}
+.tool-chain{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:11px;font-size:12px;color:var(--ink-soft)}
+.tool-chain span{padding:6px 10px;border-radius:100px;background:var(--paper-2);border:1px solid var(--line);font-weight:650}
+.tool-chain i{font-style:normal;color:var(--coral);font-weight:800}
+
+.wireframe{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 8px 20px rgba(24,36,48,.06)}
+.wf-bar{display:flex;align-items:center;gap:5px;padding:4px 3px 9px}
+.wf-bar span{width:7px;height:7px;border-radius:50%;background:#dbe4e9}
+.wf-bar span:first-child{background:#efb5ae}
+.wf-bar span:nth-child(2){background:#ecd39a}
+.wf-bar span:nth-child(3){background:#bfe0cf}
+.wf-page{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fbfcfd}
+.wf-header{background:var(--ink);color:#fff;padding:10px 13px;font-family:var(--font-head);font-size:12px;display:flex;justify-content:space-between;align-items:center}
+.wf-header .wf-logo{font-size:11px;font-weight:800;letter-spacing:.1em;color:#8fd4f5}
+.wf-nav{display:flex;gap:6px;font-size:9px;color:#c2ced7}
+.wf-nav span{padding:3px 6px;border:1px solid rgba(255,255,255,.16);border-radius:4px}
+.wf-main{display:grid;grid-template-columns:1.3fr .7fr;gap:7px;padding:7px}
+.wf-hero{background:linear-gradient(135deg,var(--teal-l),#fff);border:1px solid #d6eaf3;border-radius:6px;padding:11px}
+.wf-hero .wf-line{height:5px;border-radius:5px;background:#c8dce6;margin:6px 0;width:90%}
+.wf-hero .wf-line.short{width:60%}
+.wf-hero .wf-line.title{height:9px;background:var(--teal);width:75%;margin-bottom:9px}
+.wf-side{background:var(--paper-2);border:1px solid var(--line);border-radius:6px;padding:8px;display:grid;gap:5px}
+.wf-side div{height:20px;border-radius:4px;background:#fff;border:1px solid #e3eaee}
+.wf-footer{background:var(--paper-2);border-top:1px solid var(--line);padding:7px 11px;font-size:8.5px;color:var(--muted);display:flex;justify-content:space-between}
+.wf-label{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.layer-cards{display:grid;gap:7px}
+.layer-card{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.layer-card .lc-n{width:25px;height:25px;border-radius:7px;display:grid;place-items:center;font-family:var(--font-head);font-size:11px;font-weight:800;background:var(--teal-l);color:var(--teal-d)}
+.layer-card:nth-child(2) .lc-n{background:var(--amber-l);color:#7e5a13}
+.layer-card:nth-child(3) .lc-n{background:var(--coral-l);color:#984823}
+.layer-card b{font-size:12.5px;display:block;line-height:1.2}
+.layer-card span{font-size:11px;color:var(--muted);line-height:1.35}
+
+.cmd-table td:first-child{text-align:center;width:48px}
+.checkbox{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;position:relative}
+.checkbox input{appearance:none;width:18px;height:18px;border:2px solid #c5d2da;border-radius:5px;background:#fff;cursor:pointer;margin:0;transition:.15s}
+.checkbox input:checked{background:var(--green);border-color:var(--green)}
+.checkbox input:checked::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800}
+.env-progress{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800;color:var(--teal-d);background:var(--teal-l);border:1px solid #bfe3f1;border-radius:100px;padding:5px 11px}
+.env-progress .pulse-dot{width:6px;height:6px;border-radius:50%;background:var(--teal)}
+.cmd-table tr.row-done td{background:var(--green-l)!important;color:var(--green)}
+.cmd-table tr.row-done td:first-child{color:var(--green)}
+
+.serp{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px 18px;box-shadow:0 8px 22px rgba(24,36,48,.06)}
+.serp .serp-url{font-size:11.5px;color:#4f7a4a;margin-bottom:3px;word-break:break-all}
+.serp .serp-title{font-size:18px;line-height:1.25;color:#1a4f9c;margin-bottom:3px;font-weight:600}
+.serp .serp-desc{font-size:12.5px;line-height:1.5;color:#4e5e67}
+.serp .serp-query{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--ink);border:1px solid var(--line);background:var(--paper);border-radius:100px;padding:5px 10px;margin-bottom:12px}
+.serp .serp-query .q-ico{width:16px;height:16px;border:2px solid var(--teal);border-radius:50%;position:relative;display:inline-block}
+.serp .serp-query .q-ico::after{content:"";position:absolute;width:2px;height:6px;background:var(--teal);right:-3px;bottom:-3px;transform:rotate(-45deg);border-radius:2px}
+
+.seo-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 13px}
+.seo-card .seo-k{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--teal-d);margin-bottom:5px}
+.seo-card h3{font-size:14.5px;margin-bottom:4px}
+.seo-card p{font-size:12px;color:var(--ink-soft);margin:0 0 7px;line-height:1.45}
+.seo-card code{display:block;background:var(--paper-2);border:1px solid var(--line);border-radius:6px;padding:5px 7px;font-family:var(--font-mono);font-size:10.5px;color:var(--teal-d);white-space:pre-wrap;word-break:break-word}
+
+.a11y-card{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:15px;border-top:3px solid var(--teal)}
+.a11y-card:nth-child(2){border-top-color:var(--amber)}
+.a11y-card:nth-child(3){border-top-color:var(--coral)}
+.a11y-card h3{font-size:16px;margin-bottom:5px}
+.a11y-card p{font-size:13px;color:var(--ink-soft);margin:0;line-height:1.5}
+.a11y-card .ico{background:var(--paper-2);color:var(--ink);font-family:var(--font-head);font-size:12px;font-weight:800}
+
+.example-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.example-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px}
+.example-card h3{font-size:14px;margin-bottom:5px}
+.example-card p{font-size:12px;color:var(--ink-soft);margin:0 0 7px;line-height:1.45}
+.mini-code{background:#0f1720;color:#dbe4ec;border-radius:7px;padding:8px 9px;font-family:var(--font-mono);font-size:10px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.mini-code .tag{color:#82aaff}
+.mini-code .attr{color:#f78c6c}
+.mini-code .str{color:#c3e88d}
+
+.aria-demo{background:linear-gradient(150deg,#fff,#eff8fc);border:1px solid var(--line);border-radius:13px;padding:14px;margin-top:10px}
+.aria-demo .demo-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.demo-btn{border:1px solid var(--teal);background:var(--teal);color:#fff;border-radius:9px;padding:8px 12px;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:7px}
+.demo-btn:hover{background:var(--teal-d)}
+.demo-btn .burger{font-size:14px}
+.demo-menu{list-style:none;margin:9px 0 0;padding:7px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 7px 16px rgba(24,36,48,.07);display:grid;gap:3px}
+.demo-menu[hidden]{display:none}
+.demo-menu li{padding:7px 9px;border-radius:6px;font-size:12px;color:var(--ink-soft)}
+.demo-menu li:hover{background:var(--teal-l);color:var(--teal-d)}
+.demo-state{font-family:var(--font-mono);font-size:11px;color:var(--teal-d);background:#fff;border:1px solid var(--line);border-radius:7px;padding:5px 8px;white-space:nowrap}
+.demo-note{font-size:11.5px;color:var(--ink-soft);margin:8px 0 0;line-height:1.45}
+
+.practice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.practice-item{display:flex;align-items:flex-start;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 11px;font-size:12.5px;line-height:1.45;color:var(--ink-soft);transition:.18s;cursor:pointer}
+.practice-item:hover{border-color:var(--teal);background:var(--teal-l)}
+.practice-item .p-n{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--teal-l);color:var(--teal-d);font-family:var(--font-head);font-size:10px;font-weight:800}
+.practice-item.done{background:var(--green-l);border-color:#bfe0cf;color:var(--green)}
+.practice-item.done .p-n{background:var(--green);color:#fff}
+.practice-item .p-txt b{color:var(--ink);font-weight:700}
+.why-card{background:linear-gradient(160deg,#fff,#f1f8fb);border:1px solid var(--line);border-radius:12px;padding:13px}
+.why-card h3{font-size:14px;margin-bottom:4px}
+.why-card p{font-size:12.5px;color:var(--ink-soft);margin:0;line-height:1.45}
+
+.quiz-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.quiz-q{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:11px 12px}
+.quiz-q .q{font-size:12.2px;font-weight:750;line-height:1.4;margin-bottom:7px;display:flex;gap:6px;align-items:flex-start}
+.qnum{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--teal);color:#fff;font-family:var(--font-head);font-size:10px;font-weight:800;flex:none;margin-top:1px}
+.opts{display:grid;gap:4px}
+.opt{border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:11.5px;cursor:pointer;transition:.16s;background:var(--paper);color:var(--ink-soft);line-height:1.35}
+.opt:hover{border-color:var(--teal);background:var(--teal-l);color:var(--ink)}
+.opt.correct{background:var(--green-l);border-color:var(--green);color:var(--green);font-weight:700}
+.opt.wrong{background:var(--red-l);border-color:var(--red);color:var(--red)}
+.opt.locked{cursor:default}
+.opt.locked:hover{border-color:var(--line);background:var(--paper)}
+.expl{display:none;margin-top:7px;font-size:11px;color:var(--ink-soft);border-left:3px solid var(--amber);padding-left:8px;line-height:1.4}
+.expl.show{display:block;animation:fadeIn .25s}
+.quiz-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;flex-wrap:wrap}
+.quiz-score{font-family:var(--font-head);font-size:13px;font-weight:800;color:var(--teal-d);background:var(--teal-l);border:1px solid #bfe3f1;border-radius:100px;padding:7px 13px;font-variant-numeric:tabular-nums}
+.quiz-hint{font-size:11.5px;color:var(--muted)}
+
+.recap-table td:first-child{width:30%}
+.recap-table td:last-child{color:var(--ink-soft)}
+.action-card{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 11px}
+.action-card .a-n{width:25px;height:25px;border-radius:8px;display:grid;place-items:center;background:var(--teal-l);color:var(--teal-d);font-family:var(--font-head);font-size:11px;font-weight:800;flex:none}
+.action-card b{display:block;font-size:12.5px;line-height:1.3;margin-bottom:2px}
+.action-card span{font-size:11.5px;color:var(--ink-soft);line-height:1.4}
+
+.closing-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:48px;align-items:center;width:100%}
+.closing-check{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:rgba(6,148,209,.14);border:1px solid rgba(138,212,240,.4);margin:0 auto;box-shadow:0 0 0 18px rgba(6,148,209,.06)}
+.closing-check span{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:var(--teal);color:#fff;font-size:34px;box-shadow:0 12px 28px rgba(6,148,209,.35)}
+.closing-list{display:grid;gap:9px;margin-top:18px}
+.closing-item{display:flex;align-items:flex-start;gap:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);border-radius:11px;padding:11px 13px;color:#c9d6df;font-size:13px;line-height:1.45}
+.closing-item .ci-n{color:#8fd4f5;font-family:var(--font-head);font-weight:800;font-size:11px;margin-top:2px}
+.closing-item b{color:#fff;display:block;font-size:13.5px;margin-bottom:2px}
+.closing-item span{color:#aabac6;font-size:12.5px}
+.slide.title .closing-sub{color:#b7c4cf;font-size:16px;margin-top:14px;max-width:600px;line-height:1.6}
+
+/* ============================================================
+   NAVIGATION DOCK
+   ============================================================ */
+.dock{
+  position:fixed;bottom:13px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;z-index:50;
+  background:rgba(17,24,31,.9);border:1px solid rgba(255,255,255,.12);padding:7px 11px;border-radius:100px;
+  backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.38);max-width:calc(100vw - 20px)
+}
+.nav-btn{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-size:16px;display:grid;place-items:center;transition:.2s;flex:none}
+.nav-btn:hover{background:var(--teal);border-color:var(--teal);transform:translateY(-1px)}
+.nav-btn:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.progress-track{width:min(29vw,250px);height:5px;background:rgba(255,255,255,.15);border-radius:100px;overflow:hidden;flex:none}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),#8ad4f0);border-radius:100px;transition:width .35s ease}
+.dock-count{color:#cfd8e0;font-size:12px;font-variant-numeric:tabular-nums;min-width:58px;text-align:center;font-weight:650}
+.dots{display:flex;gap:4px;align-items:center;max-width:min(25vw,220px);overflow:hidden;flex:none}
+.dot-btn{width:6px;height:6px;border-radius:50%;border:none;background:rgba(255,255,255,.25);padding:0;transition:.2s;flex:0 0 auto}
+.dot-btn:hover{background:#fff;transform:scale(1.3)}
+.dot-btn.active{background:var(--amber);width:18px;border-radius:100px}
+.hint-key{color:#7d8b98;font-size:10.5px;padding:0 3px;white-space:nowrap}
+.kbd{font-family:var(--font-mono);font-size:9.5px;border:1px solid rgba(255,255,255,.25);border-bottom-width:2px;border-radius:4px;padding:1px 4px;color:#cfd8e0}
+@media(max-width:980px){.hint-key{display:none}.dots{display:none}}
+@media(max-width:600px){.progress-track{width:110px}.dock-count{min-width:50px;font-size:11px}}
+
+/* ============================================================
+   ANIMATION
+   ============================================================ */
+.reveal{opacity:0;transform:translateY(13px);transition:opacity .48s ease,transform .48s cubic-bezier(.2,.8,.25,1)}
+.slide.active .reveal{opacity:1;transform:none}
+.slide.active .reveal:nth-child(1){transition-delay:.03s}
+.slide.active .reveal:nth-child(2){transition-delay:.08s}
+.slide.active .reveal:nth-child(3){transition-delay:.13s}
+.slide.active .reveal:nth-child(4){transition-delay:.18s}
+.slide.active .reveal:nth-child(5){transition-delay:.23s}
+.slide.active .reveal:nth-child(6){transition-delay:.28s}
+.slide.active .card,.slide.active .tech-card,.slide.active .role-card,.slide.active .a11y-card,.slide.active .illus-frame,.slide.active .scenario-card,.slide.active .serp,.slide.active .terminal,.slide.active .code-wrap,.slide.active .flow-detail,.slide.active .quiz-q,.slide.active .seo-card,.slide.active .example-card{
+  animation:cardRise .45s cubic-bezier(.2,.8,.25,1) both
+}
+@keyframes cardRise{from{opacity:0;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none}
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:1180px){
+  .title-grid{grid-template-columns:1fr;gap:26px}
+  .hero-stack{display:none}
+  .slide.title .sheet-inner{padding:34px 40px}
+  .slide.divider .sheet-inner{padding:44px 46px}
+  .split-wide,.split-code{grid-template-columns:1fr}
+  .code-pair{grid-template-columns:1fr}
+  .quiz-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .example-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:900px){
+  .slide{padding:10px 10px 60px}
+  .sheet{border-radius:15px}
+  .sheet-inner{padding:20px 22px 16px}
+  .sheet-foot{padding:0 18px;font-size:10.5px}
+  .g3,.g4,.role-grid,.example-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tech-grid{grid-template-columns:1fr}
+  .bullets.two-col{grid-template-columns:1fr}
+  .practice-grid{grid-template-columns:1fr}
+  .two-col{grid-template-columns:1fr}
+  .closing-hero{grid-template-columns:1fr;gap:24px}
+  .slide.title h1{font-size:clamp(36px,8vw,60px)}
+  .partner-logo{top:16px;right:18px;padding:6px 10px;border-radius:9px}
+  .partner-logo img{height:22px}
+  .foot-logo{height:14px}
+}
+@media(max-width:640px){
+  .slide{padding:7px 7px 58px}
+  .sheet-inner{padding:17px 15px 12px;font-size:14px}
+  .g2,.g3,.g4,.role-grid,.tech-grid,.quiz-grid,.example-grid{grid-template-columns:1fr}
+  .head-row{display:block}
+  .head-row .num{margin-top:7px;display:inline-block}
+  .sheet-foot{padding:0 13px;height:36px;flex-basis:36px}
+  .slide.divider .big-index{font-size:105px;right:16px;top:20px}
+  .slide.divider .sheet-inner,.slide.title .sheet-inner{padding:28px 22px}
+  .partner-logo{display:none}
+  .partner-logo img{height:18px}
+  .sheet-foot .foot-right{gap:10px}
+  .foot-logo{height:12px}
+  .tool-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .serp .serp-title{font-size:16px}
+  .hint-key{display:none}
+  pre.small,pre.tiny{max-height:360px}
+  .illus{max-height:215px}
+}
+
+/* ============================================================
+   PRINT
+   ============================================================ */
+@media print{
+  body{overflow:visible;background:#fff;height:auto}
+  #deck{height:auto}
+  .slide{display:flex!important;position:relative;page-break-after:always;height:100vh;padding:0}
+  .dock{display:none}
+  .sheet{box-shadow:none;border-radius:0;width:100%}
+  .sheet-inner{overflow:visible}
+}
+
+/* ============================================================
+   DAY 4 · SHARED MICRO-COMPONENTS
+   ============================================================ */
+/* console output window */
+.console-out{background:#0f1720;border:1px solid #223140;border-radius:10px;overflow:hidden;box-shadow:0 8px 20px rgba(15,23,32,.16)}
+.console-head{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#151f29;border-bottom:1px solid #223140;color:#8fa2b0;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase}
+.dotrow{display:flex;gap:4px}
+.dotrow i{width:7px;height:7px;border-radius:50%;background:#3a4a55}
+.dotrow i:nth-child(1){background:#e0605a}
+.dotrow i:nth-child(2){background:#e0b050}
+.dotrow i:nth-child(3){background:#4fae6e}
+.console-out pre{margin:0;padding:8px 11px;background:transparent;border:none;border-radius:0;color:#c3e88d;font-family:var(--font-mono);font-size:11.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word;max-height:none}
+.console-out.err pre{color:#ff9b9b}
+.console-out .win{color:#8fa2b0}
+
+/* generic dark log used by demos */
+.demo-line{font-family:var(--font-mono);font-size:10.5px;background:#0f1720;color:#c3e88d;border-radius:8px;padding:8px 10px;line-height:1.55;white-space:pre-wrap;word-break:break-word;min-height:56px}
+.demo-note{font-size:10.5px;color:var(--ink-soft);line-height:1.4;margin-top:5px}
+.demo-note b{color:var(--ink)}
+
+/* numbered step list */
+.steps-list{display:grid;gap:5px}
+.steps-list>div{display:flex;gap:9px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 9px}
+.steps-list b{width:18px;height:18px;border-radius:6px;background:var(--teal-l);color:var(--teal-d);display:grid;place-items:center;font-size:9.5px;font-family:var(--font-head);flex:none;margin-top:1px}
+.steps-list span{font-size:11px;line-height:1.38;color:var(--ink-soft)}
+.steps-list span b{display:inline;width:auto;height:auto;background:none;color:var(--ink);font-family:var(--font-body);font-size:inherit;margin:0}
+
+/* file tree */
+.tree-box{background:#0f1720;border:1px solid #223140;border-radius:10px;padding:10px 12px;font-family:var(--font-mono);font-size:10.5px;line-height:1.6;color:#c9d6df;white-space:pre;overflow-x:auto}
+.tree-box .t-dir{color:#7fc7ea}
+.tree-box .t-file{color:#c3e88d}
+.tree-box .t-note{color:#8fa2b0}
+
+/* before / after compare */
+.compare-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.compare-cell{background:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 9px}
+.compare-cell .cc-k{display:block;font-family:var(--font-head);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.compare-cell.old{border-color:#ecd39a;background:var(--amber-l)}
+.compare-cell.new{border-color:#bfe0cf;background:var(--green-l)}
+.compare-cell code{font-family:var(--font-mono);font-size:10px;color:var(--ink);line-height:1.5;white-space:pre-wrap;display:block}
+
+/* ============================================================
+   DAY 4 · PROMISES
+   ============================================================ */
+.state-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
+.state-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 10px;position:relative;overflow:hidden}
+.state-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line)}
+.state-card.pending::before{background:var(--amber)}
+.state-card.fulfilled::before{background:var(--green)}
+.state-card.rejected::before{background:var(--red)}
+.state-card b{display:block;font-family:var(--font-head);font-size:12.5px;color:var(--ink);margin-bottom:2px}
+.state-card span{font-size:10.5px;line-height:1.38;color:var(--ink-soft);display:block}
+
+.promise-lab{background:linear-gradient(150deg,#f7fbfd,#eef8fc);border:1px solid var(--line);border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:9px;align-self:start}
+.promise-state-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.state-badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;font-family:var(--font-head);font-weight:700;font-size:10.5px;letter-spacing:.04em;border:1px solid}
+.state-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.state-badge.pending{background:var(--amber-l);border-color:#ecd39a;color:#8a5d00}
+.state-badge.fulfilled{background:var(--green-l);border-color:#bfe0cf;color:#1d5f43}
+.state-badge.rejected{background:var(--red-l);border-color:#f0c4c0;color:var(--red)}
+.promise-btns{display:flex;gap:6px;flex-wrap:wrap}
+.promise-btns .btn{padding:5px 10px;font-size:10.5px}
+.promise-btns .btn.reject{background:var(--red-l);border-color:#f0c4c0;color:var(--red)}
+.promise-btns .btn.reject:hover{background:var(--red);border-color:var(--red);color:#fff}
+
+/* async timeline */
+.timeline{display:grid;gap:6px;margin-top:7px}
+.timeline-row{display:grid;grid-template-columns:auto 1fr;gap:9px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:9px;padding:6px 10px}
+.timeline-row .t-time{font-family:var(--font-mono);font-size:9.5px;font-weight:700;color:var(--teal-d);background:var(--teal-l);border-radius:6px;padding:2px 7px;white-space:nowrap}
+.timeline-row .t-text{font-size:11.5px;color:var(--ink-soft);line-height:1.35}
+.timeline-row .t-text b{color:var(--ink)}
+.timeline-row.late{border-color:#bfe0cf;background:var(--green-l)}
+.timeline-row.late .t-time{background:#d6efe2;color:#1d5f43}
+
+.async-demo{background:linear-gradient(150deg,#f7fbfd,#eef8fc);border:1px solid var(--line);border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:8px;align-self:start}
+.async-demo .btn{align-self:flex-start;padding:6px 11px;font-size:11px}
+
+/* ============================================================
+   DAY 4 · ARRAY METHODS
+   ============================================================ */
+.method-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.method-card{background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 11px;position:relative;overflow:hidden}
+.method-card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--teal)}
+.method-card.map::before{background:var(--teal)}
+.method-card.filter::before{background:var(--amber)}
+.method-card.reduce::before{background:var(--green)}
+.method-card h3{font-family:var(--font-head);font-size:13px;margin:2px 0 3px;color:var(--ink)}
+.method-card p{font-size:11px;line-height:1.4;color:var(--ink-soft);margin:0 0 5px}
+.method-card .mc-out{font-family:var(--font-mono);font-size:9.5px;line-height:1.5;color:var(--teal-d);background:var(--teal-l);border-radius:7px;padding:6px 8px;white-space:pre-wrap;word-break:break-word}
+.method-card.filter .mc-out{background:var(--amber-l);color:#8a5d00}
+.method-card.reduce .mc-out{background:var(--green-l);color:#1d5f43}
+
+.method-lab{background:linear-gradient(150deg,#f7fbfd,#eef8fc);border:1px solid var(--line);border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:9px;align-self:start}
+.method-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.method-tabs .btn{padding:5px 10px;font-size:10.5px}
+.method-tabs .btn.active{background:var(--teal);border-color:var(--teal);color:#fff}
+.method-source{font-family:var(--font-mono);font-size:9.5px;color:var(--ink-soft);background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 9px;white-space:pre-wrap}
+.method-lab .demo-line{min-height:74px}
+
+/* ============================================================
+   DAY 4 · DASHBOARD DEMO
+   ============================================================ */
+.dash-demo{background:linear-gradient(160deg,#fff,#eef8fc);border:1px solid var(--line);border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:8px;align-self:start}
+.dash-toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.dash-toolbar .btn{padding:5px 10px;font-size:10.5px}
+.dash-toolbar select{flex:1 1 120px;min-width:0;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:10.5px;background:#fff;color:var(--ink)}
+.dash-mode{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--ink-soft);white-space:nowrap}
+.dash-mode input{accent-color:var(--red)}
+.dash-list{list-style:none;margin:0;display:grid;gap:4px;min-height:88px}
+.dash-list li{display:flex;justify-content:space-between;gap:8px;background:#fff;border:1px solid var(--line);border-radius:7px;padding:4px 8px;font-size:10.5px;line-height:1.35}
+.dash-list li b{font-weight:700;color:var(--ink)}
+.dash-list li .d-dept{color:var(--teal-d);font-weight:700;font-size:9.5px;letter-spacing:.04em;text-transform:uppercase}
+.dash-list li .d-sal{font-family:var(--font-mono);font-size:9.5px;color:var(--ink-soft);white-space:nowrap}
+.dash-total{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed var(--line);padding-top:6px;font-size:11px;color:var(--ink-soft)}
+.dash-total b{font-family:var(--font-head);font-size:13px;color:var(--teal-d)}
+.dash-msg{font-size:10px;color:var(--muted);min-height:13px;line-height:1.3}
+.dash-msg.err{color:var(--red);font-weight:600}
+
+/* checklist */
+.check-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.check-item{display:flex;gap:7px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:7px;padding:5px 8px}
+.check-item b{width:16px;height:16px;border-radius:50%;background:var(--teal-l);color:var(--teal-d);display:grid;place-items:center;font-size:8.5px;flex:none;margin-top:1px;font-family:var(--font-head)}
+.check-item span{font-size:10.5px;line-height:1.35;color:var(--ink-soft)}
+
+/* ============================================================
+   COMPACT HEIGHT · keep every slide on a single screen
+   ============================================================ */
+@media (max-height: 880px){
+  .sheet-inner{padding:16px 30px 12px;font-size:13.5px;line-height:1.5}
+  .kicker{font-size:9.5px;padding:4px 9px;margin-bottom:6px;letter-spacing:.13em}
+  .kicker .dot{width:5px;height:5px}
+  .head-row{margin-bottom:10px;gap:12px}
+  .head-row h2{font-size:24px;padding-bottom:7px}
+  .head-row h2::after{width:38px;height:2px}
+  .subtitle{font-size:12.5px;margin-top:4px;line-height:1.4}
+  .num{font-size:9.5px;padding:3px 8px}
+  .lead{font-size:13px;line-height:1.5}
+  h3{font-size:15px}
+  h4{font-size:13px}
+  p{line-height:1.45}
+  .subhead{font-size:11.5px;padding:3px 8px;margin:7px 0 5px}
+  .bullets{gap:3px;margin:5px 0}
+  .bullets li{font-size:12.5px;padding:3px 7px 3px 24px;line-height:1.42}
+  .bullets li::before{top:9px;left:8px;width:7px;height:7px}
+  .callout{padding:7px 11px;font-size:12px;line-height:1.45;margin-top:7px}
+  .grid{gap:9px}
+  .two-col{gap:11px}
+  .split-wide{gap:13px}
+  .split-code{gap:13px}
+  .code-pair{gap:11px}
+  .example-grid{gap:7px}
+  .example-card{padding:9px;border-radius:10px}
+  .example-card h3{font-size:12.5px;margin-bottom:3px}
+  .example-card p{font-size:11px;margin-bottom:5px;line-height:1.35}
+  .mini-code{font-size:8.6px;line-height:1.42;padding:6px 7px;border-radius:6px}
+  .why-card{padding:9px;border-radius:10px}
+  .why-card h3{font-size:12.5px;margin-bottom:3px}
+  .why-card p{font-size:11.5px;line-height:1.38}
+  .card{padding:11px;border-radius:11px}
+  .card h3{font-size:13.5px}
+  .card p{font-size:11.5px;line-height:1.4}
+  .card .ico{width:26px;height:26px;font-size:10.5px;margin-bottom:6px}
+  .scenario-card{padding:11px;border-radius:11px}
+  .scenario-card .sc-title{font-size:13.5px;margin-bottom:6px}
+  .scenario-row{padding:5px 0;font-size:11.5px;line-height:1.38}
+  .scenario-row b{font-size:11px;min-width:64px}
+  .panel{padding:9px 11px;border-radius:10px}
+  .panel .tag{font-size:9.5px;margin-bottom:5px}
+  table.tbl{font-size:11.5px}
+  table.tbl th{padding:5px 8px;font-size:9.5px}
+  table.tbl td{padding:5px 8px;line-height:1.38}
+  table.tbl.compact td{padding:3.5px 8px;font-size:11px}
+  table.tbl.compact th{padding:5px 8px}
+  .chips{gap:5px}
+  .chip{padding:3px 8px;font-size:10.5px}
+  .bignum{font-size:28px}
+  .demo-note{font-size:10.5px;margin-top:5px;line-height:1.38}
+  .practice-grid{gap:6px}
+  .practice-item{padding:7px 8px;font-size:11px;line-height:1.38;border-radius:8px}
+  .practice-item .p-n{width:19px;height:19px;font-size:9px}
+  .illus{max-height:230px}
+  .illus-wide{max-height:228px}
+  .illus-frame{padding:7px;border-radius:11px}
+  .illus-cap{font-size:10px;margin-top:4px}
+  .code-head{padding:5px 9px;font-size:10.5px}
+  .copy-btn{padding:2px 8px;font-size:9.5px}
+  pre{padding:9px 11px}
+  pre.small{font-size:9.4px;line-height:1.38;max-height:calc(100vh - 318px)}
+  pre.tiny{font-size:9.1px;line-height:1.36;max-height:calc(100vh - 318px)}
+  .slide.title h1{font-size:clamp(32px,4.2vw,52px)}
+  .slide.title .sub{font-size:14.5px;margin-top:12px;line-height:1.5}
+  .slide.title .meta{margin-top:16px;gap:7px}
+  .slide.title .meta .m{padding:5px 10px;font-size:11.5px}
+  .title-badge{font-size:10.5px;margin-bottom:12px}
+  .title-badge .ln{width:26px}
+  .hero-stack{gap:9px;width:min(360px,100%)}
+  .hero-layer{padding:11px 13px;border-radius:12px;gap:11px}
+  .hero-layer .hl-ico{width:36px;height:36px;border-radius:10px}
+  .hero-layer .hl-t{font-size:15px}
+  .hero-layer .hl-s{font-size:10.5px}
+  .hero-stack-note{font-size:10.5px;margin-top:9px}
+  .slide.title .closing-sub{font-size:13.5px;margin-top:10px;line-height:1.5}
+  .closing-hero{gap:28px}
+  .closing-check{width:92px;height:92px;box-shadow:0 0 0 13px rgba(6,148,209,.06)}
+  .closing-check span{width:58px;height:58px;font-size:25px}
+  .closing-list{gap:6px;margin-top:12px}
+  .closing-item{padding:7px 10px;font-size:11.5px;border-radius:9px}
+  .closing-item b{font-size:12px;margin-bottom:1px}
+  .closing-item span{font-size:11px}
+  .slide.title .sheet-inner{padding:30px 40px 20px}
+  /* day 4 micro-components */
+  .console-out pre{font-size:10.5px;padding:7px 9px;line-height:1.5}
+  .console-head{padding:5px 9px;font-size:9px}
+  .demo-line{font-size:10px;padding:6px 8px;min-height:48px}
+  .steps-list span{font-size:10.5px}
+  .steps-list b{width:16px;height:16px;font-size:8.5px}
+  .tree-box{font-size:9.6px;line-height:1.52;padding:8px 10px}
+  .compare-cell{padding:6px 8px}
+  .compare-cell code{font-size:9.3px}
+  .state-card{padding:8px 9px}
+  .state-card b{font-size:11.5px}
+  .state-card span{font-size:10px}
+  .promise-lab{padding:10px;gap:7px}
+  .promise-btns .btn{font-size:10px;padding:5px 8px}
+  .timeline-row{padding:5px 9px}
+  .timeline-row .t-text{font-size:10.5px}
+  .async-demo{padding:10px;gap:6px}
+  .method-card{padding:8px 9px}
+  .method-card h3{font-size:12px}
+  .method-card p{font-size:10.5px}
+  .method-card .mc-out{font-size:9px;padding:5px 7px}
+  .method-lab{padding:10px;gap:7px}
+  .method-lab .demo-line{min-height:64px}
+  .dash-demo{padding:10px;gap:6px}
+  .dash-list li{padding:3px 7px;font-size:10px}
+  .dash-list{min-height:78px}
+  .check-item{padding:4px 7px}
+  .check-item span{font-size:10px}
+}
+
+/* 720p projectors: one extra notch of density */
+@media (max-height: 760px){
+  .head-row h2{font-size:22px}
+  .subtitle{font-size:12px}
+  .mini-code{font-size:8.1px;line-height:1.36;padding:5px 6px}
+  .example-card{padding:8px}
+  .example-card h3{font-size:12px}
+  .example-card p{font-size:10.5px;margin-bottom:4px}
+  .example-grid{gap:6px}
+  table.tbl.compact td{padding:3px 8px}
+  table.tbl td{padding:4px 8px}
+  .recap-table td{font-size:10px;padding:2.5px 8px}
+  .recap-table th{padding:4px 8px}
+  pre.small,pre.tiny{max-height:calc(100vh - 300px)}
+  .callout{padding:6px 10px;font-size:11.5px}
+  .bullets li{font-size:12px;padding:2.5px 7px 2.5px 23px}
+  .scenario-row{padding:4px 0}
+  .illus{max-height:200px}
+  .illus-wide{max-height:200px}
+  .illus-bubble{max-height:150px}
+  .closing-item{padding:6px 9px}
+  .closing-list{gap:5px;margin-top:9px}
+  .console-out pre{font-size:10px;padding:6px 8px}
+  .steps-list{gap:4px}
+  .steps-list>div{padding:4px 8px}
+  .tree-box{font-size:9.1px;padding:7px 9px}
+  .state-grid{gap:6px}
+  .state-card{padding:7px 8px}
+  .state-card b{font-size:11px}
+  .state-card span{font-size:9.5px}
+  .promise-lab{padding:9px;gap:6px}
+  .promise-state-row{gap:6px}
+  .timeline{gap:4px}
+  .timeline-row{padding:4px 8px}
+  .method-grid{gap:6px}
+  .method-card{padding:7px 8px}
+  .method-card p{font-size:10px}
+  .method-lab{padding:9px;gap:6px}
+  .dash-demo{padding:9px;gap:5px}
+  .dash-list{gap:3px;min-height:72px}
+  .dash-list li{font-size:9.7px;padding:3px 6px}
+  .check-grid{gap:4px}
+  .check-item{padding:3.5px 6px}
+  .check-item span{font-size:9.7px}
+}
+
+</style>
+</head>
+<body>
+<div id="deck">
+
+<section class="slide title active" aria-label="Day 5 title">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="partner-logo"><img src="assets/koenig-logo.svg" alt="Koenig Solutions"></div>
+      <div class="title-grid">
+        <div>
+          <div class="reveal"><div class="title-badge"><span class="ln"></span> MERN STACK · DAY 5</div></div>
+          <div class="reveal"><h1>React.js Basics &amp;<br><span class="em">Component Architecture</span></h1></div>
+          <div class="reveal"><p class="sub">The employee portal moves from plain DOM manipulation to React. Today you will build reusable components, describe UI with JSX, manage data with state and props, and compose a complete Employee Management interface.</p></div>
+          <div class="reveal">
+            <div class="meta">
+              <span class="m">◈ Components &amp; JSX</span>
+              <span class="m">◈ Virtual DOM</span>
+              <span class="m">◈ State &amp; Props</span>
+              <span class="m">◈ Composition</span>
+            </div>
+          </div>
+        </div>
+        <div class="reveal">
+          <div class="hero-stack-wrap">
+            <div class="hero-stack" aria-hidden="true">
+              <div class="hero-layer">
+                <div class="hl-ico">C</div>
+                <div><div class="hl-k">Layer 01 · UI</div><div class="hl-t">Components</div><div class="hl-s">Functional · reusable · composable</div></div>
+              </div>
+              <div class="hero-layer">
+                <div class="hl-ico">J</div>
+                <div><div class="hl-k">Layer 02 · View</div><div class="hl-t">JSX &amp; Virtual DOM</div><div class="hl-s">Declarative UI · efficient updates</div></div>
+              </div>
+              <div class="hero-layer">
+                <div class="hl-ico">S</div>
+                <div><div class="hl-k">Layer 03 · Data</div><div class="hl-t">State &amp; Props</div><div class="hl-s">useState · events · data flow</div></div>
+              </div>
+            </div>
+            <div class="hero-stack-note">Build the interface as small pieces that React keeps in sync with your data.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Day 5 roadmap">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Roadmap</span><h2>What we will cover today</h2><p class="subtitle">Five modules that take the Employee Registration Website from manual DOM updates to a clean React component architecture.</p></div>
+        <span class="num">00 · AGENDA</span>
+      </div>
+      <div class="grid g4 reveal">
+        <div class="card hoverable" data-goto="3"><div class="ico">00</div><h3>Learning objectives</h3><p>The ten skills you will be able to demonstrate.</p></div>
+        <div class="card hoverable" data-goto="4"><div class="ico" style="background:var(--teal-l);color:var(--teal-d)">01</div><h3>React &amp; ecosystem</h3><p>What React is, why use it, and the tooling around it.</p></div>
+        <div class="card hoverable" data-goto="9"><div class="ico" style="background:var(--amber-l);color:#7e5a13">02</div><h3>Components</h3><p>Functional vs class components and component rules.</p></div>
+        <div class="card hoverable" data-goto="13"><div class="ico" style="background:var(--coral-l);color:#984823">03</div><h3>JSX &amp; Virtual DOM</h3><p>JSX syntax, expressions, Virtual DOM and component tree.</p></div>
+        <div class="card hoverable" data-goto="18"><div class="ico" style="background:var(--green-l);color:var(--green)">04</div><h3>State, props &amp; events</h3><p>useState, passing data, and handling user actions.</p></div>
+        <div class="card hoverable" data-goto="23"><div class="ico" style="background:var(--paper-2);color:var(--ink)">05</div><h3>Composition</h3><p>Build reusable components and combine them into an app.</p></div>
+        <div class="card hoverable" data-goto="26"><div class="ico" style="background:var(--teal-l);color:var(--teal-d)">06</div><h3>Hands-on build</h3><p>The Employee Management interface, end to end.</p></div>
+        <div class="card hoverable" data-goto="28"><div class="ico" style="background:var(--amber-l);color:#7e5a13">07</div><h3>Recap</h3><p>Key takeaways and what comes next.</p></div>
+      </div>
+      <div class="callout teal reveal" style="margin-top:12px"><strong>The through-line:</strong> instead of manually finding and updating DOM nodes, you describe the UI as components and let React update the screen when data changes.</div>
+      <div class="chips reveal" style="margin-top:10px">
+        <span class="chip teal">React</span><span class="chip">JSX</span><span class="chip amber">Virtual DOM</span><span class="chip green">useState</span><span class="chip coral">Props</span><span class="chip">Composition</span>
+      </div>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Day 5 learning objectives">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 00 · Objectives</span><h2>Day 5 learning objectives</h2><p class="subtitle">By the end of this session, you should be able to do all ten — and apply each one inside the Employee Management Application.</p></div>
+        <span class="num">00 · OBJECTIVES</span>
+      </div>
+      <div class="grid g4 reveal">
+        <div class="card hoverable"><div class="ico">01</div><h3>React &amp; ecosystem</h3><p>Understand React and the tools commonly used with it.</p></div>
+        <div class="card hoverable"><div class="ico" style="background:var(--teal-l);color:var(--teal-d)">02</div><h3>Component types</h3><p>Explain functional vs class components.</p></div>
+        <div class="card hoverable"><div class="ico">03</div><h3>Create components</h3><p>Build and render React components.</p></div>
+        <div class="card hoverable"><div class="ico" style="background:var(--teal-l);color:var(--teal-d)">04</div><h3>JSX</h3><p>Write JSX and embed JavaScript expressions.</p></div>
+        <div class="card hoverable"><div class="ico">05</div><h3>Virtual DOM</h3><p>Understand the Virtual DOM and component tree.</p></div>
+        <div class="card hoverable"><div class="ico" style="background:var(--teal-l);color:var(--teal-d)">06</div><h3>State</h3><p>Manage component data using <code class="inline">useState</code>.</p></div>
+        <div class="card hoverable"><div class="ico">07</div><h3>Props</h3><p>Pass data between components using props.</p></div>
+        <div class="card hoverable"><div class="ico" style="background:var(--teal-l);color:var(--teal-d)">08</div><h3>Events</h3><p>Handle user events in React.</p></div>
+      </div>
+      <div class="grid g2 reveal" style="margin-top:10px">
+        <div class="card hoverable"><div class="ico" style="background:var(--green-l);color:var(--green)">09</div><h3>Reusable components</h3><p>Create components that can be reused with different data.</p></div>
+        <div class="card hoverable"><div class="ico" style="background:var(--amber-l);color:#7e5a13">10</div><h3>Component composition</h3><p>Combine multiple components into a complete UI.</p></div>
+      </div>
+      <div class="callout teal reveal" style="margin-top:10px"><strong>Project thread:</strong> on Day 1 you built HTML, on Day 2 responsive CSS, and on Day 3 JavaScript &amp; DOM behaviour. Today the same Employee Registration Website becomes a React application.</div>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide divider" aria-label="Module 1 React Introduction and Ecosystem">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <span class="kicker">Module 01</span>
+      <h2>React Introduction &amp; Ecosystem</h2>
+      <p class="subtitle">Why React exists, what problem it solves for the Employee Management Application, and the tools you will use around it.</p>
+      <div class="divider-topics"><span>What is React</span><span>Why React</span><span>Ecosystem</span><span>Vite setup</span><span>Project structure</span></div>
+      <span class="big-index">01</span>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="What is React">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 1.1 · Introduction</span><h2>What is React?</h2><p class="subtitle">React is a JavaScript library for building user interfaces, especially single-page applications. It was developed by Meta (formerly Facebook).</p></div>
+        <span class="num">01 · REACT</span>
+      </div>
+      <div class="split-wide reveal">
+        <div>
+          <p class="lead">In traditional JavaScript applications, developers manually select HTML elements and update their content using DOM manipulation. React provides a <b>component-based</b> approach: you create small UI components and React manages updating the interface when data changes.</p>
+          <div class="subhead">Example: Employee Management Application</div>
+          <div class="chips" style="margin-bottom:8px">
+            <span class="chip teal">Header</span><span class="chip">Navigation menu</span><span class="chip amber">Registration form</span><span class="chip">Employee list</span><span class="chip green">Employee details</span><span class="chip">Footer</span>
+          </div>
+          <p style="font-size:12.5px;color:var(--ink-soft);margin:0 0 8px">Instead of writing the entire interface in one large file, we create separate React components for each section.</p>
+          <div class="subhead">Why do developers use React?</div>
+          <ul class="bullets">
+            <li>Reusable components.</li>
+            <li>Efficient UI updates.</li>
+            <li>Easier application maintenance.</li>
+            <li>Supports large and complex applications.</li>
+            <li>Large ecosystem of libraries and tools.</li>
+            <li>Supports integration with REST APIs and backend services.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="illus-frame"><img class="illus illus-wide" src="https://images.openai.com/static-rsc-4/FUf-Ro5bizRg2Aswt1NpmusezhZp6yCfUxg6kIC8HINTw46467e2E5nvwV2QSIQ3liPo5hoHd7bBUySYuwNl4pjcE-5W6sN6a_8Uvi8NiN7LNt_KMpfiHTTWloQrYfbg7KCEGTbt1b6Yp3iRzQ2K_yyGDMJ3YJmepC-_y7-9S459jB_Ifmsn5bd8PC7GCBzm?purpose=fullsize" alt="React component-based UI breakdown for an employee application"><div class="illus-cap">One interface, many focused components.</div></div>
+          <div class="callout amber" style="margin-top:8px"><strong>Industry scenario:</strong> An HR management application may have thousands of employees and multiple screens. React lets developers divide it into smaller components such as <code class="inline">EmployeeForm</code>, <code class="inline">EmployeeList</code>, <code class="inline">EmployeeCard</code>, and <code class="inline">Dashboard</code>.</div>
+        </div>
+      </div>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="React ecosystem">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 1.2 · Ecosystem</span><h2>The React ecosystem</h2><p class="subtitle">React is the core library for building user interfaces. Developers commonly use additional tools and libraries along with React.</p></div>
+        <span class="num">01 · ECOSYSTEM</span>
+      </div>
+      <div class="split-wide reveal">
+        <div>
+          <table class="tbl compact">
+            <thead><tr><th>Technology</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td>React</td><td>Building user interfaces</td></tr>
+              <tr><td>React DOM</td><td>Rendering React components in the browser</td></tr>
+              <tr><td>Vite</td><td>Development server and build tool</td></tr>
+              <tr><td>React Router</td><td>Navigation between application pages</td></tr>
+              <tr><td>Redux Toolkit</td><td>Managing shared application state</td></tr>
+              <tr><td>Context API</td><td>Sharing data across components</td></tr>
+              <tr><td>Axios / Fetch API</td><td>Communicating with backend APIs</td></tr>
+              <tr><td>Jest / Vitest</td><td>Testing JavaScript and React code</td></tr>
+              <tr><td>React Testing Library</td><td>Testing component behavior</td></tr>
+            </tbody>
+          </table>
+          <div class="callout teal" style="margin-top:8px"><strong>Today’s focus:</strong> React, React DOM, and Vite. The rest of the ecosystem becomes relevant as the application grows.</div>
+        </div>
+        <div>
+          <div class="illus-frame"><img class="illus illus-wide" src="https://images.openai.com/static-rsc-4/hMv-FbAspTJsk-yzXCFZ1fBY87n3NhrC6tNWMPDKRrnFXNvI65AdgNx4MJGLGt7x-J5bT19VxEayXRFrhgwAY7ETxtPUxFHzDczWZ_uQRw5Htni_UxhlbZgQK2BkZOxmmEtiK1qdfsQ6EfOdWuJsJH3vF1rGXQj6Wj8bC27fbeeL2h2R7NKm148y6GA-EAf2?purpose=fullsize" alt="React ecosystem tools around the core React library"><div class="illus-cap">React at the center, supported by tools for routing, state, data, and testing.</div></div>
+        </div>
+      </div>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Setting up React with Vite">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 1.3 · Setup</span><h2>Setting up a React application using Vite</h2><p class="subtitle">Vite is a modern frontend development tool used to create and run React applications. It provides a fast dev server and prepares production builds.</p></div>
+        <span class="num">01 · VITE</span>
+      </div>
+      <div class="split-code reveal">
+        <div>
+          <div class="subhead">Step 1: Check Node.js installation</div>
+          <div class="code-wrap">
+            <div class="code-head"><span class="file">Terminal</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">node -v
+npm -v</pre>
+          </div>
+          <div class="demo-note">The terminal should display the installed Node.js and npm versions.</div>
+
+          <div class="subhead">Step 2: Create a React application</div>
+          <div class="code-wrap">
+            <div class="code-head"><span class="file">Terminal</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">npm create vite@latest employee-management -- --template react</pre>
+          </div>
+
+          <div class="subhead">Step 3–5: Install and run</div>
+          <div class="code-wrap">
+            <div class="code-head"><span class="file">Terminal</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">cd employee-management
+npm install
+npm run dev</pre>
+          </div>
+          <div class="callout teal" style="margin-top:8px"><strong>Open:</strong> <code class="inline">http://localhost:5173</code> (or the URL shown in the terminal).</div>
+        </div>
+        <div>
+          <div class="illus-frame"><img class="illus illus-wide" src="https://images.openai.com/static-rsc-4/JJjoY8NN4mpLo5Qp9nBpUmduUee11ORS3W6FSJVNKXfzA2DD9c6dZCibhYEYKedsQ365I9gQ6lBskeqpm3NZ51WA6iSQNnl3ZXGYe52uXkJj2KE0YXDdyQW1Y6ampBI5zNhGcwrIavZEakx0SGYaRbxG5REe7U6tgu-STnm6PrJ8P8MHSEAWDcbc94ZP6Tq1?purpose=fullsize" alt="Vite React starter running in the browser"><div class="illus-cap">The React starter app running via Vite.</div></div>
+          <div class="subhead">Observe the output</div>
+          <ul class="bullets">
+            <li>The React starter application appears in the browser.</li>
+            <li>The terminal shows the development server URL.</li>
+            <li>Changes to source files are reflected in the browser during development.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="React project structure">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 1.4 · Project structure</span><h2>Understanding the React project structure</h2><p class="subtitle">Know where your code lives. Most of your work will happen inside <code class="inline">src/</code>.</p></div>
+        <span class="num">01 · STRUCTURE</span>
+      </div>
+      <div class="split-wide reveal">
+        <div>
+          <div class="tree-box"><span class="t-dir">employee-management/</span>
+│
+├── <span class="t-dir">node_modules/</span>
+├── <span class="t-dir">public/</span>
+├── <span class="t-dir">src/</span>
+│   ├── <span class="t-dir">assets/</span>
+│   ├── <span class="t-file">App.jsx</span>
+│   ├── <span class="t-file">App.css</span>
+│   ├── <span class="t-file">index.css</span>
+│   └── <span class="t-file">main.jsx</span>
+├── <span class="t-file">index.html</span>
+├── <span class="t-file">package.json</span>
+└── <span class="t-file">vite.config.js</span></div>
+          <table class="tbl compact" style="margin-top:8px">
+            <thead><tr><th>File / Folder</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td><code>node_modules/</code></td><td>Installed project dependencies</td></tr>
+              <tr><td><code>public/</code></td><td>Static files served directly</td></tr>
+              <tr><td><code>src/</code></td><td>Main application source code</td></tr>
+              <tr><td><code>App.jsx</code></td><td>Main application component</td></tr>
+              <tr><td><code>main.jsx</code></td><td>React application entry point</td></tr>
+              <tr><td><code>index.html</code></td><td>Main HTML page</td></tr>
+              <tr><td><code>package.json</code></td><td>Project configuration and dependencies</td></tr>
+              <tr><td><code>vite.config.js</code></td><td>Vite configuration</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <div class="subhead">The entry point: <code class="inline">src/main.jsx</code></div>
+          <div class="code-wrap">
+            <div class="code-head"><span class="file">src/main.jsx</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">import &#123; StrictMode &#125; from 'react'
+import &#123; createRoot &#125; from 'react-dom/client'
+import './index.css'
+import App from './App.jsx'
+
+createRoot(document.getElementById('root')).render(
+    &lt;StrictMode&gt;
+        &lt;App /&gt;
+    &lt;/StrictMode&gt;,
+)</pre>
+          </div>
+          <div class="steps-list" style="margin-top:8px">
+            <div><b>1</b><span><code class="inline">createRoot()</code> creates the React root for the application.</span></div>
+            <div><b>2</b><span><code class="inline">document.getElementById('root')</code> selects the root HTML element.</span></div>
+            <div><b>3</b><span><code class="inline">App</code> is the main React component.</span></div>
+            <div><b>4</b><span><code class="inline">render()</code> displays the React application inside the root element.</span></div>
+            <div><b>5</b><span><code class="inline">StrictMode</code> helps identify potential problems during development.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide divider" aria-label="Module 2 Functional vs Class Components">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <span class="kicker">Module 02</span>
+      <h2>Functional vs Class Components</h2>
+      <p class="subtitle">Components are the building blocks of every React application. Learn what they are, how to write them, and which style modern React uses.</p>
+      <div class="divider-topics"><span>What is a component</span><span>Functional components</span><span>Class components</span><span>Comparison</span></div>
+      <span class="big-index">02</span>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="What is a component">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 2.1 · Components</span><h2>What is a component?</h2><p class="subtitle">A component is a reusable, independent part of a user interface.</p></div>
+        <span class="num">02 · COMPONENTS</span>
+      </div>
+      <div class="split-wide reveal">
+        <div>
+          <p class="lead">Each component handles a particular part of the interface. For an employee management application, you might build:</p>
+          <div class="chips" style="margin-bottom:10px">
+            <span class="chip teal">Header</span><span class="chip">EmployeeForm</span><span class="chip amber">EmployeeCard</span><span class="chip green">EmployeeList</span>
+          </div>
+          <div class="subhead">Why are components needed?</div>
+          <p style="font-size:13px;color:var(--ink-soft);line-height:1.55;margin:0 0 8px">Suppose we have 100 employee records. Instead of writing the same employee card HTML 100 times, we create one <code class="inline">EmployeeCard</code> component and reuse it for every employee.</p>
+          <div class="callout teal"><strong>Think of it like a template:</strong> define the structure once, feed it different data, and reuse it everywhere.</div>
+        </div>
+        <div>
+          <div class="illus-frame"><img class="illus illus-wide" src="https://images.openai.com/static-rsc-4/w92V1Y7PiOLxHpNEZj4PgZINpupFN1w-T6_XNt_pFOTIchFbGj1vcQQVuvYEwSZZm6ItF1YMuDnORRncTdj0jQhM4A_1dmXyXO32Ctm4ApH_QupfZ1xjcYO1MNPf3TK-VHLbrOn913YR9fbSPDt6aiJMC8aCmP5nBdRK2DhWBVlg6LitombZWOrks2eYeEjH?purpose=fullsize" alt="Reusable component concept showing one card reused many times"><div class="illus-cap">One component, reused for every employee record.</div></div>
+        </div>
+      </div>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Functional components">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 2.2 · Functional components</span><h2>Functional components</h2><p class="subtitle">A functional component is a JavaScript function that returns JSX. This is the recommended approach for modern React applications.</p></div>
+        <span class="num">02 · FUNCTIONAL</span>
+      </div>
+      <div class="split-code reveal">
+        <div>
+          <div class="code-wrap">
+            <div class="code-head"><span class="file">src/App.jsx</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">const App = () =&gt; &#123;
+
+    return (
+        &lt;div&gt;
+            &lt;h1&gt;Employee Management System&lt;/h1&gt;
+            &lt;p&gt;Welcome to the application&lt;/p&gt;
+        &lt;/div&gt;
+    );
+
+&#125;;
+
+export default App;</pre>
+          </div>
+          <div class="console-out" style="margin-top:8px"><div class="console-head"><span class="dotrow"><i></i><i></i><i></i></span><span>Expected output</span></div><pre>Employee Management System
+Welcome to the application</pre></div>
+        </div>
+        <div>
+          <div class="subhead">Understanding the code</div>
+          <ul class="bullets">
+            <li><code class="inline">App</code> is a functional component.</li>
+            <li>It returns JSX.</li>
+            <li>JSX describes what should appear on the screen.</li>
+            <li><code class="inline">export default App</code> allows other files to import the component.</li>
+          </ul>
+          <div class="subhead">Important rules</div>
+          <div class="steps-list">
+            <div><b>1</b><span>Component names must start with an <b>uppercase</b> letter.</span></div>
+            <div><b>2</b><span>A component must return valid React content.</span></div>
+            <div><b>3</b><span>A component can be reused inside another component.</span></div>
+          </div>
+          <div class="callout amber" style="margin-top:8px"><strong>Naming matters:</strong> <code class="inline">employeeCard</code> is treated as a DOM tag; <code class="inline">EmployeeCard</code> is treated as a component.</div>
+        </div>
+      </div>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Class components">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 2.3 · Class components</span><h2>Class components (legacy context)</h2><p class="subtitle">Before React Hooks, class components were commonly used to manage state and lifecycle behavior. You should recognize them in existing codebases.</p></div>
+        <span class="num">02 · CLASS</span>
+      </div>
+      <div class="split-code reveal">
+        <div>
+          <div class="code-wrap">
+            <div class="code-head"><span class="file">src/Welcome.jsx</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">import React from "react";
+
+class Welcome extends React.Component &#123;
+
+    render() &#123;
+
+        return (
+            &lt;div&gt;
+                &lt;h2&gt;Welcome to React&lt;/h2&gt;
+            &lt;/div&gt;
+        );
+
+    &#125;
+
+&#125;
+
+export default Welcome;</pre>
+          </div>
+          <div class="code-wrap" style="margin-top:8px">
+            <div class="code-head"><span class="file">src/App.jsx (using it)</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">import Welcome from "./Welcome";
+
+const App = () =&gt; &#123;
+    return (
+        &lt;div&gt;
+            &lt;h1&gt;Employee Management System&lt;/h1&gt;
+            &lt;Welcome /&gt;
+        &lt;/div&gt;
+    );
+&#125;;
+
+export default App;</pre>
+          </div>
+        </div>
+        <div>
+          <div class="console-out"><div class="console-head"><span class="dotrow"><i></i><i></i><i></i></span><span>Expected output</span></div><pre>Employee Management System
+Welcome to React</pre></div>
+          <div class="subhead">What to notice</div>
+          <ul class="bullets">
+            <li>A class component extends <code class="inline">React.Component</code>.</li>
+            <li>It must implement a <code class="inline">render()</code> method.</li>
+            <li><code class="inline">render()</code> returns the JSX to display.</li>
+          </ul>
+          <div class="callout teal" style="margin-top:8px"><strong>Trainer note:</strong> Understand both types because you may encounter class components in existing applications. In this course, we will build with functional components and Hooks.</div>
+        </div>
+      </div>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Functional vs class comparison">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 2.4 · Comparison</span><h2>Functional vs class components</h2><p class="subtitle">Both define UI, but modern React favors functional components with Hooks.</p></div>
+        <span class="num">02 · COMPARE</span>
+      </div>
+      <div class="reveal">
+        <table class="tbl">
+          <thead><tr><th>Feature</th><th>Functional Component</th><th>Class Component</th></tr></thead>
+          <tbody>
+            <tr><td>Definition</td><td>JavaScript function</td><td>JavaScript class</td></tr>
+            <tr><td>Syntax</td><td>Simpler</td><td>More code</td></tr>
+            <tr><td>State</td><td>Hooks such as <code class="inline">useState</code></td><td><code class="inline">this.state</code></td></tr>
+            <tr><td>State update</td><td><code class="inline">useState</code> setter</td><td><code class="inline">this.setState()</code></td></tr>
+            <tr><td>Lifecycle</td><td>Hooks such as <code class="inline">useEffect</code></td><td>Lifecycle methods</td></tr>
+            <tr><td><code>this</code> keyword</td><td>No component <code class="inline">this</code></td><td>Uses <code class="inline">this</code></td></tr>
+            <tr><td>Modern development</td><td><b style="color:var(--green)">Recommended</b></td><td>Mainly existing/legacy code</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="two-col reveal" style="margin-top:10px">
+        <div class="panel good"><span class="tag"><span>✓</span> Use for new work</span><div class="note">Functional components + Hooks: less boilerplate, easier to read, easier to reuse logic.</div></div>
+        <div class="panel bad" style="background:var(--amber-l);border-color:#ecd39a"><span class="tag" style="color:#7e5a13"><span>!</span> Know for legacy work</span><div class="note">Class components appear in older projects. Recognize <code class="inline">render()</code>, <code class="inline">this.state</code>, and <code class="inline">this.setState()</code>.</div></div>
+      </div>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide divider" aria-label="Module 3 JSX Virtual DOM and Component Tree">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <span class="kicker">Module 03</span>
+      <h2>JSX, Virtual DOM &amp; Component Tree</h2>
+      <p class="subtitle">How React describes the UI, how it updates the browser efficiently, and how components are organized into a tree.</p>
+      <div class="divider-topics"><span>JSX syntax</span><span>JSX rules</span><span>Expressions</span><span>Virtual DOM</span><span>Component tree</span></div>
+      <span class="big-index">03</span>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="JSX and rules">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 3.1 · 3.2 · JSX</span><h2>JSX and its rules</h2><p class="subtitle">JSX (JavaScript XML) lets you write HTML-like syntax inside JavaScript. React uses it to describe the user interface.</p></div>
+        <span class="num">03 · JSX</span>
+      </div>
+      <div class="split-code reveal">
+        <div>
+          <div class="compare-row" style="grid-template-columns:1fr;margin-top:0">
+            <div class="compare-cell old"><span class="cc-k">Without JSX</span><code>const heading = React.createElement(
+  "h1",
+  null,
+  "Employee Management System"
+);</code></div>
+            <div class="compare-cell new"><span class="cc-k">With JSX</span><code>const heading = &lt;h1&gt;Employee Management System&lt;/h1&gt;;</code></div>
+          </div>
+          <div class="callout teal" style="margin-top:8px"><strong>Why JSX?</strong> It makes UI code easier to read and write than nested <code class="inline">React.createElement()</code> calls.</div>
+          <div class="subhead">Rule 1: One parent element</div>
+          <div class="mini-code">&lt;&gt;  &#123;/* or a &lt;div&gt; */&#125;
+  &lt;h1&gt;Employee Management&lt;/h1&gt;
+  &lt;p&gt;Welcome&lt;/p&gt;
+&lt;/&gt;</div>
+        </div>
+        <div>
+          <div class="subhead">Key rules to remember</div>
+          <div class="steps-list">
+            <div><b>1</b><span><b>One parent element.</b> Wrap siblings in a <code class="inline">&lt;div&gt;</code> or a Fragment <code class="inline">&lt;&gt;...&lt;/&gt;</code>.</span></div>
+            <div><b>2</b><span>Use <code class="inline">className</code> instead of <code class="inline">class</code>.</span></div>
+            <div><b>3</b><span>Use curly braces <code class="inline">&#123; &#125;</code> for JavaScript expressions.</span></div>
+            <div><b>4</b><span>Use camelCase for event attributes: <code class="inline">onClick</code>, <code class="inline">onChange</code>.</span></div>
+            <div><b>5</b><span>Close all elements, including <code class="inline">&lt;input /&gt;</code> and <code class="inline">&lt;img /&gt;</code>.</span></div>
+          </div>
+          <div class="mini-code" style="margin-top:8px">&lt;h1 className="heading"&gt;Employee Dashboard&lt;/h1&gt;
+&lt;input type="text" /&gt;
+&lt;img src="/employee.png" alt="Employee" /&gt;
+&lt;button onClick=&#123;() =&gt; alert("Employee Added")&#125;&gt;
+  Add Employee
+&lt;/button&gt;</div>
+        </div>
+      </div>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="JavaScript expressions in JSX">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 3.3 · Expressions</span><h2>JavaScript expressions inside JSX</h2><p class="subtitle">Use curly braces <code class="inline">&#123; &#125;</code> to embed any JavaScript expression inside JSX.</p></div>
+        <span class="num">03 · EXPRESSIONS</span>
+      </div>
+      <div class="split-code reveal">
+        <div>
+          <div class="code-wrap">
+            <div class="code-head"><span class="file">src/App.jsx</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">const employee = &#123;
+    name: "Rahul",
+    department: "IT",
+    salary: 40000
+&#125;;
+
+const App = () =&gt; &#123;
+
+    return (
+        &lt;div&gt;
+            &lt;h2&gt;&#123;employee.name&#125;&lt;/h2&gt;
+
+            &lt;p&gt;Department: &#123;employee.department&#125;&lt;/p&gt;
+
+            &lt;p&gt;Salary: ₹&#123;employee.salary&#125;&lt;/p&gt;
+        &lt;/div&gt;
+    );
+
+&#125;;
+
+export default App;</pre>
+          </div>
+        </div>
+        <div>
+          <div class="console-out"><div class="console-head"><span class="dotrow"><i></i><i></i><i></i></span><span>Expected output</span></div><pre>Rahul
+Department: IT
+Salary: ₹40000</pre></div>
+          <div class="subhead">What can go inside &#123; &#125;?</div>
+          <ul class="bullets">
+            <li>Variables: <code class="inline">&#123;employeeName&#125;</code></li>
+            <li>Properties: <code class="inline">&#123;employee.department&#125;</code></li>
+            <li>Expressions: <code class="inline">&#123;salary * 12&#125;</code></li>
+            <li>Function calls: <code class="inline">&#123;formatName(employee)&#125;</code></li>
+          </ul>
+          <div class="callout amber" style="margin-top:8px"><strong>Note:</strong> You can put <em>expressions</em> inside braces, not full statements like <code class="inline">if</code> or <code class="inline">for</code>. Use ternaries or <code class="inline">map()</code> instead.</div>
+        </div>
+      </div>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Virtual DOM">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 3.4 · Virtual DOM</span><h2>What is the Virtual DOM?</h2><p class="subtitle">React uses a lightweight in-memory representation of the UI to figure out what really needs to change in the browser.</p></div>
+        <span class="num">03 · VIRTUAL DOM</span>
+      </div>
+      <div class="split-wide reveal">
+        <div>
+          <p class="lead">The browser creates a DOM (Document Object Model) representation of the HTML page. React keeps its own lightweight UI description in memory — commonly called the <b>Virtual DOM</b>.</p>
+          <div class="subhead">When component data changes</div>
+          <div class="steps-list">
+            <div><b>1</b><span>React renders the component again to calculate the new UI description.</span></div>
+            <div><b>2</b><span>React compares the new result with the previous result.</span></div>
+            <div><b>3</b><span>React determines which parts need updating.</span></div>
+            <div><b>4</b><span>React commits the necessary changes to the browser DOM.</span></div>
+          </div>
+          <div class="callout teal" style="margin-top:8px"><strong>Why it's useful:</strong> React manages UI updates based on changes in component data. You don't manually update every affected DOM element.</div>
+          <div class="callout amber" style="margin-top:7px"><strong>Industry scenario:</strong> An HR manager adds a new employee. The list changes. React updates the relevant UI based on the new state without rebuilding the entire page manually.</div>
+        </div>
+        <div>
+          <div class="illus-frame"><img class="illus illus-wide" src="https://images.openai.com/static-rsc-4/2SrLJ6MvWgPaccC1qf7PczcS7E2c5Vshf6D8GS9fwQj9bSSR_dfuz_QIP0q3Ody7wb6fyFgjD7L1nlJDWCK1nNm3Td4FC4FkS2cXqYPVPMmkbkoqJDzFbDLXzvCyeva6qfHxY0KvNSALM_cYxBLEThghLFdLs3X0gpUnfByFGru5isrF0_7naNicgV8GAAHT?purpose=fullsize" alt="Virtual DOM diffing and updating the real DOM"><div class="illus-cap">State change → new UI description → diff → minimal DOM updates.</div></div>
+          <div class="callout coral" style="margin-top:8px"><strong>Important:</strong> The Virtual DOM is an explanatory model. React's actual rendering and reconciliation implementation is more sophisticated than simply comparing two complete DOM trees.</div>
+        </div>
+      </div>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Component tree">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 3.5 · Component tree</span><h2>What is a component tree?</h2><p class="subtitle">A component tree represents the parent-child relationship between React components.</p></div>
+        <span class="num">03 · TREE</span>
+      </div>
+      <div class="split-wide reveal">
+        <div>
+          <div class="tree-box"><span class="t-dir">App</span>
+│
+├── <span class="t-file">Header</span>
+│
+├── <span class="t-dir">Dashboard</span>
+│   │
+│   ├── <span class="t-file">EmployeeForm</span>
+│   │
+│   └── <span class="t-dir">EmployeeList</span>
+│       │
+│       ├── <span class="t-file">EmployeeCard</span>
+│       ├── <span class="t-file">EmployeeCard</span>
+│       └── <span class="t-file">EmployeeCard</span>
+│
+└── <span class="t-file">Footer</span></div>
+          <div class="subhead">Understanding the structure</div>
+          <ul class="bullets">
+            <li><b>App</b> is the root component.</li>
+            <li><b>Header</b> and <b>Footer</b> are children of App.</li>
+            <li><b>Dashboard</b> contains the employee form and employee list.</li>
+            <li><b>EmployeeList</b> contains multiple <b>EmployeeCard</b> components.</li>
+          </ul>
+          <div class="callout teal" style="margin-top:8px"><strong>Why it matters:</strong> The tree helps you understand how the app is divided and how data flows between parent and child components.</div>
+        </div>
+        <div>
+          <div class="illus-frame"><img class="illus illus-tall" src="https://images.openai.com/static-rsc-4/D1a8p7vlDoYK6ebWBYRSpbGhZxmqkI74y4kSXg_a0HgWGvrPmUBoYDl1DxOQRX_rLF9Pm-nDdthHU-firuo4nWqZaEbowia47sHU3szp-qZEYimbDNzWwVogMzE_Qi5C6nrh3wtuOhZgPD2aBOTLAItON0Wc5KLU_STkhWjqVl7p588_5dQHjKyst7IYZddb?purpose=fullsize" alt="React component tree diagram for employee application"><div class="illus-cap">Parent-child relationships form the component tree.</div></div>
+        </div>
+      </div>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide divider" aria-label="Module 4 useState Props and Event Handling">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <span class="kicker">Module 04</span>
+      <h2>useState, Props &amp; Event Handling</h2>
+      <p class="subtitle">Make components dynamic: store changing data with state, pass data down with props, and respond to user actions with events.</p>
+      <div class="divider-topics"><span>State</span><span>useState</span><span>Controlled inputs</span><span>Props</span><span>Events</span></div>
+      <span class="big-index">04</span>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="State and useState">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 4.1 · 4.2 · State</span><h2>State and the <code class="inline">useState</code> hook</h2><p class="subtitle">State is data a component manages that can change over time. When state changes, React re-renders the component.</p></div>
+        <span class="num">04 · STATE</span>
+      </div>
+      <div class="split-code reveal">
+        <div>
+          <div class="subhead">Syntax</div>
+          <div class="mini-code">const [state, setState] = useState(initialValue);</div>
+          <ul class="bullets" style="margin-top:6px">
+            <li><b>state</b> — stores the current value.</li>
+            <li><b>setState</b> — updates the state.</li>
+            <li><b>initialValue</b> — the starting value.</li>
+          </ul>
+          <div class="code-wrap" style="margin-top:8px">
+            <div class="code-head"><span class="file">src/App.jsx — Employee Counter</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">import &#123; useState &#125; from "react";
+
+const App = () =&gt; &#123;
+    const [count, setCount] = useState(0);
+
+    const incrementCount = () =&gt; &#123;
+        setCount(count + 1);
+    &#125;;
+
+    return (
+        &lt;div&gt;
+            &lt;h1&gt;Employee Counter&lt;/h1&gt;
+            &lt;h2&gt;Total Employees: &#123;count&#125;&lt;/h2&gt;
+            &lt;button onClick=&#123;incrementCount&#125;&gt;
+                Add Employee
+            &lt;/button&gt;
+        &lt;/div&gt;
+    );
+&#125;;
+
+export default App;</pre>
+          </div>
+        </div>
+        <div>
+          <div class="illus-frame"><img class="illus illus-wide" src="https://images.openai.com/static-rsc-4/lGh6G6YuJyKIbIVPjoTclxYuAq8Y0Z-MtvAYcmHX-pUqfM6MW-Olyb64JYIcK4DIfIgfxdqMXSJ5TgobE89eXfKpViLKZMWfBb631yk31nsbMw5EI10kPrMIjUYLv5iHW8SJ5xfBc_4MyVV9cS2tV83LHhM0Ijv4yiWQC99holubIks3hzDL5lJ-IOkRH9aW?purpose=fullsize" alt="useState counter example updating the UI"><div class="illus-cap">Clicking the button updates state, and React re-renders the count.</div></div>
+          <div class="console-out" style="margin-top:8px"><div class="console-head"><span class="dotrow"><i></i><i></i><i></i></span><span>Expected output (after 3 clicks)</span></div><pre>Employee Counter
+Total Employees: 3
+[Add Employee]</pre></div>
+          <div class="callout coral" style="margin-top:8px"><strong>Do not mutate state directly.</strong> Wrong: <code class="inline">count = count + 1</code>. Correct: <code class="inline">setCount(count + 1)</code>. For previous-value updates, prefer <code class="inline">setCount(prev =&gt; prev + 1)</code>.</div>
+        </div>
+      </div>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Controlled input with useState">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 4.3 · Controlled input</span><h2>Managing text input using <code class="inline">useState</code></h2><p class="subtitle">When React state drives an input's value, the input is called a <b>controlled component</b>.</p></div>
+        <span class="num">04 · INPUT</span>
+      </div>
+      <div class="split-code reveal">
+        <div>
+          <div class="code-wrap">
+            <div class="code-head"><span class="file">src/App.jsx</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">import &#123; useState &#125; from "react";
+
+const App = () =&gt; &#123;
+    const [name, setName] = useState("");
+
+    return (
+        &lt;div&gt;
+            &lt;h2&gt;Employee Registration&lt;/h2&gt;
+
+            &lt;input
+                type="text"
+                placeholder="Enter employee name"
+                value=&#123;name&#125;
+                onChange=&#123;event =&gt; setName(event.target.value)&#125;
+            /&gt;
+
+            &lt;p&gt;Employee Name: &#123;name&#125;&lt;/p&gt;
+        &lt;/div&gt;
+    );
+&#125;;
+
+export default App;</pre>
+          </div>
+        </div>
+        <div>
+          <div class="illus-frame"><img class="illus illus-wide" src="https://images.openai.com/static-rsc-4/qujEVP9MRwjWvwtiQ4kUxTMuRZrXzhlUrnfuawgOt5ipnVDBKTKQZG1iWbyFCiwn6yrohfMqv9hmJW2yGrR4TN26yoFMS5fuaOrn8Fio6-n58jS62LRPddCxU4lKXo0OGFHHTO5IpXO73z8TNNvygJjq-WkSD7rJ2fQmTcociHvOoN6gdfZ6_dncwFCMXxfJ?purpose=fullsize" alt="Controlled input showing typed name reflected in UI"><div class="illus-cap">The input value and the displayed name stay in sync through state.</div></div>
+          <div class="subhead">Observe the behavior</div>
+          <div class="steps-list">
+            <div><b>1</b><span>Initially, the input field is empty.</span></div>
+            <div><b>2</b><span>The user types a name.</span></div>
+            <div><b>3</b><span><code class="inline">onChange</code> updates state with <code class="inline">event.target.value</code>.</span></div>
+            <div><b>4</b><span>React re-renders and the displayed name updates automatically.</span></div>
+          </div>
+          <div class="callout teal" style="margin-top:8px"><strong>Why "controlled"?</strong> React state is the single source of truth for the input's value.</div>
+        </div>
+      </div>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Props">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 4.4 · Props</span><h2>Passing data with props</h2><p class="subtitle">Props (properties) pass data from a parent component to a child component.</p></div>
+        <span class="num">04 · PROPS</span>
+      </div>
+      <div class="split-code reveal">
+        <div>
+          <div class="code-wrap">
+            <div class="code-head"><span class="file">src/EmployeeCard.jsx</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">const EmployeeCard = (props) =&gt; &#123;
+    return (
+        &lt;div&gt;
+            &lt;h3&gt;&#123;props.name&#125;&lt;/h3&gt;
+            &lt;p&gt;Department: &#123;props.department&#125;&lt;/p&gt;
+            &lt;p&gt;Salary: ₹&#123;props.salary&#125;&lt;/p&gt;
+        &lt;/div&gt;
+    );
+&#125;;
+
+export default EmployeeCard;</pre>
+          </div>
+          <div class="code-wrap" style="margin-top:8px">
+            <div class="code-head"><span class="file">src/App.jsx</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">import EmployeeCard from "./EmployeeCard";
+
+const App = () =&gt; &#123;
+    return (
+        &lt;div&gt;
+            &lt;h1&gt;Employee List&lt;/h1&gt;
+
+            &lt;EmployeeCard name="Rahul" department="IT" salary=&#123;40000&#125; /&gt;
+            &lt;EmployeeCard name="Priya" department="HR" salary=&#123;35000&#125; /&gt;
+        &lt;/div&gt;
+    );
+&#125;;
+
+export default App;</pre>
+          </div>
+        </div>
+        <div>
+          <div class="console-out"><div class="console-head"><span class="dotrow"><i></i><i></i><i></i></span><span>Expected output</span></div><pre>Employee List
+
+Rahul
+Department: IT
+Salary: ₹40000
+
+Priya
+Department: HR
+Salary: ₹35000</pre></div>
+          <div class="subhead">Important points</div>
+          <ul class="bullets">
+            <li>Props are passed from <b>parent to child</b>.</li>
+            <li>Props are <b>read-only</b> from the child's perspective.</li>
+            <li>A child should not directly modify its props.</li>
+            <li>Props can be strings, numbers, arrays, objects, functions, or React elements.</li>
+          </ul>
+          <div class="subhead">Cleaner with destructuring</div>
+          <div class="mini-code">const EmployeeCard = (&#123; name, department, salary &#125;) =&gt; (
+  &lt;div&gt;
+    &lt;h3&gt;&#123;name&#125;&lt;/h3&gt;
+    &lt;p&gt;Department: &#123;department&#125;&lt;/p&gt;
+    &lt;p&gt;Salary: ₹&#123;salary&#125;&lt;/p&gt;
+  &lt;/div&gt;
+);</div>
+        </div>
+      </div>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Event handling">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 4.5 · Events</span><h2>Event handling in React</h2><p class="subtitle">Event handling lets React applications respond to user actions like clicks, typing, and form submission.</p></div>
+        <span class="num">04 · EVENTS</span>
+      </div>
+      <div class="split-code reveal">
+        <div>
+          <div class="subhead">Common events</div>
+          <table class="tbl compact" style="margin-bottom:8px">
+            <thead><tr><th>Event</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td><code>onClick</code></td><td>User clicks an element</td></tr>
+              <tr><td><code>onChange</code></td><td>Input value changes</td></tr>
+              <tr><td><code>onSubmit</code></td><td>Form is submitted</td></tr>
+              <tr><td><code>onMouseOver</code></td><td>Mouse moves over an element</td></tr>
+              <tr><td><code>onKeyDown</code></td><td>User presses a keyboard key</td></tr>
+            </tbody>
+          </table>
+          <div class="code-wrap">
+            <div class="code-head"><span class="file">Click event</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">const App = () =&gt; &#123;
+    const showMessage = () =&gt; &#123;
+        alert("Employee Added Successfully");
+    &#125;;
+
+    return (
+        &lt;div&gt;
+            &lt;h2&gt;Employee Registration&lt;/h2&gt;
+            &lt;button onClick=&#123;showMessage&#125;&gt;
+                Add Employee
+            &lt;/button&gt;
+        &lt;/div&gt;
+    );
+&#125;;</pre>
+          </div>
+        </div>
+        <div>
+          <div class="code-wrap">
+            <div class="code-head"><span class="file">Form submit event</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">import &#123; useState &#125; from "react";
+
+const App = () =&gt; &#123;
+    const [name, setName] = useState("");
+
+    const handleSubmit = event =&gt; &#123;
+        event.preventDefault();
+        alert(`Employee $&#123;name&#125; registered successfully`);
+    &#125;;
+
+    return (
+        &lt;form onSubmit=&#123;handleSubmit&#125;&gt;
+            &lt;input
+                type="text"
+                placeholder="Employee Name"
+                value=&#123;name&#125;
+                onChange=&#123;e =&gt; setName(e.target.value)&#125;
+                required
+            /&gt;
+            &lt;button type="submit"&gt;Register Employee&lt;/button&gt;
+        &lt;/form&gt;
+    );
+&#125;;</pre>
+          </div>
+          <div class="callout teal" style="margin-top:8px"><strong>Key detail:</strong> <code class="inline">event.preventDefault()</code> stops the browser's default form reload so React can handle the submission.</div>
+        </div>
+      </div>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide divider" aria-label="Module 5 Component Composition and Reusable Components">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <span class="kicker">Module 05</span>
+      <h2>Component Composition &amp; Reusable Components</h2>
+      <p class="subtitle">Build a larger UI by combining smaller components. This is how real React applications are structured.</p>
+      <div class="divider-topics"><span>Composition</span><span>Reusable components</span><span>Props + map()</span><span>Employee dashboard</span></div>
+      <span class="big-index">05</span>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Component composition">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 5.1 · Composition</span><h2>What is component composition?</h2><p class="subtitle">Component composition means building a larger component by combining smaller components.</p></div>
+        <span class="num">05 · COMPOSE</span>
+      </div>
+      <div class="split-wide reveal">
+        <div>
+          <p class="lead">Instead of creating one large component that handles everything, developers divide the UI into smaller parts.</p>
+          <div class="tree-box" style="margin-top:8px"><span class="t-dir">App</span>
+│
+├── <span class="t-file">Header</span>
+│
+├── <span class="t-dir">EmployeeDashboard</span>
+│   │
+│   ├── <span class="t-file">EmployeeForm</span>
+│   │
+│   └── <span class="t-dir">EmployeeList</span>
+│       │
+│       ├── <span class="t-file">EmployeeCard</span>
+│       └── <span class="t-file">EmployeeCard</span>
+│
+└── <span class="t-file">Footer</span></div>
+        </div>
+        <div>
+          <div class="subhead">Why is component composition needed?</div>
+          <ul class="bullets">
+            <li>Improves code organization.</li>
+            <li>Makes components reusable.</li>
+            <li>Makes applications easier to maintain.</li>
+            <li>Allows developers to work on separate components.</li>
+            <li>Reduces duplicate code.</li>
+          </ul>
+          <div class="callout teal" style="margin-top:8px"><strong>Rule of thumb:</strong> if a piece of UI has a clear responsibility or repeats, make it a component.</div>
+        </div>
+      </div>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Build Header and Footer">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 5.2 · Hands-on build</span><h2>Build reusable components: Header &amp; Footer</h2><p class="subtitle">Start with simple, focused components. Each one owns a single piece of the UI.</p></div>
+        <span class="num">05 · BUILD</span>
+      </div>
+      <div class="code-pair reveal">
+        <div>
+          <div class="subhead">Step 1: Header component</div>
+          <div class="code-wrap">
+            <div class="code-head"><span class="file">src/components/Header.jsx</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">const Header = () =&gt; &#123;
+
+    return (
+        &lt;header&gt;
+            &lt;h1&gt;Employee Management System&lt;/h1&gt;
+            &lt;p&gt;Manage your employee records&lt;/p&gt;
+        &lt;/header&gt;
+    );
+
+&#125;;
+
+export default Header;</pre>
+          </div>
+        </div>
+        <div>
+          <div class="subhead">Step 2: Footer component</div>
+          <div class="code-wrap">
+            <div class="code-head"><span class="file">src/components/Footer.jsx</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">const Footer = () =&gt; &#123;
+
+    return (
+        &lt;footer&gt;
+            &lt;p&gt;Employee Management System © 2026&lt;/p&gt;
+        &lt;/footer&gt;
+    );
+
+&#125;;
+
+export default Footer;</pre>
+          </div>
+          <div class="callout teal" style="margin-top:8px"><strong>Notice the pattern:</strong> a function, a JSX return, a default export. Same structure for every component.</div>
+        </div>
+      </div>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Build EmployeeCard and EmployeeList">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 5.2 · Hands-on build</span><h2>Build reusable components: Card &amp; List</h2><p class="subtitle">Compose data-driven components: one card renders one employee, one list renders many cards.</p></div>
+        <span class="num">05 · BUILD</span>
+      </div>
+      <div class="code-pair reveal">
+        <div>
+          <div class="subhead">Step 3: EmployeeCard component</div>
+          <div class="code-wrap">
+            <div class="code-head"><span class="file">src/components/EmployeeCard.jsx</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">const EmployeeCard = (&#123; employee &#125;) =&gt; &#123;
+
+    return (
+        &lt;div className="employee-card"&gt;
+            &lt;h3&gt;&#123;employee.name&#125;&lt;/h3&gt;
+            &lt;p&gt;Department: &#123;employee.department&#125;&lt;/p&gt;
+            &lt;p&gt;Salary: ₹&#123;employee.salary&#125;&lt;/p&gt;
+        &lt;/div&gt;
+    );
+
+&#125;;
+
+export default EmployeeCard;</pre>
+          </div>
+          <div class="demo-note">Receives a single <code class="inline">employee</code> object via props and renders it.</div>
+        </div>
+        <div>
+          <div class="subhead">Step 4: EmployeeList component</div>
+          <div class="code-wrap">
+            <div class="code-head"><span class="file">src/components/EmployeeList.jsx</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">import EmployeeCard from "./EmployeeCard";
+
+const EmployeeList = (&#123; employees &#125;) =&gt; &#123;
+
+    return (
+        &lt;div&gt;
+            &lt;h2&gt;Employee List&lt;/h2&gt;
+
+            &#123;employees.map(employee =&gt; (
+                &lt;EmployeeCard
+                    key=&#123;employee.id&#125;
+                    employee=&#123;employee&#125;
+                /&gt;
+            ))&#125;
+        &lt;/div&gt;
+    );
+
+&#125;;
+
+export default EmployeeList;</pre>
+          </div>
+          <div class="callout amber" style="margin-top:8px"><strong>Key prop:</strong> <code class="inline">key</code> helps React identify each list item when the list changes. Use a stable unique id (not the array index when items can change).</div>
+        </div>
+      </div>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Compose the app">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 5.2 · Hands-on build</span><h2>Step 5: Compose everything in <code class="inline">App.jsx</code></h2><p class="subtitle">The root component owns the data and assembles the UI from smaller components.</p></div>
+        <span class="num">05 · COMPOSE</span>
+      </div>
+      <div class="split-code reveal">
+        <div>
+          <div class="code-wrap">
+            <div class="code-head"><span class="file">src/App.jsx</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">import Header from "./components/Header";
+import Footer from "./components/Footer";
+import EmployeeList from "./components/EmployeeList";
+
+const App = () =&gt; &#123;
+    const employees = [
+        &#123; id: 1, name: "Rahul", department: "IT", salary: 40000 &#125;,
+        &#123; id: 2, name: "Priya", department: "HR", salary: 35000 &#125;,
+        &#123; id: 3, name: "Amit", department: "Finance", salary: 45000 &#125;
+    ];
+
+    return (
+        &lt;div&gt;
+            &lt;Header /&gt;
+            &lt;EmployeeList employees=&#123;employees&#125; /&gt;
+            &lt;Footer /&gt;
+        &lt;/div&gt;
+    );
+&#125;;
+
+export default App;</pre>
+          </div>
+        </div>
+        <div>
+          <div class="subhead">What students should understand</div>
+          <ul class="bullets">
+            <li><b>App</b> combines the other components.</li>
+            <li><b>Header</b> displays the application heading.</li>
+            <li><b>EmployeeList</b> receives the employee array through props.</li>
+            <li><b>EmployeeList</b> creates multiple <b>EmployeeCard</b> components.</li>
+            <li><b>EmployeeCard</b> displays individual employee details.</li>
+            <li><b>Footer</b> displays the footer information.</li>
+          </ul>
+          <div class="callout teal" style="margin-top:8px"><strong>Data flow:</strong> <code class="inline">App</code> → (props) → <code class="inline">EmployeeList</code> → (props) → <code class="inline">EmployeeCard</code>. Data flows down the tree.</div>
+        </div>
+      </div>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Expected output">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> 5.2 · Result</span><h2>Expected output</h2><p class="subtitle">The composed components render a complete Employee Management interface.</p></div>
+        <span class="num">05 · OUTPUT</span>
+      </div>
+      <div class="split-wide reveal">
+        <div>
+          <div class="console-out"><div class="console-head"><span class="dotrow"><i></i><i></i><i></i></span><span>Browser view (content)</span></div><pre>Employee Management System
+Manage your employee records
+
+Employee List
+
+Rahul
+Department: IT
+Salary: ₹40000
+
+Priya
+Department: HR
+Salary: ₹35000
+
+Amit
+Department: Finance
+Salary: ₹45000
+
+Employee Management System © 2026</pre></div>
+        </div>
+        <div>
+          <div class="scenario-card">
+            <div class="sc-title"><span class="badge-s">✓</span> What you built</div>
+            <div class="scenario-row"><b>Header</b><span>Reusable top section with title and tagline.</span></div>
+            <div class="scenario-row"><b>EmployeeCard</b><span>A reusable card driven by props.</span></div>
+            <div class="scenario-row"><b>EmployeeList</b><span>Maps an array into cards with stable keys.</span></div>
+            <div class="scenario-row"><b>Footer</b><span>Reusable bottom section.</span></div>
+            <div class="scenario-row"><b>App</b><span>Composes everything and owns the data.</span></div>
+          </div>
+          <div class="callout green" style="margin-top:8px"><strong>This is component composition:</strong> small, focused pieces combined into a real UI.</div>
+        </div>
+      </div>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Day 5 recap">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Recap</span><h2>Day 5 recap</h2><p class="subtitle">You turned the Employee Registration Website into a React application built from reusable components.</p></div>
+        <span class="num">07 · RECAP</span>
+      </div>
+      <div class="split-wide reveal">
+        <div>
+          <table class="tbl compact recap-table">
+            <thead><tr><th>Topic</th><th>What you learned</th></tr></thead>
+            <tbody>
+              <tr><td>React</td><td>A library for building UIs with components; React updates the UI when data changes.</td></tr>
+              <tr><td>Ecosystem</td><td>React DOM, Vite, Router, state tools, API clients, testing tools.</td></tr>
+              <tr><td>Components</td><td>Functional components (recommended) vs class components (legacy).</td></tr>
+              <tr><td>JSX</td><td>HTML-like syntax in JS; rules for parent element, className, braces, camelCase.</td></tr>
+              <tr><td>Virtual DOM</td><td>React calculates changes and updates only what's needed in the real DOM.</td></tr>
+              <tr><td>Component tree</td><td>Parent-child structure that also defines data flow.</td></tr>
+              <tr><td>useState</td><td>Hook for component state; update with setter, never mutate directly.</td></tr>
+              <tr><td>Props</td><td>Read-only data passed parent → child.</td></tr>
+              <tr><td>Events</td><td>onClick, onChange, onSubmit; prevent default form reload.</td></tr>
+              <tr><td>Composition</td><td>Build big UIs by combining small reusable components.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <div class="subhead">Checklist</div>
+          <ul class="bullets">
+            <li>I can explain what React is and why it is used.</li>
+            <li>I can create a functional component that returns JSX.</li>
+            <li>I can use JSX rules correctly.</li>
+            <li>I can manage data with <code class="inline">useState</code>.</li>
+            <li>I can pass data with props and handle events.</li>
+            <li>I can compose an app from reusable components.</li>
+          </ul>
+          <div class="callout amber" style="margin-top:8px"><strong>Next step:</strong> connect the React UI to real data (APIs), add forms that create employees, and manage shared state as the app grows.</div>
+        </div>
+      </div>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<section class="slide title" aria-label="Day 5 closing">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="partner-logo"><img src="assets/koenig-logo.svg" alt="Koenig Solutions"></div>
+      <div class="closing-hero">
+        <div>
+          <div class="reveal"><div class="title-badge"><span class="ln"></span> DAY 5 COMPLETE</div></div>
+          <div class="reveal"><h1>You built your first<br><span class="em">React application.</span></h1></div>
+          <div class="reveal"><p class="closing-sub">The Employee Management interface is now component-driven: reusable pieces, clear data flow, and UI that updates from state.</p></div>
+          <div class="reveal closing-list">
+            <div class="closing-item"><span class="ci-n">01</span><div><b>Components</b><span>Small, reusable building blocks with clear responsibilities.</span></div></div>
+            <div class="closing-item"><span class="ci-n">02</span><div><b>JSX + Virtual DOM</b><span>Declarative UI with efficient updates.</span></div></div>
+            <div class="closing-item"><span class="ci-n">03</span><div><b>State, props &amp; events</b><span>Dynamic data, parent-to-child flow, and user interaction.</span></div></div>
+            <div class="closing-item"><span class="ci-n">04</span><div><b>Composition</b><span>A real Employee Management UI assembled from components.</span></div></div>
+          </div>
+        </div>
+        <div class="reveal">
+          <div class="closing-check"><span>✓</span></div>
+          <div class="callout teal" style="margin-top:18px;background:rgba(255,255,255,.08);border-left-color:#69c6f2;color:#d6e8f2"><strong style="color:#fff">Next:</strong> take this further with forms, API data, routing, and shared state management.</div>
+        </div>
+      </div>
+    </div>
+        <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 5</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+</div>
+
+<div class="dock" role="navigation" aria-label="Slide navigation">
+  <button class="nav-btn" id="prev" type="button" aria-label="Previous slide">&#8249;</button>
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress"></div></div>
+  <span class="dock-count" id="count">01 / 01</span>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <button class="nav-btn" id="next" type="button" aria-label="Next slide">&#8250;</button>
+  <span class="hint-key"><span class="kbd">←</span> <span class="kbd">→</span></span>
+</div>
+
+<script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const countEl = document.getElementById('count');
+  const fill = document.getElementById('progress');
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  const dotsWrap = document.getElementById('dots');
+  let i = 0;
+
+  slides.forEach((_, k) => {
+    const b = document.createElement('button');
+    b.className = 'dot-btn';
+    b.type = 'button';
+    b.title = 'Slide ' + (k + 1);
+    b.setAttribute('aria-label', 'Go to slide ' + (k + 1));
+    b.addEventListener('click', () => go(k));
+    dotsWrap.appendChild(b);
+  });
+  const dots = Array.from(dotsWrap.children);
+
+  function go(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => {
+      s.classList.toggle('active', k === i);
+      s.setAttribute('aria-hidden', k === i ? 'false' : 'true');
+    });
+    dots.forEach((d, k) => {
+      d.classList.toggle('active', k === i);
+      d.setAttribute('aria-current', k === i ? 'true' : 'false');
+    });
+    countEl.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+    fill.style.width = ((i + 1) / slides.length * 100) + '%';
+    slides.forEach((s, k) => {
+      const p = s.querySelector('.page-num');
+      if (p) p.textContent = String(k + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+    });
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+    const inner = slides[i].querySelector('.sheet-inner');
+    if (inner) inner.scrollTop = 0;
+  }
+
+  prev.addEventListener('click', () => go(i - 1));
+  next.addEventListener('click', () => go(i + 1));
+
+  document.addEventListener('keydown', e => {
+    const tag = ((e.target && e.target.tagName) || '').toLowerCase();
+    if (['input', 'textarea', 'button', 'select', 'a'].indexOf(tag) !== -1) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); go(i + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(i - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); go(0); }
+    else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+  });
+
+  document.querySelectorAll('[data-goto]').forEach(el => {
+    el.addEventListener('click', () => go(parseInt(el.dataset.goto, 10) - 1));
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(parseInt(el.dataset.goto, 10) - 1); }
+    });
+    if (el.classList.contains('hoverable')) { el.tabIndex = 0; el.setAttribute('role', 'button'); }
+  });
+
+  document.querySelectorAll('.illus').forEach(img => {
+    img.addEventListener('click', () => window.open(img.src, '_blank', 'noopener'));
+  });
+
+  window.copyCode = function (btn) {
+    const pre = btn.closest('.code-wrap').querySelector('pre');
+    if (!pre) return;
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+      btn.textContent = 'Select text';
+      setTimeout(() => btn.textContent = 'Copy', 1400);
+      return;
+    }
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+      const old = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = old, 1400);
+    }).catch(() => {
+      btn.textContent = 'Select text';
+      setTimeout(() => btn.textContent = 'Copy', 1400);
+    });
+  };
+
+  document.querySelectorAll('.bullets li').forEach(li => {
+    li.tabIndex = 0;
+    li.setAttribute('role', 'checkbox');
+    li.setAttribute('aria-checked', 'false');
+    const toggle = () => {
+      const on = li.classList.toggle('done');
+      li.setAttribute('aria-checked', on ? 'true' : 'false');
+    };
+    li.addEventListener('click', toggle);
+    li.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); toggle(); }
+    });
+  });
+
+  go(0);
+})();
+</script>
+</body>
+</html>

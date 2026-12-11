@@ -1,35 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html>
 <head>
-    <title>Animated Employee Dashboard</title>
-    <!-- <link rel="stylesheet" href="./css/style.css"> -->
-
-    <style>
-        #title {
-            color: green;
-            background-color: yellow;
-            padding: 10px;
-        }
-    </style>
-
+    <title>Fetch API Demo</title>
 </head>
-
 <body>
-    <h1 id="title">Employee Management</h1>
-
-    <div>
-        <input type="text" id="employeeName" placeholder="Enter employee name">
-        <button id="addBtn">Add Employee</button>
-        <button id="removeBtn">Remove Employee</button>
-    </div>
 
     <h2>Employee List</h2>
-    <ul id="employeeList">
 
-       
-    </ul>
-    <script src="./js/app.js"></script>
+    <button id="loadBtn">Load Employees</button>
+
+    <ul id="employeeList"></ul>
+
+    <script src="js/fetch-demo.js" defer></script>
+    
+
 </body>
-
 </html>
