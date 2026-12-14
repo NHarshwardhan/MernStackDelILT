@@ -1,0 +1,2136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 8 Lab Guide | Redux Toolkit &amp; Context API</title>
+<meta name="description" content="Hands-on Day 8 lab guide for the Student Management System: state management, props drilling, Redux Toolkit setup, slices, store, useSelector, useDispatch, createAsyncThunk, middleware, Redux DevTools and React Context API for theme and language.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root{
+  --ink:#182830;
+  --ink-soft:#4d6069;
+  --muted:#75868f;
+  --paper:#f4f8fa;
+  --surface:#ffffff;
+  --surface-2:#eef5f8;
+  --teal:#0788b8;
+  --teal-deep:#06688f;
+  --teal-soft:#e6f6fb;
+  --amber:#d99b22;
+  --amber-soft:#fdf4dc;
+  --coral:#d87838;
+  --coral-soft:#fdf0e5;
+  --green:#2e8961;
+  --green-soft:#e6f5ed;
+  --red:#b64b43;
+  --red-soft:#fbeae8;
+  --violet:#6a5bb5;
+  --violet-soft:#efecfa;
+  --line:#d9e4e8;
+  --line-strong:#c8d8de;
+  --shadow-sm:0 1px 2px rgba(24,40,48,.03),0 8px 24px rgba(24,40,48,.05);
+  --shadow-lg:0 24px 60px rgba(24,40,48,.12);
+  --radius:18px;
+  --radius-sm:12px;
+  --sidebar:292px;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'Space Grotesk',var(--font-body);
+  --font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:var(--font-body);
+  color:var(--ink);
+  background:
+    radial-gradient(900px 600px at 92% -10%,rgba(7,136,184,.09),transparent 62%),
+    radial-gradient(700px 480px at 0% 100%,rgba(217,155,34,.05),transparent 64%),
+    var(--paper);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+::selection{background:rgba(7,136,184,.2)}
+a{color:var(--teal-deep)}
+a:hover{color:var(--teal)}
+button{font:inherit;cursor:pointer}
+img{max-width:100%}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.16;letter-spacing:-.02em;margin:0}
+p{margin:0 0 12px}
+p:last-child{margin-bottom:0}
+code{font-family:var(--font-mono)}
+.skip-link{
+  position:fixed;left:12px;top:-60px;z-index:999;background:var(--ink);color:#fff;
+  padding:9px 14px;border-radius:8px;text-decoration:none;transition:top .2s
+}
+.skip-link:focus{top:12px}
+:focus-visible{outline:3px solid rgba(7,136,184,.5);outline-offset:2px}
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+.sidebar{
+  position:fixed;inset:0 auto 0 0;z-index:60;width:var(--sidebar);
+  display:flex;flex-direction:column;overflow-y:auto;
+  color:#d8e6eb;
+  background:
+    radial-gradient(500px 320px at 20% 0%,rgba(7,136,184,.2),transparent 70%),
+    linear-gradient(180deg,#10232c 0%,#0d1c23 100%);
+  border-right:1px solid rgba(255,255,255,.07);
+  padding:22px 16px 18px;
+  scrollbar-width:thin;scrollbar-color:#35515d transparent;
+}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-thumb{background:#35515d;border-radius:6px}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 20px;border-bottom:1px solid rgba(255,255,255,.09)}
+.brand-mark{
+  width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;
+  font-family:var(--font-head);font-weight:700;font-size:17px;color:#fff;
+  background:linear-gradient(135deg,var(--teal),#0b6f95);
+  box-shadow:0 8px 20px rgba(7,136,184,.35)
+}
+.brand-name{font-family:var(--font-head);font-size:14px;font-weight:700;color:#fff;letter-spacing:-.01em;line-height:1.2}
+.brand p{margin:2px 0 0;font-size:10.5px;color:#8fa6b0;line-height:1.35}
+.side-label{
+  margin:22px 10px 8px;font-size:9.5px;font-weight:800;letter-spacing:.16em;
+  text-transform:uppercase;color:#6f8792
+}
+.side-nav{display:grid;gap:3px}
+.side-link{
+  position:relative;display:flex;align-items:center;gap:10px;padding:9px 11px;
+  border-radius:9px;color:#a9bdc6;text-decoration:none;font-size:12.3px;font-weight:500;
+  transition:background .16s,color .16s,transform .16s
+}
+.side-link .n{
+  width:24px;height:24px;flex:none;border-radius:7px;display:grid;place-items:center;
+  font-family:var(--font-head);font-size:10px;font-weight:700;
+  background:rgba(255,255,255,.06);color:#8fa6b0;transition:.16s
+}
+.side-link:hover{background:rgba(255,255,255,.055);color:#fff;transform:translateX(2px)}
+.side-link.active{background:rgba(7,136,184,.17);color:#fff}
+.side-link.active .n{background:var(--teal);color:#fff;box-shadow:0 2px 8px rgba(7,136,184,.35)}
+.side-link.active::before{
+  content:"";position:absolute;left:-16px;top:8px;bottom:8px;width:3px;
+  border-radius:0 4px 4px 0;background:var(--teal)
+}
+.side-progress{
+  margin-top:auto;padding:15px 13px;border:1px solid rgba(255,255,255,.1);
+  border-radius:13px;background:rgba(255,255,255,.045)
+}
+.side-progress-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10.5px;color:#a9bdc6}
+.side-progress-top strong{font-family:var(--font-head);font-size:13px;color:#fff}
+.progress-track{height:5px;margin:9px 0 8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.progress-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--teal),#4fc3e8);transition:width .15s}
+.side-progress p{margin:0;font-size:9.8px;line-height:1.45;color:#7f97a2}
+.print-link{
+  display:flex;align-items:center;justify-content:center;gap:7px;margin-top:10px;
+  padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.055);color:#d8e6eb;font-size:10.5px;font-weight:600
+}
+.print-link:hover{background:rgba(7,136,184,.22);border-color:rgba(7,136,184,.45);color:#fff}
+
+/* ============================================================
+   MAIN + TOPBAR
+   ============================================================ */
+.main-shell{margin-left:var(--sidebar);min-height:100vh}
+.topbar{
+  position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;
+  gap:16px;padding:12px 34px;background:rgba(244,248,250,.88);
+  border-bottom:1px solid rgba(217,228,232,.9);backdrop-filter:blur(12px)
+}
+.breadcrumb{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted);min-width:0}
+.breadcrumb strong{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.breadcrumb .sep{opacity:.45}
+.top-actions{display:flex;align-items:center;gap:8px}
+.top-btn{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;
+  border:1px solid var(--line-strong);background:#fff;color:var(--ink-soft);
+  font-size:11px;font-weight:600;text-decoration:none;transition:.16s
+}
+.top-btn:hover{border-color:var(--teal);color:var(--teal-deep);background:var(--teal-soft)}
+.top-btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.top-btn.primary:hover{background:var(--teal-deep);border-color:var(--teal-deep);color:#fff}
+.menu-btn{display:none;width:36px;height:36px;border:1px solid var(--line-strong);background:#fff;border-radius:8px;color:var(--ink);font-size:17px}
+.read-progress{position:fixed;left:var(--sidebar);right:0;top:0;height:3px;z-index:70;background:transparent}
+.read-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--amber),var(--coral));transition:width .12s}
+.content{max-width:1120px;margin:0 auto;padding:30px 38px 84px}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{
+  position:relative;overflow:hidden;padding:42px 40px;border:1px solid var(--line);
+  border-radius:24px;background:linear-gradient(135deg,#fff 0%,#f4fbfd 58%,#eef7fa 100%);
+  box-shadow:var(--shadow-sm)
+}
+.hero::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(7,136,184,.13) 1px,transparent 1px);
+  background-size:22px 22px;opacity:.35;
+  mask-image:linear-gradient(90deg,transparent 40%,#000 100%)
+}
+.hero::after{
+  content:"";position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--teal) 0%,var(--teal) 72%,var(--amber) 72%,var(--coral) 100%)
+}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);gap:38px;align-items:center}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border-radius:99px;
+  background:var(--teal-soft);color:var(--teal-deep);font-size:10px;font-weight:800;
+  letter-spacing:.13em;text-transform:uppercase;margin-bottom:15px
+}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(7,136,184,.12)}
+.hero h1{font-size:clamp(2.5rem,4.9vw,4.2rem);line-height:.98;letter-spacing:-.045em}
+.hero h1 span{color:var(--teal)}
+.hero-lede{max-width:560px;margin:18px 0 0;color:var(--ink-soft);font-size:14.5px;line-height:1.7}
+.meta-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:20px}
+.meta-chip{
+  display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;
+  border:1px solid var(--line);background:rgba(255,255,255,.82);color:var(--ink-soft);
+  font-size:10.5px;font-weight:600
+}
+.meta-chip strong{color:var(--ink);font-weight:700}
+.cta-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:24px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 16px;
+  border-radius:9px;border:1px solid transparent;font-size:12px;font-weight:700;text-decoration:none;
+  transition:transform .16s,box-shadow .16s,background .16s
+}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--ink);color:#fff;box-shadow:0 8px 20px rgba(24,40,48,.18)}
+.btn-primary:hover{background:var(--teal-deep);color:#fff;box-shadow:0 10px 24px rgba(7,136,184,.25)}
+.btn-ghost{background:#fff;border-color:var(--line-strong);color:var(--ink-soft)}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal-deep);background:var(--teal-soft)}
+.hero-note{display:flex;align-items:flex-start;gap:7px;margin-top:16px;font-size:10.5px;color:var(--muted)}
+.hero-note .tick{color:var(--green);font-weight:800}
+
+/* ============================================================
+   CONTENT BLOCKS
+   ============================================================ */
+.section{margin-top:28px;scroll-margin-top:92px}
+.section-head{display:flex;align-items:flex-start;gap:15px;margin-bottom:18px}
+.section-num{
+  width:47px;height:47px;flex:none;border-radius:14px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--teal),var(--teal-deep));color:#fff;
+  font-family:var(--font-head);font-size:15px;font-weight:700;
+  box-shadow:0 8px 18px rgba(7,136,184,.22)
+}
+.section-head .kicker{display:block;margin:0 0 3px;font-size:9.5px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--teal-deep)}
+.section-head h2{font-size:clamp(1.4rem,2.2vw,1.85rem)}
+.section-head p{margin:4px 0 0;color:var(--ink-soft);font-size:12.5px}
+.exercise{
+  padding:34px 36px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow-sm)
+}
+.brief-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-bottom:22px}
+.brief{padding:15px 16px;border:1px solid;border-radius:var(--radius-sm)}
+.brief.scenario{background:var(--amber-soft);border-color:#f0dcae}
+.brief.objective{background:var(--teal-soft);border-color:#c3e8f4}
+.brief h4{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.brief.scenario h4{color:#8a6514}
+.brief.objective h4{color:var(--teal-deep)}
+.brief p{margin:0;color:var(--ink-soft);font-size:12px;line-height:1.6}
+.step{margin-top:25px}
+.step-title{display:flex;align-items:center;gap:9px;margin:0 0 10px;font-family:var(--font-head);font-size:15px;font-weight:700;color:var(--ink)}
+.step-badge{
+  flex:none;padding:4px 8px;border-radius:6px;background:var(--teal-soft);color:var(--teal-deep);
+  font-family:var(--font-body);font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase
+}
+.step-body{padding-left:0}
+.step-body > p,.step-body > ul,.step-body > ol{color:var(--ink-soft);font-size:12.7px}
+.step-body > p{margin-bottom:10px}
+.step-body ul,.step-body ol{padding-left:20px}
+.step-body li{margin-bottom:4px}
+.muted{color:var(--muted)}
+.small{font-size:11.5px}
+
+/* Cards */
+.card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:12px 0 16px}
+.info-card{padding:15px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 2px 0 rgba(24,40,48,.02)}
+.info-card .mark{display:inline-grid;place-items:center;width:29px;height:29px;margin-bottom:8px;border-radius:8px;background:var(--teal-soft);color:var(--teal-deep);font-family:var(--font-head);font-size:10px;font-weight:700}
+.info-card h4{margin:0 0 3px;font-size:12.5px}
+.info-card p{margin:0;color:var(--ink-soft);font-size:11.2px;line-height:1.55}
+
+/* Callouts */
+.callout{display:flex;gap:11px;padding:13px 15px;border-left:4px solid;border-radius:0 10px 10px 0;margin:14px 0;font-size:12px;line-height:1.6}
+.callout .ic{flex:none;font-weight:800;font-size:13px;line-height:1.4}
+.callout.info{background:var(--teal-soft);border-color:var(--teal);color:#145a76}
+.callout.success{background:var(--green-soft);border-color:var(--green);color:#1d5d43}
+.callout.warning{background:var(--amber-soft);border-color:var(--amber);color:#785613}
+.callout.danger{background:var(--red-soft);border-color:var(--red);color:#83322d}
+.callout strong{color:inherit}
+.callout p{margin:0}
+
+/* Tables */
+.table-wrap{margin:12px 0 16px;overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+thead th{padding:9px 12px;background:var(--surface-2);border-bottom:1px solid var(--line-strong);text-align:left;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink-soft);line-height:1.5}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:nth-child(even) td{background:#fbfcfd}
+td strong{color:var(--ink);font-weight:650}
+td code,th code{font-size:10.5px;padding:1px 5px;border-radius:4px;background:var(--teal-soft);color:var(--teal-deep);white-space:nowrap}
+.table-wrap.compact td,.table-wrap.compact th{padding:7px 10px}
+.table-wrap.compact table{font-size:10.8px}
+
+/* Code */
+.code-card{margin:13px 0 17px;overflow:hidden;border:1px solid #223842;border-radius:11px;background:#0f1720;box-shadow:0 12px 26px rgba(15,23,32,.14)}
+.code-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:linear-gradient(90deg,#172831,#20343e);border-bottom:1px solid #29434f}
+.code-file{display:flex;align-items:center;gap:7px;min-width:0;font-family:var(--font-mono);font-size:10.5px;color:#8fd4ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.code-file .lang{padding:2px 6px;border-radius:4px;background:rgba(255,255,255,.06);color:#8fa7b2;font-size:8px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.copy-btn{flex:none;padding:4px 9px;border-radius:5px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#b8c9d1;font-size:9px;font-weight:600;transition:.15s}
+.copy-btn:hover{background:var(--teal);border-color:var(--teal);color:#fff}
+pre{margin:0;padding:15px 17px;overflow:auto;max-height:650px;background:#0f1720;color:#dbe8ed;font-family:var(--font-mono);font-size:11.5px;line-height:1.65;tab-size:2;white-space:pre}
+pre code{font-family:inherit;font-size:inherit;color:inherit;background:none;padding:0}
+pre::-webkit-scrollbar{width:7px;height:7px}
+pre::-webkit-scrollbar-thumb{background:#36505c;border-radius:6px}
+.terminal pre{color:#d7e9ef}
+.terminal .code-file{color:#9ee0a9}
+.terminal-ok{color:#7ee2a8}
+.file-tree pre{font-size:11.2px;line-height:1.55;color:#cfe4eb}
+
+/* Flow */
+.flow-list{display:grid;gap:0;margin:4px 0 8px}
+.flow-item{position:relative;display:grid;grid-template-columns:29px minmax(0,1fr);gap:10px;padding-bottom:12px}
+.flow-item:last-child{padding-bottom:0}
+.flow-item:not(:last-child)::before{content:"";position:absolute;left:14px;top:27px;bottom:0;width:2px;background:linear-gradient(var(--teal),rgba(7,136,184,.15))}
+.flow-num{position:relative;z-index:1;display:grid;place-items:center;width:29px;height:29px;border-radius:8px;background:var(--teal-soft);border:1px solid #c3e8f4;color:var(--teal-deep);font-family:var(--font-head);font-size:10px;font-weight:700}
+.flow-item strong{display:block;font-size:11.5px;color:var(--ink);margin-bottom:1px}
+.flow-item p{margin:0;font-size:11px;color:var(--ink-soft);line-height:1.5}
+
+/* Checklist */
+.checklist{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:5px}
+.checklist li{margin:0}
+.check-item{display:flex;align-items:flex-start;gap:9px;padding:7px 9px;border-radius:8px;font-size:11.5px;color:var(--ink-soft);line-height:1.5;cursor:pointer;transition:background .15s}
+.check-item:hover{background:var(--surface-2)}
+.check-item input{width:16px;height:16px;margin:1px 0 0;flex:none;accent-color:var(--teal);cursor:pointer}
+.check-item input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(117,134,143,.5)}
+.check-item .q{font-weight:650;color:var(--ink)}
+.checkpoint{margin-top:20px;padding:15px 17px;border:1px solid #bfe0cf;border-radius:12px;background:linear-gradient(135deg,var(--green-soft),#f4fbf7)}
+.checkpoint h4{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--green)}
+.checkpoint .checklist{margin-top:4px}
+.checkpoint .check-item{font-size:11.5px;color:#315d4a}
+.checkpoint .check-item input{accent-color:var(--green)}
+
+/* Details */
+details.answer{margin:7px 0 0;border:1px solid var(--line);border-radius:9px;background:#fafcfd;padding:9px 12px}
+details.answer summary{cursor:pointer;font-size:11.5px;font-weight:650;color:var(--teal-deep)}
+details.answer summary::marker{color:var(--teal)}
+details.answer p{margin:7px 0 0;font-size:11.5px;color:var(--ink-soft)}
+
+/* Inline utilities */
+.kbd{display:inline-block;padding:1px 5px;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:4px;background:#fff;font-family:var(--font-mono);font-size:10px;color:var(--ink);white-space:nowrap}
+.pill-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.pill{padding:4px 9px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:10px;font-weight:600;color:var(--ink-soft)}
+.pill.teal{background:var(--teal-soft);border-color:#c3e8f4;color:var(--teal-deep)}
+.pill.amber{background:var(--amber-soft);border-color:#f0dcae;color:#8a6514}
+.pill.green{background:var(--green-soft);border-color:#bfe0cf;color:var(--green)}
+.pill.coral{background:var(--coral-soft);border-color:#f0cbb4;color:#984823}
+.pill.violet{background:var(--violet-soft);border-color:#d6d0f0;color:var(--violet)}
+.inline-code{padding:1px 5px;border-radius:4px;background:var(--surface-2);border:1px solid var(--line);color:var(--teal-deep);font-size:.88em;white-space:nowrap}
+hr.rule{border:none;border-top:1px solid var(--line);margin:24px 0}
+.section-divider{display:flex;align-items:center;gap:10px;margin:26px 0 0;color:var(--muted);font-size:9.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.section-divider::before,.section-divider::after{content:"";height:1px;flex:1;background:var(--line)}
+
+/* ============================================================
+   REACT DEMO / LIVE PREVIEW COMPONENTS
+   ============================================================ */
+.browser{
+  position:relative;border:1px solid #cbdbe1;border-radius:15px;overflow:hidden;background:#fff;
+  box-shadow:0 26px 60px rgba(24,40,48,.17);transform:rotate(-1deg)
+}
+.browser-bar{display:flex;align-items:center;gap:6px;padding:8px 11px;background:#e9f0f3;border-bottom:1px solid #d4e0e4}
+.browser-dots{display:flex;gap:4px}
+.browser-dots i{width:7px;height:7px;border-radius:50%;display:block}
+.browser-dots i:nth-child(1){background:#ef6b5d}
+.browser-dots i:nth-child(2){background:#efbf4d}
+.browser-dots i:nth-child(3){background:#61c455}
+.browser-url{
+  flex:1;margin-left:6px;padding:4px 8px;border-radius:5px;background:#fff;border:1px solid #d4e0e4;
+  font-family:var(--font-mono);font-size:8px;color:#6f818a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.browser-caption{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:10px;font-size:9.5px;color:var(--muted)}
+.browser-caption .live{width:5px;height:5px;border-radius:50%;background:var(--green)}
+
+/* React mini app (hero) */
+.react-app{background:#eef1f4;min-height:310px;display:flex;flex-direction:column;font-family:var(--font-body)}
+.react-app-head{background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff;padding:14px 14px 12px;text-align:center}
+.react-app-head h4{font-family:var(--font-body);font-size:12px;font-weight:800;letter-spacing:-.01em}
+.react-app-head p{margin:2px 0 0;font-size:7.5px;opacity:.8}
+.react-app-nav{display:flex;justify-content:center;gap:14px;padding:7px 8px;background:#1f2937;color:#e5e7eb;font-size:7.5px;font-weight:600}
+.react-app-nav span:first-child{color:#7dd3fc}
+.react-app-main{padding:11px;flex:1}
+.react-app-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.react-app-title h5{font-family:var(--font-body);font-size:9.5px;color:#24343d;margin:0}
+.react-app-title span{font-family:var(--font-mono);font-size:6.5px;background:#dbeafe;color:#1d4ed8;padding:2px 6px;border-radius:99px;font-weight:700}
+.react-card{display:flex;align-items:center;gap:8px;padding:8px 9px;margin-bottom:6px;border:1px solid #e2e8ec;border-radius:6px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.react-card .avatar{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;background:#dbeafe;color:#1d4ed8;font-size:7.5px;font-weight:800}
+.react-card .info{min-width:0;flex:1}
+.react-card .info b{display:block;font-size:8.5px;color:#1f2937;line-height:1.3}
+.react-card .info span{display:block;font-size:6.5px;color:#7a8990;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.react-card .course{font-family:var(--font-mono);font-size:6px;font-weight:700;padding:2px 5px;border-radius:99px;background:#ecfdf5;color:#047857;white-space:nowrap}
+.react-card .course.react{background:#e0f2fe;color:#0369a1}
+.react-card .course.angular{background:#fef3c7;color:#92400e}
+.react-app-foot{background:#1f2937;color:#9ca3af;text-align:center;padding:6px;font-size:6px}
+
+/* Preview panel (browser-like frame for live demos) */
+.preview-panel{margin:14px 0 18px;border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 14px 32px rgba(24,40,48,.08)}
+.preview-head{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#e9f0f3;border-bottom:1px solid #d4e0e4}
+.preview-head .dots{display:flex;gap:4px}
+.preview-head .dots span{width:7px;height:7px;border-radius:50%;display:block}
+.preview-head .dots span:nth-child(1){background:#ef6b5d}
+.preview-head .dots span:nth-child(2){background:#efbf4d}
+.preview-head .dots span:nth-child(3){background:#61c455}
+.preview-head .label{margin-left:4px;font-family:var(--font-mono);font-size:9px;color:#6f818a}
+.preview-body{padding:18px 20px;background:#fff}
+.preview-body.alt{background:#f4f7f9}
+
+/* Demo quick class */
+.demo-note{display:flex;align-items:center;gap:7px;margin:0 0 12px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.demo-note::before{content:"";width:14px;height:14px;border-radius:4px;background:var(--teal-soft);border:1px solid #c3e8f4}
+.demo-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.demo-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 13px;border-radius:7px;border:1px solid #1e3a8a;background:#1e3a8a;color:#fff;font-size:11.5px;font-weight:600;transition:.15s}
+.demo-btn:hover{background:#1d4ed8;border-color:#1d4ed8}
+.demo-btn.light{background:#fff;border-color:var(--line-strong);color:var(--ink-soft)}
+.demo-btn.light:hover{border-color:var(--teal);color:var(--teal-deep);background:var(--teal-soft)}
+.demo-btn.ghost{background:transparent;border-color:#cbd5e1;color:#475569}
+.demo-output{padding:13px 15px;margin-top:10px;border:1px dashed var(--line-strong);border-radius:9px;background:#f8fbfc;font-size:12.5px;color:var(--ink-soft)}
+.demo-output strong{color:#1e3a8a;font-size:15px}
+.react-state-box{padding:16px;border:1px solid #dbeafe;border-radius:10px;background:linear-gradient(135deg,#f8fbff,#eef6ff)}
+.react-state-box h4{font-family:var(--font-body);font-size:14px;margin:0 0 4px;color:#1f2937}
+.react-state-box .value{font-family:var(--font-mono);font-size:12px;color:#1d4ed8}
+.react-state-box .value b{font-size:16px}
+.demo-input{width:100%;max-width:330px;padding:9px 11px;border:1px solid #cbd5e1;border-radius:7px;font:inherit;font-size:12.5px;color:var(--ink);background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
+.demo-input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(7,136,184,.14)}
+.demo-input-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.form-demo{display:grid;gap:9px;max-width:420px}
+.form-demo .demo-input{max-width:none}
+.demo-student-list{display:grid;gap:8px;margin-top:12px}
+.demo-student{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid #e2e8ec;border-radius:8px;background:#fff}
+.demo-student .avatar{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:#dbeafe;color:#1d4ed8;font-size:11px;font-weight:800}
+.demo-student b{display:block;font-size:12px;color:#1f2937;line-height:1.35}
+.demo-student span{display:block;font-size:10px;color:#7a8990;line-height:1.4}
+.demo-student .badge{margin-left:auto;font-family:var(--font-mono);font-size:9px;font-weight:700;padding:2px 7px;border-radius:99px;background:#ecfdf5;color:#047857;white-space:nowrap}
+.demo-student .remove-btn{margin-left:auto;padding:4px 9px;border-radius:6px;border:1px solid #f0cbb4;background:#fdf0e5;color:#984823;font-size:9.5px;font-weight:700}
+.demo-student .remove-btn:hover{background:#f9dcc8}
+.demo-toast{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:8px 12px;border-radius:8px;background:var(--green-soft);border:1px solid #bfe0cf;color:#1d5d43;font-size:11.5px;font-weight:600;opacity:0;transform:translateY(4px);transition:.2s}
+.demo-toast.show{opacity:1;transform:translateY(0)}
+.demo-empty{padding:16px;text-align:center;border:1px dashed var(--line-strong);border-radius:8px;color:var(--muted);font-size:11.5px;background:#fbfcfd}
+
+/* Component tree */
+.component-tree{margin:12px 0 16px;padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,#fbfdfe,#f2f8fa);overflow-x:auto}
+.ctree,.ctree ul{list-style:none;margin:0;padding:0}
+.ctree ul{margin-left:22px;padding-left:16px;border-left:1px dashed #b9d3dc}
+.ctree li{position:relative;margin:6px 0}
+.ctree .node{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:7px;border:1px solid #cfe3ea;background:#fff;font-family:var(--font-mono);font-size:10.5px;font-weight:600;color:#17455a;box-shadow:0 1px 2px rgba(24,40,48,.04)}
+.ctree .node.root{border-color:#9ccfe0;background:var(--teal-soft);color:var(--teal-deep)}
+.ctree .node.child{border-color:#d6d0f0;background:var(--violet-soft);color:#554a99}
+.ctree .node.leaf{border-color:#f0dcae;background:var(--amber-soft);color:#8a6514}
+.ctree .node .tag{font-family:var(--font-body);font-size:8px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.ctree .node .count{font-family:var(--font-mono);font-size:8px;padding:1px 5px;border-radius:99px;background:rgba(24,40,48,.07)}
+
+/* Compare columns */
+.compare-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.compare-col{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.compare-col header{padding:9px 13px;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:7px}
+.compare-col.props header{background:var(--amber-soft);color:#8a6514}
+.compare-col.ctx header{background:var(--violet-soft);color:#554a99}
+.compare-col.rtk header{background:var(--teal-soft);color:var(--teal-deep)}
+.compare-col .compare-body{padding:13px 14px;font-size:11.5px;color:var(--ink-soft);line-height:1.55}
+.compare-col .compare-body ul{padding-left:16px;margin:0}
+.compare-col .compare-body li{margin-bottom:3px}
+.compare-col .tag{font-family:var(--font-mono);font-size:8px;padding:1px 5px;border-radius:99px;background:#fff;border:1px solid var(--line);color:var(--muted);margin-left:auto}
+
+/* Tabs */
+.demo-tabs{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);margin-bottom:12px}
+.demo-tab{padding:5px 11px;border:none;border-radius:6px;background:transparent;color:var(--ink-soft);font-size:11px;font-weight:600;transition:.15s}
+.demo-tab.active{background:#fff;color:var(--teal-deep);box-shadow:0 1px 3px rgba(24,40,48,.1)}
+.demo-pane{display:none}
+.demo-pane.active{display:block}
+
+/* Final */
+.final-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.final-card{padding:18px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.final-card h3{display:flex;align-items:center;gap:7px;margin:0 0 8px;font-size:13.5px}
+.final-card p{font-size:11.5px;color:var(--ink-soft)}
+.structure{background:#0f1720;border-radius:11px;padding:14px 16px;color:#dbe8ed;font-family:var(--font-mono);font-size:11px;line-height:1.65;white-space:pre;overflow:auto}
+.qa{display:grid;gap:6px;margin-top:8px}
+.qa details{border:1px solid var(--line);border-radius:8px;background:#fbfcfd;padding:8px 11px}
+.qa summary{cursor:pointer;font-size:11.3px;font-weight:600;color:var(--ink)}
+.qa p{margin:6px 0 0;font-size:11px;color:var(--ink-soft)}
+.deliverables{margin-top:18px;padding:17px 19px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.deliverables h4{margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-deep)}
+.next-steps{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:16px}
+.next-card{padding:15px 16px;border:1px solid var(--line);border-radius:11px;background:linear-gradient(135deg,#fff,#f7fbfc)}
+.next-card h5{margin:0 0 4px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.next-card p{margin:0;font-size:11.5px;color:var(--ink-soft);line-height:1.55}
+.complete-banner{margin-top:20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 20px;border-radius:13px;background:linear-gradient(135deg,#10232c,#16333f);color:#d8e6eb}
+.complete-banner h4{margin:0 0 3px;font-size:14px;color:#fff}
+.complete-banner p{margin:0;font-size:11px;color:#9fb4be;max-width:520px}
+.complete-banner .done-actions{display:flex;gap:8px;flex-wrap:wrap}
+.complete-banner .btn-primary{background:var(--teal);box-shadow:0 8px 20px rgba(7,136,184,.3)}
+.complete-banner .btn-primary:hover{background:#0a9fd4}
+.complete-banner .btn-ghost{background:transparent;border-color:rgba(255,255,255,.24);color:#e5eff3}
+.complete-banner .btn-ghost:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.4);color:#fff}
+
+/* Footer */
+.footer{margin-top:38px;padding:22px 4px 0;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.footer p{margin:0;font-size:10.5px;color:var(--muted)}
+.footer a{font-size:10.5px;font-weight:600;text-decoration:none}
+
+/* Overlay / mobile */
+.sidebar-overlay{display:none;position:fixed;inset:0;z-index:55;background:rgba(9,20,25,.55);opacity:0;transition:opacity .2s}
+.sidebar-overlay.show{display:block;opacity:1}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:1080px){
+  :root{--sidebar:260px}
+  .content{padding:26px 26px 70px}
+  .hero{padding:34px 30px}
+  .hero-grid{grid-template-columns:1fr;gap:28px}
+  .browser{max-width:520px;transform:none}
+  .exercise{padding:28px 26px}
+}
+@media(max-width:860px){
+  .sidebar{transform:translateX(-100%);transition:transform .24s ease;box-shadow:var(--shadow-lg)}
+  .sidebar.open{transform:translateX(0)}
+  .main-shell{margin-left:0}
+  .read-progress{left:0}
+  .menu-btn{display:inline-grid;place-items:center}
+  .topbar{padding:10px 16px}
+  .content{padding:20px 16px 60px}
+  .hero{padding:28px 22px;border-radius:18px}
+  .card-grid{grid-template-columns:1fr 1fr}
+  .architecture-grid,.final-grid,.compare-grid{grid-template-columns:1fr}
+  .brief-grid{grid-template-columns:1fr}
+  .top-btn .label{display:none}
+}
+@media(max-width:560px){
+  .hero h1{font-size:2.25rem}
+  .hero-lede{font-size:13px}
+  .exercise{padding:23px 18px}
+  .section-head{gap:11px}
+  .section-num{width:40px;height:40px;border-radius:11px;font-size:13px}
+  .card-grid{grid-template-columns:1fr}
+  .flow-item{grid-template-columns:26px minmax(0,1fr)}
+  .flow-num{width:26px;height:26px}
+  .flow-item:not(:last-child)::before{left:12px}
+  pre{font-size:10.5px;padding:12px}
+  .footer{flex-direction:column;align-items:flex-start}
+  .next-steps{grid-template-columns:1fr}
+  .complete-banner{flex-direction:column;align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+
+/* ============================================================
+   PRINT
+   ============================================================ */
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff;font-size:10.5pt}
+  .sidebar,.topbar,.read-progress,.menu-btn,.sidebar-overlay,.copy-btn,.cta-row,.hero-note,.print-link{display:none!important}
+  .main-shell{margin-left:0}
+  .content{max-width:none;padding:0}
+  .hero,.exercise,.final-card,.figure,.shot-frame,.preview-panel,.deliverables{box-shadow:none;border-color:#ccc}
+  .hero{padding:20px;border-radius:0}
+  .hero-grid{grid-template-columns:1fr}
+  .browser{max-width:420px;transform:none}
+  .exercise{margin-top:16px;padding:18px;border-radius:0;break-before:page}
+  .section{margin-top:0}
+  .code-card{break-inside:avoid}
+  pre{max-height:none;white-space:pre-wrap;word-break:break-word;font-size:8.5pt}
+  a{color:inherit;text-decoration:none}
+  .checkpoint,.callout,.table-wrap,.figure,.shot-frame,.preview-panel,.demo-tabs,.demo-pane{break-inside:avoid}
+  .demo-pane{display:block!important}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to lab content</a>
+<div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+
+<aside class="sidebar" id="sidebar" aria-label="Lab guide navigation">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">M</div>
+    <div>
+      <div class="brand-name">MERN Lab Guide</div>
+      <p>Day 08 &middot; Student Management System</p>
+    </div>
+  </div>
+  <div class="side-label">Start here</div>
+  <nav class="side-nav">
+    <a class="side-link active" href="#overview" data-section="overview"><span class="n">00</span><span>Lab overview</span></a>
+  </nav>
+  <div class="side-label">Parts</div>
+  <nav class="side-nav">
+    <a class="side-link" href="#part-1" data-section="part-1"><span class="n">01</span><span>State &amp; props drilling</span></a>
+    <a class="side-link" href="#part-2" data-section="part-2"><span class="n">02</span><span>Redux Toolkit</span></a>
+    <a class="side-link" href="#part-3" data-section="part-3"><span class="n">03</span><span>Async Redux</span></a>
+    <a class="side-link" href="#part-4" data-section="part-4"><span class="n">04</span><span>Middleware &amp; DevTools</span></a>
+    <a class="side-link" href="#part-5" data-section="part-5"><span class="n">05</span><span>Context API</span></a>
+    <a class="side-link" href="#part-6" data-section="part-6"><span class="n">06</span><span>Compare approaches</span></a>
+  </nav>
+  <div class="side-label">Wrap up</div>
+  <nav class="side-nav">
+    <a class="side-link" href="#final-project" data-section="final-project"><span class="n">&#10003;</span><span>Final project &amp; review</span></a>
+  </nav>
+  <div class="side-progress">
+    <div class="side-progress-top"><span>Reading progress</span><strong id="sidePercent">0%</strong></div>
+    <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="sideFill"></div></div>
+    <p>Follow the guide from top to bottom. Your place is tracked as you scroll.</p>
+    <button class="print-link" type="button" onclick="window.print()"><span aria-hidden="true">&#128424;</span> Print / Save PDF</button>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="main-shell">
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;min-width:0">
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">&#9776;</button>
+      <div class="breadcrumb">
+        <span>MERN Stack ILT</span><span class="sep">/</span><span>Day 8</span><span class="sep">/</span><strong>Redux Toolkit &amp; Context API</strong>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a class="top-btn" href="#final-project"><span aria-hidden="true">&#10003;</span><span class="label">Final checklist</span></a>
+      <button class="top-btn primary" type="button" onclick="window.print()"><span aria-hidden="true">&#128424;</span><span class="label">Print guide</span></button>
+    </div>
+  </header>
+  <main class="content" id="main">
+
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> MERN Stack ILT &middot; Day 8</div>
+          <h1 id="heroTitle">Redux Toolkit<br><span>&amp; Context API</span></h1>
+          <p class="hero-lede">
+            Manage shared state in the <strong>Student Management System</strong>. Learn why state
+            management matters, eliminate props drilling, build a Redux store with slices, fetch
+            API data with <code class="inline-code">createAsyncThunk</code>, add middleware and
+            DevTools, then share theme and language using the React Context API.
+          </p>
+          <div class="meta-row" aria-label="Lab details">
+            <span class="meta-chip"><strong>Level</strong> Beginner&ndash;Intermediate</span>
+            <span class="meta-chip"><strong>Exercises</strong> 10 labs</span>
+            <span class="meta-chip"><strong>Stack</strong> React &middot; Redux Toolkit &middot; Vite</span>
+            <span class="meta-chip"><strong>Project</strong> Student Management System</span>
+          </div>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#part-1">Start Part 1 <span aria-hidden="true">&rarr;</span></a>
+            <button class="btn btn-ghost" type="button" onclick="window.print()"><span aria-hidden="true">&#128424;</span> Print / Save PDF</button>
+          </div>
+          <p class="hero-note"><span class="tick">&#10003;</span><span>Builds on the Day 7 Student Management System. Existing Day 7 files remain unchanged.</span></p>
+        </div>
+        <div>
+          <div class="browser" aria-hidden="true">
+            <div class="browser-bar"><div class="browser-dots"><i></i><i></i><i></i></div><div class="browser-url">localhost:5173/redux-students</div></div>
+            <div class="react-app">
+              <div class="react-app-head"><h4>Student Management System</h4><p>Shared state with Redux Toolkit</p></div>
+              <div class="react-app-nav"><span>Dashboard</span><span>Students</span><span>API</span><span>Theme</span></div>
+              <div class="react-app-main">
+                <div class="react-app-title"><h5>Redux Student Management</h5><span>store</span></div>
+                <div class="react-card"><div class="avatar">R</div><div class="info"><b>Rahul Sharma</b><span>Rahul Sharma - React</span></div><span class="course react">React</span></div>
+                <div class="react-card"><div class="avatar">P</div><div class="info"><b>Priya Singh</b><span>Priya Singh - Angular</span></div><span class="course angular">Angular</span></div>
+                <div class="react-card"><div class="avatar">A</div><div class="info"><b>Amit Kumar</b><span>Amit Kumar - React</span></div><span class="course react">React</span></div>
+              </div>
+              <div class="react-app-foot">&copy; 2026 Student Management System</div>
+            </div>
+          </div>
+          <div class="browser-caption"><span class="live"></span> The Day 8 result: shared state with Redux + global UI with Context</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="overview" aria-labelledby="overviewTitle">
+      <div class="section-head">
+        <div class="section-num" aria-hidden="true">00</div>
+        <div>
+          <span class="kicker">Orientation</span>
+          <h2 id="overviewTitle">Lab overview &amp; objectives</h2>
+          <p>Stop passing data through every component and learn to manage shared state in a real application.</p>
+        </div>
+      </div>
+      <div class="card-grid">
+        <div class="info-card"><div class="mark">P</div><h4>Project</h4><p>Student Management System &mdash; a multi-page React app with dashboard, student list, details, registration and reports.</p></div>
+        <div class="info-card"><div class="mark">O</div><h4>Objective</h4><p>Use Redux Toolkit for shared student data and the Context API for global UI preferences such as theme and language.</p></div>
+        <div class="info-card"><div class="mark">C</div><h4>Continuity</h4><p>Continue the Day 7 project. Add Redux, Context and new demo pages without breaking existing features.</p></div>
+      </div>
+      <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>Why state management?</strong> Different sections of the application all need the same student information. When every component keeps its own copy, keeping everything in sync becomes difficult. A shared state layer fixes this.</p></div>
+      <h3 style="margin:22px 0 8px;font-size:15px">By the end of this lab, students will be able to</h3>
+      <ol style="margin:0 0 16px;padding-left:20px;color:var(--ink-soft);font-size:12.5px;line-height:1.75">
+        <li>Understand why state management is required in React applications.</li>
+        <li>Understand local state, global state and props drilling.</li>
+        <li>Create a Redux store using <code class="inline-code">configureStore()</code>.</li>
+        <li>Create Redux slices using <code class="inline-code">createSlice()</code>.</li>
+        <li>Access and update Redux state using <code class="inline-code">useSelector()</code> and <code class="inline-code">useDispatch()</code>.</li>
+        <li>Perform asynchronous API operations using <code class="inline-code">createAsyncThunk()</code>.</li>
+        <li>Understand Redux middleware and Redux DevTools.</li>
+        <li>Use React Context API to manage global UI state such as theme and language.</li>
+        <li>Compare props drilling, Context API and Redux Toolkit.</li>
+      </ol>
+      <h3 style="margin:22px 0 8px;font-size:15px">Requirements</h3>
+      <div class="pill-row">
+        <span class="pill teal">Node.js &amp; npm</span><span class="pill teal">Visual Studio Code</span><span class="pill teal">Web browser</span><span class="pill teal">Day 7 React project</span><span class="pill teal">Redux DevTools extension</span><span class="pill teal">Terminal</span>
+      </div>
+      <h3 style="margin:22px 0 8px;font-size:15px">Lab roadmap</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Part</th><th>Focus</th><th>Labs</th><th>Application milestone</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1</strong></td><td>State management &amp; props drilling</td><td>Lab 1</td><td><code class="inline-code">PropsDrillingDemo</code> page working</td></tr>
+          <tr><td><strong>2</strong></td><td>Redux Toolkit, slices, store, hooks</td><td>Lab 2&ndash;5</td><td>Shared student list managed by Redux</td></tr>
+          <tr><td><strong>3</strong></td><td>Async operations with <code class="inline-code">createAsyncThunk</code></td><td>Lab 6</td><td>Students loaded from an API with loading/error UI</td></tr>
+          <tr><td><strong>4</strong></td><td>Middleware &amp; Redux DevTools</td><td>Lab 7&ndash;8</td><td>Actions logged and inspected in DevTools</td></tr>
+          <tr><td><strong>5</strong></td><td>React Context API</td><td>Lab 9&ndash;10</td><td>Global theme and language switching</td></tr>
+          <tr><td><strong>6</strong></td><td>Comparing approaches</td><td>Review</td><td>Choose the right tool for the right job</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout warning"><span class="ic" aria-hidden="true">&#9888;</span><p><strong>Prerequisites:</strong> Finish Day 7 first. The project must already run with <code class="inline-code">npm run dev</code> and include the existing routing and layout.</p></div>
+    </section>
+
+    <!-- ============================================================
+         PART 1
+         ============================================================ -->
+    <section class="section exercise" id="part-1" aria-labelledby="part1Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">01</div><div><span class="kicker">Part 1 &middot; State management</span><h2 id="part1Title">Understanding State Management &amp; Props Drilling</h2><p>Learn why shared state matters and feel the pain of drilling props through many components.</p></div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Concept</span> What is state management?</h3><div class="step-body">
+        <p><strong>State</strong> means the data a React component uses and displays. For example, a student component may contain:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> Local state example</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const [studentName, setStudentName] = useState("Rahul");</code></pre></div>
+        <p>Here, <code class="inline-code">studentName</code> is the state. <strong>State management</strong> means controlling how application data is stored, accessed, updated and shared between components.</p>
+        <p>Different components may need the same data: the dashboard needs the student count, the students page needs the full list, the details page needs one student, and registration adds new students.</p>
+        <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>Three approaches:</strong> Props drilling passes data parent to child. Context API shares global data without passing props at every level. Redux Toolkit manages shared state in a centralized store.</p></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Approach</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Props Drilling</strong></td><td>Pass data from parent to child components</td></tr>
+            <tr><td><strong>Context API</strong></td><td>Share global data without manually passing props through every level</td></tr>
+            <tr><td><strong>Redux Toolkit</strong></td><td>Manage shared application state using a centralized store</td></tr>
+          </tbody>
+        </table></div>
+      </div></div>
+
+      <div class="section-divider">Lab 1 &middot; Understand props drilling</div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>Display the logged-in user&rsquo;s name inside a deeply nested component.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Understand how props are passed between components, even through components that do not use the data.</p></div>
+      </div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Create the component</h3><div class="step-body">
+        <p>File: <code class="inline-code">src/pages/PropsDrillingDemo.jsx</code></p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/pages/PropsDrillingDemo.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const StudentCard = ({ studentName }) =&gt; {
+  return (
+    &lt;div&gt;
+      &lt;h3&gt;Student Information&lt;/h3&gt;
+      &lt;p&gt;Name: {studentName}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+};
+
+const StudentSection = ({ studentName }) =&gt; {
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;Student Section&lt;/h2&gt;
+      &lt;StudentCard studentName={studentName} /&gt;
+    &lt;/div&gt;
+  );
+};
+
+const Dashboard = ({ studentName }) =&gt; {
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;Dashboard&lt;/h2&gt;
+      &lt;StudentSection studentName={studentName} /&gt;
+    &lt;/div&gt;
+  );
+};
+
+const PropsDrillingDemo = () =&gt; {
+  const studentName = "Rahul Sharma";
+
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;Props Drilling Example&lt;/h1&gt;
+      &lt;Dashboard studentName={studentName} /&gt;
+    &lt;/div&gt;
+  );
+};
+
+export default PropsDrillingDemo;</code></pre></div>
+        <p>This is the component chain the data travels through:</p>
+        <div class="component-tree">
+          <ul class="ctree">
+            <li><span class="node root"><span class="tag">root</span> PropsDrillingDemo</span>
+              <ul>
+                <li><span class="node child">Dashboard <span class="count">passes name</span></span>
+                  <ul>
+                    <li><span class="node child">StudentSection <span class="count">passes name</span></span>
+                      <ul>
+                        <li><span class="node leaf">StudentCard <span class="count">displays name</span></span></li>
+                      </ul>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Add the route in App.jsx</h3><div class="step-body">
+        <p>Import the component:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/App.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import PropsDrillingDemo from "./pages/PropsDrillingDemo";</code></pre></div>
+        <p>Add this route inside your existing <code class="inline-code">MainLayout</code> route:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/App.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;Route
+  path="props-drilling"
+  element={&lt;PropsDrillingDemo /&gt;}
+/&gt;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Add a Navbar link</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/components/Navbar.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;Link to="/props-drilling"&gt;Props Drilling&lt;/Link&gt;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Run the application</h3><div class="step-body">
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Terminal</span> Run dev server</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>npm run dev</code></pre></div>
+        <p>Expected output:</p>
+        <div class="preview-panel"><div class="preview-head"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><span class="label">Rendered output</span></div><div class="preview-body">
+          <h2 style="margin:0 0 8px;font-size:1.35rem;color:#182830">Props Drilling Example</h2>
+          <h3 style="margin:0 0 6px;font-size:1.05rem;color:#4d6069">Dashboard</h3>
+          <h4 style="margin:0 0 6px;font-size:0.98rem;color:#4d6069">Student Section</h4>
+          <p style="margin:0 0 3px;font-size:12px;font-weight:700;color:#182830">Student Information</p>
+          <p style="margin:0;font-size:12.5px;color:#4d6069">Name: Rahul Sharma</p>
+        </div></div>
+        <ul>
+          <li>The student name is declared in the top-level component.</li>
+          <li><code class="inline-code">Dashboard</code> receives the name through props.</li>
+          <li><code class="inline-code">StudentSection</code> receives the same name through props.</li>
+          <li><code class="inline-code">StudentCard</code> finally displays the name.</li>
+        </ul>
+        <div class="callout warning"><span class="ic" aria-hidden="true">&#9888;</span><p><strong>What to understand:</strong> Intermediate components pass data even when they do not directly use it. As the tree grows deeper, the prop chain becomes long and fragile.</p></div>
+      </div></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Part 1 checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="p1-demo"><span>The <code class="inline-code">PropsDrillingDemo</code> page renders with a route and Navbar link.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="p1-explain"><span>I can explain why the intermediate components receive props they do not use.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="p1-why"><span>I can describe why props drilling becomes a problem for shared state.</span></label></li>
+      </ul></div>
+    </section>
+
+    <!-- ============================================================
+         PART 2
+         ============================================================ -->
+    <section class="section exercise" id="part-2" aria-labelledby="part2Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">02</div><div><span class="kicker">Part 2 &middot; Redux Toolkit</span><h2 id="part2Title">Redux Toolkit: Slice, Store &amp; Hooks</h2><p>Build a centralized store for shared student data using <code class="inline-code">createSlice</code> and <code class="inline-code">configureStore</code>.</p></div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Concept</span> What is Redux Toolkit?</h3><div class="step-body">
+        <p><strong>Redux Toolkit</strong> is the recommended way to write Redux logic in modern React applications. It provides a centralized store where shared application data is maintained &mdash; student records, student count, selected student, loading status and API errors.</p>
+        <div class="flow-list">
+          <div class="flow-item"><div class="flow-num">1</div><div><strong>React Component dispatches an action</strong><p>The UI sends a request to change state.</p></div></div>
+          <div class="flow-item"><div class="flow-num">2</div><div><strong>Redux Slice contains reducers and actions</strong><p>The slice defines how state changes for that feature.</p></div></div>
+          <div class="flow-item"><div class="flow-num">3</div><div><strong>Redux Store maintains application state</strong><p>The centralized state is updated.</p></div></div>
+          <div class="flow-item"><div class="flow-num">4</div><div><strong>Component reads updated state with useSelector()</strong><p>The UI re-renders with the new data.</p></div></div>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Function</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>configureStore()</code></td><td>Creates the Redux store</td></tr>
+            <tr><td><code>createSlice()</code></td><td>Creates reducers and actions together</td></tr>
+            <tr><td><code>createAsyncThunk()</code></td><td>Handles asynchronous operations such as API calls</td></tr>
+            <tr><td><code>useSelector()</code></td><td>Reads data from the Redux store</td></tr>
+            <tr><td><code>useDispatch()</code></td><td>Dispatches actions to update state</td></tr>
+          </tbody>
+        </table></div>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Install Redux Toolkit</h3><div class="step-body">
+        <p>Open the terminal inside your project and install the packages:</p>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Terminal</span> Install Redux Toolkit</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>npm install @reduxjs/toolkit react-redux</code></pre></div>
+        <p>Create the following folders:</p>
+        <div class="code-card file-tree"><div class="code-head"><div class="code-file"><span class="lang">Structure</span> src/</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>src/
+├── redux/
+│   ├── store.js
+│   └── features/
+│       └── students/
+│           └── studentSlice.js</code></pre></div>
+      </div></div>
+
+      <div class="section-divider">Lab 2 &middot; Create a student slice</div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>The Student Management System needs to maintain a shared student list.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Create a Redux slice to add and remove students.</p></div>
+      </div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Create studentSlice.js</h3><div class="step-body">
+        <p>File: <code class="inline-code">src/redux/features/students/studentSlice.js</code></p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JS</span> src/redux/features/students/studentSlice.js</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import { createSlice } from "@reduxjs/toolkit";
+
+const initialState = {
+  students: [
+    {
+      id: 1,
+      name: "Rahul Sharma",
+      course: "React"
+    },
+    {
+      id: 2,
+      name: "Priya Singh",
+      course: "Angular"
+    }
+  ]
+};
+
+const studentSlice = createSlice({
+  name: "students",
+
+  initialState,
+
+  reducers: {
+    addStudent: (state, action) =&gt; {
+      state.students.push(action.payload);
+    },
+
+    removeStudent: (state, action) =&gt; {
+      state.students = state.students.filter(
+        (student) =&gt; student.id !== action.payload
+      );
+    }
+  }
+});
+
+export const { addStudent, removeStudent } =
+  studentSlice.actions;
+
+export default studentSlice.reducer;</code></pre></div>
+        <p>Understanding the code:</p>
+        <ul>
+          <li><code class="inline-code">name</code> identifies the slice.</li>
+          <li><code class="inline-code">initialState</code> defines the starting student data.</li>
+          <li><code class="inline-code">addStudent</code> adds a new student.</li>
+          <li><code class="inline-code">removeStudent</code> removes a student using the student ID.</li>
+          <li><code class="inline-code">studentSlice.actions</code> exports the actions.</li>
+          <li><code class="inline-code">studentSlice.reducer</code> exports the reducer for the store.</li>
+        </ul>
+        <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>Immer inside:</strong> Redux Toolkit uses Immer internally. This lets you write code such as <code class="inline-code">state.students.push()</code> while still keeping Redux&rsquo;s immutable state update behaviour.</p></div>
+      </div></div>
+
+      <div class="section-divider">Lab 3 &middot; Create the Redux store</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Configure the store</h3><div class="step-body">
+        <p>File: <code class="inline-code">src/redux/store.js</code></p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JS</span> src/redux/store.js</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import { configureStore } from "@reduxjs/toolkit";
+
+import studentReducer from "./features/students/studentSlice";
+
+const store = configureStore({
+  reducer: {
+    students: studentReducer
+  }
+});
+
+export default store;</code></pre></div>
+        <p>The <code class="inline-code">reducer</code> object registers the student reducer in the store. The student data can now be accessed using:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JS</span> State path</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>state.students.students</code></pre></div>
+        <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>Two &ldquo;students&rdquo;:</strong> The first <code class="inline-code">students</code> is the store key, while the second is the property inside the slice state.</p></div>
+      </div></div>
+
+      <div class="section-divider">Lab 4 &middot; Connect Redux with Provider</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Wrap the application with Provider</h3><div class="step-body">
+        <p>File: <code class="inline-code">src/main.jsx</code>. Open the existing file and replace its content with:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/main.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import React from "react";
+import ReactDOM from "react-dom/client";
+import { Provider } from "react-redux";
+
+import App from "./App";
+import store from "./redux/store";
+
+import "./index.css";
+
+ReactDOM.createRoot(
+  document.getElementById("root")
+).render(
+  &lt;React.StrictMode&gt;
+    &lt;Provider store={store}&gt;
+      &lt;App /&gt;
+    &lt;/Provider&gt;
+  &lt;/React.StrictMode&gt;
+);</code></pre></div>
+        <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>No visual change yet:</strong> The application continues displaying the existing Student Management System. We have connected the Redux store, making it accessible to React components.</p></div>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Concept</span> useSelector() and useDispatch()</h3><div class="step-body">
+        <p><code class="inline-code">useSelector()</code> reads data from the Redux store, so the Students page can retrieve the complete list without receiving it through props. <code class="inline-code">useDispatch()</code> dispatches actions to add, remove or update a student.</p>
+      </div></div>
+
+      <div class="section-divider">Lab 5 &middot; Display and add students using Redux</div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>The student list should be shared and updated through Redux.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Display students from the Redux store and add new students.</p></div>
+      </div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Create the component</h3><div class="step-body">
+        <p>File: <code class="inline-code">src/pages/ReduxStudents.jsx</code></p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/pages/ReduxStudents.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import { useState } from "react";
+import { useSelector, useDispatch } from "react-redux";
+
+import {
+  addStudent,
+  removeStudent
+} from "../redux/features/students/studentSlice";
+
+const ReduxStudents = () =&gt; {
+  const students = useSelector(
+    (state) =&gt; state.students.students
+  );
+
+  const dispatch = useDispatch();
+
+  const [name, setName] = useState("");
+  const [course, setCourse] = useState("");
+
+  const handleAddStudent = () =&gt; {
+    if (!name.trim() || !course.trim()) {
+      alert("Please enter student name and course");
+      return;
+    }
+
+    const newStudent = {
+      id: Date.now(),
+      name,
+      course
+    };
+
+    dispatch(addStudent(newStudent));
+
+    setName("");
+    setCourse("");
+  };
+
+  const handleRemoveStudent = (id) =&gt; {
+    dispatch(removeStudent(id));
+  };
+
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;Redux Student Management&lt;/h1&gt;
+
+      &lt;input
+        type="text"
+        placeholder="Student Name"
+        value={name}
+        onChange={(event) =&gt; setName(event.target.value)}
+      /&gt;
+
+      &lt;input
+        type="text"
+        placeholder="Course"
+        value={course}
+        onChange={(event) =&gt; setCourse(event.target.value)}
+      /&gt;
+
+      &lt;button onClick={handleAddStudent}&gt;
+        Add Student
+      &lt;/button&gt;
+
+      &lt;h2&gt;Student List&lt;/h2&gt;
+
+      {students.map((student) =&gt; (
+        &lt;div key={student.id}&gt;
+          &lt;p&gt;
+            {student.name} - {student.course}
+          &lt;/p&gt;
+
+          &lt;button
+            onClick={() =&gt; handleRemoveStudent(student.id)}
+          &gt;
+            Remove
+          &lt;/button&gt;
+        &lt;/div&gt;
+      ))}
+    &lt;/div&gt;
+  );
+};
+
+export default ReduxStudents;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Add the route in App.jsx</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/App.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import ReduxStudents from "./pages/ReduxStudents";</code></pre></div>
+        <p>Add inside the existing <code class="inline-code">MainLayout</code> route:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/App.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;Route path="redux-students" element={&lt;ReduxStudents /&gt;} /&gt;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Add a Navbar link</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/components/Navbar.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;Link to="/redux-students"&gt;Redux Students&lt;/Link&gt;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Run and observe</h3><div class="step-body">
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Terminal</span> Run dev server</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>npm run dev</code></pre></div>
+        <p class="demo-note">Try the Redux flow &mdash; add and remove students</p>
+        <div class="preview-panel" style="margin-top:0"><div class="preview-head"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><span class="label">localhost:5173/redux-students</span></div><div class="preview-body">
+          <h4 style="margin:0 0 12px;font-size:1.1rem;color:#182830">Redux Student Management</h4>
+          <div class="form-demo">
+            <input class="demo-input" id="rtkNameInput" type="text" placeholder="Student Name" autocomplete="off">
+            <input class="demo-input" id="rtkCourseInput" type="text" placeholder="Course" autocomplete="off">
+            <div class="demo-input-row"><button class="demo-btn" id="rtkAddBtn" type="button">Add Student</button><span class="small muted" id="rtkCount">2 students in store</span></div>
+          </div>
+          <div class="demo-student-list" id="rtkStudentList"></div>
+        </div></div>
+        <p>Observe the output:</p>
+        <ol>
+          <li>Initially, two students should appear (<em>Rahul Sharma &ndash; React</em>, <em>Priya Singh &ndash; Angular</em>).</li>
+          <li>Enter a new student name and course.</li>
+          <li>Click <strong>Add Student</strong> &mdash; the new student appears in the list.</li>
+          <li>Click <strong>Remove</strong> to delete a student.</li>
+        </ol>
+        <h4 style="margin:18px 0 8px;font-size:12.5px">What is happening internally?</h4>
+        <div class="flow-list">
+          <div class="flow-item"><div class="flow-num">1</div><div><strong>useDispatch() sends addStudent</strong><p>The component dispatches the action.</p></div></div>
+          <div class="flow-item"><div class="flow-num">2</div><div><strong>Redux runs the reducer</strong><p>The slice reducer processes the action.</p></div></div>
+          <div class="flow-item"><div class="flow-num">3</div><div><strong>The store updates</strong><p>Student data changes in the centralized store.</p></div></div>
+          <div class="flow-item"><div class="flow-num">4</div><div><strong>useSelector() detects the change</strong><p>The component re-renders with the new list.</p></div></div>
+        </div>
+        <div class="callout info"><span class="ic" aria-hidden="true">&#128221;</span><p><strong>Practice task:</strong> Add an <code class="inline-code">email</code> field for every student, display it, and add a button to clear the complete student list by creating a new reducer.</p></div>
+      </div></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Part 2 checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="p2-install"><span>I installed <code class="inline-code">@reduxjs/toolkit</code> and <code class="inline-code">react-redux</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="p2-slice"><span>The student slice exports <code class="inline-code">addStudent</code> and <code class="inline-code">removeStudent</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="p2-store"><span>The store registers the student reducer and is provided in <code class="inline-code">main.jsx</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="p2-hooks"><span>Students display and update using <code class="inline-code">useSelector</code> and <code class="inline-code">useDispatch</code>.</span></label></li>
+      </ul></div>
+    </section>
+
+    <!-- ============================================================
+         PART 3
+         ============================================================ -->
+    <section class="section exercise" id="part-3" aria-labelledby="part3Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">03</div><div><span class="kicker">Part 3 &middot; Async Redux</span><h2 id="part3Title">Asynchronous Operations with createAsyncThunk</h2><p>Fetch student records from an API and manage loading, success and error states.</p></div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Concept</span> What is createAsyncThunk()?</h3><div class="step-body">
+        <p>In real applications, data is usually retrieved from a backend API rather than stored permanently inside a component. An API request takes time, so the application must handle three situations:</p>
+        <div class="table-wrap compact"><table>
+          <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Pending</strong></td><td>Request is running.</td></tr>
+            <tr><td><strong>Fulfilled</strong></td><td>Request completed successfully.</td></tr>
+            <tr><td><strong>Rejected</strong></td><td>Request failed.</td></tr>
+          </tbody>
+        </table></div>
+        <p><code class="inline-code">createAsyncThunk()</code> helps manage these asynchronous operations:</p>
+        <div class="flow-list">
+          <div class="flow-item"><div class="flow-num">1</div><div><strong>Component dispatches fetchStudents()</strong><p>The thunk is triggered.</p></div></div>
+          <div class="flow-item"><div class="flow-num">2</div><div><strong>createAsyncThunk makes the API request</strong><p>The network call runs.</p></div></div>
+          <div class="flow-item"><div class="flow-num">3</div><div><strong>The API returns student data</strong><p>A response (or error) is produced.</p></div></div>
+          <div class="flow-item"><div class="flow-num">4</div><div><strong>The Redux store updates</strong><p>Loading, data or error state changes.</p></div></div>
+        </div>
+      </div></div>
+
+      <div class="section-divider">Lab 6 &middot; Fetch students using createAsyncThunk</div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>The organization wants to retrieve student records from an API.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Fetch student data and manage loading and error states using Redux Toolkit.</p></div>
+      </div>
+      <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>Demo API:</strong> We use JSONPlaceholder&rsquo;s <code class="inline-code">/users</code> endpoint as a demonstration API. Its sample user records are displayed as student-like records (name and email).</p></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Update the student slice</h3><div class="step-body">
+        <p>File: <code class="inline-code">src/redux/features/students/studentSlice.js</code>. Replace the existing code with:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JS</span> src/redux/features/students/studentSlice.js</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import {
+  createSlice,
+  createAsyncThunk
+} from "@reduxjs/toolkit";
+
+export const fetchStudents = createAsyncThunk(
+  "students/fetchStudents",
+
+  async () =&gt; {
+    const response = await fetch(
+      "https://jsonplaceholder.typicode.com/users"
+    );
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch students");
+    }
+
+    const data = await response.json();
+
+    return data.map((user) =&gt; ({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      course: "React"
+    }));
+  }
+);
+
+const initialState = {
+  students: [
+    {
+      id: 1,
+      name: "Rahul Sharma",
+      course: "React"
+    },
+    {
+      id: 2,
+      name: "Priya Singh",
+      course: "Angular"
+    }
+  ],
+
+  loading: false,
+  error: null
+};
+
+const studentSlice = createSlice({
+  name: "students",
+
+  initialState,
+
+  reducers: {
+    addStudent: (state, action) =&gt; {
+      state.students.push(action.payload);
+    },
+
+    removeStudent: (state, action) =&gt; {
+      state.students = state.students.filter(
+        (student) =&gt; student.id !== action.payload
+      );
+    },
+
+    clearStudents: (state) =&gt; {
+      state.students = [];
+    }
+  },
+
+  extraReducers: (builder) =&gt; {
+    builder
+      .addCase(fetchStudents.pending, (state) =&gt; {
+        state.loading = true;
+        state.error = null;
+      })
+
+      .addCase(fetchStudents.fulfilled, (state, action) =&gt; {
+        state.loading = false;
+        state.students = action.payload;
+      })
+
+      .addCase(fetchStudents.rejected, (state, action) =&gt; {
+        state.loading = false;
+        state.error =
+          action.error.message || "Something went wrong";
+      });
+  }
+});
+
+export const {
+  addStudent,
+  removeStudent,
+  clearStudents
+} = studentSlice.actions;
+
+export default studentSlice.reducer;</code></pre></div>
+        <p>Understanding <code class="inline-code">extraReducers</code>: it handles actions generated by external operations such as <code class="inline-code">createAsyncThunk()</code>.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Action</th><th>Meaning</th><th>State update</th></tr></thead>
+          <tbody>
+            <tr><td><code>fetchStudents.pending</code></td><td>API request started</td><td><code>loading = true</code></td></tr>
+            <tr><td><code>fetchStudents.fulfilled</code></td><td>API request succeeded</td><td>Store returned students</td></tr>
+            <tr><td><code>fetchStudents.rejected</code></td><td>API request failed</td><td>Store error message</td></tr>
+          </tbody>
+        </table></div>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Display API data in React</h3><div class="step-body">
+        <p>File: <code class="inline-code">src/pages/ReduxApiStudents.jsx</code></p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/pages/ReduxApiStudents.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import { useEffect } from "react";
+import { useSelector, useDispatch } from "react-redux";
+
+import { fetchStudents } from "../redux/features/students/studentSlice";
+
+const ReduxApiStudents = () =&gt; {
+  const dispatch = useDispatch();
+
+  const {
+    students,
+    loading,
+    error
+  } = useSelector((state) =&gt; state.students);
+
+  useEffect(() =&gt; {
+    dispatch(fetchStudents());
+  }, [dispatch]);
+
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;Students from API&lt;/h1&gt;
+
+      {loading &amp;&amp; &lt;p&gt;Loading students...&lt;/p&gt;}
+
+      {error &amp;&amp; &lt;p&gt;Error: {error}&lt;/p&gt;}
+
+      {!loading &amp;&amp; !error &amp;&amp; (
+        &lt;div&gt;
+          {students.map((student) =&gt; (
+            &lt;div key={student.id}&gt;
+              &lt;h3&gt;{student.name}&lt;/h3&gt;
+              &lt;p&gt;{student.email}&lt;/p&gt;
+              &lt;p&gt;{student.course}&lt;/p&gt;
+            &lt;/div&gt;
+          ))}
+        &lt;/div&gt;
+      )}
+    &lt;/div&gt;
+  );
+};
+
+export default ReduxApiStudents;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Add the route and Navbar link</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/App.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import ReduxApiStudents from "./pages/ReduxApiStudents";</code></pre></div>
+        <p>Inside <code class="inline-code">MainLayout</code>:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/App.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;Route
+  path="redux-api-students"
+  element={&lt;ReduxApiStudents /&gt;}
+/&gt;</code></pre></div>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/components/Navbar.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;Link to="/redux-api-students"&gt;API Students&lt;/Link&gt;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Run and observe</h3><div class="step-body">
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Terminal</span> Run dev server</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>npm run dev</code></pre></div>
+        <p>Expected output &mdash; the API returns 10 sample user records. A few examples:</p>
+        <div class="preview-panel"><div class="preview-head"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><span class="label">localhost:5173/redux-api-students</span></div><div class="preview-body">
+          <h3 style="margin:0 0 10px;font-size:1.1rem;color:#182830">Students from API</h3>
+          <div class="demo-student"><div class="avatar">L</div><div><b>Leanne Graham</b><span>Sincere@april.biz &middot; React</span></div></div>
+          <div class="demo-student" style="margin-top:8px"><div class="avatar">E</div><div><b>Ervin Howell</b><span>Shanna@melissa.tv &middot; React</span></div></div>
+          <div class="demo-student" style="margin-top:8px"><div class="avatar">C</div><div><b>Clementine Bauch</b><span>Nathan@yesenia.net &middot; React</span></div></div>
+        </div></div>
+        <p>Observe the output:</p>
+        <ol>
+          <li>Open the API Students page.</li>
+          <li>Initially, <em>Loading students...</em> should appear while the request is running.</li>
+          <li>After the request completes, student records should appear.</li>
+          <li>If the API is unavailable, an error message should be displayed.</li>
+        </ol>
+        <div class="callout info"><span class="ic" aria-hidden="true">&#128221;</span><p><strong>Practice task:</strong> Add a <em>Refresh Students</em> button that dispatches <code class="inline-code">fetchStudents()</code>, display the number of students received, and disconnect the internet to observe the error handling.</p></div>
+      </div></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Part 3 checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="p3-thunk"><span><code class="inline-code">fetchStudents</code> thunk fetches and maps API data.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="p3-extra"><span><code class="inline-code">extraReducers</code> handles pending, fulfilled and rejected.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="p3-ui"><span>The page shows loading, data and error states.</span></label></li>
+      </ul></div>
+    </section>
+
+    <!-- ============================================================
+         PART 4
+         ============================================================ -->
+    <section class="section exercise" id="part-4" aria-labelledby="part4Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">04</div><div><span class="kicker">Part 4 &middot; Tooling</span><h2 id="part4Title">Redux Middleware &amp; Redux DevTools</h2><p>Log actions with custom middleware and inspect state with the Redux DevTools extension.</p></div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Concept</span> What is middleware?</h3><div class="step-body">
+        <p><strong>Middleware</strong> is code that runs between dispatching an action and the reducer processing that action. It can be used for logging actions, debugging state, handling asynchronous operations, monitoring activity and managing additional logic.</p>
+        <div class="flow-list">
+          <div class="flow-item"><div class="flow-num">1</div><div><strong>Component dispatches an action</strong><p>The action enters the pipeline.</p></div></div>
+          <div class="flow-item"><div class="flow-num">2</div><div><strong>Middleware logs, checks or processes it</strong><p>Custom logic runs here.</p></div></div>
+          <div class="flow-item"><div class="flow-num">3</div><div><strong>Reducer updates application state</strong><p>The slice reducer handles the action.</p></div></div>
+          <div class="flow-item"><div class="flow-num">4</div><div><strong>Updated Redux store</strong><p>New state is available to components.</p></div></div>
+        </div>
+      </div></div>
+
+      <div class="section-divider">Lab 7 &middot; Create custom Redux middleware</div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>The development team wants to monitor Redux actions while testing the Student Management System.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Create middleware that logs dispatched actions.</p></div>
+      </div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Update store.js</h3><div class="step-body">
+        <p>File: <code class="inline-code">src/redux/store.js</code></p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JS</span> src/redux/store.js</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import { configureStore } from "@reduxjs/toolkit";
+
+import studentReducer from "./features/students/studentSlice";
+
+const loggerMiddleware = (storeAPI) =&gt; (next) =&gt; (action) =&gt; {
+  console.log("Dispatched Action:", action.type);
+
+  const result = next(action);
+
+  console.log(
+    "Updated State:",
+    storeAPI.getState()
+  );
+
+  return result;
+};
+
+const store = configureStore({
+  reducer: {
+    students: studentReducer
+  },
+
+  middleware: (getDefaultMiddleware) =&gt;
+    getDefaultMiddleware().concat(loggerMiddleware),
+
+  devTools: true
+});
+
+export default store;</code></pre></div>
+        <p>Understanding the code:</p>
+        <ul>
+          <li><code class="inline-code">storeAPI</code> provides access to the Redux store.</li>
+          <li><code class="inline-code">next</code> passes the action to the next middleware or reducer.</li>
+          <li><code class="inline-code">action</code> contains information about the dispatched action.</li>
+          <li><code class="inline-code">next(action)</code> continues action processing.</li>
+          <li><code class="inline-code">storeAPI.getState()</code> reads the state after the action is processed.</li>
+        </ul>
+        <div class="callout warning"><span class="ic" aria-hidden="true">&#9888;</span><p><strong>Keep getDefaultMiddleware():</strong> It includes useful Redux Toolkit middleware, including development checks and thunk support.</p></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Test the middleware</h3><div class="step-body">
+        <ol>
+          <li>Start the application.</li>
+          <li>Open the Redux Students page.</li>
+          <li>Add a student.</li>
+          <li>Open browser Developer Tools.</li>
+          <li>Select the Console tab.</li>
+        </ol>
+        <p>Expected console output:</p>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Console</span> Browser developer tools</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>Dispatched Action: students/addStudent
+
+Updated State:
+{
+  students: {
+    students: [
+      { id: 1, name: "Rahul Sharma" },
+      { id: 2, name: "Priya Singh" },
+      { id: 123456, name: "Amit Kumar" }
+    ]
+  }
+}</code></pre></div>
+        <p class="small muted">The exact ID and state depend on the data entered.</p>
+      </div></div>
+
+      <div class="section-divider">Lab 8 &middot; Inspect state with Redux DevTools</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Install the extension</h3><div class="step-body">
+        <p>Install the <strong>Redux DevTools</strong> browser extension from the official website or your browser&rsquo;s extension store.</p>
+        <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>Built in:</strong> Redux Toolkit enables DevTools integration by default in development builds. The <code class="inline-code">devTools: true</code> setting in our store is explicit configuration, not an additional installation requirement for the browser extension.</p></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Use DevTools</h3><div class="step-body">
+        <ol>
+          <li>Open the Student Management System in the browser.</li>
+          <li>Open Developer Tools and locate the Redux tab.</li>
+          <li>Open the Redux Students page and perform these actions: add a student, remove a student, and load students from the API.</li>
+        </ol>
+        <p>Observe the output:</p>
+        <ul>
+          <li>Inspect the action dispatched when a student is added.</li>
+          <li>View the state before and after the action.</li>
+          <li>Inspect the asynchronous actions generated by <code class="inline-code">fetchStudents()</code>.</li>
+        </ul>
+        <div class="callout info"><span class="ic" aria-hidden="true">&#128295;</span><p><strong>DevTools helps you</strong> view dispatched actions, inspect previous and current state, track state changes, debug unexpected updates and replay actions using supported features.</p></div>
+      </div></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Part 4 checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="p4-middleware"><span>Custom logger middleware is added to <code class="inline-code">configureStore</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="p4-console"><span>Dispatched actions and updated state appear in the console.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="p4-devtools"><span>I inspected actions and state in the Redux DevTools tab.</span></label></li>
+      </ul></div>
+    </section>
+
+    <!-- ============================================================
+         PART 5
+         ============================================================ -->
+    <section class="section exercise" id="part-5" aria-labelledby="part5Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">05</div><div><span class="kicker">Part 5 &middot; Context API</span><h2 id="part5Title">React Context API for Theme &amp; Language</h2><p>Share global UI preferences without passing props through every component.</p></div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Concept</span> What is the Context API?</h3><div class="step-body">
+        <p>React Context API allows components to share data without passing props manually through every intermediate component. It is useful for global UI-related information such as theme (light/dark), language, logged-in user information and application preferences.</p>
+        <div class="flow-list">
+          <div class="flow-item"><div class="flow-num">1</div><div><strong>Theme Context Provider</strong><p>Stores theme and language values.</p></div></div>
+          <div class="flow-item"><div class="flow-num">2</div><div><strong>Application Components</strong><p>Navbar reads the theme, Dashboard reads the language &mdash; no prop chains.</p></div></div>
+        </div>
+      </div></div>
+
+      <div class="section-divider">Lab 9 &middot; Create the theme context</div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>Users should be able to switch between light and dark themes throughout the Student Management System.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Create a global theme using React Context API.</p></div>
+      </div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Create the context file</h3><div class="step-body">
+        <p>Create the folder and file:</p>
+        <div class="code-card file-tree"><div class="code-head"><div class="code-file"><span class="lang">Structure</span> src/</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>src/
+└── context/
+    └── ThemeContext.jsx</code></pre></div>
+        <p>File: <code class="inline-code">src/context/ThemeContext.jsx</code></p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/context/ThemeContext.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import {
+  createContext,
+  useContext,
+  useState
+} from "react";
+
+const ThemeContext = createContext();
+
+export const ThemeProvider = ({ children }) =&gt; {
+  const [theme, setTheme] = useState("light");
+
+  const toggleTheme = () =&gt; {
+    setTheme((currentTheme) =&gt;
+      currentTheme === "light" ? "dark" : "light"
+    );
+  };
+
+  return (
+    &lt;ThemeContext.Provider
+      value={{ theme, toggleTheme }}
+    &gt;
+      {children}
+    &lt;/ThemeContext.Provider&gt;
+  );
+};
+
+export const useTheme = () =&gt; useContext(ThemeContext);</code></pre></div>
+        <p>Understanding the code:</p>
+        <ul>
+          <li><code class="inline-code">createContext()</code> creates a context.</li>
+          <li><code class="inline-code">ThemeProvider</code> makes theme information available to child components.</li>
+          <li><code class="inline-code">useState()</code> stores the current theme.</li>
+          <li><code class="inline-code">toggleTheme()</code> changes the theme.</li>
+          <li><code class="inline-code">useContext()</code> reads the context value.</li>
+        </ul>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Wrap the application with ThemeProvider</h3><div class="step-body">
+        <p>File: <code class="inline-code">src/main.jsx</code>. Keep the Redux Provider and add ThemeProvider.</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/main.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import React from "react";
+import ReactDOM from "react-dom/client";
+import { Provider } from "react-redux";
+
+import App from "./App";
+import store from "./redux/store";
+
+import { ThemeProvider } from "./context/ThemeContext";
+
+import "./index.css";
+
+ReactDOM.createRoot(
+  document.getElementById("root")
+).render(
+  &lt;React.StrictMode&gt;
+    &lt;Provider store={store}&gt;
+      &lt;ThemeProvider&gt;
+        &lt;App /&gt;
+      &lt;/ThemeProvider&gt;
+    &lt;/Provider&gt;
+  &lt;/React.StrictMode&gt;
+);</code></pre></div>
+        <p class="small muted">Now all components inside App can access the theme context.</p>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Create the Theme Demo page</h3><div class="step-body">
+        <p>File: <code class="inline-code">src/pages/ThemeDemo.jsx</code></p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/pages/ThemeDemo.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import { useTheme } from "../context/ThemeContext";
+
+const ThemeDemo = () =&gt; {
+  const { theme, toggleTheme } = useTheme();
+
+  const styles = {
+    backgroundColor: theme === "light" ? "#ffffff" : "#222222",
+    color: theme === "light" ? "#222222" : "#ffffff",
+    padding: "30px",
+    borderRadius: "8px"
+  };
+
+  return (
+    &lt;div style={styles}&gt;
+      &lt;h1&gt;Theme Context Demo&lt;/h1&gt;
+
+      &lt;p&gt;Current Theme: {theme}&lt;/p&gt;
+
+      &lt;button onClick={toggleTheme}&gt;
+        Switch Theme
+      &lt;/button&gt;
+    &lt;/div&gt;
+  );
+};
+
+export default ThemeDemo;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Add the route and Navbar link</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/App.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import ThemeDemo from "./pages/ThemeDemo";</code></pre></div>
+        <p>Inside <code class="inline-code">MainLayout</code>:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/App.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;Route path="theme-demo" element={&lt;ThemeDemo /&gt;} /&gt;</code></pre></div>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/components/Navbar.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;Link to="/theme-demo"&gt;Theme Demo&lt;/Link&gt;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 5</span> Run and observe</h3><div class="step-body">
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Terminal</span> Run dev server</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>npm run dev</code></pre></div>
+        <p class="demo-note">Try the theme context &mdash; light / dark</p>
+        <div class="preview-panel" style="margin-top:0"><div class="preview-head"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><span class="label">Rendered component</span></div><div class="preview-body">
+          <div id="themeDemoBox" style="background-color:#ffffff;color:#222222;padding:26px;border-radius:8px;border:1px solid #d9e4e8;transition:background .25s,color .25s">
+            <h4 style="margin:0 0 8px;font-family:var(--font-body);font-size:1.15rem">Theme Context Demo</h4>
+            <p style="margin:0 0 14px;font-size:12.5px">Current Theme: <strong id="themeDemoLabel">light</strong></p>
+            <button class="demo-btn" id="themeDemoBtn" type="button">Switch Theme</button>
+          </div>
+        </div></div>
+        <p>Observe the output:</p>
+        <ol>
+          <li>Initially, the page should display the light theme.</li>
+          <li>Click <strong>Switch Theme</strong> &mdash; the background becomes dark.</li>
+          <li>Click again to return to the light theme.</li>
+        </ol>
+        <div class="callout info"><span class="ic" aria-hidden="true">&#128221;</span><p><strong>Practice task:</strong> Add a theme option to the Navbar, allow users to switch themes without visiting the Theme Demo page, and apply the selected theme to the main application layout.</p></div>
+      </div></div>
+
+      <div class="section-divider">Lab 10 &middot; Manage language using Context API</div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>An educational application may support multiple languages for different users.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Create a global language setting using Context API.</p></div>
+      </div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Extend ThemeContext for language</h3><div class="step-body">
+        <p>We will extend the existing context to maintain both theme and language. Replace the previous code with:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/context/ThemeContext.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import {
+  createContext,
+  useContext,
+  useState
+} from "react";
+
+const ThemeContext = createContext();
+
+export const ThemeProvider = ({ children }) =&gt; {
+  const [theme, setTheme] = useState("light");
+
+  const [language, setLanguage] = useState("en");
+
+  const toggleTheme = () =&gt; {
+    setTheme((currentTheme) =&gt;
+      currentTheme === "light" ? "dark" : "light"
+    );
+  };
+
+  const changeLanguage = (selectedLanguage) =&gt; {
+    setLanguage(selectedLanguage);
+  };
+
+  return (
+    &lt;ThemeContext.Provider
+      value={{
+        theme,
+        toggleTheme,
+        language,
+        changeLanguage
+      }}
+    &gt;
+      {children}
+    &lt;/ThemeContext.Provider&gt;
+  );
+};
+
+export const useTheme = () =&gt; useContext(ThemeContext);</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Create the Language Demo page</h3><div class="step-body">
+        <p>File: <code class="inline-code">src/pages/LanguageDemo.jsx</code></p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/pages/LanguageDemo.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import { useTheme } from "../context/ThemeContext";
+
+const LanguageDemo = () =&gt; {
+  const {
+    language,
+    changeLanguage
+  } = useTheme();
+
+  const content = {
+    en: {
+      title: "Student Management System",
+      message: "Welcome to the Dashboard"
+    },
+
+    hi: {
+      title: "छात्र प्रबंधन प्रणाली",
+      message: "डैशबोर्ड में आपका स्वागत है"
+    }
+  };
+
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;{content[language].title}&lt;/h1&gt;
+
+      &lt;p&gt;{content[language].message}&lt;/p&gt;
+
+      &lt;button onClick={() =&gt; changeLanguage("en")}&gt;
+        English
+      &lt;/button&gt;
+
+      &lt;button onClick={() =&gt; changeLanguage("hi")}&gt;
+        Hindi
+      &lt;/button&gt;
+    &lt;/div&gt;
+  );
+};
+
+export default LanguageDemo;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Add the route and Navbar link</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/App.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import LanguageDemo from "./pages/LanguageDemo";</code></pre></div>
+        <p>Inside <code class="inline-code">MainLayout</code>:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/App.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;Route path="language-demo" element={&lt;LanguageDemo /&gt;} /&gt;</code></pre></div>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/components/Navbar.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;Link to="/language-demo"&gt;Language Demo&lt;/Link&gt;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Run and observe</h3><div class="step-body">
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Terminal</span> Run dev server</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>npm run dev</code></pre></div>
+        <p class="demo-note">Try the language context &mdash; English / Hindi</p>
+        <div class="preview-panel" style="margin-top:0"><div class="preview-head"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><span class="label">Rendered component</span></div><div class="preview-body">
+          <div style="border:1px solid #d9e4e8;border-radius:8px;padding:24px;background:#fbfcfd">
+            <h3 id="langTitle" style="margin:0 0 8px;font-size:1.25rem;color:#182830">Student Management System</h3>
+            <p id="langMessage" style="margin:0 0 14px;font-size:12.5px;color:#4d6069">Welcome to the Dashboard</p>
+            <div class="demo-row">
+              <button class="demo-btn" id="langEnBtn" type="button">English</button>
+              <button class="demo-btn light" id="langHiBtn" type="button">Hindi</button>
+            </div>
+          </div>
+        </div></div>
+        <p>Observe the output:</p>
+        <ol>
+          <li>Initially, English content should appear.</li>
+          <li>Click <strong>Hindi</strong> &mdash; the heading and welcome message change.</li>
+          <li>Click <strong>English</strong> to switch back.</li>
+        </ol>
+        <div class="callout info"><span class="ic" aria-hidden="true">&#128221;</span><p><strong>Practice task:</strong> Add a third language, use a language selector dropdown, and display the currently selected language in the Navbar.</p></div>
+      </div></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Part 5 checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="p5-context"><span>I created <code class="inline-code">ThemeContext.jsx</code> with <code class="inline-code">createContext</code> and <code class="inline-code">useContext</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="p5-provider"><span><code class="inline-code">ThemeProvider</code> wraps the app inside <code class="inline-code">main.jsx</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="p5-theme"><span>The theme toggles between light and dark on the Theme Demo page.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="p5-language"><span>Language switches between English and Hindi on the Language Demo page.</span></label></li>
+      </ul></div>
+    </section>
+
+    <!-- ============================================================
+         PART 6
+         ============================================================ -->
+    <section class="section exercise" id="part-6" aria-labelledby="part6Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">06</div><div><span class="kicker">Part 6 &middot; Comparison</span><h2 id="part6Title">Redux vs Context API vs Props Drilling</h2><p>All three share data, but they solve different problems. Learn when to reach for each.</p></div></div>
+
+      <div class="compare-grid">
+        <div class="compare-col props"><header><span aria-hidden="true">&#128204;</span> Props Drilling <span class="tag">simple</span></header><div class="compare-body">
+          <ul>
+            <li>Data passes parent to child.</li>
+            <li>Very simple setup.</li>
+            <li>Parent controls updates.</li>
+            <li>Best for small component trees.</li>
+          </ul>
+        </div></div>
+        <div class="compare-col ctx"><header><span aria-hidden="true">&#127760;</span> Context API <span class="tag">global UI</span></header><div class="compare-body">
+          <ul>
+            <li>Shares data across the tree.</li>
+            <li>Moderate setup.</li>
+            <li>Provider controls updates.</li>
+            <li>Best for theme, language and simple global state.</li>
+          </ul>
+        </div></div>
+        <div class="compare-col rtk"><header><span aria-hidden="true">&#9881;</span> Redux Toolkit <span class="tag">centralized</span></header><div class="compare-body">
+          <ul>
+            <li>Centralized application state.</li>
+            <li>More setup.</li>
+            <li>Reducers and actions drive updates.</li>
+            <li>Best for complex shared state, async and debugging.</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="table-wrap"><table>
+        <thead><tr><th>Feature</th><th>Props Drilling</th><th>Context API</th><th>Redux Toolkit</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Main purpose</strong></td><td>Pass data through components</td><td>Share global data</td><td>Centralized state management</td></tr>
+          <tr><td><strong>Data sharing</strong></td><td>Parent to child</td><td>Across component tree</td><td>Across application</td></tr>
+          <tr><td><strong>Setup</strong></td><td>Very simple</td><td>Moderate</td><td>More setup</td></tr>
+          <tr><td><strong>State updates</strong></td><td>Parent controls updates</td><td>Provider controls updates</td><td>Reducers and actions</td></tr>
+          <tr><td><strong>Async operations</strong></td><td>Manual handling</td><td>Manual handling</td><td><code>createAsyncThunk</code></td></tr>
+          <tr><td><strong>Middleware</strong></td><td>Not built in</td><td>Not built in</td><td>Supported</td></tr>
+          <tr><td><strong>DevTools</strong></td><td>React Developer Tools</td><td>React Developer Tools</td><td>Redux DevTools</td></tr>
+          <tr><td><strong>Best suited for</strong></td><td>Small component trees</td><td>Theme, language, simple global state</td><td>Complex shared application state</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 style="margin:22px 0 8px;font-size:15px">Real industry examples</h3>
+      <div class="card-grid">
+        <div class="info-card"><div class="mark">P</div><h4>Props Drilling</h4><p>An employee profile component receives the employee name from its parent component.</p></div>
+        <div class="info-card"><div class="mark">C</div><h4>Context API</h4><p>An entire application shares the same theme and language settings.</p></div>
+        <div class="info-card"><div class="mark">R</div><h4>Redux Toolkit</h4><p>An enterprise application manages shared student records, API responses, loading status and complex updates.</p></div>
+      </div>
+
+      <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>When should we use each approach?</strong> Use props when data is needed by a small number of nearby components. Use Context API when several components need access to relatively simple global values such as theme or language. Use Redux Toolkit when state is shared across many features and needs structured updates, middleware, async handling and debugging.</p></div>
+      <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Important:</strong> Context API is not a replacement for every Redux feature. Both can coexist in the same React application, as we have demonstrated.</p></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Part 6 checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="p6-diff"><span>I can compare props drilling, Context API and Redux Toolkit.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="p6-choose"><span>I can choose the right approach for a given scenario.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="p6-coexist"><span>I understand that Context API and Redux can coexist in one app.</span></label></li>
+      </ul></div>
+    </section>
+
+    <section class="section" id="final-project" aria-labelledby="finalTitle">
+      <div class="section-head"><div class="section-num" aria-hidden="true">&#10003;</div><div><span class="kicker">Wrap up</span><h2 id="finalTitle">Final project structure &amp; review</h2><p>Confirm the Day 8 outcome and the project state before moving to the next module.</p></div></div>
+      <h3 style="margin:0 0 10px;font-size:15px">Final project structure &ndash; Day 8</h3>
+      <p class="muted" style="margin:0 0 12px;font-size:13px">After completing the practical exercises, your project should have the following structure. Existing Day 7 files remain unchanged.</p>
+      <div class="code-card file-tree"><div class="code-head"><div class="code-file"><span class="lang">Structure</span> Final React project</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>student-management-react/
+│
+├── public/
+│
+├── src/
+│   │
+│   ├── components/
+│   │   ├── Header.jsx
+│   │   ├── Navbar.jsx
+│   │   ├── Footer.jsx
+│   │   ├── MainLayout.jsx
+│   │   ├── StudentCard.jsx
+│   │   ├── StudentList.jsx
+│   │   ├── StudentStatus.jsx
+│   │   └── StudentMessage.jsx
+│   │
+│   ├── context/
+│   │   └── ThemeContext.jsx
+│   │
+│   ├── hooks/
+│   │   ├── useInput.js
+│   │   └── useForm.js
+│   │
+│   ├── redux/
+│   │   ├── store.js
+│   │   └── features/
+│   │       └── students/
+│   │           └── studentSlice.js
+│   │
+│   ├── pages/
+│   │   ├── Dashboard.jsx
+│   │   ├── Students.jsx
+│   │   ├── StudentDetails.jsx
+│   │   ├── About.jsx
+│   │   ├── EffectDemo.jsx
+│   │   ├── LiveClock.jsx
+│   │   ├── StudentRegistration.jsx
+│   │   ├── UncontrolledForm.jsx
+│   │   ├── FormikRegistration.jsx
+│   │   ├── AdvancedRegistration.jsx
+│   │   ├── CustomInputDemo.jsx
+│   │   ├── CustomFormDemo.jsx
+│   │   ├── PropsDrillingDemo.jsx
+│   │   ├── ReduxStudents.jsx
+│   │   ├── ReduxApiStudents.jsx
+│   │   ├── ThemeDemo.jsx
+│   │   └── LanguageDemo.jsx
+│   │
+│   ├── App.jsx
+│   ├── App.css
+│   ├── index.css
+│   └── main.jsx
+│
+├── index.html
+├── package.json
+├── package-lock.json
+└── vite.config.js</code></pre></div>
+
+      <div class="final-grid" style="margin-top:16px">
+        <div class="final-card">
+          <h3><span aria-hidden="true">&#128218;</span> Key concepts recap</h3>
+          <div class="qa">
+            <details><summary>What is state management?</summary><p>Controlling how application data is stored, accessed, updated and shared between components.</p></details>
+            <details><summary>What is props drilling?</summary><p>Passing data through multiple components, even when intermediate components do not use it.</p></details>
+            <details><summary>What does configureStore() do?</summary><p>Creates the Redux store and connects the registered reducers.</p></details>
+            <details><summary>What does createSlice() create?</summary><p>A slice that bundles the initial state, reducers and generated actions together.</p></details>
+            <details><summary>Which hooks read and update Redux state?</summary><p><code class="inline-code">useSelector()</code> reads state; <code class="inline-code">useDispatch()</code> dispatches actions.</p></details>
+            <details><summary>What does createAsyncThunk() help with?</summary><p>Asynchronous operations such as API calls, handled through pending, fulfilled and rejected states.</p></details>
+            <details><summary>Why use Context API here?</summary><p>To share simple global UI values such as theme and language without prop chains.</p></details>
+          </div>
+        </div>
+        <div class="final-card">
+          <h3><span aria-hidden="true">&#128640;</span> Common mistakes to avoid</h3>
+          <div class="qa">
+            <details><summary>Forgetting the Provider</summary><p>Components cannot access the store unless <code class="inline-code">&lt;Provider store={store}&gt;</code> wraps the app.</p></details>
+            <details><summary>Using the wrong state path</summary><p>Student data lives at <code class="inline-code">state.students.students</code> &mdash; store key then slice property.</p></details>
+            <details><summary>Mutating state outside a reducer</summary><p>Update state only through actions and reducers. Immer allows <code class="inline-code">push()</code> inside a reducer, not in components.</p></details>
+            <details><summary>Replacing getDefaultMiddleware()</summary><p>Keep it and <code class="inline-code">concat()</code> your custom middleware, otherwise thunk and dev checks are lost.</p></details>
+            <details><summary>Missing extraReducers</summary><p>Async thunk results must be handled in <code class="inline-code">extraReducers</code> to update loading, data and error state.</p></details>
+            <details><summary>Overusing Context for everything</summary><p>Use Context for simple global values; use Redux for complex, frequently changing shared state.</p></details>
+          </div>
+        </div>
+      </div>
+      <div class="callout success" style="margin-top:18px"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Day 8 outcome:</strong> The Student Management System now shares student data through Redux Toolkit, handles async API data with loading and error states, logs actions with middleware, and switches theme and language globally with the Context API.</p></div>
+      <div class="deliverables"><h4>Final review checklist</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-redux"><span><code class="inline-code">@reduxjs/toolkit</code> and <code class="inline-code">react-redux</code> are installed and the store is provided.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-slice"><span>The student slice supports add, remove and clear, with async fetch handled in <code class="inline-code">extraReducers</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-hooks"><span>Components read state with <code class="inline-code">useSelector</code> and update it with <code class="inline-code">useDispatch</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-async"><span>The API page shows loading, data and error states.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-middleware"><span>Middleware logs actions and DevTools shows the state history.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-context"><span>Theme and language are shared globally through the Context API.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-structure"><span>The final structure matches the folders shown above.</span></label></li>
+      </ul></div>
+      <div class="next-steps">
+        <div class="next-card"><h5>What you built</h5><p>A Student Management System with a centralized Redux store, async API data, custom middleware, DevTools debugging, and global theme and language settings via Context.</p></div>
+        <div class="next-card"><h5>What comes next</h5><p>Connect the application to a real backend and database, add authentication, and persist preferences such as theme and language.</p></div>
+      </div>
+      <div class="complete-banner"><div><h4>Day 8 lab complete</h4><p>Your Student Management System now manages shared state with Redux Toolkit and global UI with the Context API. Keep the same project for the next MERN module.</p></div><div class="done-actions"><button class="btn btn-primary" id="resetChecks" type="button">Reset checklist progress</button><button class="btn btn-ghost" type="button" onclick="window.print()">Print / Save PDF</button></div></div>
+    </section>
+
+    <footer class="footer">
+      <p>MERN Stack ILT &middot; Day 8 &middot; Redux Toolkit &amp; Context API</p>
+      <a href="#main">Back to top &uarr;</a>
+    </footer>
+
+
+  </main>
+</div>
+<script>
+(function () {
+  "use strict";
+
+  var sidebar = document.getElementById("sidebar");
+  var overlay = document.getElementById("sidebarOverlay");
+  var menuBtn = document.getElementById("menuBtn");
+  var progress = document.getElementById("readProgress");
+  var sidePercent = document.getElementById("sidePercent");
+  var sideFill = document.getElementById("sideFill");
+  var sections = Array.prototype.slice.call(document.querySelectorAll(".section[id]"));
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll(".side-link"));
+
+  function closeNav() {
+    if (!sidebar) return;
+    sidebar.classList.remove("open");
+    if (overlay) overlay.classList.remove("show");
+    if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+    document.body.style.overflow = "";
+  }
+
+  if (menuBtn) {
+    menuBtn.addEventListener("click", function () {
+      var open = !sidebar.classList.contains("open");
+      sidebar.classList.toggle("open", open);
+      if (overlay) overlay.classList.toggle("show", open);
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      document.body.style.overflow = open ? "hidden" : "";
+    });
+  }
+  if (overlay) overlay.addEventListener("click", closeNav);
+  navLinks.forEach(function (link) {
+    link.addEventListener("click", function () {
+      if (window.matchMedia("(max-width: 860px)").matches) closeNav();
+    });
+  });
+
+  var ticking = false;
+  function updateScrollUI() {
+    var scrollTop = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var docHeight = Math.max(
+      document.body.scrollHeight,
+      document.documentElement.scrollHeight,
+      document.body.offsetHeight,
+      document.documentElement.offsetHeight,
+      document.body.clientHeight,
+      document.documentElement.clientHeight
+    );
+    var max = Math.max(1, docHeight - window.innerHeight);
+    var pct = Math.min(100, Math.max(0, Math.round((scrollTop / max) * 100)));
+
+    if (progress) progress.style.width = pct + "%";
+    if (sidePercent) sidePercent.textContent = pct + "%";
+    if (sideFill) sideFill.style.width = pct + "%";
+
+    var current = sections[0];
+    sections.forEach(function (section) {
+      if (section.getBoundingClientRect().top <= 140) current = section;
+    });
+
+    if (current) {
+      var currentId = current.id;
+      navLinks.forEach(function (link) {
+        var isActive = link.getAttribute("href") === "#" + currentId;
+        link.classList.toggle("active", isActive);
+        if (isActive) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      });
+    }
+    ticking = false;
+  }
+
+  function requestScrollUpdate() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(updateScrollUI);
+    }
+  }
+
+  window.addEventListener("scroll", requestScrollUpdate, { passive: true });
+  window.addEventListener("resize", requestScrollUpdate);
+  updateScrollUI();
+
+  /* ---------- Copy buttons ---------- */
+  document.querySelectorAll(".code-card").forEach(function (card) {
+    var btn = card.querySelector(".copy-btn");
+    var code = card.querySelector("pre code");
+    if (!btn || !code) return;
+
+    btn.addEventListener("click", function () {
+      var text = code.textContent;
+      var done = function () {
+        var original = btn.textContent;
+        btn.textContent = "Copied!";
+        window.setTimeout(function () { btn.textContent = original; }, 1400);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+      } else {
+        fallbackCopy(text, done);
+      }
+    });
+  });
+
+  function fallbackCopy(text, done) {
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.left = "-9999px";
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand("copy"); done(); } catch (error) { /* no-op */ }
+    document.body.removeChild(area);
+  }
+
+  /* ---------- Persist checklist progress ---------- */
+  var checks = Array.prototype.slice.call(document.querySelectorAll(".task-check"));
+  checks.forEach(function (box) {
+    var key = "mern-day8-redux-" + (box.getAttribute("data-task") || checks.indexOf(box));
+    try {
+      if (localStorage.getItem(key) === "1") box.checked = true;
+    } catch (error) { /* storage may be unavailable */ }
+
+    box.addEventListener("change", function () {
+      try { localStorage.setItem(key, box.checked ? "1" : "0"); } catch (error) { /* no-op */ }
+    });
+  });
+
+  var resetBtn = document.getElementById("resetChecks");
+  if (resetBtn) {
+    resetBtn.addEventListener("click", function () {
+      checks.forEach(function (box, index) {
+        box.checked = false;
+        var key = "mern-day8-redux-" + (box.getAttribute("data-task") || index);
+        try { localStorage.removeItem(key); } catch (error) { /* no-op */ }
+      });
+      resetBtn.textContent = "Checklist reset";
+      window.setTimeout(function () { resetBtn.textContent = "Reset checklist progress"; }, 1600);
+    });
+  }
+
+  /* ============================================================
+     INTERACTIVE DEMOS
+     ============================================================ */
+  function initials(name) {
+    return name ? name.charAt(0).toUpperCase() : "?";
+  }
+
+  // Part 2 – Redux Students mini demo
+  var rtkList = document.getElementById("rtkStudentList");
+  var rtkName = document.getElementById("rtkNameInput");
+  var rtkCourse = document.getElementById("rtkCourseInput");
+  var rtkAdd = document.getElementById("rtkAddBtn");
+  var rtkCount = document.getElementById("rtkCount");
+  var rtkStudents = [
+    { id: 1, name: "Rahul Sharma", course: "React" },
+    { id: 2, name: "Priya Singh", course: "Angular" }
+  ];
+
+  function renderRtk() {
+    if (!rtkList) return;
+    rtkList.innerHTML = "";
+    if (!rtkStudents.length) {
+      var empty = document.createElement("div");
+      empty.className = "demo-empty";
+      empty.textContent = "No students in the store. Add one above.";
+      rtkList.appendChild(empty);
+    }
+    rtkStudents.forEach(function (student) {
+      var row = document.createElement("div");
+      row.className = "demo-student";
+      var avatar = document.createElement("div");
+      avatar.className = "avatar";
+      avatar.textContent = initials(student.name);
+      var info = document.createElement("div");
+      var name = document.createElement("b");
+      name.textContent = student.name;
+      var detail = document.createElement("span");
+      detail.textContent = student.name + " - " + student.course;
+      info.appendChild(name);
+      info.appendChild(detail);
+      var remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "remove-btn";
+      remove.textContent = "Remove";
+      remove.addEventListener("click", function () {
+        rtkStudents = rtkStudents.filter(function (s) { return s.id !== student.id; });
+        renderRtk();
+      });
+      row.appendChild(avatar);
+      row.appendChild(info);
+      row.appendChild(remove);
+      rtkList.appendChild(row);
+    });
+    if (rtkCount) {
+      rtkCount.textContent = rtkStudents.length + (rtkStudents.length === 1 ? " student in store" : " students in store");
+    }
+  }
+
+  if (rtkAdd && rtkName && rtkCourse) {
+    rtkAdd.addEventListener("click", function () {
+      var name = rtkName.value.trim();
+      var course = rtkCourse.value.trim();
+      if (!name || !course) {
+        window.alert("Please enter student name and course");
+        return;
+      }
+      rtkStudents.push({ id: Date.now(), name: name, course: course });
+      rtkName.value = "";
+      rtkCourse.value = "";
+      renderRtk();
+    });
+  }
+  renderRtk();
+
+  // Part 5 – Theme demo
+  var themeBox = document.getElementById("themeDemoBox");
+  var themeBtn = document.getElementById("themeDemoBtn");
+  var themeLabel = document.getElementById("themeDemoLabel");
+  var currentTheme = "light";
+
+  function applyTheme() {
+    if (!themeBox) return;
+    if (currentTheme === "light") {
+      themeBox.style.backgroundColor = "#ffffff";
+      themeBox.style.color = "#222222";
+    } else {
+      themeBox.style.backgroundColor = "#222222";
+      themeBox.style.color = "#ffffff";
+    }
+    if (themeLabel) themeLabel.textContent = currentTheme;
+  }
+
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      currentTheme = currentTheme === "light" ? "dark" : "light";
+      applyTheme();
+    });
+  }
+  applyTheme();
+
+  // Part 5 – Language demo
+  var langTitle = document.getElementById("langTitle");
+  var langMessage = document.getElementById("langMessage");
+  var langEn = document.getElementById("langEnBtn");
+  var langHi = document.getElementById("langHiBtn");
+  var langContent = {
+    en: { title: "Student Management System", message: "Welcome to the Dashboard" },
+    hi: { title: "\u091B\u093E\u0924\u094D\u0930 \u092A\u094D\u0930\u092C\u0902\u0927\u0928 \u092A\u094D\u0930\u0923\u093E\u0932\u0940", message: "\u0921\u0948\u0936\u092C\u094B\u0930\u094D\u0921 \u092E\u0947\u0902 \u0906\u092A\u0915\u093E \u0938\u094D\u0935\u093E\u0917\u0924 \u0939\u0948" }
+  };
+
+  function setLanguage(lang) {
+    if (!langTitle || !langMessage) return;
+    langTitle.textContent = langContent[lang].title;
+    langMessage.textContent = langContent[lang].message;
+    if (langEn) langEn.classList.toggle("light", lang !== "en");
+    if (langHi) langHi.classList.toggle("light", lang !== "hi");
+  }
+
+  if (langEn) langEn.addEventListener("click", function () { setLanguage("en"); });
+  if (langHi) langHi.addEventListener("click", function () { setLanguage("hi"); });
+})();
+</script>
+</body>
+</html>

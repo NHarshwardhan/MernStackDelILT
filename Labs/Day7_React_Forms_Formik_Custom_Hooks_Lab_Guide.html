@@ -1,0 +1,2000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 7 Lab Guide | React Forms, Formik &amp; Custom Hooks</title>
+<meta name="description" content="Hands-on Day 7 lab guide for the Student Management System: controlled and uncontrolled inputs, useRef, Formik and Yup validation, checkboxes and selects, plus reusable useInput and useForm custom Hooks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root{
+  --ink:#182830;
+  --ink-soft:#4d6069;
+  --muted:#75868f;
+  --paper:#f4f8fa;
+  --surface:#ffffff;
+  --surface-2:#eef5f8;
+  --teal:#0788b8;
+  --teal-deep:#06688f;
+  --teal-soft:#e6f6fb;
+  --amber:#d99b22;
+  --amber-soft:#fdf4dc;
+  --coral:#d87838;
+  --coral-soft:#fdf0e5;
+  --green:#2e8961;
+  --green-soft:#e6f5ed;
+  --red:#b64b43;
+  --red-soft:#fbeae8;
+  --violet:#6a5bb5;
+  --violet-soft:#efecfa;
+  --line:#d9e4e8;
+  --line-strong:#c8d8de;
+  --shadow-sm:0 1px 2px rgba(24,40,48,.03),0 8px 24px rgba(24,40,48,.05);
+  --shadow-lg:0 24px 60px rgba(24,40,48,.12);
+  --radius:18px;
+  --radius-sm:12px;
+  --sidebar:292px;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'Space Grotesk',var(--font-body);
+  --font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:var(--font-body);
+  color:var(--ink);
+  background:
+    radial-gradient(900px 600px at 92% -10%,rgba(7,136,184,.09),transparent 62%),
+    radial-gradient(700px 480px at 0% 100%,rgba(217,155,34,.05),transparent 64%),
+    var(--paper);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+::selection{background:rgba(7,136,184,.2)}
+a{color:var(--teal-deep)}
+a:hover{color:var(--teal)}
+button{font:inherit;cursor:pointer}
+img{max-width:100%}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.16;letter-spacing:-.02em;margin:0}
+p{margin:0 0 12px}
+p:last-child{margin-bottom:0}
+code{font-family:var(--font-mono)}
+.skip-link{
+  position:fixed;left:12px;top:-60px;z-index:999;background:var(--ink);color:#fff;
+  padding:9px 14px;border-radius:8px;text-decoration:none;transition:top .2s
+}
+.skip-link:focus{top:12px}
+:focus-visible{outline:3px solid rgba(7,136,184,.5);outline-offset:2px}
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+.sidebar{
+  position:fixed;inset:0 auto 0 0;z-index:60;width:var(--sidebar);
+  display:flex;flex-direction:column;overflow-y:auto;
+  color:#d8e6eb;
+  background:
+    radial-gradient(500px 320px at 20% 0%,rgba(7,136,184,.2),transparent 70%),
+    linear-gradient(180deg,#10232c 0%,#0d1c23 100%);
+  border-right:1px solid rgba(255,255,255,.07);
+  padding:22px 16px 18px;
+  scrollbar-width:thin;scrollbar-color:#35515d transparent;
+}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-thumb{background:#35515d;border-radius:6px}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 20px;border-bottom:1px solid rgba(255,255,255,.09)}
+.brand-mark{
+  width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;
+  font-family:var(--font-head);font-weight:700;font-size:17px;color:#fff;
+  background:linear-gradient(135deg,var(--teal),#0b6f95);
+  box-shadow:0 8px 20px rgba(7,136,184,.35)
+}
+.brand-name{font-family:var(--font-head);font-size:14px;font-weight:700;color:#fff;letter-spacing:-.01em;line-height:1.2}
+.brand p{margin:2px 0 0;font-size:10.5px;color:#8fa6b0;line-height:1.35}
+.side-label{
+  margin:22px 10px 8px;font-size:9.5px;font-weight:800;letter-spacing:.16em;
+  text-transform:uppercase;color:#6f8792
+}
+.side-nav{display:grid;gap:3px}
+.side-link{
+  position:relative;display:flex;align-items:center;gap:10px;padding:9px 11px;
+  border-radius:9px;color:#a9bdc6;text-decoration:none;font-size:12.3px;font-weight:500;
+  transition:background .16s,color .16s,transform .16s
+}
+.side-link .n{
+  width:24px;height:24px;flex:none;border-radius:7px;display:grid;place-items:center;
+  font-family:var(--font-head);font-size:10px;font-weight:700;
+  background:rgba(255,255,255,.06);color:#8fa6b0;transition:.16s
+}
+.side-link:hover{background:rgba(255,255,255,.055);color:#fff;transform:translateX(2px)}
+.side-link.active{background:rgba(7,136,184,.17);color:#fff}
+.side-link.active .n{background:var(--teal);color:#fff;box-shadow:0 2px 8px rgba(7,136,184,.35)}
+.side-link.active::before{
+  content:"";position:absolute;left:-16px;top:8px;bottom:8px;width:3px;
+  border-radius:0 4px 4px 0;background:var(--teal)
+}
+.side-progress{
+  margin-top:auto;padding:15px 13px;border:1px solid rgba(255,255,255,.1);
+  border-radius:13px;background:rgba(255,255,255,.045)
+}
+.side-progress-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10.5px;color:#a9bdc6}
+.side-progress-top strong{font-family:var(--font-head);font-size:13px;color:#fff}
+.progress-track{height:5px;margin:9px 0 8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.progress-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--teal),#4fc3e8);transition:width .15s}
+.side-progress p{margin:0;font-size:9.8px;line-height:1.45;color:#7f97a2}
+.print-link{
+  display:flex;align-items:center;justify-content:center;gap:7px;margin-top:10px;
+  padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.055);color:#d8e6eb;font-size:10.5px;font-weight:600
+}
+.print-link:hover{background:rgba(7,136,184,.22);border-color:rgba(7,136,184,.45);color:#fff}
+
+/* ============================================================
+   MAIN + TOPBAR
+   ============================================================ */
+.main-shell{margin-left:var(--sidebar);min-height:100vh}
+.topbar{
+  position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;
+  gap:16px;padding:12px 34px;background:rgba(244,248,250,.88);
+  border-bottom:1px solid rgba(217,228,232,.9);backdrop-filter:blur(12px)
+}
+.breadcrumb{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted);min-width:0}
+.breadcrumb strong{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.breadcrumb .sep{opacity:.45}
+.top-actions{display:flex;align-items:center;gap:8px}
+.top-btn{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;
+  border:1px solid var(--line-strong);background:#fff;color:var(--ink-soft);
+  font-size:11px;font-weight:600;text-decoration:none;transition:.16s
+}
+.top-btn:hover{border-color:var(--teal);color:var(--teal-deep);background:var(--teal-soft)}
+.top-btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.top-btn.primary:hover{background:var(--teal-deep);border-color:var(--teal-deep);color:#fff}
+.menu-btn{display:none;width:36px;height:36px;border:1px solid var(--line-strong);background:#fff;border-radius:8px;color:var(--ink);font-size:17px}
+.read-progress{position:fixed;left:var(--sidebar);right:0;top:0;height:3px;z-index:70;background:transparent}
+.read-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--amber),var(--coral));transition:width .12s}
+.content{max-width:1120px;margin:0 auto;padding:30px 38px 84px}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{
+  position:relative;overflow:hidden;padding:42px 40px;border:1px solid var(--line);
+  border-radius:24px;background:linear-gradient(135deg,#fff 0%,#f4fbfd 58%,#eef7fa 100%);
+  box-shadow:var(--shadow-sm)
+}
+.hero::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(7,136,184,.13) 1px,transparent 1px);
+  background-size:22px 22px;opacity:.35;
+  mask-image:linear-gradient(90deg,transparent 40%,#000 100%)
+}
+.hero::after{
+  content:"";position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--teal) 0%,var(--teal) 72%,var(--amber) 72%,var(--coral) 100%)
+}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);gap:38px;align-items:center}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border-radius:99px;
+  background:var(--teal-soft);color:var(--teal-deep);font-size:10px;font-weight:800;
+  letter-spacing:.13em;text-transform:uppercase;margin-bottom:15px
+}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(7,136,184,.12)}
+.hero h1{font-size:clamp(2.5rem,4.9vw,4.2rem);line-height:.98;letter-spacing:-.045em}
+.hero h1 span{color:var(--teal)}
+.hero-lede{max-width:560px;margin:18px 0 0;color:var(--ink-soft);font-size:14.5px;line-height:1.7}
+.meta-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:20px}
+.meta-chip{
+  display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;
+  border:1px solid var(--line);background:rgba(255,255,255,.82);color:var(--ink-soft);
+  font-size:10.5px;font-weight:600
+}
+.meta-chip strong{color:var(--ink);font-weight:700}
+.cta-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:24px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 16px;
+  border-radius:9px;border:1px solid transparent;font-size:12px;font-weight:700;text-decoration:none;
+  transition:transform .16s,box-shadow .16s,background .16s
+}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--ink);color:#fff;box-shadow:0 8px 20px rgba(24,40,48,.18)}
+.btn-primary:hover{background:var(--teal-deep);color:#fff;box-shadow:0 10px 24px rgba(7,136,184,.25)}
+.btn-ghost{background:#fff;border-color:var(--line-strong);color:var(--ink-soft)}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal-deep);background:var(--teal-soft)}
+.hero-note{display:flex;align-items:flex-start;gap:7px;margin-top:16px;font-size:10.5px;color:var(--muted)}
+.hero-note .tick{color:var(--green);font-weight:800}
+
+/* ============================================================
+   CONTENT BLOCKS
+   ============================================================ */
+.section{margin-top:28px;scroll-margin-top:92px}
+.section-head{display:flex;align-items:flex-start;gap:15px;margin-bottom:18px}
+.section-num{
+  width:47px;height:47px;flex:none;border-radius:14px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--teal),var(--teal-deep));color:#fff;
+  font-family:var(--font-head);font-size:15px;font-weight:700;
+  box-shadow:0 8px 18px rgba(7,136,184,.22)
+}
+.section-head .kicker{display:block;margin:0 0 3px;font-size:9.5px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--teal-deep)}
+.section-head h2{font-size:clamp(1.4rem,2.2vw,1.85rem)}
+.section-head p{margin:4px 0 0;color:var(--ink-soft);font-size:12.5px}
+.exercise{
+  padding:34px 36px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow-sm)
+}
+.brief-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-bottom:22px}
+.brief{padding:15px 16px;border:1px solid;border-radius:var(--radius-sm)}
+.brief.scenario{background:var(--amber-soft);border-color:#f0dcae}
+.brief.objective{background:var(--teal-soft);border-color:#c3e8f4}
+.brief h4{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.brief.scenario h4{color:#8a6514}
+.brief.objective h4{color:var(--teal-deep)}
+.brief p{margin:0;color:var(--ink-soft);font-size:12px;line-height:1.6}
+.step{margin-top:25px}
+.step-title{display:flex;align-items:center;gap:9px;margin:0 0 10px;font-family:var(--font-head);font-size:15px;font-weight:700;color:var(--ink)}
+.step-badge{
+  flex:none;padding:4px 8px;border-radius:6px;background:var(--teal-soft);color:var(--teal-deep);
+  font-family:var(--font-body);font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase
+}
+.step-body{padding-left:0}
+.step-body > p,.step-body > ul,.step-body > ol{color:var(--ink-soft);font-size:12.7px}
+.step-body > p{margin-bottom:10px}
+.step-body ul,.step-body ol{padding-left:20px}
+.step-body li{margin-bottom:4px}
+.muted{color:var(--muted)}
+.small{font-size:11.5px}
+
+/* Cards */
+.card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:12px 0 16px}
+.info-card{padding:15px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 2px 0 rgba(24,40,48,.02)}
+.info-card .mark{display:inline-grid;place-items:center;width:29px;height:29px;margin-bottom:8px;border-radius:8px;background:var(--teal-soft);color:var(--teal-deep);font-family:var(--font-head);font-size:10px;font-weight:700}
+.info-card h4{margin:0 0 3px;font-size:12.5px}
+.info-card p{margin:0;color:var(--ink-soft);font-size:11.2px;line-height:1.55}
+
+/* Callouts */
+.callout{display:flex;gap:11px;padding:13px 15px;border-left:4px solid;border-radius:0 10px 10px 0;margin:14px 0;font-size:12px;line-height:1.6}
+.callout .ic{flex:none;font-weight:800;font-size:13px;line-height:1.4}
+.callout.info{background:var(--teal-soft);border-color:var(--teal);color:#145a76}
+.callout.success{background:var(--green-soft);border-color:var(--green);color:#1d5d43}
+.callout.warning{background:var(--amber-soft);border-color:var(--amber);color:#785613}
+.callout.danger{background:var(--red-soft);border-color:var(--red);color:#83322d}
+.callout strong{color:inherit}
+.callout p{margin:0}
+
+/* Tables */
+.table-wrap{margin:12px 0 16px;overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+thead th{padding:9px 12px;background:var(--surface-2);border-bottom:1px solid var(--line-strong);text-align:left;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink-soft);line-height:1.5}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:nth-child(even) td{background:#fbfcfd}
+td strong{color:var(--ink);font-weight:650}
+td code,th code{font-size:10.5px;padding:1px 5px;border-radius:4px;background:var(--teal-soft);color:var(--teal-deep);white-space:nowrap}
+.table-wrap.compact td,.table-wrap.compact th{padding:7px 10px}
+.table-wrap.compact table{font-size:10.8px}
+
+/* Code */
+.code-card{margin:13px 0 17px;overflow:hidden;border:1px solid #223842;border-radius:11px;background:#0f1720;box-shadow:0 12px 26px rgba(15,23,32,.14)}
+.code-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:linear-gradient(90deg,#172831,#20343e);border-bottom:1px solid #29434f}
+.code-file{display:flex;align-items:center;gap:7px;min-width:0;font-family:var(--font-mono);font-size:10.5px;color:#8fd4ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.code-file .lang{padding:2px 6px;border-radius:4px;background:rgba(255,255,255,.06);color:#8fa7b2;font-size:8px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.copy-btn{flex:none;padding:4px 9px;border-radius:5px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#b8c9d1;font-size:9px;font-weight:600;transition:.15s}
+.copy-btn:hover{background:var(--teal);border-color:var(--teal);color:#fff}
+pre{margin:0;padding:15px 17px;overflow:auto;max-height:650px;background:#0f1720;color:#dbe8ed;font-family:var(--font-mono);font-size:11.5px;line-height:1.65;tab-size:2;white-space:pre}
+pre code{font-family:inherit;font-size:inherit;color:inherit;background:none;padding:0}
+pre::-webkit-scrollbar{width:7px;height:7px}
+pre::-webkit-scrollbar-thumb{background:#36505c;border-radius:6px}
+.terminal pre{color:#d7e9ef}
+.terminal .code-file{color:#9ee0a9}
+.terminal-ok{color:#7ee2a8}
+.file-tree pre{font-size:11.2px;line-height:1.55;color:#cfe4eb}
+
+/* Figures */
+.figure{margin:14px 0 18px;border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#fff;box-shadow:0 8px 24px rgba(24,40,48,.06)}
+.figure img{display:block;width:100%;height:auto}
+.figure figcaption{padding:9px 13px;border-top:1px solid var(--line);background:#fafcfd;color:var(--muted);font-size:10.5px;line-height:1.5}
+.media-frame{margin:14px 0 18px;border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#fff;box-shadow:0 8px 24px rgba(24,40,48,.06)}
+.media-frame img{display:block;width:100%;height:auto}
+.media-frame figcaption{padding:9px 13px;border-top:1px solid var(--line);background:#fafcfd;color:var(--muted);font-size:10.5px;line-height:1.5}
+
+/* Flow */
+.flow-list{display:grid;gap:0;margin:4px 0 8px}
+.flow-item{position:relative;display:grid;grid-template-columns:29px minmax(0,1fr);gap:10px;padding-bottom:12px}
+.flow-item:last-child{padding-bottom:0}
+.flow-item:not(:last-child)::before{content:"";position:absolute;left:14px;top:27px;bottom:0;width:2px;background:linear-gradient(var(--teal),rgba(7,136,184,.15))}
+.flow-num{position:relative;z-index:1;display:grid;place-items:center;width:29px;height:29px;border-radius:8px;background:var(--teal-soft);border:1px solid #c3e8f4;color:var(--teal-deep);font-family:var(--font-head);font-size:10px;font-weight:700}
+.flow-item strong{display:block;font-size:11.5px;color:var(--ink);margin-bottom:1px}
+.flow-item p{margin:0;font-size:11px;color:var(--ink-soft);line-height:1.5}
+
+/* Checklist */
+.checklist{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:5px}
+.checklist li{margin:0}
+.check-item{display:flex;align-items:flex-start;gap:9px;padding:7px 9px;border-radius:8px;font-size:11.5px;color:var(--ink-soft);line-height:1.5;cursor:pointer;transition:background .15s}
+.check-item:hover{background:var(--surface-2)}
+.check-item input{width:16px;height:16px;margin:1px 0 0;flex:none;accent-color:var(--teal);cursor:pointer}
+.check-item input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(117,134,143,.5)}
+.check-item .q{font-weight:650;color:var(--ink)}
+.checkpoint{margin-top:20px;padding:15px 17px;border:1px solid #bfe0cf;border-radius:12px;background:linear-gradient(135deg,var(--green-soft),#f4fbf7)}
+.checkpoint h4{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--green)}
+.checkpoint .checklist{margin-top:4px}
+.checkpoint .check-item{font-size:11.5px;color:#315d4a}
+.checkpoint .check-item input{accent-color:var(--green)}
+
+/* Details */
+details.answer{margin:7px 0 0;border:1px solid var(--line);border-radius:9px;background:#fafcfd;padding:9px 12px}
+details.answer summary{cursor:pointer;font-size:11.5px;font-weight:650;color:var(--teal-deep)}
+details.answer summary::marker{color:var(--teal)}
+details.answer p{margin:7px 0 0;font-size:11.5px;color:var(--ink-soft)}
+
+/* Inline utilities */
+.kbd{display:inline-block;padding:1px 5px;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:4px;background:#fff;font-family:var(--font-mono);font-size:10px;color:var(--ink);white-space:nowrap}
+.pill-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.pill{padding:4px 9px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:10px;font-weight:600;color:var(--ink-soft)}
+.pill.teal{background:var(--teal-soft);border-color:#c3e8f4;color:var(--teal-deep)}
+.pill.amber{background:var(--amber-soft);border-color:#f0dcae;color:#8a6514}
+.pill.green{background:var(--green-soft);border-color:#bfe0cf;color:var(--green)}
+.pill.coral{background:var(--coral-soft);border-color:#f0cbb4;color:#984823}
+.pill.violet{background:var(--violet-soft);border-color:#d6d0f0;color:var(--violet)}
+.inline-code{padding:1px 5px;border-radius:4px;background:var(--surface-2);border:1px solid var(--line);color:var(--teal-deep);font-size:.88em;white-space:nowrap}
+hr.rule{border:none;border-top:1px solid var(--line);margin:24px 0}
+.section-divider{display:flex;align-items:center;gap:10px;margin:26px 0 0;color:var(--muted);font-size:9.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.section-divider::before,.section-divider::after{content:"";height:1px;flex:1;background:var(--line)}
+
+/* ============================================================
+   BROWSER + LIVE PREVIEW COMPONENTS
+   ============================================================ */
+.browser{
+  position:relative;border:1px solid #cbdbe1;border-radius:15px;overflow:hidden;background:#fff;
+  box-shadow:0 26px 60px rgba(24,40,48,.17);transform:rotate(-1deg)
+}
+.browser-bar{display:flex;align-items:center;gap:6px;padding:8px 11px;background:#e9f0f3;border-bottom:1px solid #d4e0e4}
+.browser-dots{display:flex;gap:4px}
+.browser-dots i{width:7px;height:7px;border-radius:50%;display:block}
+.browser-dots i:nth-child(1){background:#ef6b5d}
+.browser-dots i:nth-child(2){background:#efbf4d}
+.browser-dots i:nth-child(3){background:#61c455}
+.browser-url{
+  flex:1;margin-left:6px;padding:4px 8px;border-radius:5px;background:#fff;border:1px solid #d4e0e4;
+  font-family:var(--font-mono);font-size:8px;color:#6f818a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.browser-caption{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:10px;font-size:9.5px;color:var(--muted)}
+.browser-caption .live{width:5px;height:5px;border-radius:50%;background:var(--green)}
+
+/* Preview panel (browser-like frame for live demos) */
+.preview-panel{margin:14px 0 18px;border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 14px 32px rgba(24,40,48,.08)}
+.preview-head{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#e9f0f3;border-bottom:1px solid #d4e0e4}
+.preview-head .dots{display:flex;gap:4px}
+.preview-head .dots span{width:7px;height:7px;border-radius:50%;display:block}
+.preview-head .dots span:nth-child(1){background:#ef6b5d}
+.preview-head .dots span:nth-child(2){background:#efbf4d}
+.preview-head .dots span:nth-child(3){background:#61c455}
+.preview-head .label{margin-left:4px;font-family:var(--font-mono);font-size:9px;color:#6f818a}
+.preview-body{padding:18px 20px;background:#fff}
+.preview-body.alt{background:#f4f7f9}
+
+/* Demo quick class */
+.demo-note{display:flex;align-items:center;gap:7px;margin:0 0 12px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.demo-note::before{content:"";width:14px;height:14px;border-radius:4px;background:var(--teal-soft);border:1px solid #c3e8f4}
+.demo-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.demo-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 13px;border-radius:7px;border:1px solid #1e3a8a;background:#1e3a8a;color:#fff;font-size:11.5px;font-weight:600;transition:.15s}
+.demo-btn:hover{background:#1d4ed8;border-color:#1d4ed8}
+.demo-btn.light{background:#fff;border-color:var(--line-strong);color:var(--ink-soft)}
+.demo-btn.light:hover{border-color:var(--teal);color:var(--teal-deep);background:var(--teal-soft)}
+.demo-output{padding:13px 15px;margin-top:10px;border:1px dashed var(--line-strong);border-radius:9px;background:#f8fbfc;font-size:12.5px;color:var(--ink-soft)}
+.demo-output strong{color:#1e3a8a;font-size:15px}
+.demo-input{width:100%;max-width:330px;padding:9px 11px;border:1px solid #cbd5e1;border-radius:7px;font:inherit;font-size:12.5px;color:var(--ink);background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
+.demo-input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(7,136,184,.14)}
+.demo-input-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.form-demo{display:grid;gap:9px;max-width:420px}
+.form-demo .demo-input{max-width:none}
+.form-demo label{font-size:11px;font-weight:650;color:var(--ink);display:block;margin-bottom:2px}
+.demo-error{margin:4px 0 0;font-size:10.5px;font-weight:600;color:var(--red)}
+.demo-error:empty{display:none}
+.demo-toast{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:8px 12px;border-radius:8px;background:var(--green-soft);border:1px solid #bfe0cf;color:#1d5d43;font-size:11.5px;font-weight:600;opacity:0;transform:translateY(4px);transition:.2s}
+.demo-toast.show{opacity:1;transform:translateY(0)}
+
+/* Final */
+.final-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.final-card{padding:18px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.final-card h3{display:flex;align-items:center;gap:7px;margin:0 0 8px;font-size:13.5px}
+.final-card p{font-size:11.5px;color:var(--ink-soft)}
+.structure{background:#0f1720;border-radius:11px;padding:14px 16px;color:#dbe8ed;font-family:var(--font-mono);font-size:11px;line-height:1.65;white-space:pre;overflow:auto}
+.qa{display:grid;gap:6px;margin-top:8px}
+.qa details{border:1px solid var(--line);border-radius:8px;background:#fbfcfd;padding:8px 11px}
+.qa summary{cursor:pointer;font-size:11.3px;font-weight:600;color:var(--ink)}
+.qa p{margin:6px 0 0;font-size:11px;color:var(--ink-soft)}
+.deliverables{margin-top:18px;padding:17px 19px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.deliverables h4{margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-deep)}
+.next-steps{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:16px}
+.next-card{padding:15px 16px;border:1px solid var(--line);border-radius:11px;background:linear-gradient(135deg,#fff,#f7fbfc)}
+.next-card h5{margin:0 0 4px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.next-card p{margin:0;font-size:11.5px;color:var(--ink-soft);line-height:1.55}
+.complete-banner{margin-top:20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 20px;border-radius:13px;background:linear-gradient(135deg,#10232c,#16333f);color:#d8e6eb}
+.complete-banner h4{margin:0 0 3px;font-size:14px;color:#fff}
+.complete-banner p{margin:0;font-size:11px;color:#9fb4be;max-width:520px}
+.complete-banner .done-actions{display:flex;gap:8px;flex-wrap:wrap}
+.complete-banner .btn-primary{background:var(--teal);box-shadow:0 8px 20px rgba(7,136,184,.3)}
+.complete-banner .btn-primary:hover{background:#0a9fd4}
+.complete-banner .btn-ghost{background:transparent;border-color:rgba(255,255,255,.24);color:#e5eff3}
+.complete-banner .btn-ghost:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.4);color:#fff}
+
+/* Footer */
+.footer{margin-top:38px;padding:22px 4px 0;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.footer p{margin:0;font-size:10.5px;color:var(--muted)}
+.footer a{font-size:10.5px;font-weight:600;text-decoration:none}
+
+/* Overlay / mobile */
+.sidebar-overlay{display:none;position:fixed;inset:0;z-index:55;background:rgba(9,20,25,.55);opacity:0;transition:opacity .2s}
+.sidebar-overlay.show{display:block;opacity:1}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:1080px){
+  :root{--sidebar:260px}
+  .content{padding:26px 26px 70px}
+  .hero{padding:34px 30px}
+  .hero-grid{grid-template-columns:1fr;gap:28px}
+  .browser{max-width:520px;transform:none}
+  .exercise{padding:28px 26px}
+}
+@media(max-width:860px){
+  .sidebar{transform:translateX(-100%);transition:transform .24s ease;box-shadow:var(--shadow-lg)}
+  .sidebar.open{transform:translateX(0)}
+  .main-shell{margin-left:0}
+  .read-progress{left:0}
+  .menu-btn{display:inline-grid;place-items:center}
+  .topbar{padding:10px 16px}
+  .content{padding:20px 16px 60px}
+  .hero{padding:28px 22px;border-radius:18px}
+  .card-grid{grid-template-columns:1fr 1fr}
+  .final-grid{grid-template-columns:1fr}
+  .brief-grid{grid-template-columns:1fr}
+  .top-btn .label{display:none}
+}
+@media(max-width:560px){
+  .hero h1{font-size:2.25rem}
+  .hero-lede{font-size:13px}
+  .exercise{padding:23px 18px}
+  .section-head{gap:11px}
+  .section-num{width:40px;height:40px;border-radius:11px;font-size:13px}
+  .card-grid{grid-template-columns:1fr}
+  .flow-item{grid-template-columns:26px minmax(0,1fr)}
+  .flow-num{width:26px;height:26px}
+  .flow-item:not(:last-child)::before{left:12px}
+  pre{font-size:10.5px;padding:12px}
+  .footer{flex-direction:column;align-items:flex-start}
+  .next-steps{grid-template-columns:1fr}
+  .complete-banner{flex-direction:column;align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+
+/* ============================================================
+   PRINT
+   ============================================================ */
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff;font-size:10.5pt}
+  .sidebar,.topbar,.read-progress,.menu-btn,.sidebar-overlay,.copy-btn,.cta-row,.hero-note,.print-link{display:none!important}
+  .main-shell{margin-left:0}
+  .content{max-width:none;padding:0}
+  .hero,.exercise,.final-card,.figure,.preview-panel,.deliverables{box-shadow:none;border-color:#ccc}
+  .hero{padding:20px;border-radius:0}
+  .hero-grid{grid-template-columns:1fr}
+  .browser{max-width:420px;transform:none}
+  .exercise{margin-top:16px;padding:18px;border-radius:0;break-before:page}
+  .section{margin-top:0}
+  .code-card{break-inside:avoid}
+  pre{max-height:none;white-space:pre-wrap;word-break:break-word;font-size:8.5pt}
+  a{color:inherit;text-decoration:none}
+  .checkpoint,.callout,.table-wrap,.figure,.preview-panel{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to lab content</a>
+<div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+
+<aside class="sidebar" id="sidebar" aria-label="Lab guide navigation">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">M</div>
+    <div>
+      <div class="brand-name">MERN Lab Guide</div>
+      <p>Day 07 &middot; Student Management System</p>
+    </div>
+  </div>
+  <div class="side-label">Start here</div>
+  <nav class="side-nav">
+    <a class="side-link active" href="#overview" data-section="overview"><span class="n">00</span><span>Lab overview</span></a>
+  </nav>
+  <div class="side-label">Exercises</div>
+  <nav class="side-nav">
+    <a class="side-link" href="#exercise-1" data-section="exercise-1"><span class="n">01</span><span>Controlled inputs</span></a>
+    <a class="side-link" href="#exercise-2" data-section="exercise-2"><span class="n">02</span><span>Uncontrolled &amp; useRef</span></a>
+    <a class="side-link" href="#exercise-3" data-section="exercise-3"><span class="n">03</span><span>Formik &amp; Yup</span></a>
+    <a class="side-link" href="#exercise-4" data-section="exercise-4"><span class="n">04</span><span>Checkboxes &amp; selects</span></a>
+    <a class="side-link" href="#exercise-5" data-section="exercise-5"><span class="n">05</span><span>useInput Hook</span></a>
+    <a class="side-link" href="#exercise-6" data-section="exercise-6"><span class="n">06</span><span>useForm Hook</span></a>
+  </nav>
+  <div class="side-label">Wrap up</div>
+  <nav class="side-nav">
+    <a class="side-link" href="#final-project" data-section="final-project"><span class="n">&#10003;</span><span>Final project &amp; review</span></a>
+  </nav>
+  <div class="side-progress">
+    <div class="side-progress-top"><span>Reading progress</span><strong id="sidePercent">0%</strong></div>
+    <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="sideFill"></div></div>
+    <p>Follow the guide from top to bottom. Your place is tracked as you scroll.</p>
+    <button class="print-link" type="button" onclick="window.print()"><span aria-hidden="true">&#128424;</span> Print / Save PDF</button>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="main-shell">
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;min-width:0">
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">&#9776;</button>
+      <div class="breadcrumb">
+        <span>MERN Stack ILT</span><span class="sep">/</span><span>Day 7</span><span class="sep">/</span><strong>React Forms, Formik &amp; Custom Hooks</strong>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a class="top-btn" href="#final-project"><span aria-hidden="true">&#10003;</span><span class="label">Final checklist</span></a>
+      <button class="top-btn primary" type="button" onclick="window.print()"><span aria-hidden="true">&#128424;</span><span class="label">Print guide</span></button>
+    </div>
+  </header>
+  <main class="content" id="main">
+
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> MERN Stack ILT &middot; Day 7</div>
+          <h1 id="heroTitle">React Forms<br><span>Formik &amp; Custom Hooks</span></h1>
+          <p class="hero-lede">
+            Build a complete <strong>Student Registration Form</strong> for the Student Management System.
+            Learn controlled and uncontrolled inputs, validate forms with <strong>Formik</strong> and
+            <strong>Yup</strong>, handle checkboxes and dropdowns, and extract reusable form logic into
+            custom Hooks such as <code class="inline-code">useInput</code> and <code class="inline-code">useForm</code>.
+          </p>
+          <div class="meta-row" aria-label="Lab details">
+            <span class="meta-chip"><strong>Level</strong> Intermediate</span>
+            <span class="meta-chip"><strong>Time</strong> 5&ndash;6 hours</span>
+            <span class="meta-chip"><strong>Exercises</strong> 6</span>
+            <span class="meta-chip"><strong>Project</strong> Student Management System</span>
+          </div>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#exercise-1">Start Exercise 1 <span aria-hidden="true">&rarr;</span></a>
+            <button class="btn btn-ghost" type="button" onclick="window.print()"><span aria-hidden="true">&#128424;</span> Print / Save PDF</button>
+          </div>
+          <p class="hero-note"><span class="tick">&#10003;</span><span>Continue the Student Management System from Day 5 and Day 6.</span></p>
+        </div>
+        <div>
+          <div class="browser" aria-hidden="true">
+            <div class="browser-bar"><div class="browser-dots"><i></i><i></i><i></i></div><div class="browser-url">localhost:5173/register</div></div>
+            <div style="padding:16px;background:#fff">
+              <div style="font-family:var(--font-head);font-size:13px;font-weight:700;color:#1f2937;margin-bottom:2px">Student Registration</div>
+              <div style="font-size:8.5px;color:#7a8990;margin-bottom:11px">Formik + Yup validation</div>
+              <div class="form-demo" style="max-width:none;gap:7px">
+                <div>
+                  <div style="font-size:8px;font-weight:700;color:#24343d;margin-bottom:3px">Student Name</div>
+                  <input class="demo-input" value="Rahul Kumar" readonly style="font-size:10px;padding:6px 9px">
+                </div>
+                <div>
+                  <div style="font-size:8px;font-weight:700;color:#24343d;margin-bottom:3px">Email Address</div>
+                  <input class="demo-input" value="rahul@gmail.com" readonly style="font-size:10px;padding:6px 9px">
+                </div>
+                <div>
+                  <div style="font-size:8px;font-weight:700;color:#24343d;margin-bottom:3px">Phone Number</div>
+                  <input class="demo-input" value="12345" readonly style="font-size:10px;padding:6px 9px;border-color:#e3a7a1">
+                  <div style="font-size:7.5px;color:#b64b43;font-weight:600;margin-top:2px">Phone must contain 10 digits</div>
+                </div>
+              </div>
+              <button class="demo-btn" type="button" style="width:100%;margin-top:10px;font-size:9.5px">Register Student</button>
+            </div>
+          </div>
+          <div class="browser-caption"><span class="live"></span> The Day 7 result: a validated registration form</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="overview" aria-labelledby="overviewTitle">
+      <div class="section-head">
+        <div class="section-num" aria-hidden="true">00</div>
+        <div>
+          <span class="kicker">Orientation</span>
+          <h2 id="overviewTitle">Lab overview &amp; objectives</h2>
+          <p>Add a full-featured registration form to the Student Management System using three different approaches.</p>
+        </div>
+      </div>
+      <div class="card-grid">
+        <div class="info-card"><div class="mark">P</div><h4>Project</h4><p>Student Management System &mdash; the same React app from Day 5 and Day 6, now with real forms.</p></div>
+        <div class="info-card"><div class="mark">O</div><h4>Objective</h4><p>Manage form values, validate user input, and reuse form logic with custom Hooks.</p></div>
+        <div class="info-card"><div class="mark">C</div><h4>Continuity</h4><p>Reuse the existing routes, layout and components, and add new pages for each form approach.</p></div>
+      </div>
+      <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>Three approaches to forms.</strong> First, controlled and uncontrolled inputs using React. Second, form management and validation using <strong>Formik</strong> and <strong>Yup</strong>. Third, reusable form logic using custom Hooks. Each approach has its place, and by the end you will know when to use which.</p></div>
+      <div class="callout warning"><span class="ic" aria-hidden="true">&#127970;</span><p><strong>Industry scenario:</strong> An educational institute needs an online student registration form. Students must enter their personal information, select a course, choose their skills, and accept the terms and conditions. The application must validate the information before submitting the registration.</p></div>
+      <h3 style="margin:22px 0 8px;font-size:15px">By the end of this lab, students will be able to</h3>
+      <ol style="margin:0 0 16px;padding-left:20px;color:var(--ink-soft);font-size:12.5px;line-height:1.75">
+        <li>Understand controlled and uncontrolled inputs.</li>
+        <li>Manage form values using React state.</li>
+        <li>Access uncontrolled input values using <code class="inline-code">useRef</code>.</li>
+        <li>Implement form validation using Formik and Yup.</li>
+        <li>Display field-level validation messages.</li>
+        <li>Handle checkboxes and dropdowns.</li>
+        <li>Create reusable custom Hooks such as <code class="inline-code">useInput</code> and <code class="inline-code">useForm</code>.</li>
+        <li>Reset forms after successful submission.</li>
+      </ol>
+      <h3 style="margin:22px 0 8px;font-size:15px">Prerequisites</h3>
+      <div class="pill-row">
+        <span class="pill teal">Day 5 &amp; Day 6 labs complete</span><span class="pill teal">student-management-react project</span><span class="pill teal">useState, props &amp; events</span><span class="pill teal">JavaScript arrays &amp; objects</span><span class="pill teal">Node.js &amp; npm</span><span class="pill teal">Terminal</span>
+      </div>
+      <h3 style="margin:22px 0 8px;font-size:15px">Lab roadmap</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Exercise</th><th>Focus</th><th>Approx. time</th><th>Application milestone</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1</strong></td><td>Controlled inputs with <code class="inline-code">useState</code></td><td>45 min</td><td>Registration form with live value preview</td></tr>
+          <tr><td><strong>2</strong></td><td>Uncontrolled inputs with <code class="inline-code">useRef</code></td><td>35 min</td><td>Uncontrolled form that reads values on submit</td></tr>
+          <tr><td><strong>3</strong></td><td>Formik &amp; Yup validation</td><td>55 min</td><td>Validated registration form with error messages</td></tr>
+          <tr><td><strong>4</strong></td><td>Checkboxes, selects &amp; terms</td><td>50 min</td><td>Advanced registration with skills and learning mode</td></tr>
+          <tr><td><strong>5</strong></td><td>Custom Hook &mdash; <code class="inline-code">useInput</code></td><td>40 min</td><td>Reusable single-input hook with reset</td></tr>
+          <tr><td><strong>6</strong></td><td>Custom Hook &mdash; <code class="inline-code">useForm</code></td><td>55 min</td><td>Reusable multi-field form management hook</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout warning"><span class="ic" aria-hidden="true">&#9888;</span><p><strong>Before you begin:</strong> Open the existing <code class="inline-code">student-management-react</code> project and confirm the development server runs with <code class="inline-code">npm run dev</code>.</p></div>
+    </section>
+
+    <section class="section exercise" id="exercise-1" aria-labelledby="ex1Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">01</div><div><span class="kicker">Exercise 1 &middot; Controlled inputs</span><h2 id="ex1Title">Understanding Controlled Inputs</h2><p>Connect input fields to React state so the UI updates on every keystroke.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>The Student Management System needs a registration form where users can enter their name and email address. The application should immediately reflect the entered values.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Understand how a controlled input keeps its value in React state and updates it through <code class="inline-code">onChange</code>.</p></div>
+      </div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Understand controlled inputs</h3><div class="step-body">
+        <p>A <strong>controlled input</strong> is an input field whose value is managed by React state. In a controlled input:</p>
+        <ul>
+          <li>React maintains the input value in state.</li>
+          <li>The <code class="inline-code">value</code> property connects the input to state.</li>
+          <li>The <code class="inline-code">onChange</code> event updates the state.</li>
+          <li>React displays the latest state value in the input.</li>
+        </ul>
+        <div class="preview-panel">
+          <div class="preview-head"><div class="dots"><span></span><span></span><span></span></div><div class="label">Try a controlled input</div></div>
+          <div class="preview-body">
+            <p class="demo-note">Live preview</p>
+            <div class="form-demo">
+              <label>Student Name</label>
+              <input class="demo-input" id="ctrlNameInput" type="text" placeholder="Type a student name">
+            </div>
+            <div class="demo-output">Name: <strong id="ctrlNameOutput">(empty)</strong></div>
+            <p class="small muted" style="margin:8px 0 0">The value below updates instantly because it is driven by React state, exactly like the form on <code class="inline-code">/register</code>.</p>
+          </div>
+        </div>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Create a registration page</h3><div class="step-body">
+        <p>Create the following file:</p>
+        <p><code class="inline-code">src/pages/StudentRegistration.jsx</code></p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">jsx</span>src/pages/StudentRegistration.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre><code>import { useState } from "react";
+
+const StudentRegistration = () =&gt; {
+
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+
+  return (
+    &lt;div&gt;
+
+      &lt;h2&gt;Student Registration&lt;/h2&gt;
+
+      &lt;label&gt;Student Name&lt;/label&gt;
+
+      &lt;input
+        type="text"
+        value={name}
+        onChange={(e) =&gt; setName(e.target.value)}
+        placeholder="Enter your name"
+      /&gt;
+
+      &lt;br /&gt;&lt;br /&gt;
+
+      &lt;label&gt;Email Address&lt;/label&gt;
+
+      &lt;input
+        type="email"
+        value={email}
+        onChange={(e) =&gt; setEmail(e.target.value)}
+        placeholder="Enter your email"
+      /&gt;
+
+      &lt;h3&gt;Entered Information&lt;/h3&gt;
+
+      &lt;p&gt;Name: {name}&lt;/p&gt;
+
+      &lt;p&gt;Email: {email}&lt;/p&gt;
+
+    &lt;/div&gt;
+  );
+};
+
+export default StudentRegistration;</code></pre></div>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Add the route</h3><div class="step-body">
+        <p>Open <code class="inline-code">src/App.jsx</code>, import the component, and add the route inside the existing parent layout.</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">jsx</span>src/App.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre><code>import StudentRegistration from "./pages/StudentRegistration";
+
+&lt;Route
+  path="register"
+  element={&lt;StudentRegistration /&gt;}
+/&gt;</code></pre></div>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Add navigation</h3><div class="step-body">
+        <p>Open <code class="inline-code">src/components/Navbar.jsx</code> and add a link:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">jsx</span>src/components/Navbar.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre><code>&lt;Link to="/register"&gt;Register Student&lt;/Link&gt;</code></pre></div>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 5</span> Observe the output</h3><div class="step-body">
+        <ol>
+          <li>Run the application with <code class="inline-code">npm run dev</code>.</li>
+          <li>Open <code class="inline-code">/register</code>.</li>
+          <li>Enter a student name.</li>
+          <li>Enter an email address.</li>
+          <li>Observe that the entered information is immediately displayed below the input fields.</li>
+        </ol>
+        <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Expected output:</strong> Student Name &mdash; Rahul &middot; Email Address &mdash; rahul@gmail.com &middot; Entered Information &mdash; Name: Rahul, Email: rahul@gmail.com.</p></div>
+      </div></div>
+
+      <div class="callout warning"><span class="ic" aria-hidden="true">&#128221;</span><p><strong>Student task:</strong> Add another controlled input for the student's phone number and display its value below the form.</p></div>
+    </section>
+
+    <section class="section exercise" id="exercise-2" aria-labelledby="ex2Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">02</div><div><span class="kicker">Exercise 2 &middot; Uncontrolled inputs</span><h2 id="ex2Title">Understanding Uncontrolled Inputs</h2><p>Read input values from the DOM only when the form is submitted.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>Sometimes we only need to read an input value when the user submits a form. We may not need React state to update on every keystroke.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Use <code class="inline-code">useRef</code> to access values from uncontrolled inputs when the form is submitted.</p></div>
+      </div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Understand uncontrolled inputs</h3><div class="step-body">
+        <p>An uncontrolled input manages its own value through the browser DOM. React can access that value using a reference.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Controlled input</th><th>Uncontrolled input</th></tr></thead>
+          <tbody>
+            <tr><td>Value is managed by React state</td><td>Value is managed by the DOM</td></tr>
+            <tr><td>Uses <code class="inline-code">value</code></td><td>Commonly uses <code class="inline-code">defaultValue</code></td></tr>
+            <tr><td>Uses <code class="inline-code">onChange</code> to update state</td><td>Can be read using <code class="inline-code">useRef</code></td></tr>
+            <tr><td>Suitable for immediate UI updates and validation</td><td>Useful for simple forms where values are read when needed</td></tr>
+          </tbody>
+        </table></div>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Create an uncontrolled form</h3><div class="step-body">
+        <p>Create <code class="inline-code">src/pages/UncontrolledForm.jsx</code>:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">jsx</span>src/pages/UncontrolledForm.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre><code>import { useRef } from "react";
+
+const UncontrolledForm = () =&gt; {
+
+  const nameRef = useRef(null);
+  const emailRef = useRef(null);
+
+  const handleSubmit = (e) =&gt; {
+
+    e.preventDefault();
+
+    const name = nameRef.current.value;
+    const email = emailRef.current.value;
+
+    alert(`Name: ${name}\nEmail: ${email}`);
+
+  };
+
+  return (
+    &lt;div&gt;
+
+      &lt;h2&gt;Uncontrolled Registration Form&lt;/h2&gt;
+
+      &lt;form onSubmit={handleSubmit}&gt;
+
+        &lt;input
+          type="text"
+          ref={nameRef}
+          placeholder="Enter student name"
+          required
+        /&gt;
+
+        &lt;br /&gt;&lt;br /&gt;
+
+        &lt;input
+          type="email"
+          ref={emailRef}
+          placeholder="Enter email"
+          required
+        /&gt;
+
+        &lt;br /&gt;&lt;br /&gt;
+
+        &lt;button type="submit"&gt;
+          Submit
+        &lt;/button&gt;
+
+      &lt;/form&gt;
+
+    &lt;/div&gt;
+  );
+};
+
+export default UncontrolledForm;</code></pre></div>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Add the route and link</h3><div class="step-body">
+        <p>Import the component in <code class="inline-code">src/App.jsx</code> and add the route:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">jsx</span>src/App.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre><code>import UncontrolledForm from "./pages/UncontrolledForm";
+
+&lt;Route
+  path="uncontrolled-form"
+  element={&lt;UncontrolledForm /&gt;}
+/&gt;</code></pre></div>
+        <p>Add a link in <code class="inline-code">Navbar.jsx</code>:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">jsx</span>src/components/Navbar.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre><code>&lt;Link to="/uncontrolled-form"&gt;Uncontrolled Form&lt;/Link&gt;</code></pre></div>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Understand useRef</h3><div class="step-body">
+        <p>The line <code class="inline-code">const nameRef = useRef(null);</code> creates a reference. When we write <code class="inline-code">ref={nameRef}</code>, React connects the reference to the input element. We can then read the value using <code class="inline-code">nameRef.current.value</code>.</p>
+        <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>Remember:</strong> an uncontrolled input does not trigger a re-render on every keystroke. The value is read only when you need it, such as during submit.</p></div>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 5</span> Observe the output</h3><div class="step-body">
+        <ol>
+          <li>Open <code class="inline-code">/uncontrolled-form</code>.</li>
+          <li>Enter a name and email.</li>
+          <li>Click <strong>Submit</strong>.</li>
+          <li>Observe the alert displaying the entered values.</li>
+        </ol>
+      </div></div>
+
+      <div class="callout warning"><span class="ic" aria-hidden="true">&#128221;</span><p><strong>Student task:</strong> Add a phone number input using <code class="inline-code">useRef</code> and display it in the alert message.</p></div>
+    </section>
+
+    <section class="section exercise" id="exercise-3" aria-labelledby="ex3Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">03</div><div><span class="kicker">Exercise 3 &middot; Formik &amp; Yup</span><h2 id="ex3Title">Introduction to Formik and Yup</h2><p>Manage form state and validation with two industry-standard libraries.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>Our registration form now contains several fields, such as name, email, phone number, and course. Managing all input values and validation manually can make the component lengthy.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Use Formik to manage form state and Yup to define validation rules, then display field-level error messages.</p></div>
+      </div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Understand Formik and Yup</h3><div class="step-body">
+        <p>Formik helps manage form state, submission, and validation. Yup provides a way to define validation rules.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Library</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Formik</strong></td><td>Manages form values, errors, touched fields, and submission</td></tr>
+            <tr><td><strong>Yup</strong></td><td>Defines validation rules for form data</td></tr>
+          </tbody>
+        </table></div>
+        <ul>
+          <li>Student name must not be empty.</li>
+          <li>Email must have a valid format.</li>
+          <li>Phone number must contain 10 digits.</li>
+          <li>Course selection is required.</li>
+        </ul>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Install Formik and Yup</h3><div class="step-body">
+        <p>Open the terminal inside the project and run:</p>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">bash</span>Terminal</div><button class="copy-btn" type="button">Copy</button></div><pre><code>npm install formik yup</code></pre></div>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Create a Formik registration form</h3><div class="step-body">
+        <p>Create <code class="inline-code">src/pages/FormikRegistration.jsx</code>:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">jsx</span>src/pages/FormikRegistration.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre><code>import { useFormik } from "formik";
+import * as Yup from "yup";
+
+const FormikRegistration = () =&gt; {
+
+  const formik = useFormik({
+
+    initialValues: {
+      name: "",
+      email: "",
+      phone: "",
+      course: ""
+    },
+
+    validationSchema: Yup.object({
+
+      name: Yup.string()
+        .min(3, "Name must contain at least 3 characters")
+        .required("Name is required"),
+
+      email: Yup.string()
+        .email("Enter a valid email address")
+        .required("Email is required"),
+
+      phone: Yup.string()
+        .matches(/^[0-9]{10}$/, "Phone must contain 10 digits")
+        .required("Phone number is required"),
+
+      course: Yup.string()
+        .required("Please select a course")
+
+    }),
+
+    onSubmit: (values, { resetForm }) =&gt; {
+
+      alert(JSON.stringify(values, null, 2));
+
+      resetForm();
+
+    }
+
+  });
+
+  return (
+    &lt;div&gt;
+
+      &lt;h2&gt;Student Registration - Formik&lt;/h2&gt;
+
+      &lt;form onSubmit={formik.handleSubmit}&gt;
+
+        &lt;div&gt;
+          &lt;label&gt;Student Name&lt;/label&gt;
+
+          &lt;input
+            type="text"
+            name="name"
+            value={formik.values.name}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+          /&gt;
+
+          {formik.touched.name &amp;&amp; formik.errors.name &amp;&amp; (
+            &lt;p&gt;{formik.errors.name}&lt;/p&gt;
+          )}
+        &lt;/div&gt;
+
+        &lt;div&gt;
+          &lt;label&gt;Email Address&lt;/label&gt;
+
+          &lt;input
+            type="email"
+            name="email"
+            value={formik.values.email}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+          /&gt;
+
+          {formik.touched.email &amp;&amp; formik.errors.email &amp;&amp; (
+            &lt;p&gt;{formik.errors.email}&lt;/p&gt;
+          )}
+        &lt;/div&gt;
+
+        &lt;div&gt;
+          &lt;label&gt;Phone Number&lt;/label&gt;
+
+          &lt;input
+            type="text"
+            name="phone"
+            value={formik.values.phone}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+          /&gt;
+
+          {formik.touched.phone &amp;&amp; formik.errors.phone &amp;&amp; (
+            &lt;p&gt;{formik.errors.phone}&lt;/p&gt;
+          )}
+        &lt;/div&gt;
+
+        &lt;div&gt;
+          &lt;label&gt;Course&lt;/label&gt;
+
+          &lt;select
+            name="course"
+            value={formik.values.course}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+          &gt;
+            &lt;option value=""&gt;Select Course&lt;/option&gt;
+            &lt;option value="MERN Stack"&gt;MERN Stack&lt;/option&gt;
+            &lt;option value="React JS"&gt;React JS&lt;/option&gt;
+            &lt;option value="Angular"&gt;Angular&lt;/option&gt;
+          &lt;/select&gt;
+
+          {formik.touched.course &amp;&amp; formik.errors.course &amp;&amp; (
+            &lt;p&gt;{formik.errors.course}&lt;/p&gt;
+          )}
+        &lt;/div&gt;
+
+        &lt;br /&gt;
+
+        &lt;button type="submit"&gt;
+          Register Student
+        &lt;/button&gt;
+
+      &lt;/form&gt;
+
+    &lt;/div&gt;
+  );
+};
+
+export default FormikRegistration;</code></pre></div>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Add the route and link</h3><div class="step-body">
+        <p>In <code class="inline-code">src/App.jsx</code>, import the component and add the route:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">jsx</span>src/App.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre><code>import FormikRegistration from "./pages/FormikRegistration";
+
+&lt;Route
+  path="formik-registration"
+  element={&lt;FormikRegistration /&gt;}
+/&gt;</code></pre></div>
+        <p>Add a navigation link in <code class="inline-code">Navbar.jsx</code>:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">jsx</span>src/components/Navbar.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre><code>&lt;Link to="/formik-registration"&gt;Formik Registration&lt;/Link&gt;</code></pre></div>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 5</span> Understand the Formik properties</h3><div class="step-body">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Property</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code class="inline-code">initialValues</code></td><td>Initial values of form fields</td></tr>
+            <tr><td><code class="inline-code">validationSchema</code></td><td>Yup validation rules</td></tr>
+            <tr><td><code class="inline-code">values</code></td><td>Current form values</td></tr>
+            <tr><td><code class="inline-code">errors</code></td><td>Validation error messages</td></tr>
+            <tr><td><code class="inline-code">touched</code></td><td>Tracks whether a field has been visited and blurred</td></tr>
+            <tr><td><code class="inline-code">handleChange</code></td><td>Updates field values</td></tr>
+            <tr><td><code class="inline-code">handleBlur</code></td><td>Updates touched information</td></tr>
+            <tr><td><code class="inline-code">handleSubmit</code></td><td>Handles form submission</td></tr>
+            <tr><td><code class="inline-code">resetForm</code></td><td>Resets the form</td></tr>
+          </tbody>
+        </table></div>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 6</span> Try validation live</h3><div class="step-body">
+        <p>The demo below mimics the Formik and Yup rules from the code above. Leave a field empty or enter invalid data, then submit to see field-level messages.</p>
+        <div class="preview-panel">
+          <div class="preview-head"><div class="dots"><span></span><span></span><span></span></div><div class="label">/formik-registration</div></div>
+          <div class="preview-body">
+            <form class="form-demo" id="validDemoForm" novalidate>
+              <div>
+                <label>Student Name</label>
+                <input class="demo-input" id="vdName" type="text" placeholder="Rahul Kumar">
+                <p class="demo-error" id="vdNameErr"></p>
+              </div>
+              <div>
+                <label>Email Address</label>
+                <input class="demo-input" id="vdEmail" type="email" placeholder="rahul@gmail.com">
+                <p class="demo-error" id="vdEmailErr"></p>
+              </div>
+              <div>
+                <label>Phone Number</label>
+                <input class="demo-input" id="vdPhone" type="text" placeholder="9876543210">
+                <p class="demo-error" id="vdPhoneErr"></p>
+              </div>
+              <div>
+                <label>Course</label>
+                <select class="demo-input" id="vdCourse">
+                  <option value="">Select Course</option>
+                  <option value="MERN Stack">MERN Stack</option>
+                  <option value="React JS">React JS</option>
+                  <option value="Angular">Angular</option>
+                </select>
+                <p class="demo-error" id="vdCourseErr"></p>
+              </div>
+              <button class="demo-btn" type="submit">Register Student</button>
+            </form>
+            <div class="demo-toast" id="vdToast"><span aria-hidden="true">&#10003;</span><span id="vdToastText">Registration submitted</span></div>
+          </div>
+        </div>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 7</span> Observe the output</h3><div class="step-body">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Test</th><th>Input</th><th>Expected result</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. Empty form</strong></td><td>Submit with all fields empty</td><td>Name is required &middot; Email is required &middot; Phone number is required &middot; Please select a course</td></tr>
+            <tr><td><strong>2. Invalid data</strong></td><td>Name: AB &middot; Email: abc &middot; Phone: 12345</td><td>Name must contain at least 3 characters &middot; Enter a valid email address &middot; Phone must contain 10 digits</td></tr>
+            <tr><td><strong>3. Valid data</strong></td><td>Rahul Kumar &middot; rahul@gmail.com &middot; 9876543210 &middot; MERN Stack</td><td>Form submission succeeds, an alert shows the values, and the form resets.</td></tr>
+          </tbody>
+        </table></div>
+      </div></div>
+
+      <div class="callout warning"><span class="ic" aria-hidden="true">&#128221;</span><p><strong>Student task:</strong> Add a new field called <code class="inline-code">city</code> and make it a required field using Yup.</p></div>
+    </section>
+
+    <section class="section exercise" id="exercise-4" aria-labelledby="ex4Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">04</div><div><span class="kicker">Exercise 4 &middot; Complex inputs</span><h2 id="ex4Title">Handling Checkboxes and Selects</h2><p>Collect multiple skills, a learning mode, and terms acceptance in one validated form.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>During student registration, students must select their technical skills and choose their preferred learning mode. They must also accept the terms and conditions before registration.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Use Formik and Yup to manage checkbox arrays, dropdown selects, and boolean checkboxes with validation.</p></div>
+      </div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Understand complex form inputs</h3><div class="step-body">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Input type</th><th>Example</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td>Checkbox</td><td>JavaScript, React, Node.js</td><td>Select one or more options</td></tr>
+            <tr><td>Dropdown (select)</td><td>Online, Classroom</td><td>Choose an option from a list</td></tr>
+            <tr><td>Radio button</td><td>Male, Female, Other</td><td>Select one option</td></tr>
+            <tr><td>Boolean checkbox</td><td>Accept terms</td><td>Store true or false</td></tr>
+          </tbody>
+        </table></div>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Create an advanced registration form</h3><div class="step-body">
+        <p>Create <code class="inline-code">src/pages/AdvancedRegistration.jsx</code>:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">jsx</span>src/pages/AdvancedRegistration.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre><code>import { useFormik } from "formik";
+import * as Yup from "yup";
+
+const AdvancedRegistration = () =&gt; {
+
+  const formik = useFormik({
+
+    initialValues: {
+      name: "",
+      skills: [],
+      learningMode: "",
+      terms: false
+    },
+
+    validationSchema: Yup.object({
+
+      name: Yup.string()
+        .required("Student name is required"),
+
+      skills: Yup.array()
+        .min(1, "Select at least one skill"),
+
+      learningMode: Yup.string()
+        .required("Select a learning mode"),
+
+      terms: Yup.boolean()
+        .oneOf([true], "You must accept the terms")
+
+    }),
+
+    onSubmit: (values, { resetForm }) =&gt; {
+
+      alert(JSON.stringify(values, null, 2));
+
+      resetForm();
+
+    }
+
+  });
+
+  return (
+    &lt;div&gt;
+
+      &lt;h2&gt;Advanced Student Registration&lt;/h2&gt;
+
+      &lt;form onSubmit={formik.handleSubmit}&gt;
+
+        &lt;div&gt;
+          &lt;label&gt;Student Name&lt;/label&gt;
+
+          &lt;input
+            type="text"
+            name="name"
+            value={formik.values.name}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+          /&gt;
+
+          {formik.touched.name &amp;&amp; formik.errors.name &amp;&amp; (
+            &lt;p&gt;{formik.errors.name}&lt;/p&gt;
+          )}
+        &lt;/div&gt;
+
+        &lt;div&gt;
+
+          &lt;h3&gt;Select Technical Skills&lt;/h3&gt;
+
+          {["JavaScript", "React", "Node.js", "MongoDB"].map((skill) =&gt; (
+
+            &lt;label key={skill}&gt;
+
+              &lt;input
+                type="checkbox"
+                name="skills"
+                value={skill}
+                checked={formik.values.skills.includes(skill)}
+                onChange={formik.handleChange}
+              /&gt;
+
+              {skill}
+
+            &lt;/label&gt;
+
+          ))}
+
+          {formik.touched.skills &amp;&amp; formik.errors.skills &amp;&amp; (
+            &lt;p&gt;{formik.errors.skills}&lt;/p&gt;
+          )}
+
+        &lt;/div&gt;
+
+        &lt;div&gt;
+
+          &lt;label&gt;Preferred Learning Mode&lt;/label&gt;
+
+          &lt;select
+            name="learningMode"
+            value={formik.values.learningMode}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+          &gt;
+
+            &lt;option value=""&gt;Select Learning Mode&lt;/option&gt;
+            &lt;option value="Online"&gt;Online&lt;/option&gt;
+            &lt;option value="Classroom"&gt;Classroom&lt;/option&gt;
+
+          &lt;/select&gt;
+
+          {formik.touched.learningMode &amp;&amp;
+            formik.errors.learningMode &amp;&amp; (
+              &lt;p&gt;{formik.errors.learningMode}&lt;/p&gt;
+            )}
+
+        &lt;/div&gt;
+
+        &lt;div&gt;
+
+          &lt;label&gt;
+
+            &lt;input
+              type="checkbox"
+              name="terms"
+              checked={formik.values.terms}
+              onChange={formik.handleChange}
+            /&gt;
+
+            I accept the terms and conditions
+
+          &lt;/label&gt;
+
+          {formik.touched.terms &amp;&amp; formik.errors.terms &amp;&amp; (
+            &lt;p&gt;{formik.errors.terms}&lt;/p&gt;
+          )}
+
+        &lt;/div&gt;
+
+        &lt;button type="submit"&gt;
+          Submit Registration
+        &lt;/button&gt;
+
+      &lt;/form&gt;
+
+    &lt;/div&gt;
+  );
+};
+
+export default AdvancedRegistration;</code></pre></div>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Add the route and link</h3><div class="step-body">
+        <p>Open <code class="inline-code">src/App.jsx</code>, import the component, and add this route inside the existing parent layout:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">jsx</span>src/App.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre><code>import AdvancedRegistration from "./pages/AdvancedRegistration";
+
+&lt;Route
+  path="advanced-registration"
+  element={&lt;AdvancedRegistration /&gt;}
+/&gt;</code></pre></div>
+        <p>Add a navigation link in <code class="inline-code">src/components/Navbar.jsx</code>:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">jsx</span>src/components/Navbar.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre><code>&lt;Link to="/advanced-registration"&gt;
+  Advanced Registration
+&lt;/Link&gt;</code></pre></div>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Understand checkbox handling</h3><div class="step-body">
+        <p>The important code is:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">jsx</span>Checkbox array</div><button class="copy-btn" type="button">Copy</button></div><pre><code>name="skills"
+value={skill}
+checked={formik.values.skills.includes(skill)}
+onChange={formik.handleChange}</code></pre></div>
+        <ul>
+          <li><code class="inline-code">skills</code> is an array.</li>
+          <li>Each checkbox represents one skill.</li>
+          <li>When a checkbox is selected, Formik adds its value to the array.</li>
+          <li>When a checkbox is unchecked, Formik removes its value.</li>
+        </ul>
+        <p>For example: <code class="inline-code">skills: ["JavaScript", "React", "Node.js"]</code></p>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 5</span> Understand dropdown handling</h3><div class="step-body">
+        <p>The dropdown uses:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">jsx</span>Dropdown select</div><button class="copy-btn" type="button">Copy</button></div><pre><code>&lt;select
+  name="learningMode"
+  value={formik.values.learningMode}
+  onChange={formik.handleChange}
+&gt;</code></pre></div>
+        <p>The selected option is stored in Formik's form values.</p>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 6</span> Observe the output</h3><div class="step-body">
+        <p>Enter the following information:</p>
+        <div class="pill-row">
+          <span class="pill teal">Name: Rahul Kumar</span><span class="pill green">Skills: JavaScript, React, MongoDB</span><span class="pill amber">Learning Mode: Online</span><span class="pill green">Terms: accepted</span>
+        </div>
+        <p>Expected submission data:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">json</span>Submitted values</div><button class="copy-btn" type="button">Copy</button></div><pre><code>{
+  "name": "Rahul Kumar",
+  "skills": [
+    "JavaScript",
+    "React",
+    "MongoDB"
+  ],
+  "learningMode": "Online",
+  "terms": true
+}</code></pre></div>
+        <p><strong>Test validation:</strong></p>
+        <ol>
+          <li>Submit the form without selecting any skill.</li>
+          <li>Observe the message asking you to select at least one skill.</li>
+          <li>Select a skill but do not choose a learning mode.</li>
+          <li>Observe the learning mode validation message.</li>
+          <li>Select a learning mode but leave terms unchecked.</li>
+          <li>Observe the terms validation message.</li>
+          <li>Complete all required fields and submit again.</li>
+        </ol>
+      </div></div>
+
+      <div class="callout warning"><span class="ic" aria-hidden="true">&#128221;</span><p><strong>Student task:</strong> Add a new checkbox called <strong>Python</strong> and verify that it is included in the submitted skills array.</p></div>
+    </section>
+
+    <section class="section exercise" id="exercise-5" aria-labelledby="ex5Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">05</div><div><span class="kicker">Exercise 5 &middot; Custom Hooks</span><h2 id="ex5Title">Creating a Reusable Custom Hook &mdash; useInput</h2><p>Extract input state management into a reusable Hook.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>Our application contains multiple forms. Each form needs to manage input values and handle changes. If we repeatedly write <code class="inline-code">useState</code> and <code class="inline-code">onChange</code> logic for every input, the code becomes repetitive.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Create a custom <code class="inline-code">useInput</code> Hook that reuses state management logic across components.</p></div>
+      </div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Understand custom Hooks</h3><div class="step-body">
+        <p>A custom Hook is a JavaScript function that uses React Hooks and allows us to reuse component logic.</p>
+        <p><strong>Important rules:</strong></p>
+        <ul>
+          <li>Its name should start with <code class="inline-code">use</code>.</li>
+          <li>It can use built-in Hooks such as <code class="inline-code">useState</code> and <code class="inline-code">useEffect</code>.</li>
+          <li>It must follow the Rules of Hooks.</li>
+          <li>It can be reused inside multiple functional components.</li>
+        </ul>
+        <div class="pill-row">
+          <span class="pill violet">useInput</span><span class="pill violet">useForm</span><span class="pill violet">useFetch</span><span class="pill violet">useAuth</span>
+        </div>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Create a hooks folder</h3><div class="step-body">
+        <p>Inside <code class="inline-code">src</code>, create the folder <code class="inline-code">src/hooks/</code> and then create the file <code class="inline-code">src/hooks/useInput.js</code>.</p>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Implement the useInput Hook</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">js</span>src/hooks/useInput.js</div><button class="copy-btn" type="button">Copy</button></div><pre><code>import { useState } from "react";
+
+const useInput = (initialValue = "") =&gt; {
+
+  const [value, setValue] = useState(initialValue);
+
+  const handleChange = (e) =&gt; {
+
+    setValue(e.target.value);
+
+  };
+
+  const reset = () =&gt; {
+
+    setValue(initialValue);
+
+  };
+
+  return {
+    value,
+    onChange: handleChange,
+    reset
+  };
+
+};
+
+export default useInput;</code></pre></div>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Use the custom Hook in a component</h3><div class="step-body">
+        <p>Create <code class="inline-code">src/pages/CustomInputDemo.jsx</code>:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">jsx</span>src/pages/CustomInputDemo.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre><code>import useInput from "../hooks/useInput";
+
+const CustomInputDemo = () =&gt; {
+
+  const name = useInput("");
+
+  const email = useInput("");
+
+  const handleSubmit = (e) =&gt; {
+
+    e.preventDefault();
+
+    alert(
+      `Name: ${name.value}\nEmail: ${email.value}`
+    );
+
+    name.reset();
+
+    email.reset();
+
+  };
+
+  return (
+    &lt;div&gt;
+
+      &lt;h2&gt;Custom Hook - useInput&lt;/h2&gt;
+
+      &lt;form onSubmit={handleSubmit}&gt;
+
+        &lt;input
+          type="text"
+          placeholder="Enter name"
+          {...name}
+          required
+        /&gt;
+
+        &lt;br /&gt;&lt;br /&gt;
+
+        &lt;input
+          type="email"
+          placeholder="Enter email"
+          {...email}
+          required
+        /&gt;
+
+        &lt;br /&gt;&lt;br /&gt;
+
+        &lt;button type="submit"&gt;
+          Submit
+        &lt;/button&gt;
+
+      &lt;/form&gt;
+
+    &lt;/div&gt;
+  );
+};
+
+export default CustomInputDemo;</code></pre></div>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 5</span> Add the route and link</h3><div class="step-body">
+        <p>In <code class="inline-code">src/App.jsx</code>, import the component and add the route:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">jsx</span>src/App.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre><code>import CustomInputDemo from "./pages/CustomInputDemo";
+
+&lt;Route
+  path="custom-input"
+  element={&lt;CustomInputDemo /&gt;}
+/&gt;</code></pre></div>
+        <p>Add the navigation link:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">jsx</span>src/components/Navbar.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre><code>&lt;Link to="/custom-input"&gt;Custom Input Hook&lt;/Link&gt;</code></pre></div>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 6</span> Understand the spread operator</h3><div class="step-body">
+        <p>In the following code, the spread operator passes the properties returned by <code class="inline-code">useInput</code> to the input element:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">jsx</span>Short form</div><button class="copy-btn" type="button">Copy</button></div><pre><code>&lt;input
+  type="text"
+  {...name}
+/&gt;</code></pre></div>
+        <p>It is equivalent to writing:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">jsx</span>Expanded form</div><button class="copy-btn" type="button">Copy</button></div><pre><code>&lt;input
+  type="text"
+  value={name.value}
+  onChange={name.onChange}
+/&gt;</code></pre></div>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 7</span> Observe the output</h3><div class="step-body">
+        <ol>
+          <li>Open <code class="inline-code">/custom-input</code>.</li>
+          <li>Enter a name.</li>
+          <li>Enter an email address.</li>
+          <li>Click <strong>Submit</strong>.</li>
+          <li>Observe the alert containing the values.</li>
+          <li>Notice that both input fields are cleared after submission.</li>
+        </ol>
+      </div></div>
+
+      <div class="callout warning"><span class="ic" aria-hidden="true">&#128221;</span><p><strong>Student task:</strong> Add a third input for phone number using the same <code class="inline-code">useInput</code> Hook. Do not write another <code class="inline-code">useState</code> statement.</p></div>
+    </section>
+
+    <section class="section exercise" id="exercise-6" aria-labelledby="ex6Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">06</div><div><span class="kicker">Exercise 6 &middot; Custom Hooks</span><h2 id="ex6Title">Creating a Reusable Custom Hook &mdash; useForm</h2><p>Manage values for multiple fields, handle changes, submit, and reset with one Hook.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>As the Student Management System grows, different forms may contain different fields. We need a reusable Hook that can manage the values of multiple fields, handle changes, submit the form, and reset it.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Build a custom <code class="inline-code">useForm</code> Hook that supports many fields and different input types.</p></div>
+      </div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Create the Hook file</h3><div class="step-body">
+        <p>Create <code class="inline-code">src/hooks/useForm.js</code>.</p>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Implement useForm</h3><div class="step-body">
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">js</span>src/hooks/useForm.js</div><button class="copy-btn" type="button">Copy</button></div><pre><code>import { useState } from "react";
+
+const useForm = (initialValues, onSubmit) =&gt; {
+
+  const [values, setValues] = useState(initialValues);
+
+  const handleChange = (e) =&gt; {
+
+    const { name, value, type, checked } = e.target;
+
+    setValues((previousValues) =&gt; ({
+      ...previousValues,
+      [name]: type === "checkbox" ? checked : value
+    }));
+
+  };
+
+  const handleSubmit = (e) =&gt; {
+
+    e.preventDefault();
+
+    onSubmit(values);
+
+  };
+
+  const resetForm = () =&gt; {
+
+    setValues(initialValues);
+
+  };
+
+  return {
+    values,
+    handleChange,
+    handleSubmit,
+    resetForm
+  };
+
+};
+
+export default useForm;</code></pre></div>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Create a form component using useForm</h3><div class="step-body">
+        <p>Create <code class="inline-code">src/pages/CustomFormDemo.jsx</code>:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">jsx</span>src/pages/CustomFormDemo.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre><code>import useForm from "../hooks/useForm";
+
+const CustomFormDemo = () =&gt; {
+
+  const submitStudent = (values) =&gt; {
+
+    alert(JSON.stringify(values, null, 2));
+
+  };
+
+  const {
+    values,
+    handleChange,
+    handleSubmit,
+    resetForm
+  } = useForm(
+    {
+      name: "",
+      email: "",
+      course: ""
+    },
+    submitStudent
+  );
+
+  return (
+    &lt;div&gt;
+
+      &lt;h2&gt;Custom Hook - useForm&lt;/h2&gt;
+
+      &lt;form onSubmit={handleSubmit}&gt;
+
+        &lt;div&gt;
+
+          &lt;label&gt;Student Name&lt;/label&gt;
+
+          &lt;input
+            type="text"
+            name="name"
+            value={values.name}
+            onChange={handleChange}
+            required
+          /&gt;
+
+        &lt;/div&gt;
+
+        &lt;div&gt;
+
+          &lt;label&gt;Email&lt;/label&gt;
+
+          &lt;input
+            type="email"
+            name="email"
+            value={values.email}
+            onChange={handleChange}
+            required
+          /&gt;
+
+        &lt;/div&gt;
+
+        &lt;div&gt;
+
+          &lt;label&gt;Course&lt;/label&gt;
+
+          &lt;select
+            name="course"
+            value={values.course}
+            onChange={handleChange}
+            required
+          &gt;
+
+            &lt;option value=""&gt;Select Course&lt;/option&gt;
+            &lt;option value="MERN Stack"&gt;MERN Stack&lt;/option&gt;
+            &lt;option value="React JS"&gt;React JS&lt;/option&gt;
+            &lt;option value="Angular"&gt;Angular&lt;/option&gt;
+
+          &lt;/select&gt;
+
+        &lt;/div&gt;
+
+        &lt;br /&gt;
+
+        &lt;button type="submit"&gt;
+          Submit Form
+        &lt;/button&gt;
+
+        &lt;button
+          type="button"
+          onClick={resetForm}
+        &gt;
+          Reset Form
+        &lt;/button&gt;
+
+      &lt;/form&gt;
+
+    &lt;/div&gt;
+  );
+};
+
+export default CustomFormDemo;</code></pre></div>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Add the route and link</h3><div class="step-body">
+        <p>Import the component in <code class="inline-code">src/App.jsx</code> and add the route:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">jsx</span>src/App.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre><code>import CustomFormDemo from "./pages/CustomFormDemo";
+
+&lt;Route
+  path="custom-form"
+  element={&lt;CustomFormDemo /&gt;}
+/&gt;</code></pre></div>
+        <p>Add the link in <code class="inline-code">Navbar.jsx</code>:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">jsx</span>src/components/Navbar.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre><code>&lt;Link to="/custom-form"&gt;Custom Form Hook&lt;/Link&gt;</code></pre></div>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 5</span> Understand how useForm works</h3><div class="step-body">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Function or property</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code class="inline-code">values</code></td><td>Stores all form field values</td></tr>
+            <tr><td><code class="inline-code">handleChange</code></td><td>Updates the relevant field</td></tr>
+            <tr><td><code class="inline-code">handleSubmit</code></td><td>Prevents page reload and calls submit function</td></tr>
+            <tr><td><code class="inline-code">resetForm</code></td><td>Restores initial values</td></tr>
+            <tr><td><code class="inline-code">onSubmit</code></td><td>Function provided by the component to process submitted values</td></tr>
+          </tbody>
+        </table></div>
+        <p>The important logic is:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">js</span>Updating one field</div><button class="copy-btn" type="button">Copy</button></div><pre><code>setValues((previousValues) =&gt; ({
+  ...previousValues,
+  [name]: type === "checkbox" ? checked : value
+}));</code></pre></div>
+        <p>This updates only the field that changed while preserving the other field values.</p>
+      </div></div>
+
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 6</span> Observe the output</h3><div class="step-body">
+        <ol>
+          <li>Open <code class="inline-code">/custom-form</code>.</li>
+          <li>Enter a student name and email.</li>
+          <li>Select a course.</li>
+          <li>Click <strong>Submit Form</strong>.</li>
+          <li>Observe the submitted JSON data.</li>
+          <li>Enter information again.</li>
+          <li>Click <strong>Reset Form</strong>.</li>
+          <li>Verify that all fields return to their initial values.</li>
+        </ol>
+      </div></div>
+
+      <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>Important:</strong> This is a basic custom form-management Hook for learning purposes. Unlike Formik, it does not automatically provide field-level validation, touched tracking, or advanced error management.</p></div>
+
+      <div class="callout warning"><span class="ic" aria-hidden="true">&#128221;</span><p><strong>Student task:</strong> Add a phone field to the initial values and form. Verify that it is included in the submitted data.</p></div>
+    </section>
+
+    <section class="section exercise" id="final-project" aria-labelledby="finalTitle">
+      <div class="section-head"><div class="section-num" aria-hidden="true">&#10003;</div><div><span class="kicker">Wrap up</span><h2 id="finalTitle">Final project structure &amp; review</h2><p>At the end of Day 7, your Student Management System should contain all of the following files.</p></div></div>
+
+      <div class="code-card file-tree"><div class="code-head"><div class="code-file"><span class="lang">tree</span>student-management-react/</div><button class="copy-btn" type="button">Copy</button></div><pre><code>student-management-react/
+│
+├── public/
+│
+├── src/
+│   ├── assets/
+│   │
+│   ├── components/
+│   │   ├── Header.jsx
+│   │   ├── Navbar.jsx
+│   │   ├── Footer.jsx
+│   │   ├── MainLayout.jsx
+│   │   ├── StudentCard.jsx
+│   │   ├── StudentList.jsx
+│   │   ├── StudentStatus.jsx
+│   │   └── StudentMessage.jsx
+│   │
+│   ├── hooks/
+│   │   ├── useInput.js
+│   │   └── useForm.js
+│   │
+│   ├── pages/
+│   │   ├── Dashboard.jsx
+│   │   ├── Students.jsx
+│   │   ├── StudentDetails.jsx
+│   │   ├── About.jsx
+│   │   ├── EffectDemo.jsx
+│   │   ├── LiveClock.jsx
+│   │   ├── StudentRegistration.jsx
+│   │   ├── UncontrolledForm.jsx
+│   │   ├── FormikRegistration.jsx
+│   │   ├── AdvancedRegistration.jsx
+│   │   ├── CustomInputDemo.jsx
+│   │   └── CustomFormDemo.jsx
+│   │
+│   ├── App.jsx
+│   ├── App.css
+│   ├── index.css
+│   └── main.jsx
+│
+├── index.html
+├── package.json
+├── package-lock.json
+└── vite.config.js</code></pre></div>
+
+      <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Dependencies installed in this lab:</strong> <code class="inline-code">npm install formik yup</code></p></div>
+
+      <div class="deliverables">
+        <h4>Final checklist</h4>
+        <ul class="checklist">
+          <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-controlled"><span>The <code class="inline-code">/register</code> page uses controlled inputs and shows values instantly.</span></label></li>
+          <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-uncontrolled"><span>The <code class="inline-code">/uncontrolled-form</code> page reads values with <code class="inline-code">useRef</code> on submit.</span></label></li>
+          <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-formik"><span>Formik and Yup validate name, email, phone and course with field-level messages.</span></label></li>
+          <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-advanced"><span>Checkbox skills, learning mode and terms are validated and submitted correctly.</span></label></li>
+          <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-useinput"><span><code class="inline-code">useInput</code> is reused for multiple inputs and resets after submit.</span></label></li>
+          <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-useform"><span><code class="inline-code">useForm</code> manages multiple fields, submits, and resets the form.</span></label></li>
+          <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-structure"><span>All new routes are registered in <code class="inline-code">App.jsx</code> and linked in <code class="inline-code">Navbar.jsx</code>.</span></label></li>
+        </ul>
+      </div>
+
+      <div class="next-steps">
+        <div class="next-card"><h5>What you built</h5><p>Three form approaches in one application: controlled and uncontrolled inputs, Formik + Yup validation, and reusable custom Hooks for form logic.</p></div>
+        <div class="next-card"><h5>What comes next</h5><p>Next, connect the registration form to a backend API so submitted students are stored in a database and listed in the Student Management System.</p></div>
+      </div>
+
+      <div class="complete-banner"><div><h4>Day 7 lab complete</h4><p>Your Student Management System now accepts validated registrations. Keep the same project for the next MERN module.</p></div><div class="done-actions"><button class="btn btn-primary" id="resetChecks" type="button">Reset checklist progress</button><button class="btn btn-ghost" type="button" onclick="window.print()">Print / Save PDF</button></div></div>
+    </section>
+
+    <footer class="footer">
+      <p>MERN Stack ILT &middot; Day 7 &middot; React Forms, Formik &amp; Custom Hooks</p>
+      <a href="#main">Back to top &uarr;</a>
+    </footer>
+
+  </main>
+</div>
+<script>
+(function () {
+  "use strict";
+
+  var sidebar = document.getElementById("sidebar");
+  var overlay = document.getElementById("sidebarOverlay");
+  var menuBtn = document.getElementById("menuBtn");
+  var progress = document.getElementById("readProgress");
+  var sidePercent = document.getElementById("sidePercent");
+  var sideFill = document.getElementById("sideFill");
+  var sections = Array.prototype.slice.call(document.querySelectorAll(".section[id]"));
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll(".side-link"));
+
+  function closeNav() {
+    if (!sidebar) return;
+    sidebar.classList.remove("open");
+    if (overlay) overlay.classList.remove("show");
+    if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+    document.body.style.overflow = "";
+  }
+
+  if (menuBtn) {
+    menuBtn.addEventListener("click", function () {
+      var open = !sidebar.classList.contains("open");
+      sidebar.classList.toggle("open", open);
+      if (overlay) overlay.classList.toggle("show", open);
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      document.body.style.overflow = open ? "hidden" : "";
+    });
+  }
+  if (overlay) overlay.addEventListener("click", closeNav);
+  navLinks.forEach(function (link) {
+    link.addEventListener("click", function () {
+      if (window.matchMedia("(max-width: 860px)").matches) closeNav();
+    });
+  });
+
+  var ticking = false;
+  function updateScrollUI() {
+    var scrollTop = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var docHeight = Math.max(
+      document.body.scrollHeight,
+      document.documentElement.scrollHeight,
+      document.body.offsetHeight,
+      document.documentElement.offsetHeight,
+      document.body.clientHeight,
+      document.documentElement.clientHeight
+    );
+    var max = Math.max(1, docHeight - window.innerHeight);
+    var pct = Math.min(100, Math.max(0, Math.round((scrollTop / max) * 100)));
+
+    if (progress) progress.style.width = pct + "%";
+    if (sidePercent) sidePercent.textContent = pct + "%";
+    if (sideFill) sideFill.style.width = pct + "%";
+
+    var current = sections[0];
+    sections.forEach(function (section) {
+      if (section.getBoundingClientRect().top <= 140) current = section;
+    });
+
+    if (current) {
+      var currentId = current.id;
+      navLinks.forEach(function (link) {
+        var isActive = link.getAttribute("href") === "#" + currentId;
+        link.classList.toggle("active", isActive);
+        if (isActive) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      });
+    }
+    ticking = false;
+  }
+
+  function requestScrollUpdate() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(updateScrollUI);
+    }
+  }
+
+  window.addEventListener("scroll", requestScrollUpdate, { passive: true });
+  window.addEventListener("resize", requestScrollUpdate);
+  updateScrollUI();
+
+  /* ---------- Copy buttons ---------- */
+  document.querySelectorAll(".code-card").forEach(function (card) {
+    var btn = card.querySelector(".copy-btn");
+    var code = card.querySelector("pre code");
+    if (!btn || !code) return;
+
+    btn.addEventListener("click", function () {
+      var text = code.textContent;
+      var done = function () {
+        var original = btn.textContent;
+        btn.textContent = "Copied!";
+        window.setTimeout(function () { btn.textContent = original; }, 1400);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+      } else {
+        fallbackCopy(text, done);
+      }
+    });
+  });
+
+  function fallbackCopy(text, done) {
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.left = "-9999px";
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand("copy"); done(); } catch (error) { /* no-op */ }
+    document.body.removeChild(area);
+  }
+
+  /* ---------- Persist checklist progress ---------- */
+  var checks = Array.prototype.slice.call(document.querySelectorAll(".task-check"));
+  checks.forEach(function (box) {
+    var key = "mern-day7-forms-" + (box.getAttribute("data-task") || checks.indexOf(box));
+    try {
+      if (localStorage.getItem(key) === "1") box.checked = true;
+    } catch (error) { /* storage may be unavailable */ }
+
+    box.addEventListener("change", function () {
+      try { localStorage.setItem(key, box.checked ? "1" : "0"); } catch (error) { /* no-op */ }
+    });
+  });
+
+  var resetBtn = document.getElementById("resetChecks");
+  if (resetBtn) {
+    resetBtn.addEventListener("click", function () {
+      checks.forEach(function (box, index) {
+        box.checked = false;
+        var key = "mern-day7-forms-" + (box.getAttribute("data-task") || index);
+        try { localStorage.removeItem(key); } catch (error) { /* no-op */ }
+      });
+      resetBtn.textContent = "Checklist reset";
+      window.setTimeout(function () { resetBtn.textContent = "Reset checklist progress"; }, 1600);
+    });
+  }
+
+  /* ---------- Controlled input demo ---------- */
+  var ctrlInput = document.getElementById("ctrlNameInput");
+  var ctrlOutput = document.getElementById("ctrlNameOutput");
+  if (ctrlInput && ctrlOutput) {
+    ctrlInput.addEventListener("input", function () {
+      ctrlOutput.textContent = ctrlInput.value.trim() || "(empty)";
+    });
+  }
+
+  /* ---------- Formik-style validation demo ---------- */
+  var validForm = document.getElementById("validDemoForm");
+  if (validForm) {
+    var vName = document.getElementById("vdName");
+    var vEmail = document.getElementById("vdEmail");
+    var vPhone = document.getElementById("vdPhone");
+    var vCourse = document.getElementById("vdCourse");
+    var vToast = document.getElementById("vdToast");
+    var vToastText = document.getElementById("vdToastText");
+    var toastTimer = null;
+
+    var setErr = function (id, message) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = message;
+    };
+
+    validForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var valid = true;
+
+      var nameVal = vName.value.trim();
+      if (!nameVal) { setErr("vdNameErr", "Name is required"); valid = false; }
+      else if (nameVal.length < 3) { setErr("vdNameErr", "Name must contain at least 3 characters"); valid = false; }
+      else setErr("vdNameErr", "");
+
+      var emailVal = vEmail.value.trim();
+      if (!emailVal) { setErr("vdEmailErr", "Email is required"); valid = false; }
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) { setErr("vdEmailErr", "Enter a valid email address"); valid = false; }
+      else setErr("vdEmailErr", "");
+
+      var phoneVal = vPhone.value.trim();
+      if (!phoneVal) { setErr("vdPhoneErr", "Phone number is required"); valid = false; }
+      else if (!/^[0-9]{10}$/.test(phoneVal)) { setErr("vdPhoneErr", "Phone must contain 10 digits"); valid = false; }
+      else setErr("vdPhoneErr", "");
+
+      if (!vCourse.value) { setErr("vdCourseErr", "Please select a course"); valid = false; }
+      else setErr("vdCourseErr", "");
+
+      if (valid) {
+        if (vToast && vToastText) {
+          vToastText.textContent = "Registration submitted for " + nameVal + "!";
+          vToast.classList.add("show");
+          if (toastTimer) window.clearTimeout(toastTimer);
+          toastTimer = window.setTimeout(function () { vToast.classList.remove("show"); }, 2800);
+        }
+        validForm.reset();
+      } else if (vToast) {
+        vToast.classList.remove("show");
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

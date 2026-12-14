@@ -1,0 +1,2279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 6 Lab Guide | React Routing &amp; Component Lifecycle</title>
+<meta name="description" content="Hands-on Day 6 lab guide for the Student Management System: React Router DOM v6, Routes, Link, Navigate, useParams, useEffect lifecycle, cleanup, conditional rendering, fragments and nested routes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root{
+  --ink:#182830;
+  --ink-soft:#4d6069;
+  --muted:#75868f;
+  --paper:#f4f8fa;
+  --surface:#ffffff;
+  --surface-2:#eef5f8;
+  --teal:#0788b8;
+  --teal-deep:#06688f;
+  --teal-soft:#e6f6fb;
+  --amber:#d99b22;
+  --amber-soft:#fdf4dc;
+  --coral:#d87838;
+  --coral-soft:#fdf0e5;
+  --green:#2e8961;
+  --green-soft:#e6f5ed;
+  --red:#b64b43;
+  --red-soft:#fbeae8;
+  --violet:#6a5bb5;
+  --violet-soft:#efecfa;
+  --line:#d9e4e8;
+  --line-strong:#c8d8de;
+  --shadow-sm:0 1px 2px rgba(24,40,48,.03),0 8px 24px rgba(24,40,48,.05);
+  --shadow-lg:0 24px 60px rgba(24,40,48,.12);
+  --radius:18px;
+  --radius-sm:12px;
+  --sidebar:292px;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'Space Grotesk',var(--font-body);
+  --font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:var(--font-body);
+  color:var(--ink);
+  background:
+    radial-gradient(900px 600px at 92% -10%,rgba(7,136,184,.09),transparent 62%),
+    radial-gradient(700px 480px at 0% 100%,rgba(217,155,34,.05),transparent 64%),
+    var(--paper);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+::selection{background:rgba(7,136,184,.2)}
+a{color:var(--teal-deep)}
+a:hover{color:var(--teal)}
+button{font:inherit;cursor:pointer}
+img{max-width:100%}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.16;letter-spacing:-.02em;margin:0}
+p{margin:0 0 12px}
+p:last-child{margin-bottom:0}
+code{font-family:var(--font-mono)}
+.skip-link{
+  position:fixed;left:12px;top:-60px;z-index:999;background:var(--ink);color:#fff;
+  padding:9px 14px;border-radius:8px;text-decoration:none;transition:top .2s
+}
+.skip-link:focus{top:12px}
+:focus-visible{outline:3px solid rgba(7,136,184,.5);outline-offset:2px}
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+.sidebar{
+  position:fixed;inset:0 auto 0 0;z-index:60;width:var(--sidebar);
+  display:flex;flex-direction:column;overflow-y:auto;
+  color:#d8e6eb;
+  background:
+    radial-gradient(500px 320px at 20% 0%,rgba(7,136,184,.2),transparent 70%),
+    linear-gradient(180deg,#10232c 0%,#0d1c23 100%);
+  border-right:1px solid rgba(255,255,255,.07);
+  padding:22px 16px 18px;
+  scrollbar-width:thin;scrollbar-color:#35515d transparent;
+}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-thumb{background:#35515d;border-radius:6px}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 20px;border-bottom:1px solid rgba(255,255,255,.09)}
+.brand-mark{
+  width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;
+  font-family:var(--font-head);font-weight:700;font-size:17px;color:#fff;
+  background:linear-gradient(135deg,var(--teal),#0b6f95);
+  box-shadow:0 8px 20px rgba(7,136,184,.35)
+}
+.brand-name{font-family:var(--font-head);font-size:14px;font-weight:700;color:#fff;letter-spacing:-.01em;line-height:1.2}
+.brand p{margin:2px 0 0;font-size:10.5px;color:#8fa6b0;line-height:1.35}
+.side-label{
+  margin:22px 10px 8px;font-size:9.5px;font-weight:800;letter-spacing:.16em;
+  text-transform:uppercase;color:#6f8792
+}
+.side-nav{display:grid;gap:3px}
+.side-link{
+  position:relative;display:flex;align-items:center;gap:10px;padding:9px 11px;
+  border-radius:9px;color:#a9bdc6;text-decoration:none;font-size:12.3px;font-weight:500;
+  transition:background .16s,color .16s,transform .16s
+}
+.side-link .n{
+  width:24px;height:24px;flex:none;border-radius:7px;display:grid;place-items:center;
+  font-family:var(--font-head);font-size:10px;font-weight:700;
+  background:rgba(255,255,255,.06);color:#8fa6b0;transition:.16s
+}
+.side-link:hover{background:rgba(255,255,255,.055);color:#fff;transform:translateX(2px)}
+.side-link.active{background:rgba(7,136,184,.17);color:#fff}
+.side-link.active .n{background:var(--teal);color:#fff;box-shadow:0 2px 8px rgba(7,136,184,.35)}
+.side-link.active::before{
+  content:"";position:absolute;left:-16px;top:8px;bottom:8px;width:3px;
+  border-radius:0 4px 4px 0;background:var(--teal)
+}
+.side-progress{
+  margin-top:auto;padding:15px 13px;border:1px solid rgba(255,255,255,.1);
+  border-radius:13px;background:rgba(255,255,255,.045)
+}
+.side-progress-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10.5px;color:#a9bdc6}
+.side-progress-top strong{font-family:var(--font-head);font-size:13px;color:#fff}
+.progress-track{height:5px;margin:9px 0 8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.progress-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--teal),#4fc3e8);transition:width .15s}
+.side-progress p{margin:0;font-size:9.8px;line-height:1.45;color:#7f97a2}
+.print-link{
+  display:flex;align-items:center;justify-content:center;gap:7px;margin-top:10px;
+  padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.055);color:#d8e6eb;font-size:10.5px;font-weight:600
+}
+.print-link:hover{background:rgba(7,136,184,.22);border-color:rgba(7,136,184,.45);color:#fff}
+
+/* ============================================================
+   MAIN + TOPBAR
+   ============================================================ */
+.main-shell{margin-left:var(--sidebar);min-height:100vh}
+.topbar{
+  position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;
+  gap:16px;padding:12px 34px;background:rgba(244,248,250,.88);
+  border-bottom:1px solid rgba(217,228,232,.9);backdrop-filter:blur(12px)
+}
+.breadcrumb{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted);min-width:0}
+.breadcrumb strong{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.breadcrumb .sep{opacity:.45}
+.top-actions{display:flex;align-items:center;gap:8px}
+.top-btn{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;
+  border:1px solid var(--line-strong);background:#fff;color:var(--ink-soft);
+  font-size:11px;font-weight:600;text-decoration:none;transition:.16s
+}
+.top-btn:hover{border-color:var(--teal);color:var(--teal-deep);background:var(--teal-soft)}
+.top-btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.top-btn.primary:hover{background:var(--teal-deep);border-color:var(--teal-deep);color:#fff}
+.menu-btn{display:none;width:36px;height:36px;border:1px solid var(--line-strong);background:#fff;border-radius:8px;color:var(--ink);font-size:17px}
+.read-progress{position:fixed;left:var(--sidebar);right:0;top:0;height:3px;z-index:70;background:transparent}
+.read-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--amber),var(--coral));transition:width .12s}
+.content{max-width:1120px;margin:0 auto;padding:30px 38px 84px}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{
+  position:relative;overflow:hidden;padding:42px 40px;border:1px solid var(--line);
+  border-radius:24px;background:linear-gradient(135deg,#fff 0%,#f4fbfd 58%,#eef7fa 100%);
+  box-shadow:var(--shadow-sm)
+}
+.hero::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(7,136,184,.13) 1px,transparent 1px);
+  background-size:22px 22px;opacity:.35;
+  mask-image:linear-gradient(90deg,transparent 40%,#000 100%)
+}
+.hero::after{
+  content:"";position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--teal) 0%,var(--teal) 72%,var(--amber) 72%,var(--coral) 100%)
+}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);gap:38px;align-items:center}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border-radius:99px;
+  background:var(--teal-soft);color:var(--teal-deep);font-size:10px;font-weight:800;
+  letter-spacing:.13em;text-transform:uppercase;margin-bottom:15px
+}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(7,136,184,.12)}
+.hero h1{font-size:clamp(2.5rem,4.9vw,4.2rem);line-height:.98;letter-spacing:-.045em}
+.hero h1 span{color:var(--teal)}
+.hero-lede{max-width:560px;margin:18px 0 0;color:var(--ink-soft);font-size:14.5px;line-height:1.7}
+.meta-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:20px}
+.meta-chip{
+  display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;
+  border:1px solid var(--line);background:rgba(255,255,255,.82);color:var(--ink-soft);
+  font-size:10.5px;font-weight:600
+}
+.meta-chip strong{color:var(--ink);font-weight:700}
+.cta-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:24px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 16px;
+  border-radius:9px;border:1px solid transparent;font-size:12px;font-weight:700;text-decoration:none;
+  transition:transform .16s,box-shadow .16s,background .16s
+}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--ink);color:#fff;box-shadow:0 8px 20px rgba(24,40,48,.18)}
+.btn-primary:hover{background:var(--teal-deep);color:#fff;box-shadow:0 10px 24px rgba(7,136,184,.25)}
+.btn-ghost{background:#fff;border-color:var(--line-strong);color:var(--ink-soft)}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal-deep);background:var(--teal-soft)}
+.hero-note{display:flex;align-items:flex-start;gap:7px;margin-top:16px;font-size:10.5px;color:var(--muted)}
+.hero-note .tick{color:var(--green);font-weight:800}
+
+/* ============================================================
+   CONTENT BLOCKS
+   ============================================================ */
+.section{margin-top:28px;scroll-margin-top:92px}
+.section-head{display:flex;align-items:flex-start;gap:15px;margin-bottom:18px}
+.section-num{
+  width:47px;height:47px;flex:none;border-radius:14px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--teal),var(--teal-deep));color:#fff;
+  font-family:var(--font-head);font-size:15px;font-weight:700;
+  box-shadow:0 8px 18px rgba(7,136,184,.22)
+}
+.section-head .kicker{display:block;margin:0 0 3px;font-size:9.5px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--teal-deep)}
+.section-head h2{font-size:clamp(1.4rem,2.2vw,1.85rem)}
+.section-head p{margin:4px 0 0;color:var(--ink-soft);font-size:12.5px}
+.exercise{
+  padding:34px 36px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow-sm)
+}
+.brief-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-bottom:22px}
+.brief{padding:15px 16px;border:1px solid;border-radius:var(--radius-sm)}
+.brief.scenario{background:var(--amber-soft);border-color:#f0dcae}
+.brief.objective{background:var(--teal-soft);border-color:#c3e8f4}
+.brief h4{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.brief.scenario h4{color:#8a6514}
+.brief.objective h4{color:var(--teal-deep)}
+.brief p{margin:0;color:var(--ink-soft);font-size:12px;line-height:1.6}
+.step{margin-top:25px}
+.step-title{display:flex;align-items:center;gap:9px;margin:0 0 10px;font-family:var(--font-head);font-size:15px;font-weight:700;color:var(--ink)}
+.step-badge{
+  flex:none;padding:4px 8px;border-radius:6px;background:var(--teal-soft);color:var(--teal-deep);
+  font-family:var(--font-body);font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase
+}
+.step-body{padding-left:0}
+.step-body > p,.step-body > ul,.step-body > ol{color:var(--ink-soft);font-size:12.7px}
+.step-body > p{margin-bottom:10px}
+.step-body ul,.step-body ol{padding-left:20px}
+.step-body li{margin-bottom:4px}
+.muted{color:var(--muted)}
+.small{font-size:11.5px}
+
+/* Cards */
+.card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:12px 0 16px}
+.info-card{padding:15px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 2px 0 rgba(24,40,48,.02)}
+.info-card .mark{display:inline-grid;place-items:center;width:29px;height:29px;margin-bottom:8px;border-radius:8px;background:var(--teal-soft);color:var(--teal-deep);font-family:var(--font-head);font-size:10px;font-weight:700}
+.info-card h4{margin:0 0 3px;font-size:12.5px}
+.info-card p{margin:0;color:var(--ink-soft);font-size:11.2px;line-height:1.55}
+
+/* Callouts */
+.callout{display:flex;gap:11px;padding:13px 15px;border-left:4px solid;border-radius:0 10px 10px 0;margin:14px 0;font-size:12px;line-height:1.6}
+.callout .ic{flex:none;font-weight:800;font-size:13px;line-height:1.4}
+.callout.info{background:var(--teal-soft);border-color:var(--teal);color:#145a76}
+.callout.success{background:var(--green-soft);border-color:var(--green);color:#1d5d43}
+.callout.warning{background:var(--amber-soft);border-color:var(--amber);color:#785613}
+.callout.danger{background:var(--red-soft);border-color:var(--red);color:#83322d}
+.callout strong{color:inherit}
+.callout p{margin:0}
+
+/* Tables */
+.table-wrap{margin:12px 0 16px;overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+thead th{padding:9px 12px;background:var(--surface-2);border-bottom:1px solid var(--line-strong);text-align:left;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink-soft);line-height:1.5}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:nth-child(even) td{background:#fbfcfd}
+td strong{color:var(--ink);font-weight:650}
+td code,th code{font-size:10.5px;padding:1px 5px;border-radius:4px;background:var(--teal-soft);color:var(--teal-deep);white-space:nowrap}
+.table-wrap.compact td,.table-wrap.compact th{padding:7px 10px}
+.table-wrap.compact table{font-size:10.8px}
+
+/* Code */
+.code-card{margin:13px 0 17px;overflow:hidden;border:1px solid #223842;border-radius:11px;background:#0f1720;box-shadow:0 12px 26px rgba(15,23,32,.14)}
+.code-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:linear-gradient(90deg,#172831,#20343e);border-bottom:1px solid #29434f}
+.code-file{display:flex;align-items:center;gap:7px;min-width:0;font-family:var(--font-mono);font-size:10.5px;color:#8fd4ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.code-file .lang{padding:2px 6px;border-radius:4px;background:rgba(255,255,255,.06);color:#8fa7b2;font-size:8px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.copy-btn{flex:none;padding:4px 9px;border-radius:5px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#b8c9d1;font-size:9px;font-weight:600;transition:.15s}
+.copy-btn:hover{background:var(--teal);border-color:var(--teal);color:#fff}
+pre{margin:0;padding:15px 17px;overflow:auto;max-height:650px;background:#0f1720;color:#dbe8ed;font-family:var(--font-mono);font-size:11.5px;line-height:1.65;tab-size:2;white-space:pre}
+pre code{font-family:inherit;font-size:inherit;color:inherit;background:none;padding:0}
+pre::-webkit-scrollbar{width:7px;height:7px}
+pre::-webkit-scrollbar-thumb{background:#36505c;border-radius:6px}
+.terminal pre{color:#d7e9ef}
+.terminal .code-file{color:#9ee0a9}
+.terminal-ok{color:#7ee2a8}
+.file-tree pre{font-size:11.2px;line-height:1.55;color:#cfe4eb}
+
+/* Figures */
+.figure{margin:14px 0 18px;border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#fff;box-shadow:0 8px 24px rgba(24,40,48,.06)}
+.figure img{display:block;width:100%;height:auto}
+.figure figcaption{padding:9px 13px;border-top:1px solid var(--line);background:#fafcfd;color:var(--muted);font-size:10.5px;line-height:1.5}
+.media-frame{margin:14px 0 18px;border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#fff;box-shadow:0 8px 24px rgba(24,40,48,.06)}
+.media-frame img{display:block;width:100%;height:auto}
+.media-frame figcaption{padding:9px 13px;border-top:1px solid var(--line);background:#fafcfd;color:var(--muted);font-size:10.5px;line-height:1.5}
+.architecture-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:16px;align-items:start;margin-top:12px}
+.architecture-grid .figure{margin:0}
+.shot-frame{margin:14px 0 18px;padding:10px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#f7fbfc,#eef6f9);box-shadow:0 12px 30px rgba(24,40,48,.08)}
+.shot-bar{display:flex;align-items:center;gap:6px;padding:0 2px 8px}
+.shot-bar .dots{display:flex;gap:4px}
+.shot-bar .dots i{width:7px;height:7px;border-radius:50%;display:block}
+.shot-bar .dots i:nth-child(1){background:#ef6b5d}
+.shot-bar .dots i:nth-child(2){background:#efbf4d}
+.shot-bar .dots i:nth-child(3){background:#61c455}
+.shot-bar span{margin-left:4px;font-family:var(--font-mono);font-size:9px;color:var(--muted)}
+.shot-frame a{display:block;border-radius:9px;overflow:hidden;border:1px solid var(--line-strong);background:#fff}
+.shot-frame img{display:block;width:100%;height:auto}
+.shot-frame .caption{padding:8px 4px 0;font-size:10px;color:var(--muted)}
+
+/* Flow */
+.flow-list{display:grid;gap:0;margin:4px 0 8px}
+.flow-item{position:relative;display:grid;grid-template-columns:29px minmax(0,1fr);gap:10px;padding-bottom:12px}
+.flow-item:last-child{padding-bottom:0}
+.flow-item:not(:last-child)::before{content:"";position:absolute;left:14px;top:27px;bottom:0;width:2px;background:linear-gradient(var(--teal),rgba(7,136,184,.15))}
+.flow-num{position:relative;z-index:1;display:grid;place-items:center;width:29px;height:29px;border-radius:8px;background:var(--teal-soft);border:1px solid #c3e8f4;color:var(--teal-deep);font-family:var(--font-head);font-size:10px;font-weight:700}
+.flow-item strong{display:block;font-size:11.5px;color:var(--ink);margin-bottom:1px}
+.flow-item p{margin:0;font-size:11px;color:var(--ink-soft);line-height:1.5}
+
+/* Checklist */
+.checklist{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:5px}
+.checklist li{margin:0}
+.check-item{display:flex;align-items:flex-start;gap:9px;padding:7px 9px;border-radius:8px;font-size:11.5px;color:var(--ink-soft);line-height:1.5;cursor:pointer;transition:background .15s}
+.check-item:hover{background:var(--surface-2)}
+.check-item input{width:16px;height:16px;margin:1px 0 0;flex:none;accent-color:var(--teal);cursor:pointer}
+.check-item input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(117,134,143,.5)}
+.check-item .q{font-weight:650;color:var(--ink)}
+.checkpoint{margin-top:20px;padding:15px 17px;border:1px solid #bfe0cf;border-radius:12px;background:linear-gradient(135deg,var(--green-soft),#f4fbf7)}
+.checkpoint h4{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--green)}
+.checkpoint .checklist{margin-top:4px}
+.checkpoint .check-item{font-size:11.5px;color:#315d4a}
+.checkpoint .check-item input{accent-color:var(--green)}
+
+/* Details */
+details.answer{margin:7px 0 0;border:1px solid var(--line);border-radius:9px;background:#fafcfd;padding:9px 12px}
+details.answer summary{cursor:pointer;font-size:11.5px;font-weight:650;color:var(--teal-deep)}
+details.answer summary::marker{color:var(--teal)}
+details.answer p{margin:7px 0 0;font-size:11.5px;color:var(--ink-soft)}
+
+/* Inline utilities */
+.kbd{display:inline-block;padding:1px 5px;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:4px;background:#fff;font-family:var(--font-mono);font-size:10px;color:var(--ink);white-space:nowrap}
+.pill-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.pill{padding:4px 9px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:10px;font-weight:600;color:var(--ink-soft)}
+.pill.teal{background:var(--teal-soft);border-color:#c3e8f4;color:var(--teal-deep)}
+.pill.amber{background:var(--amber-soft);border-color:#f0dcae;color:#8a6514}
+.pill.green{background:var(--green-soft);border-color:#bfe0cf;color:var(--green)}
+.pill.coral{background:var(--coral-soft);border-color:#f0cbb4;color:#984823}
+.pill.violet{background:var(--violet-soft);border-color:#d6d0f0;color:var(--violet)}
+.inline-code{padding:1px 5px;border-radius:4px;background:var(--surface-2);border:1px solid var(--line);color:var(--teal-deep);font-size:.88em;white-space:nowrap}
+hr.rule{border:none;border-top:1px solid var(--line);margin:24px 0}
+.section-divider{display:flex;align-items:center;gap:10px;margin:26px 0 0;color:var(--muted);font-size:9.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.section-divider::before,.section-divider::after{content:"";height:1px;flex:1;background:var(--line)}
+
+/* ============================================================
+   REACT DEMO / LIVE PREVIEW COMPONENTS
+   ============================================================ */
+.browser{
+  position:relative;border:1px solid #cbdbe1;border-radius:15px;overflow:hidden;background:#fff;
+  box-shadow:0 26px 60px rgba(24,40,48,.17);transform:rotate(-1deg)
+}
+.browser-bar{display:flex;align-items:center;gap:6px;padding:8px 11px;background:#e9f0f3;border-bottom:1px solid #d4e0e4}
+.browser-dots{display:flex;gap:4px}
+.browser-dots i{width:7px;height:7px;border-radius:50%;display:block}
+.browser-dots i:nth-child(1){background:#ef6b5d}
+.browser-dots i:nth-child(2){background:#efbf4d}
+.browser-dots i:nth-child(3){background:#61c455}
+.browser-url{
+  flex:1;margin-left:6px;padding:4px 8px;border-radius:5px;background:#fff;border:1px solid #d4e0e4;
+  font-family:var(--font-mono);font-size:8px;color:#6f818a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.browser-caption{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:10px;font-size:9.5px;color:var(--muted)}
+.browser-caption .live{width:5px;height:5px;border-radius:50%;background:var(--green)}
+
+/* React mini app (hero) */
+.react-app{background:#eef1f4;min-height:310px;display:flex;flex-direction:column;font-family:var(--font-body)}
+.react-app-head{background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff;padding:14px 14px 12px;text-align:center}
+.react-app-head h4{font-family:var(--font-body);font-size:12px;font-weight:800;letter-spacing:-.01em}
+.react-app-head p{margin:2px 0 0;font-size:7.5px;opacity:.8}
+.react-app-nav{display:flex;justify-content:center;gap:14px;padding:7px 8px;background:#1f2937;color:#e5e7eb;font-size:7.5px;font-weight:600}
+.react-app-nav span:first-child{color:#7dd3fc}
+.react-app-main{padding:11px;flex:1}
+.react-app-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.react-app-title h5{font-family:var(--font-body);font-size:9.5px;color:#24343d;margin:0}
+.react-app-title span{font-family:var(--font-mono);font-size:6.5px;background:#dbeafe;color:#1d4ed8;padding:2px 6px;border-radius:99px;font-weight:700}
+.react-card{display:flex;align-items:center;gap:8px;padding:8px 9px;margin-bottom:6px;border:1px solid #e2e8ec;border-radius:6px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.react-card .avatar{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;background:#dbeafe;color:#1d4ed8;font-size:7.5px;font-weight:800}
+.react-card .info{min-width:0;flex:1}
+.react-card .info b{display:block;font-size:8.5px;color:#1f2937;line-height:1.3}
+.react-card .info span{display:block;font-size:6.5px;color:#7a8990;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.react-card .course{font-family:var(--font-mono);font-size:6px;font-weight:700;padding:2px 5px;border-radius:99px;background:#ecfdf5;color:#047857;white-space:nowrap}
+.react-card .course.react{background:#e0f2fe;color:#0369a1}
+.react-card .course.angular{background:#fef3c7;color:#92400e}
+.react-app-foot{background:#1f2937;color:#9ca3af;text-align:center;padding:6px;font-size:6px}
+
+/* Preview panel (browser-like frame for live demos) */
+.preview-panel{margin:14px 0 18px;border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 14px 32px rgba(24,40,48,.08)}
+.preview-head{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#e9f0f3;border-bottom:1px solid #d4e0e4}
+.preview-head .dots{display:flex;gap:4px}
+.preview-head .dots span{width:7px;height:7px;border-radius:50%;display:block}
+.preview-head .dots span:nth-child(1){background:#ef6b5d}
+.preview-head .dots span:nth-child(2){background:#efbf4d}
+.preview-head .dots span:nth-child(3){background:#61c455}
+.preview-head .label{margin-left:4px;font-family:var(--font-mono);font-size:9px;color:#6f818a}
+.preview-body{padding:18px 20px;background:#fff}
+.preview-body.alt{background:#f4f7f9}
+
+/* Demo quick class */
+.demo-note{display:flex;align-items:center;gap:7px;margin:0 0 12px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.demo-note::before{content:"";width:14px;height:14px;border-radius:4px;background:var(--teal-soft);border:1px solid #c3e8f4}
+.demo-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.demo-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 13px;border-radius:7px;border:1px solid #1e3a8a;background:#1e3a8a;color:#fff;font-size:11.5px;font-weight:600;transition:.15s}
+.demo-btn:hover{background:#1d4ed8;border-color:#1d4ed8}
+.demo-btn.light{background:#fff;border-color:var(--line-strong);color:var(--ink-soft)}
+.demo-btn.light:hover{border-color:var(--teal);color:var(--teal-deep);background:var(--teal-soft)}
+.demo-btn.ghost{background:transparent;border-color:#cbd5e1;color:#475569}
+.demo-output{padding:13px 15px;margin-top:10px;border:1px dashed var(--line-strong);border-radius:9px;background:#f8fbfc;font-size:12.5px;color:var(--ink-soft)}
+.demo-output strong{color:#1e3a8a;font-size:15px}
+.react-state-box{padding:16px;border:1px solid #dbeafe;border-radius:10px;background:linear-gradient(135deg,#f8fbff,#eef6ff)}
+.react-state-box h4{font-family:var(--font-body);font-size:14px;margin:0 0 4px;color:#1f2937}
+.react-state-box .value{font-family:var(--font-mono);font-size:12px;color:#1d4ed8}
+.react-state-box .value b{font-size:16px}
+.demo-input{width:100%;max-width:330px;padding:9px 11px;border:1px solid #cbd5e1;border-radius:7px;font:inherit;font-size:12.5px;color:var(--ink);background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
+.demo-input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(7,136,184,.14)}
+.demo-input-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.form-demo{display:grid;gap:9px;max-width:420px}
+.form-demo .demo-input{max-width:none}
+.demo-student-list{display:grid;gap:8px;margin-top:12px}
+.demo-student{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid #e2e8ec;border-radius:8px;background:#fff}
+.demo-student .avatar{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:#dbeafe;color:#1d4ed8;font-size:11px;font-weight:800}
+.demo-student b{display:block;font-size:12px;color:#1f2937;line-height:1.35}
+.demo-student span{display:block;font-size:10px;color:#7a8990;line-height:1.4}
+.demo-student .badge{margin-left:auto;font-family:var(--font-mono);font-size:9px;font-weight:700;padding:2px 7px;border-radius:99px;background:#ecfdf5;color:#047857;white-space:nowrap}
+.demo-toast{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:8px 12px;border-radius:8px;background:var(--green-soft);border:1px solid #bfe0cf;color:#1d5d43;font-size:11.5px;font-weight:600;opacity:0;transform:translateY(4px);transition:.2s}
+.demo-toast.show{opacity:1;transform:translateY(0)}
+.demo-empty{padding:16px;text-align:center;border:1px dashed var(--line-strong);border-radius:8px;color:var(--muted);font-size:11.5px;background:#fbfcfd}
+
+/* Component tree */
+.component-tree{margin:12px 0 16px;padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,#fbfdfe,#f2f8fa);overflow-x:auto}
+.ctree,.ctree ul{list-style:none;margin:0;padding:0}
+.ctree ul{margin-left:22px;padding-left:16px;border-left:1px dashed #b9d3dc}
+.ctree li{position:relative;margin:6px 0}
+.ctree .node{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:7px;border:1px solid #cfe3ea;background:#fff;font-family:var(--font-mono);font-size:10.5px;font-weight:600;color:#17455a;box-shadow:0 1px 2px rgba(24,40,48,.04)}
+.ctree .node.root{border-color:#9ccfe0;background:var(--teal-soft);color:var(--teal-deep)}
+.ctree .node.child{border-color:#d6d0f0;background:var(--violet-soft);color:#554a99}
+.ctree .node.leaf{border-color:#f0dcae;background:var(--amber-soft);color:#8a6514}
+.ctree .node .tag{font-family:var(--font-body);font-size:8px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.ctree .node .count{font-family:var(--font-mono);font-size:8px;padding:1px 5px;border-radius:99px;background:rgba(24,40,48,.07)}
+
+/* Virtual DOM flow */
+.vdom-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:12px 0 16px}
+.vdom-card{padding:14px 15px;border:1px solid var(--line);border-radius:11px;background:#fff}
+.vdom-card h5{margin:0 0 6px;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.vdom-card .node-line{font-family:var(--font-mono);font-size:10.5px;color:#17455a;background:#f4f9fb;border:1px solid #e1edf1;border-radius:6px;padding:6px 9px;margin-bottom:5px;transition:.25s}
+.vdom-card .node-line.changed{background:#fff7e3;border-color:#f0d69b;color:#8a6514;box-shadow:0 0 0 3px rgba(217,155,34,.12)}
+.vdom-card .node-line.flash{animation:vflash .6s ease}
+@keyframes vflash{0%{background:#d9f2fb}100%{background:#fff7e3}}
+
+/* Compare columns */
+.compare-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:14px 0}
+.compare-col{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.compare-col header{padding:9px 13px;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:7px}
+.compare-col.fn header{background:var(--teal-soft);color:var(--teal-deep)}
+.compare-col.cls header{background:var(--violet-soft);color:#554a99}
+.compare-col .compare-body{padding:13px 14px;font-size:11.5px;color:var(--ink-soft);line-height:1.55}
+.compare-col .compare-body ul{padding-left:16px;margin:0}
+.compare-col .compare-body li{margin-bottom:3px}
+.compare-col .tag{font-family:var(--font-mono);font-size:8px;padding:1px 5px;border-radius:99px;background:#fff;border:1px solid var(--line);color:var(--muted);margin-left:auto}
+
+/* Tabs */
+.demo-tabs{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);margin-bottom:12px}
+.demo-tab{padding:5px 11px;border:none;border-radius:6px;background:transparent;color:var(--ink-soft);font-size:11px;font-weight:600;transition:.15s}
+.demo-tab.active{background:#fff;color:var(--teal-deep);box-shadow:0 1px 3px rgba(24,40,48,.1)}
+.demo-pane{display:none}
+.demo-pane.active{display:block}
+
+/* Final */
+.final-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.final-card{padding:18px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.final-card h3{display:flex;align-items:center;gap:7px;margin:0 0 8px;font-size:13.5px}
+.final-card p{font-size:11.5px;color:var(--ink-soft)}
+.structure{background:#0f1720;border-radius:11px;padding:14px 16px;color:#dbe8ed;font-family:var(--font-mono);font-size:11px;line-height:1.65;white-space:pre;overflow:auto}
+.qa{display:grid;gap:6px;margin-top:8px}
+.qa details{border:1px solid var(--line);border-radius:8px;background:#fbfcfd;padding:8px 11px}
+.qa summary{cursor:pointer;font-size:11.3px;font-weight:600;color:var(--ink)}
+.qa p{margin:6px 0 0;font-size:11px;color:var(--ink-soft)}
+.deliverables{margin-top:18px;padding:17px 19px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.deliverables h4{margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-deep)}
+.next-steps{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:16px}
+.next-card{padding:15px 16px;border:1px solid var(--line);border-radius:11px;background:linear-gradient(135deg,#fff,#f7fbfc)}
+.next-card h5{margin:0 0 4px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.next-card p{margin:0;font-size:11.5px;color:var(--ink-soft);line-height:1.55}
+.complete-banner{margin-top:20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 20px;border-radius:13px;background:linear-gradient(135deg,#10232c,#16333f);color:#d8e6eb}
+.complete-banner h4{margin:0 0 3px;font-size:14px;color:#fff}
+.complete-banner p{margin:0;font-size:11px;color:#9fb4be;max-width:520px}
+.complete-banner .done-actions{display:flex;gap:8px;flex-wrap:wrap}
+.complete-banner .btn-primary{background:var(--teal);box-shadow:0 8px 20px rgba(7,136,184,.3)}
+.complete-banner .btn-primary:hover{background:#0a9fd4}
+.complete-banner .btn-ghost{background:transparent;border-color:rgba(255,255,255,.24);color:#e5eff3}
+.complete-banner .btn-ghost:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.4);color:#fff}
+
+/* Footer */
+.footer{margin-top:38px;padding:22px 4px 0;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.footer p{margin:0;font-size:10.5px;color:var(--muted)}
+.footer a{font-size:10.5px;font-weight:600;text-decoration:none}
+
+/* Overlay / mobile */
+.sidebar-overlay{display:none;position:fixed;inset:0;z-index:55;background:rgba(9,20,25,.55);opacity:0;transition:opacity .2s}
+.sidebar-overlay.show{display:block;opacity:1}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:1080px){
+  :root{--sidebar:260px}
+  .content{padding:26px 26px 70px}
+  .hero{padding:34px 30px}
+  .hero-grid{grid-template-columns:1fr;gap:28px}
+  .browser{max-width:520px;transform:none}
+  .exercise{padding:28px 26px}
+}
+@media(max-width:860px){
+  .sidebar{transform:translateX(-100%);transition:transform .24s ease;box-shadow:var(--shadow-lg)}
+  .sidebar.open{transform:translateX(0)}
+  .main-shell{margin-left:0}
+  .read-progress{left:0}
+  .menu-btn{display:inline-grid;place-items:center}
+  .topbar{padding:10px 16px}
+  .content{padding:20px 16px 60px}
+  .hero{padding:28px 22px;border-radius:18px}
+  .card-grid{grid-template-columns:1fr 1fr}
+  .architecture-grid,.final-grid,.vdom-grid,.compare-grid{grid-template-columns:1fr}
+  .brief-grid{grid-template-columns:1fr}
+  .top-btn .label{display:none}
+}
+@media(max-width:560px){
+  .hero h1{font-size:2.25rem}
+  .hero-lede{font-size:13px}
+  .exercise{padding:23px 18px}
+  .section-head{gap:11px}
+  .section-num{width:40px;height:40px;border-radius:11px;font-size:13px}
+  .card-grid{grid-template-columns:1fr}
+  .flow-item{grid-template-columns:26px minmax(0,1fr)}
+  .flow-num{width:26px;height:26px}
+  .flow-item:not(:last-child)::before{left:12px}
+  pre{font-size:10.5px;padding:12px}
+  .footer{flex-direction:column;align-items:flex-start}
+  .next-steps{grid-template-columns:1fr}
+  .complete-banner{flex-direction:column;align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+
+/* ============================================================
+   PRINT
+   ============================================================ */
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff;font-size:10.5pt}
+  .sidebar,.topbar,.read-progress,.menu-btn,.sidebar-overlay,.copy-btn,.cta-row,.hero-note,.print-link{display:none!important}
+  .main-shell{margin-left:0}
+  .content{max-width:none;padding:0}
+  .hero,.exercise,.final-card,.figure,.shot-frame,.preview-panel,.deliverables{box-shadow:none;border-color:#ccc}
+  .hero{padding:20px;border-radius:0}
+  .hero-grid{grid-template-columns:1fr}
+  .browser{max-width:420px;transform:none}
+  .exercise{margin-top:16px;padding:18px;border-radius:0;break-before:page}
+  .section{margin-top:0}
+  .code-card{break-inside:avoid}
+  pre{max-height:none;white-space:pre-wrap;word-break:break-word;font-size:8.5pt}
+  a{color:inherit;text-decoration:none}
+  .checkpoint,.callout,.table-wrap,.figure,.shot-frame,.preview-panel,.demo-tabs,.demo-pane{break-inside:avoid}
+  .demo-pane{display:block!important}
+}
+</style>
+<style>
+/* ============================================================
+   DAY 6 ADDITIONS
+   ============================================================ */
+.react-app-nav span{cursor:pointer;transition:color .15s}
+.react-app-nav span:hover{color:#fff}
+.react-app-nav span.on{color:#7dd3fc}
+.react-app-panel{display:none}
+.react-app-panel.on{display:block}
+.status-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:99px;font-size:7px;font-weight:700;background:#ecfdf5;color:#047857}
+.status-badge i{width:5px;height:5px;border-radius:50%;background:#10b981;display:block}
+.react-welcome{font-size:8px;color:#4b5563;line-height:1.5;margin:0 0 8px}
+.route-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.route-nav a{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink-soft);font-size:11.5px;font-weight:600;text-decoration:none;transition:.15s;cursor:pointer}
+.route-nav a:hover{border-color:var(--teal);color:var(--teal-deep);background:var(--teal-soft)}
+.route-nav a.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.route-stage{padding:16px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(135deg,#fbfdfe,#f2f8fa);min-height:88px}
+.route-stage h4{margin:0 0 4px;font-size:14px;color:var(--ink)}
+.route-stage p{margin:0;font-size:12px;color:var(--ink-soft)}
+.route-url{display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:4px 9px;border-radius:6px;background:#0f1720;color:#8fd4ee;font-family:var(--font-mono);font-size:10px}
+.effect-console{margin-top:10px;padding:10px 12px;border:1px solid #223842;border-radius:8px;background:#0f1720;color:#cfe4eb;font-family:var(--font-mono);font-size:10.5px;line-height:1.7;max-height:130px;overflow:auto}
+.effect-console .line::before{content:"\203A  ";color:#7ee2a8}
+.effect-console .line.dim{color:#7f97a2}
+.clock-face{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;border:1px solid #dbeafe;border-radius:12px;background:linear-gradient(135deg,#0f1720,#16333f);box-shadow:inset 0 0 30px rgba(7,136,184,.2)}
+.clock-face .clock-label{font-size:9.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#7da6b6;margin-bottom:6px}
+.clock-face .clock-time{font-family:var(--font-mono);font-size:30px;font-weight:600;letter-spacing:.02em;color:#8fd4ee;text-shadow:0 0 22px rgba(7,136,184,.5)}
+.clock-face .clock-state{margin-top:6px;font-size:9.5px;color:#7f97a2}
+.status-demo{padding:15px 17px;border:1px solid #dbeafe;border-radius:10px;background:linear-gradient(135deg,#f8fbff,#eef6ff)}
+.status-demo h4{font-family:var(--font-body);font-size:14px;margin:0 0 5px;color:#1f2937}
+.status-demo .status-msg{padding:8px 11px;border-radius:7px;font-size:11.5px;font-weight:600;margin:0 0 11px}
+.status-demo .status-msg.active{background:#ecfdf5;border:1px solid #bfe0cf;color:#047857}
+.status-demo .status-msg.inactive{background:#fbeae8;border:1px solid #f0c4c0;color:#b64b43}
+.students-preview{display:grid;gap:8px;margin-top:12px}
+.preview-student{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid #e2e8ec;border-radius:8px;background:#fff}
+.preview-student .avatar{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:#dbeafe;color:#1d4ed8;font-size:11px;font-weight:800}
+.preview-student b{display:block;font-size:12px;color:#1f2937;line-height:1.35}
+.preview-student span{display:block;font-size:10px;color:#7a8990;line-height:1.4}
+.compare-col.bad header{background:var(--red-soft);color:#83322d}
+.compare-col.good header{background:var(--green-soft);color:#1d5d43}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to lab content</a>
+
+<div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+
+<aside class="sidebar" id="sidebar" aria-label="Lab guide navigation">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">M</div>
+    <div>
+      <div class="brand-name">MERN Lab Guide</div>
+      <p>Day 06 &middot; Student Management System</p>
+    </div>
+  </div>
+  <div class="side-label">Start here</div>
+  <nav class="side-nav">
+    <a class="side-link active" href="#overview" data-section="overview"><span class="n">00</span><span>Lab overview</span></a>
+  </nav>
+  <div class="side-label">Exercises</div>
+  <nav class="side-nav">
+    <a class="side-link" href="#exercise-1" data-section="exercise-1"><span class="n">01</span><span>Install React Router</span></a>
+    <a class="side-link" href="#exercise-2" data-section="exercise-2"><span class="n">02</span><span>Configure routes</span></a>
+    <a class="side-link" href="#exercise-3" data-section="exercise-3"><span class="n">03</span><span>Navigation with Link</span></a>
+    <a class="side-link" href="#exercise-4" data-section="exercise-4"><span class="n">04</span><span>Dynamic routes</span></a>
+    <a class="side-link" href="#exercise-5" data-section="exercise-5"><span class="n">05</span><span>Redirect with Navigate</span></a>
+    <a class="side-link" href="#exercise-6" data-section="exercise-6"><span class="n">06</span><span>useEffect lifecycle</span></a>
+    <a class="side-link" href="#exercise-7" data-section="exercise-7"><span class="n">07</span><span>Cleanup &amp; Live Clock</span></a>
+    <a class="side-link" href="#exercise-8" data-section="exercise-8"><span class="n">08</span><span>Conditional &amp; fragments</span></a>
+    <a class="side-link" href="#exercise-9" data-section="exercise-9"><span class="n">09</span><span>Nested routes &amp; layout</span></a>
+  </nav>
+  <div class="side-label">Wrap up</div>
+  <nav class="side-nav">
+    <a class="side-link" href="#final-project" data-section="final-project"><span class="n">&#10003;</span><span>Final project &amp; review</span></a>
+  </nav>
+  <div class="side-progress">
+    <div class="side-progress-top"><span>Reading progress</span><strong id="sidePercent">0%</strong></div>
+    <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="sideFill"></div></div>
+    <p>Follow the guide from top to bottom. Your place is tracked as you scroll.</p>
+    <button class="print-link" type="button" onclick="window.print()"><span aria-hidden="true">&#128424;</span> Print / Save PDF</button>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="main-shell">
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;min-width:0">
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">&#9776;</button>
+      <div class="breadcrumb">
+        <span>MERN Stack ILT</span><span class="sep">/</span><span>Day 6</span><span class="sep">/</span><strong>React Routing &amp; Component Lifecycle</strong>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a class="top-btn" href="#final-project"><span aria-hidden="true">&#10003;</span><span class="label">Final checklist</span></a>
+      <button class="top-btn primary" type="button" onclick="window.print()"><span aria-hidden="true">&#128424;</span><span class="label">Print guide</span></button>
+    </div>
+  </header>
+  <main class="content" id="main">
+
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> MERN Stack ILT &middot; Day 6</div>
+          <h1 id="heroTitle">React Routing<br><span>&amp; Component Lifecycle</span></h1>
+          <p class="hero-lede">
+            Extend the <strong>Student Management System</strong> with multiple pages, navigation,
+            nested routes and dynamic URLs. Then bring the app to life with the
+            <code class="inline-code">useEffect</code> Hook, cleanup functions, conditional rendering and shared layouts.
+          </p>
+          <div class="meta-row" aria-label="Lab details">
+            <span class="meta-chip"><strong>Level</strong> Intermediate</span>
+            <span class="meta-chip"><strong>Time</strong> 5&ndash;6 hours</span>
+            <span class="meta-chip"><strong>Exercises</strong> 9</span>
+            <span class="meta-chip"><strong>Project</strong> Student Management System</span>
+          </div>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#exercise-1">Start Exercise 1 <span aria-hidden="true">&rarr;</span></a>
+            <button class="btn btn-ghost" type="button" onclick="window.print()"><span aria-hidden="true">&#128424;</span> Print / Save PDF</button>
+          </div>
+          <p class="hero-note"><span class="tick">&#10003;</span><span>Continue the same Vite project from Day 5. Add routing without rebuilding the app.</span></p>
+        </div>
+        <div>
+          <div class="browser" aria-hidden="true">
+            <div class="browser-bar"><div class="browser-dots"><i></i><i></i><i></i></div><div class="browser-url" id="heroUrl">localhost:5173/</div></div>
+            <div class="react-app">
+              <div class="react-app-head"><h4>Student Management System</h4><p>Manage student records</p></div>
+              <div class="react-app-nav">
+                <span class="on" data-hero-route="dashboard">Dashboard</span>
+                <span data-hero-route="students">Students</span>
+                <span data-hero-route="about">About</span>
+                <span data-hero-route="clock">Live Clock</span>
+              </div>
+              <div class="react-app-main">
+                <div class="react-app-panel on" data-hero-panel="dashboard">
+                  <div class="react-app-title"><h5>Dashboard</h5><span>/</span></div>
+                  <p class="react-welcome">Welcome to the Student Management System.</p>
+                  <div class="react-card"><div class="avatar" style="background:#ecfdf5;color:#047857">&#10003;</div><div class="info"><b>Student Status</b><span>Student is Active</span></div><span class="status-badge"><i></i>active</span></div>
+                  <div class="react-card"><div class="avatar">5</div><div class="info"><b>Total Students</b><span>Records available</span></div><span class="course">records</span></div>
+                </div>
+                <div class="react-app-panel" data-hero-panel="students">
+                  <div class="react-app-title"><h5>Students</h5><span>3 records</span></div>
+                  <div class="react-card"><div class="avatar">R</div><div class="info"><b>Rahul</b><span>rahul@gmail.com</span></div><span class="course">MERN Stack</span></div>
+                  <div class="react-card"><div class="avatar">P</div><div class="info"><b>Priya</b><span>priya@gmail.com</span></div><span class="course react">React JS</span></div>
+                  <div class="react-card"><div class="avatar">A</div><div class="info"><b>Amit</b><span>amit@gmail.com</span></div><span class="course angular">Angular</span></div>
+                </div>
+                <div class="react-app-panel" data-hero-panel="about">
+                  <div class="react-app-title"><h5>About Us</h5><span>/about</span></div>
+                  <p class="react-welcome">This application manages student information.</p>
+                </div>
+                <div class="react-app-panel" data-hero-panel="clock">
+                  <div class="react-app-title"><h5>Live Clock</h5><span>useEffect</span></div>
+                  <div class="react-card"><div class="avatar" style="background:#e0f2fe;color:#0369a1">&#9203;</div><div class="info"><b id="heroClock">--:--:--</b><span>Updates every second</span></div><span class="status-badge"><i></i>live</span></div>
+                </div>
+              </div>
+              <div class="react-app-foot">&copy; 2026 Student Management System</div>
+            </div>
+          </div>
+          <div class="browser-caption"><span class="live"></span> Client-side routing &mdash; no full page reload</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="overview" aria-labelledby="overviewTitle">
+      <div class="section-head">
+        <div class="section-num" aria-hidden="true">00</div>
+        <div>
+          <span class="kicker">Orientation</span>
+          <h2 id="overviewTitle">Lab overview &amp; objectives</h2>
+          <p>Turn the single-page Day 5 app into a multi-page application with routing, then add lifecycle-driven behaviour.</p>
+        </div>
+      </div>
+      <div class="card-grid">
+        <div class="info-card"><div class="mark">P</div><h4>Project</h4><p>Student Management System &mdash; same React + Vite project from Day 5.</p></div>
+        <div class="info-card"><div class="mark">O</div><h4>Objective</h4><p>Add client-side routing, dynamic URLs, nested layouts and useEffect lifecycle logic.</p></div>
+        <div class="info-card"><div class="mark">C</div><h4>Continuity</h4><p>Reuse the existing components (Header, StudentCard, StudentList, Footer) inside routed pages.</p></div>
+      </div>
+      <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>Why routing?</strong> An enterprise application usually has separate sections for administrators, employees and HR managers. Each section may use a different layout while sharing the same routing approach. Our Student Management System will gain separate pages for <strong>Dashboard</strong>, <strong>Students</strong>, <strong>Student Details</strong> and <strong>About</strong>.</p></div>
+      <h3 style="margin:22px 0 8px;font-size:15px">By the end of this lab, students will be able to</h3>
+      <ol style="margin:0 0 16px;padding-left:20px;color:var(--ink-soft);font-size:12.5px;line-height:1.75">
+        <li>Configure React Router DOM (v6+).</li>
+        <li>Navigate between pages using <code class="inline-code">Link</code>.</li>
+        <li>Define routes using <code class="inline-code">Routes</code> and <code class="inline-code">Route</code>.</li>
+        <li>Redirect users using <code class="inline-code">Navigate</code>.</li>
+        <li>Read dynamic URL parameters using <code class="inline-code">useParams</code>.</li>
+        <li>Understand component lifecycle using <code class="inline-code">useEffect</code>.</li>
+        <li>Implement cleanup using the <code class="inline-code">useEffect</code> return function.</li>
+        <li>Implement conditional rendering and fragments.</li>
+        <li>Create nested routes and shared layout components.</li>
+      </ol>
+      <h3 style="margin:22px 0 8px;font-size:15px">Prerequisites</h3>
+      <div class="pill-row">
+        <span class="pill teal">Day 5 lab complete</span><span class="pill teal">Node.js &amp; npm</span><span class="pill teal">Visual Studio Code</span><span class="pill teal">Vite project</span><span class="pill teal">Functional components</span><span class="pill teal">props &amp; useState</span>
+      </div>
+      <h3 style="margin:22px 0 8px;font-size:15px">Lab roadmap</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Exercise</th><th>Focus</th><th>Approx. time</th><th>Application milestone</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1</strong></td><td>Install React Router DOM &amp; create pages</td><td>35 min</td><td><code class="inline-code">Dashboard</code>, <code class="inline-code">Students</code>, <code class="inline-code">StudentDetails</code>, <code class="inline-code">About</code></td></tr>
+          <tr><td><strong>2</strong></td><td>Routes &amp; Route configuration</td><td>30 min</td><td>Each URL shows its page</td></tr>
+          <tr><td><strong>3</strong></td><td>Navigation with <code class="inline-code">Link</code></td><td>30 min</td><td>Clickable navbar without reloads</td></tr>
+          <tr><td><strong>4</strong></td><td>Dynamic routes with <code class="inline-code">useParams</code></td><td>35 min</td><td><code class="inline-code">/students/:id</code> shows the student ID</td></tr>
+          <tr><td><strong>5</strong></td><td>Redirect with <code class="inline-code">Navigate</code></td><td>25 min</td><td>Unknown URLs fall back to Dashboard</td></tr>
+          <tr><td><strong>6</strong></td><td><code class="inline-code">useEffect</code> &amp; lifecycle</td><td>40 min</td><td>Effect Demo reacts to state changes</td></tr>
+          <tr><td><strong>7</strong></td><td>Cleanup function</td><td>35 min</td><td>Live Clock stops its timer on unmount</td></tr>
+          <tr><td><strong>8</strong></td><td>Conditional rendering &amp; fragments</td><td>35 min</td><td>Active/Inactive status + fragment refactor</td></tr>
+          <tr><td><strong>9</strong></td><td>Nested routes &amp; shared layout</td><td>45 min</td><td>MainLayout with Navbar, Outlet and Footer</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout warning"><span class="ic" aria-hidden="true">&#9888;</span><p><strong>Before you start:</strong> Open the Day 5 project folder in the terminal and confirm <code class="inline-code">npm run dev</code> still works. All Day 6 work continues inside the same <code class="inline-code">student-management-react</code> project.</p></div>
+    </section>
+
+
+    <section class="section exercise" id="exercise-1" aria-labelledby="ex1Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">01</div><div><span class="kicker">Exercise 1 &middot; Installation</span><h2 id="ex1Title">Installing React Router DOM</h2><p>Add the routing library and create the page components that the routes will render.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>Currently, the Student Management System displays everything on one page. We want separate pages for Dashboard, Students, Student Details and About. React Router lets users navigate between pages without a full browser reload.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Install <code class="inline-code">react-router-dom</code> and scaffold the four page components in a <code class="inline-code">pages</code> folder.</p></div>
+      </div>
+
+      <div class="section-divider">Part A &middot; Install the router</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Install React Router DOM</h3><div class="step-body">
+        <p>Open the terminal inside the project folder:</p>
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Terminal</span> student-management-react</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>npm install react-router-dom</code></pre></div>
+        <p>This installs the routing library required by our React application. React Router DOM provides <code class="inline-code">BrowserRouter</code>, <code class="inline-code">Routes</code>, <code class="inline-code">Route</code>, <code class="inline-code">Link</code>, <code class="inline-code">Navigate</code>, <code class="inline-code">Outlet</code> and the routing hooks we will use.</p>
+        <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>Version note:</strong> This lab targets React Router <strong>v6 and above</strong>. With v6, routes are defined as JSX elements using <code class="inline-code">&lt;Routes&gt;</code> and <code class="inline-code">&lt;Route&gt;</code> instead of the older component-based switch syntax.</p></div>
+      </div></div>
+
+      <div class="section-divider">Part B &middot; Create the page components</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Create the pages folder</h3><div class="step-body">
+        <p>Inside <code class="inline-code">src</code>, create a new folder called <code class="inline-code">pages</code> and add the following files:</p>
+        <div class="code-card file-tree"><div class="code-head"><div class="code-file"><span class="lang">Structure</span> src/pages/</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>src/pages/
+â”œâ”€â”€ Dashboard.jsx
+â”œâ”€â”€ Students.jsx
+â”œâ”€â”€ StudentDetails.jsx
+â””â”€â”€ About.jsx</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Create the Dashboard page</h3><div class="step-body">
+        <p>File: <code class="inline-code">src/pages/Dashboard.jsx</code></p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/pages/Dashboard.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const Dashboard = () =&gt; {
+
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;Dashboard&lt;/h2&gt;
+
+      &lt;p&gt;Welcome to the Student Management System.&lt;/p&gt;
+
+      &lt;p&gt;Manage students and view their information.&lt;/p&gt;
+    &lt;/div&gt;
+  );
+};
+
+export default Dashboard;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Create the Students page</h3><div class="step-body">
+        <p>File: <code class="inline-code">src/pages/Students.jsx</code></p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/pages/Students.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const Students = () =&gt; {
+
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;Students&lt;/h2&gt;
+
+      &lt;p&gt;View and manage student records.&lt;/p&gt;
+    &lt;/div&gt;
+  );
+};
+
+export default Students;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 5</span> Create the Student Details page</h3><div class="step-body">
+        <p>File: <code class="inline-code">src/pages/StudentDetails.jsx</code></p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/pages/StudentDetails.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const StudentDetails = () =&gt; {
+
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;Student Details&lt;/h2&gt;
+
+      &lt;p&gt;Display individual student information here.&lt;/p&gt;
+    &lt;/div&gt;
+  );
+};
+
+export default StudentDetails;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 6</span> Create the About page</h3><div class="step-body">
+        <p>File: <code class="inline-code">src/pages/About.jsx</code></p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/pages/About.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const About = () =&gt; {
+
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;About Us&lt;/h2&gt;
+
+      &lt;p&gt;This application manages student information.&lt;/p&gt;
+    &lt;/div&gt;
+  );
+};
+
+export default About;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Practice</span> Student practice tasks</h3><div class="step-body"><ol>
+        <li>Install <code class="inline-code">react-router-dom</code> and confirm it appears in <code class="inline-code">package.json</code>.</li>
+        <li>Create the <code class="inline-code">src/pages</code> folder.</li>
+        <li>Create all four page components using arrow functions.</li>
+        <li>Add a short description to each page.</li>
+      </ol></div></div>
+      <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Expected outcome:</strong> The router is installed and four independent page components exist, ready to be wired into routes.</p></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Exercise checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex1-install"><span>I installed <code class="inline-code">react-router-dom</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex1-pages"><span>I created the four page components in <code class="inline-code">src/pages</code>.</span></label></li>
+      </ul></div>
+    </section>
+
+    <section class="section exercise" id="exercise-2" aria-labelledby="ex2Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">02</div><div><span class="kicker">Exercise 2 &middot; Routes</span><h2 id="ex2Title">Configuring Routes using Routes and Route</h2><p>Map each URL to a page component so the browser shows the right content.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>Users should access different pages using their respective URLs: <code class="inline-code">/</code> for Dashboard, <code class="inline-code">/students</code> for Students and <code class="inline-code">/about</code> for About.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Use <code class="inline-code">BrowserRouter</code>, <code class="inline-code">Routes</code> and <code class="inline-code">Route</code> to map paths to components.</p></div>
+      </div>
+
+      <div class="section-divider">Part A &middot; Understand the pieces</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Understand the routing components</h3><div class="step-body">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Component</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>BrowserRouter</code></td><td>Enables browser-based routing; wraps the whole app.</td></tr>
+            <tr><td><code>Routes</code></td><td>Groups route definitions and renders the best match.</td></tr>
+            <tr><td><code>Route</code></td><td>Defines a URL path and the component to render.</td></tr>
+            <tr><td><code>Link</code></td><td>Navigates between pages without a full reload.</td></tr>
+          </tbody>
+        </table></div>
+      </div></div>
+
+      <div class="section-divider">Part B &middot; Configure the routes</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Configure routes in App</h3><div class="step-body">
+        <p>Open <code class="inline-code">src/App.jsx</code> and replace the existing code:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/App.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import {
+  BrowserRouter,
+  Routes,
+  Route
+} from "react-router-dom";
+
+import Dashboard from "./pages/Dashboard";
+import Students from "./pages/Students";
+import StudentDetails from "./pages/StudentDetails";
+import About from "./pages/About";
+
+const App = () =&gt; {
+
+  return (
+    &lt;BrowserRouter&gt;
+
+      &lt;Routes&gt;
+
+        &lt;Route path="/" element={&lt;Dashboard /&gt;} /&gt;
+
+        &lt;Route path="/students" element={&lt;Students /&gt;} /&gt;
+
+        &lt;Route
+          path="/students/:id"
+          element={&lt;StudentDetails /&gt;}
+        /&gt;
+
+        &lt;Route path="/about" element={&lt;About /&gt;} /&gt;
+
+      &lt;/Routes&gt;
+
+    &lt;/BrowserRouter&gt;
+  );
+};
+
+export default App;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Run the application</h3><div class="step-body">
+        <div class="code-card terminal"><div class="code-head"><div class="code-file"><span class="lang">Terminal</span> student-management-react</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>npm run dev</code></pre></div>
+        <p>Open these URLs in the browser:</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>URL</th><th>Expected page</th></tr></thead>
+          <tbody>
+            <tr><td><code>http://localhost:5173/</code></td><td>Dashboard</td></tr>
+            <tr><td><code>http://localhost:5173/students</code></td><td>Students</td></tr>
+            <tr><td><code>http://localhost:5173/students/101</code></td><td>Student Details</td></tr>
+            <tr><td><code>http://localhost:5173/about</code></td><td>About</td></tr>
+          </tbody>
+        </table></div>
+        <p class="demo-note">Try the routes</p>
+        <div class="preview-panel" style="margin-top:0"><div class="preview-head"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><span class="label">Route preview</span></div><div class="preview-body">
+          <div class="route-nav" id="routeDemoNav">
+            <a class="active" data-route-demo="/">/ &middot; Dashboard</a>
+            <a data-route-demo="/students">/students</a>
+            <a data-route-demo="/students/101">/students/101</a>
+            <a data-route-demo="/about">/about</a>
+          </div>
+          <div class="route-stage" id="routeDemoStage">
+            <h4>Dashboard</h4>
+            <p>Welcome to the Student Management System.</p>
+            <span class="route-url" id="routeDemoUrl">localhost:5173/</span>
+          </div>
+          <p class="small muted" style="margin:9px 0 0">Only the matching component is rendered inside <code class="inline-code">&lt;Routes&gt;</code>.</p>
+        </div></div>
+        <p><strong>Observe the output:</strong> the Dashboard page shows &ldquo;Welcome to the Student Management System.&rdquo; and &ldquo;Manage students and view their information.&rdquo; This is the page content displayed for the <code class="inline-code">/</code> route.</p>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Practice</span> Student task</h3><div class="step-body"><ol>
+        <li>Open each URL separately and observe which component is displayed.</li>
+        <li>Add a fifth page called <code class="inline-code">Contact</code> and register a route for it.</li>
+        <li>Change the About route path to <code class="inline-code">/about-us</code> and observe the new URL.</li>
+      </ol></div></div>
+      <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Expected outcome:</strong> Each URL renders only its matching page inside the router.</p></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Exercise checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex2-browser"><span>I wrapped the app in <code class="inline-code">BrowserRouter</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex2-routes"><span>I defined routes for Dashboard, Students, StudentDetails and About.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex2-urls"><span>Each URL displays the correct page component.</span></label></li>
+      </ul></div>
+    </section>
+
+    <section class="section exercise" id="exercise-3" aria-labelledby="ex3Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">03</div><div><span class="kicker">Exercise 3 &middot; Navigation</span><h2 id="ex3Title">Navigation using Link</h2><p>Add a navigation menu so users can move between pages without typing URLs.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>Users should not have to manually enter URLs. We want a navigation menu that lets them move between pages with a single click.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Create a <code class="inline-code">Navbar</code> component that uses <code class="inline-code">Link</code> for client-side navigation.</p></div>
+      </div>
+
+      <div class="section-divider">Part A &middot; Understand Link</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Understand Link</h3><div class="step-body">
+        <p><code class="inline-code">Link</code> works like an HTML anchor tag, but performs client-side navigation through React Router instead of reloading the whole page.</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> Example</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;Link to="/students"&gt;Students&lt;/Link&gt;</code></pre></div>
+        <p>When the user clicks <strong>Students</strong>, the browser navigates to <code class="inline-code">/students</code> without a full page reload.</p>
+      </div></div>
+
+      <div class="section-divider">Part B &middot; Build the navigation</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Create the Navbar component</h3><div class="step-body">
+        <p>File: <code class="inline-code">src/components/Navbar.jsx</code></p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/components/Navbar.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import { Link } from "react-router-dom";
+
+const Navbar = () =&gt; {
+
+  return (
+    &lt;nav&gt;
+
+      &lt;Link to="/"&gt;Dashboard&lt;/Link&gt;
+
+      {" | "}
+
+      &lt;Link to="/students"&gt;Students&lt;/Link&gt;
+
+      {" | "}
+
+      &lt;Link to="/about"&gt;About&lt;/Link&gt;
+
+    &lt;/nav&gt;
+  );
+};
+
+export default Navbar;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Display the Navbar in App</h3><div class="step-body">
+        <p>Update <code class="inline-code">src/App.jsx</code>:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/App.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import {
+  BrowserRouter,
+  Routes,
+  Route
+} from "react-router-dom";
+
+import Navbar from "./components/Navbar";
+
+import Dashboard from "./pages/Dashboard";
+import Students from "./pages/Students";
+import StudentDetails from "./pages/StudentDetails";
+import About from "./pages/About";
+
+const App = () =&gt; {
+
+  return (
+    &lt;BrowserRouter&gt;
+
+      &lt;Navbar /&gt;
+
+      &lt;Routes&gt;
+
+        &lt;Route path="/" element={&lt;Dashboard /&gt;} /&gt;
+
+        &lt;Route path="/students" element={&lt;Students /&gt;} /&gt;
+
+        &lt;Route
+          path="/students/:id"
+          element={&lt;StudentDetails /&gt;}
+        /&gt;
+
+        &lt;Route path="/about" element={&lt;About /&gt;} /&gt;
+
+      &lt;/Routes&gt;
+
+    &lt;/BrowserRouter&gt;
+  );
+};
+
+export default App;</code></pre></div>
+        <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>Placement matters:</strong> <code class="inline-code">Navbar</code> sits inside <code class="inline-code">BrowserRouter</code> but outside <code class="inline-code">Routes</code>, so it stays visible on every page while only the routed content below changes.</p></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Observe the output</h3><div class="step-body">
+        <p class="demo-note">Click through the navigation</p>
+        <div class="preview-panel" style="margin-top:0"><div class="preview-head"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><span class="label">Rendered Navbar + page</span></div><div class="preview-body">
+          <div class="route-nav" id="linkDemoNav">
+            <a class="active" data-link-demo="/">Dashboard</a>
+            <a data-link-demo="/students">Students</a>
+            <a data-link-demo="/about">About</a>
+          </div>
+          <div class="route-stage" id="linkDemoStage">
+            <h4>Dashboard</h4>
+            <p>Welcome to the Student Management System.</p>
+            <span class="route-url" id="linkDemoUrl">localhost:5173/</span>
+          </div>
+          <p class="small muted" style="margin:9px 0 0">Notice the Navbar stays put while only the page content changes.</p>
+        </div></div>
+        <ol>
+          <li>Click <strong>Students</strong>.</li>
+          <li>Observe the URL change.</li>
+          <li>Click <strong>About</strong>.</li>
+          <li>Return to <strong>Dashboard</strong>.</li>
+          <li>Observe that navigation happens without a full page reload.</li>
+        </ol>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Practice</span> Student practice tasks</h3><div class="step-body"><ol>
+        <li>Add a navigation link for the Student Details page.</li>
+        <li>Style the Navbar in <code class="inline-code">App.css</code>.</li>
+        <li>Add a hover effect to each link.</li>
+        <li>Explore the <code class="inline-code">NavLink</code> component for active-link styling.</li>
+      </ol></div></div>
+      <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Expected outcome:</strong> Users move between pages instantly and the URL updates, all without reloading the browser.</p></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Exercise checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex3-navbar"><span>I created <code class="inline-code">Navbar.jsx</code> using <code class="inline-code">Link</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex3-mounted"><span>I rendered <code class="inline-code">Navbar</code> inside <code class="inline-code">App</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex3-reload"><span>Navigation works without a full page reload.</span></label></li>
+      </ul></div>
+    </section>
+
+
+    <section class="section exercise" id="exercise-4" aria-labelledby="ex4Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">04</div><div><span class="kicker">Exercise 4 &middot; Dynamic routes</span><h2 id="ex4Title">Dynamic Routes using useParams</h2><p>Use a single details component that adapts to the student ID in the URL.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>The Student Management System contains multiple students. Each student should have a separate details page such as <code class="inline-code">/students/101</code>, <code class="inline-code">/students/102</code> and <code class="inline-code">/students/103</code>. Instead of creating a separate component for each, we use a dynamic route.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Define a <code class="inline-code">:id</code> parameter and read it with the <code class="inline-code">useParams</code> Hook.</p></div>
+      </div>
+
+      <div class="section-divider">Part A &middot; Understand dynamic routing</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Understand dynamic routing</h3><div class="step-body">
+        <p>In React Router we define a dynamic URL parameter using <code class="inline-code">:</code>.</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> Dynamic route</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;Route
+  path="/students/:id"
+  element={&lt;StudentDetails /&gt;}
+/&gt;</code></pre></div>
+        <p>Here, <code class="inline-code">:id</code> is a dynamic parameter. Any value in that position &mdash; <code class="inline-code">101</code>, <code class="inline-code">102</code>, <code class="inline-code">abc</code> &mdash; matches this route.</p>
+      </div></div>
+
+      <div class="section-divider">Part B &middot; Read the parameter</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Read the URL parameter</h3><div class="step-body">
+        <p>Update <code class="inline-code">src/pages/StudentDetails.jsx</code>:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/pages/StudentDetails.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import { useParams } from "react-router-dom";
+
+const StudentDetails = () =&gt; {
+
+  const { id } = useParams();
+
+  return (
+    &lt;div&gt;
+
+      &lt;h2&gt;Student Details&lt;/h2&gt;
+
+      &lt;p&gt;Student ID: {id}&lt;/p&gt;
+
+    &lt;/div&gt;
+  );
+};
+
+export default StudentDetails;</code></pre></div>
+        <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>How it works:</strong> <code class="inline-code">useParams()</code> returns an object of URL parameters. The key <code class="inline-code">id</code> matches the <code class="inline-code">:id</code> segment in the route path.</p></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Test dynamic URLs</h3><div class="step-body">
+        <p>Open the following URLs:</p>
+        <div class="pill-row">
+          <span class="pill teal">/students/101</span><span class="pill teal">/students/102</span><span class="pill teal">/students/103</span>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>URL</th><th>Rendered output</th></tr></thead>
+          <tbody>
+            <tr><td><code>/students/101</code></td><td>Student Details &mdash; Student ID: <strong>101</strong></td></tr>
+            <tr><td><code>/students/102</code></td><td>Student Details &mdash; Student ID: <strong>102</strong></td></tr>
+            <tr><td><code>/students/103</code></td><td>Student Details &mdash; Student ID: <strong>103</strong></td></tr>
+          </tbody>
+        </table></div>
+        <p>The same <code class="inline-code">StudentDetails</code> component displays different IDs based on the URL.</p>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Practice</span> Student task</h3><div class="step-body"><ol>
+        <li>Open <code class="inline-code">/students/105</code> and verify the page displays Student ID 105.</li>
+        <li>Add a list of students to the Students page, each linking to <code class="inline-code">/students/:id</code>.</li>
+        <li>Use the ID to look up a student and show their name and email.</li>
+        <li>Handle the case where the ID does not match any student.</li>
+      </ol></div></div>
+      <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Expected outcome:</strong> One dynamic route serves every student, and <code class="inline-code">useParams</code> exposes the ID for lookup and display.</p></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Exercise checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex4-param"><span>I added the <code class="inline-code">:id</code> dynamic route.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex4-hook"><span>I read the parameter with <code class="inline-code">useParams</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex4-test"><span>Different IDs display different values.</span></label></li>
+      </ul></div>
+    </section>
+
+    <section class="section exercise" id="exercise-5" aria-labelledby="ex5Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">05</div><div><span class="kicker">Exercise 5 &middot; Redirects</span><h2 id="ex5Title">Redirecting using Navigate</h2><p>Catch unknown URLs and send users back to a safe page instead of a blank screen.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>Suppose a user accesses an old URL or an invalid page. Instead of displaying a blank page, we want to redirect them to the Dashboard.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Use the <code class="inline-code">Navigate</code> component with a <code class="inline-code">*</code> fallback route.</p></div>
+      </div>
+
+      <div class="section-divider">Part A &middot; Understand Navigate</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Understand Navigate</h3><div class="step-body">
+        <p><code class="inline-code">Navigate</code> changes the current route to another route.</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> Redirect</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;Navigate to="/" replace /&gt;</code></pre></div>
+        <p>This redirects the user to the Dashboard. The <code class="inline-code">replace</code> prop replaces the current history entry so the back button does not return to the invalid URL.</p>
+      </div></div>
+
+      <div class="section-divider">Part B &middot; Add a fallback route</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Add a fallback route</h3><div class="step-body">
+        <p>Update the routes inside <code class="inline-code">src/App.jsx</code> and add this route inside <code class="inline-code">Routes</code>:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> Fallback route</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;Route path="*" element={&lt;Navigate to="/" replace /&gt;} /&gt;</code></pre></div>
+        <p>Make sure <code class="inline-code">Navigate</code> is imported:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> Import</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate
+} from "react-router-dom";</code></pre></div>
+        <p>Your route section should now look like this:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> Route list</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;Routes&gt;
+
+  &lt;Route path="/" element={&lt;Dashboard /&gt;} /&gt;
+
+  &lt;Route path="/students" element={&lt;Students /&gt;} /&gt;
+
+  &lt;Route
+    path="/students/:id"
+    element={&lt;StudentDetails /&gt;}
+  /&gt;
+
+  &lt;Route path="/about" element={&lt;About /&gt;} /&gt;
+
+  &lt;Route
+    path="*"
+    element={&lt;Navigate to="/" replace /&gt;}
+  /&gt;
+
+&lt;/Routes&gt;</code></pre></div>
+        <div class="callout warning"><span class="ic" aria-hidden="true">&#9888;</span><p><strong>Order:</strong> The <code class="inline-code">*</code> route should be last. In React Router v6 the best match wins, but keeping the wildcard last keeps the intent clear and avoids surprising matches.</p></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Observe the output</h3><div class="step-body">
+        <p>Open an invalid URL:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">Browser</span> Invalid URL</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>http://localhost:5173/invalid-page</code></pre></div>
+        <p>Expected result:</p>
+        <ul>
+          <li>The application redirects to <code class="inline-code">/</code>.</li>
+          <li>The Dashboard page is displayed.</li>
+        </ul>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Practice</span> Student task</h3><div class="step-body"><ol>
+        <li>Try <code class="inline-code">/wrongpage</code> and <code class="inline-code">/unknown</code>. Verify both redirect to Dashboard.</li>
+        <li>Create a custom <code class="inline-code">NotFound</code> page instead of redirecting.</li>
+        <li>Redirect to <code class="inline-code">/students</code> instead of <code class="inline-code">/</code> and compare behaviour.</li>
+      </ol></div></div>
+      <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Expected outcome:</strong> Invalid URLs no longer show a blank screen &mdash; users are guided back to a valid page.</p></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Exercise checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex5-import"><span>I imported <code class="inline-code">Navigate</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex5-wildcard"><span>I added the <code class="inline-code">*</code> fallback route.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex5-redirect"><span>Invalid URLs redirect to the Dashboard.</span></label></li>
+      </ul></div>
+    </section>
+
+
+    <section class="section exercise" id="exercise-6" aria-labelledby="ex6Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">06</div><div><span class="kicker">Exercise 6 &middot; Lifecycle</span><h2 id="ex6Title">Understanding useEffect and Component Lifecycle</h2><p>Run side effects after render and control them with the dependency array.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>When a user opens the Student Management System we may need to load student information from an API, display the current time, or respond to changes in the application. React provides the <code class="inline-code">useEffect</code> Hook for these side effects.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Understand mounting, updating and unmounting, and use the dependency array to control when an effect runs.</p></div>
+      </div>
+
+      <div class="section-divider">Part A &middot; Understand the lifecycle</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Understand component lifecycle</h3><div class="step-body">
+        <p>A component generally goes through three important stages:</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Stage</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Mounting</strong></td><td>Component is displayed for the first time.</td></tr>
+            <tr><td><strong>Updating</strong></td><td>Component is rendered again after relevant state or props changes.</td></tr>
+            <tr><td><strong>Unmounting</strong></td><td>Component is removed from the UI.</td></tr>
+          </tbody>
+        </table></div>
+        <p>Functional components use Hooks such as <code class="inline-code">useEffect</code> to handle side effects related to these stages.</p>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Understand useEffect</h3><div class="step-body">
+        <p>Basic syntax:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> useEffect syntax</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>useEffect(() =&gt; {
+
+  // Side effect code
+
+  return () =&gt; {
+
+    // Cleanup code
+
+  };
+
+}, []);</code></pre></div>
+        <p>The dependency array controls when the effect runs.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Dependency array</th><th>Behaviour</th></tr></thead>
+          <tbody>
+            <tr><td>No dependency array</td><td>Runs after every committed render.</td></tr>
+            <tr><td><code>[]</code></td><td>Runs after initial mounting.</td></tr>
+            <tr><td><code>[count]</code></td><td>Runs after mounting and when <code>count</code> changes.</td></tr>
+          </tbody>
+        </table></div>
+        <div class="callout warning"><span class="ic" aria-hidden="true">&#9888;</span><p><strong>Strict Mode:</strong> In development with React Strict Mode, React may run an additional setup and cleanup cycle to help detect problems. Therefore, do not assume an effect with <code class="inline-code">[]</code> always runs exactly once in development.</p></div>
+      </div></div>
+
+      <div class="section-divider">Part B &middot; Build the Effect Demo</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Create a useEffect example</h3><div class="step-body">
+        <p>File: <code class="inline-code">src/pages/EffectDemo.jsx</code></p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/pages/EffectDemo.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import { useEffect, useState } from "react";
+
+const EffectDemo = () =&gt; {
+
+  const [count, setCount] = useState(0);
+
+  useEffect(() =&gt; {
+
+    console.log("Component mounted or count changed");
+
+  }, [count]);
+
+  return (
+    &lt;div&gt;
+
+      &lt;h2&gt;useEffect Demo&lt;/h2&gt;
+
+      &lt;h3&gt;Count: {count}&lt;/h3&gt;
+
+      &lt;button onClick={() =&gt; setCount(count + 1)}&gt;
+        Increase Count
+      &lt;/button&gt;
+
+    &lt;/div&gt;
+  );
+};
+
+export default EffectDemo;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Add a route and navigation link</h3><div class="step-body">
+        <p>In <code class="inline-code">src/App.jsx</code>, import the component:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> Import</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import EffectDemo from "./pages/EffectDemo";</code></pre></div>
+        <p>Add the route:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> Route</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;Route path="/effect-demo" element={&lt;EffectDemo /&gt;} /&gt;</code></pre></div>
+        <p>Add a link in <code class="inline-code">Navbar.jsx</code>:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> Navbar link</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;Link to="/effect-demo"&gt;Effect Demo&lt;/Link&gt;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 5</span> Observe the output</h3><div class="step-body">
+        <ol>
+          <li>Open <code class="inline-code">/effect-demo</code>.</li>
+          <li>Open the browser Developer Tools.</li>
+          <li>Select the Console tab.</li>
+          <li>Click <strong>Increase Count</strong> several times.</li>
+          <li>Observe the console message after each count update.</li>
+        </ol>
+        <p>The effect runs after the initial render and again when the count dependency changes.</p>
+        <p class="demo-note">Simulated effect log</p>
+        <div class="preview-panel" style="margin-top:0"><div class="preview-head"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><span class="label">Rendered component</span></div><div class="preview-body">
+          <div class="react-state-box">
+            <h4>useEffect Demo</h4>
+            <p class="value" style="margin:6px 0 12px">Count: <b id="effectCountValue">0</b></p>
+            <div class="demo-row">
+              <button class="demo-btn" id="effectIncrease" type="button">Increase Count</button>
+              <button class="demo-btn ghost" id="effectReset" type="button">Reset</button>
+            </div>
+          </div>
+          <div class="effect-console" id="effectLog" aria-live="polite"><div class="line">Component mounted or count changed</div></div>
+          <p class="small muted" style="margin:9px 0 0">Console output is simulated here so students can see the effect firing on each dependency change.</p>
+        </div></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Practice</span> Student practice tasks</h3><div class="step-body"><ol>
+        <li>Remove the dependency array and observe how often the effect runs.</li>
+        <li>Change it to <code class="inline-code">[]</code> and refresh the page.</li>
+        <li>Add a second state variable and include it in the dependency array.</li>
+        <li>Log a different message when the count is even or odd.</li>
+      </ol></div></div>
+      <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Expected outcome:</strong> Students can explain mounting vs updating and choose the right dependency array for an effect.</p></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Exercise checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex6-effect"><span>I created <code class="inline-code">EffectDemo.jsx</code> with <code class="inline-code">useEffect</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex6-deps"><span>I used a dependency array and observed when the effect runs.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex6-route"><span>I added the route and the navbar link.</span></label></li>
+      </ul></div>
+    </section>
+
+    <section class="section exercise" id="exercise-7" aria-labelledby="ex7Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">07</div><div><span class="kicker">Exercise 7 &middot; Cleanup</span><h2 id="ex7Title">Cleaning up with useEffect</h2><p>Stop timers and subscriptions when a component unmounts.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>An administrator opens a dashboard with a live clock. The app starts an interval to update the clock every second. If the user navigates away, the interval should stop &mdash; otherwise it keeps running unnecessarily.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Return a cleanup function from <code class="inline-code">useEffect</code> and clear the interval on unmount.</p></div>
+      </div>
+
+      <div class="section-divider">Part A &middot; Understand cleanup</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Understand cleanup</h3><div class="step-body">
+        <p>A cleanup function is returned from <code class="inline-code">useEffect</code>. React calls it:</p>
+        <ul>
+          <li>Before running the effect again when its dependencies change.</li>
+          <li>When the component unmounts.</li>
+          <li>During the additional development Strict Mode setup/cleanup cycle.</li>
+        </ul>
+        <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>Think of it as:</strong> every effect that starts something (timer, listener, subscription, fetch) should consider how to stop or undo it.</p></div>
+      </div></div>
+
+      <div class="section-divider">Part B &middot; Build the Live Clock</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Create a live clock</h3><div class="step-body">
+        <p>File: <code class="inline-code">src/pages/LiveClock.jsx</code></p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/pages/LiveClock.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import { useEffect, useState } from "react";
+
+const LiveClock = () =&gt; {
+
+  const [time, setTime] = useState(new Date());
+
+  useEffect(() =&gt; {
+
+    const timer = setInterval(() =&gt; {
+
+      setTime(new Date());
+
+    }, 1000);
+
+    return () =&gt; {
+
+      clearInterval(timer);
+
+      console.log("Timer stopped");
+
+    };
+
+  }, []);
+
+  return (
+    &lt;div&gt;
+
+      &lt;h2&gt;Live Clock&lt;/h2&gt;
+
+      &lt;h3&gt;{time.toLocaleTimeString()}&lt;/h3&gt;
+
+    &lt;/div&gt;
+  );
+};
+
+export default LiveClock;</code></pre></div>
+        <div class="callout warning"><span class="ic" aria-hidden="true">&#9888;</span><p><strong>Why cleanup matters:</strong> Without <code class="inline-code">clearInterval(timer)</code>, navigating away leaves the timer running, updating state on a component that is no longer on screen. That wastes resources and can cause warnings or bugs.</p></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Add the route and link</h3><div class="step-body">
+        <p>In <code class="inline-code">src/App.jsx</code>, import:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> Import</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import LiveClock from "./pages/LiveClock";</code></pre></div>
+        <p>Add the route:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> Route</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;Route path="/live-clock" element={&lt;LiveClock /&gt;} /&gt;</code></pre></div>
+        <p>Add a navigation link in <code class="inline-code">Navbar.jsx</code>:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> Navbar link</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;Link to="/live-clock"&gt;Live Clock&lt;/Link&gt;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Observe the output</h3><div class="step-body">
+        <p class="demo-note">Simulated Live Clock &mdash; mount and unmount</p>
+        <div class="preview-panel" style="margin-top:0"><div class="preview-head"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><span class="label">Rendered component</span></div><div class="preview-body">
+          <div class="clock-face">
+            <span class="clock-label">Live Clock</span>
+            <span class="clock-time" id="liveClockTime">--:--:--</span>
+            <span class="clock-state" id="liveClockState">Stopped (component unmounted)</span>
+          </div>
+          <div class="demo-row" style="margin-top:12px">
+            <button class="demo-btn" id="clockMount" type="button">Mount Live Clock</button>
+            <button class="demo-btn ghost" id="clockUnmount" type="button">Navigate away (Unmount)</button>
+          </div>
+          <div class="effect-console" id="clockLog" aria-live="polite"><div class="line dim">Timer stopped (ready)</div></div>
+        </div></div>
+        <ol>
+          <li>Open the Live Clock page.</li>
+          <li>Observe the time changing every second.</li>
+          <li>Navigate to Dashboard.</li>
+          <li>Check the browser console for the cleanup message.</li>
+          <li>Return to Live Clock and observe the clock restarting.</li>
+        </ol>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Practice</span> Student task</h3><div class="step-body">
+        <p>Explain why <code class="inline-code">clearInterval(timer)</code> is required.</p>
+        <details class="answer"><summary>Show answer</summary><p>It stops the interval when the component unmounts (or re-runs). Without it, the timer keeps firing and calling <code class="inline-code">setTime</code> on a component that no longer exists, wasting resources and potentially causing errors.</p></details>
+      </div></div>
+      <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Expected outcome:</strong> The interval starts on mount, updates the clock every second, and is cleared when the page is left.</p></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Exercise checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex7-clock"><span>I created <code class="inline-code">LiveClock.jsx</code> with a one-second interval.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex7-cleanup"><span>I returned a cleanup function that calls <code class="inline-code">clearInterval</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex7-console"><span>I saw the cleanup message when navigating away.</span></label></li>
+      </ul></div>
+    </section>
+
+
+    <section class="section exercise" id="exercise-8" aria-labelledby="ex8Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">08</div><div><span class="kicker">Exercise 8 &middot; Conditional UI</span><h2 id="ex8Title">Conditional Rendering and Fragment Usage</h2><p>Show different UI based on state and avoid unnecessary wrapper elements.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>An administrator should see whether a student is active or inactive. We also want to display different messages depending on the available student records.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Use <code class="inline-code">if/else</code>, ternaries, logical AND, and Fragments to render UI conditionally.</p></div>
+      </div>
+
+      <div class="section-divider">Part A &middot; Conditional rendering</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Understand conditional rendering</h3><div class="step-body">
+        <p>React commonly uses these JavaScript approaches:</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Approach</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>if...else</code></td><td>Display different content based on a condition.</td></tr>
+            <tr><td>Ternary <code>? :</code></td><td>Choose between two UI elements.</td></tr>
+            <tr><td>Logical AND <code>&amp;&amp;</code></td><td>Display an element only when a condition is true.</td></tr>
+          </tbody>
+        </table></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Create a student status component</h3><div class="step-body">
+        <p>File: <code class="inline-code">src/components/StudentStatus.jsx</code></p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/components/StudentStatus.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import { useState } from "react";
+
+const StudentStatus = () =&gt; {
+
+  const [isActive, setIsActive] = useState(true);
+
+  return (
+    &lt;div&gt;
+
+      &lt;h2&gt;Student Status&lt;/h2&gt;
+
+      {isActive ? (
+        &lt;p&gt;Student is Active&lt;/p&gt;
+      ) : (
+        &lt;p&gt;Student is Inactive&lt;/p&gt;
+      )}
+
+      &lt;button onClick={() =&gt; setIsActive(!isActive)}&gt;
+        Change Status
+      &lt;/button&gt;
+
+    &lt;/div&gt;
+  );
+};
+
+export default StudentStatus;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Add the component to the Dashboard</h3><div class="step-body">
+        <p>Update <code class="inline-code">src/pages/Dashboard.jsx</code>:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/pages/Dashboard.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import StudentStatus from "../components/StudentStatus";
+
+const Dashboard = () =&gt; {
+
+  return (
+    &lt;div&gt;
+
+      &lt;h2&gt;Dashboard&lt;/h2&gt;
+
+      &lt;p&gt;Welcome to the Student Management System.&lt;/p&gt;
+
+      &lt;StudentStatus /&gt;
+
+    &lt;/div&gt;
+  );
+};
+
+export default Dashboard;</code></pre></div>
+        <p class="demo-note">Toggle the status</p>
+        <div class="preview-panel" style="margin-top:0"><div class="preview-head"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><span class="label">Rendered component</span></div><div class="preview-body">
+          <div class="status-demo">
+            <h4>Student Status</h4>
+            <p class="status-msg active" id="statusMsg">Student is Active</p>
+            <button class="demo-btn light" id="statusToggle" type="button">Change Status</button>
+          </div>
+          <p class="small muted" style="margin:9px 0 0">The ternary chooses between two paragraphs based on <code class="inline-code">isActive</code>.</p>
+        </div></div>
+        <ol>
+          <li>Open the Dashboard.</li>
+          <li>Initially, the status displays <strong>Student is Active</strong>.</li>
+          <li>Click <strong>Change Status</strong>.</li>
+          <li>The message changes to <strong>Student is Inactive</strong>.</li>
+          <li>Click again to return to Active.</li>
+        </ol>
+      </div></div>
+
+      <div class="section-divider">Part B &middot; Logical AND and fragments</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Display a message conditionally</h3><div class="step-body">
+        <p>Suppose we want to display a message only when students are available.</p>
+        <p>File: <code class="inline-code">src/components/StudentMessage.jsx</code></p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/components/StudentMessage.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const StudentMessage = ({ totalStudents }) =&gt; {
+
+  return (
+    &lt;div&gt;
+
+      {totalStudents &gt; 0 &amp;&amp; (
+        &lt;p&gt;Total students: {totalStudents}&lt;/p&gt;
+      )}
+
+      {totalStudents === 0 &amp;&amp; (
+        &lt;p&gt;No students available.&lt;/p&gt;
+      )}
+
+    &lt;/div&gt;
+  );
+};
+
+export default StudentMessage;</code></pre></div>
+        <p>Use it in a page or component:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> Usage</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>&lt;StudentMessage totalStudents={5} /&gt;</code></pre></div>
+        <p>Expected output:</p>
+        <div class="demo-output"><strong>Total students: 5</strong></div>
+        <p style="margin-top:10px">Change the value to <code class="inline-code">0</code> and observe:</p>
+        <div class="demo-output">No students available.</div>
+        <p class="demo-note" style="margin-top:14px">Try both values</p>
+        <div class="preview-panel" style="margin-top:0"><div class="preview-head"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><span class="label">Rendered component</span></div><div class="preview-body">
+          <div class="route-stage">
+            <p style="margin:0 0 6px" id="studentMessageOutput"><strong>Total students: 5</strong></p>
+            <div class="demo-row">
+              <button class="demo-btn light" id="studentMsgFive" type="button">totalStudents = 5</button>
+              <button class="demo-btn ghost" id="studentMsgZero" type="button">totalStudents = 0</button>
+            </div>
+          </div>
+        </div></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 5</span> Understand React fragments</h3><div class="step-body">
+        <p>Sometimes a component needs to return multiple elements without adding an unnecessary HTML container.</p>
+        <div class="compare-grid">
+          <div class="compare-col bad"><header>Without a Fragment <span class="tag">extra div</span></header><div class="compare-body"><ul><li>Wraps siblings in <code class="inline-code">&lt;div&gt;</code>.</li><li>Adds an extra node to the DOM.</li><li>May break flex/grid layouts.</li></ul></div></div>
+          <div class="compare-col good"><header>With a Fragment <span class="tag">no wrapper</span></header><div class="compare-body"><ul><li>Use <code class="inline-code">&lt;&gt;...&lt;/&gt;</code>.</li><li>No extra DOM node.</li><li>Same visible content.</li></ul></div></div>
+        </div>
+        <p>Without a Fragment:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> Wrapper div</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const StudentInfo = () =&gt; {
+
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;Rahul&lt;/h2&gt;
+      &lt;p&gt;MERN Stack&lt;/p&gt;
+    &lt;/div&gt;
+  );
+};</code></pre></div>
+        <p>With a Fragment:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> Fragment</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>const StudentInfo = () =&gt; {
+
+  return (
+    &lt;&gt;
+      &lt;h2&gt;Rahul&lt;/h2&gt;
+      &lt;p&gt;MERN Stack&lt;/p&gt;
+    &lt;/&gt;
+  );
+};</code></pre></div>
+        <p>Both display the same content, but the Fragment does not create an extra <code class="inline-code">div</code> in the DOM.</p>
+        <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>When to use it:</strong> Use a Fragment when a component must return sibling elements and you do not want to add markup purely to satisfy JSX&rsquo;s single-parent rule.</p></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Practice</span> Student task</h3><div class="step-body"><ol>
+        <li>Update <code class="inline-code">StudentCard.jsx</code> to use a Fragment instead of its outer <code class="inline-code">div</code>. Keep the existing student details visible.</li>
+        <li>Add a <code class="inline-code">StudentMessage</code> to the Dashboard.</li>
+        <li>Show an &ldquo;empty state&rdquo; when the students array has no records.</li>
+        <li>Use a ternary to display a &ldquo;New&rdquo; badge for newly added students.</li>
+      </ol></div></div>
+      <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Expected outcome:</strong> The UI adapts to state with ternaries and logical AND, and fragments reduce unnecessary wrapper elements.</p></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Exercise checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex8-status"><span>I created <code class="inline-code">StudentStatus.jsx</code> using a ternary.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex8-and"><span>I used <code class="inline-code">&amp;&amp;</code> in <code class="inline-code">StudentMessage.jsx</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex8-fragment"><span>I refactored <code class="inline-code">StudentCard</code> to use a Fragment.</span></label></li>
+      </ul></div>
+    </section>
+
+    <section class="section exercise" id="exercise-9" aria-labelledby="ex9Title">
+      <div class="section-head"><div class="section-num" aria-hidden="true">09</div><div><span class="kicker">Exercise 9 &middot; Nested routes</span><h2 id="ex9Title">Nested Routes and Layout Components</h2><p>Share a Navbar and Footer across pages with a layout route and Outlet.</p></div></div>
+      <div class="brief-grid">
+        <div class="brief scenario"><h4><span aria-hidden="true">&#128204;</span> Scenario</h4><p>An enterprise application may contain several sections such as Dashboard, Student Management and Reports. These pages may share the same header, navigation bar and footer, while the main content changes based on the selected route. Instead of repeating the layout in every page, we will create a reusable layout component.</p></div>
+        <div class="brief objective"><h4><span aria-hidden="true">&#127919;</span> Objective</h4><p>Create a <code class="inline-code">MainLayout</code> with <code class="inline-code">Outlet</code> and configure nested routes in <code class="inline-code">App</code>.</p></div>
+      </div>
+
+      <div class="section-divider">Part A &middot; Understand nested routes</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 1</span> Understand nested routes</h3><div class="step-body">
+        <p>Nested routes allow us to place child routes inside a parent route.</p>
+        <div class="code-card file-tree"><div class="code-head"><div class="code-file"><span class="lang">Structure</span> Route tree</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>/
+â”‚
+â”œâ”€â”€ Dashboard
+â”‚
+â”œâ”€â”€ Students
+â”‚   â””â”€â”€ Student Details
+â”‚
+â”œâ”€â”€ About
+â”‚
+â”œâ”€â”€ Effect Demo
+â”‚
+â””â”€â”€ Live Clock</code></pre></div>
+        <p>The parent route can provide a common layout, while child routes display different page content.</p>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 2</span> Understand Outlet</h3><div class="step-body">
+        <p>React Router provides the <code class="inline-code">Outlet</code> component. <code class="inline-code">Outlet</code> specifies where the matching child route should be displayed inside the parent layout.</p>
+        <div class="callout info"><span class="ic" aria-hidden="true">&#9432;</span><p><strong>Mental model:</strong> the parent renders the shell (Navbar + Footer). <code class="inline-code">Outlet</code> is the &ldquo;hole&rdquo; where the selected child page appears.</p></div>
+      </div></div>
+
+      <div class="section-divider">Part B &middot; Build the shared layout</div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 3</span> Create the main layout component</h3><div class="step-body">
+        <p>File: <code class="inline-code">src/components/MainLayout.jsx</code></p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/components/MainLayout.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import { Outlet } from "react-router-dom";
+
+import Navbar from "./Navbar";
+import Footer from "./Footer";
+
+const MainLayout = () =&gt; {
+
+  return (
+    &lt;div&gt;
+
+      &lt;Navbar /&gt;
+
+      &lt;main&gt;
+
+        &lt;Outlet /&gt;
+
+      &lt;/main&gt;
+
+      &lt;Footer /&gt;
+
+    &lt;/div&gt;
+  );
+};
+
+export default MainLayout;</code></pre></div>
+        <p>Understand the code:</p>
+        <ul>
+          <li><code class="inline-code">Navbar</code> displays the navigation menu.</li>
+          <li><code class="inline-code">Outlet</code> displays the selected child page.</li>
+          <li><code class="inline-code">Footer</code> displays the common footer.</li>
+          <li>All child routes share the same layout.</li>
+        </ul>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 4</span> Update the navigation menu</h3><div class="step-body">
+        <p>Update <code class="inline-code">src/components/Navbar.jsx</code>:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/components/Navbar.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import { Link } from "react-router-dom";
+
+const Navbar = () =&gt; {
+
+  return (
+    &lt;nav&gt;
+
+      &lt;Link to="/"&gt;Dashboard&lt;/Link&gt;
+
+      {" | "}
+
+      &lt;Link to="/students"&gt;Students&lt;/Link&gt;
+
+      {" | "}
+
+      &lt;Link to="/about"&gt;About&lt;/Link&gt;
+
+      {" | "}
+
+      &lt;Link to="/effect-demo"&gt;Effect Demo&lt;/Link&gt;
+
+      {" | "}
+
+      &lt;Link to="/live-clock"&gt;Live Clock&lt;/Link&gt;
+
+    &lt;/nav&gt;
+  );
+};
+
+export default Navbar;</code></pre></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 5</span> Configure nested routes</h3><div class="step-body">
+        <p>Now update the main application routing. Replace the earlier routing code in <code class="inline-code">src/App.jsx</code>:</p>
+        <div class="code-card"><div class="code-head"><div class="code-file"><span class="lang">JSX</span> src/App.jsx</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate
+} from "react-router-dom";
+
+import MainLayout from "./components/MainLayout";
+
+import Dashboard from "./pages/Dashboard";
+import Students from "./pages/Students";
+import StudentDetails from "./pages/StudentDetails";
+import About from "./pages/About";
+import EffectDemo from "./pages/EffectDemo";
+import LiveClock from "./pages/LiveClock";
+
+const App = () =&gt; {
+
+  return (
+    &lt;BrowserRouter&gt;
+
+      &lt;Routes&gt;
+
+        &lt;Route path="/" element={&lt;MainLayout /&gt;}&gt;
+
+          &lt;Route index element={&lt;Dashboard /&gt;} /&gt;
+
+          &lt;Route path="students" element={&lt;Students /&gt;} /&gt;
+
+          &lt;Route
+            path="students/:id"
+            element={&lt;StudentDetails /&gt;}
+          /&gt;
+
+          &lt;Route path="about" element={&lt;About /&gt;} /&gt;
+
+          &lt;Route
+            path="effect-demo"
+            element={&lt;EffectDemo /&gt;}
+          /&gt;
+
+          &lt;Route
+            path="live-clock"
+            element={&lt;LiveClock /&gt;}
+          /&gt;
+
+        &lt;/Route&gt;
+
+        &lt;Route
+          path="*"
+          element={&lt;Navigate to="/" replace /&gt;}
+        /&gt;
+
+      &lt;/Routes&gt;
+
+    &lt;/BrowserRouter&gt;
+  );
+};
+
+export default App;</code></pre></div>
+        <div class="callout warning"><span class="ic" aria-hidden="true">&#9888;</span><p><strong>Important points:</strong> <code class="inline-code">MainLayout</code> is the parent route. <code class="inline-code">index</code> displays Dashboard at <code class="inline-code">/</code>. Child paths are relative, so write <code class="inline-code">students</code> rather than <code class="inline-code">/students</code>. Only one <code class="inline-code">BrowserRouter</code> is required for the application.</p></div>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Step 6</span> Understand the final component tree</h3><div class="step-body">
+        <div class="component-tree">
+          <ul class="ctree">
+            <li><span class="node root">BrowserRouter</span>
+              <ul>
+                <li><span class="node child">Routes</span>
+                  <ul>
+                    <li><span class="node child">MainLayout</span> <span class="node"><span class="tag">layout</span></span>
+                      <ul>
+                        <li><span class="node leaf">Navbar</span></li>
+                        <li><span class="node child">Outlet</span>
+                          <ul>
+                            <li><span class="node leaf">Dashboard</span> &rarr; StudentStatus</li>
+                            <li><span class="node leaf">Students</span> &rarr; StudentList &rarr; StudentCard</li>
+                            <li><span class="node leaf">StudentDetails</span></li>
+                            <li><span class="node leaf">About</span></li>
+                            <li><span class="node leaf">EffectDemo</span></li>
+                            <li><span class="node leaf">LiveClock</span></li>
+                          </ul>
+                        </li>
+                        <li><span class="node leaf">Footer</span></li>
+                      </ul>
+                    </li>
+                    <li><span class="node leaf">Navigate</span> <span class="node"><span class="tag">unknown routes</span></span></li>
+                  </ul>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+        <p class="demo-note">Shared layout preview</p>
+        <div class="preview-panel" style="margin-top:0"><div class="preview-head"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><span class="label">Rendered layout</span></div><div class="preview-body alt" style="padding:0">
+          <div style="background:#1e3a8a;color:#fff;padding:14px 16px;text-align:center">
+            <strong style="font-size:13px">Student Management System</strong>
+            <div style="margin-top:6px;font-size:10px;color:#c7dbff">Dashboard &nbsp;|&nbsp; Students &nbsp;|&nbsp; About &nbsp;|&nbsp; Effect Demo &nbsp;|&nbsp; Live Clock</div>
+          </div>
+          <div style="padding:16px">
+            <h4 style="margin:0 0 4px;font-size:15px;color:#182830">Students</h4>
+            <p style="margin:0 0 12px;font-size:11.5px;color:#4d6069">View and manage student records.</p>
+            <div class="students-preview">
+              <div class="preview-student"><div class="avatar">R</div><div><b>Rahul</b><span>rahul@gmail.com &middot; Course: MERN Stack</span></div></div>
+              <div class="preview-student"><div class="avatar">P</div><div><b>Priya</b><span>priya@gmail.com &middot; Course: React JS</span></div></div>
+            </div>
+          </div>
+          <div style="background:#eee;padding:10px;text-align:center;font-size:10px;color:#4d6069">&copy; 2026 Student Management System</div>
+        </div></div>
+        <p><strong>Observe carefully:</strong></p>
+        <ol>
+          <li>The navigation bar remains visible.</li>
+          <li>The footer remains visible.</li>
+          <li>Only the main content changes when navigating.</li>
+          <li>Student Details can be opened using a dynamic URL.</li>
+          <li>The application reuses the same layout across multiple pages.</li>
+        </ol>
+      </div></div>
+      <div class="step"><h3 class="step-title"><span class="step-badge">Practice</span> Student practice tasks</h3><div class="step-body"><ol>
+        <li>Add an <code class="inline-code">Admin</code> section with its own layout and nested routes.</li>
+        <li>Add a <code class="inline-code">Reports</code> child route under the main layout.</li>
+        <li>Highlight the active link with <code class="inline-code">NavLink</code>.</li>
+        <li>Move a second shared element (such as a breadcrumb) into <code class="inline-code">MainLayout</code>.</li>
+      </ol></div></div>
+      <div class="callout success"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Expected outcome:</strong> One layout wraps every page, nested routes render inside <code class="inline-code">Outlet</code>, and the component tree is easy to reason about.</p></div>
+      <div class="checkpoint"><h4><span aria-hidden="true">&#10003;</span> Exercise checkpoint</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex9-layout"><span>I created <code class="inline-code">MainLayout.jsx</code> with <code class="inline-code">Outlet</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex9-nested"><span>I configured nested routes with an <code class="inline-code">index</code> route.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="ex9-shared"><span>Navbar and Footer remain visible on every page.</span></label></li>
+      </ul></div>
+    </section>
+
+
+    <section class="section" id="final-project" aria-labelledby="finalTitle">
+      <div class="section-head"><div class="section-num" aria-hidden="true">&#10003;</div><div><span class="kicker">Wrap up</span><h2 id="finalTitle">Final project structure &amp; review</h2><p>Confirm the Day 6 outcome and the routing + lifecycle state of the project.</p></div></div>
+      <h3 style="margin:0 0 10px;font-size:15px">Final project structure &ndash; Day 6</h3>
+      <p class="muted" style="margin:0 0 12px;font-size:13px">After completing all exercises, the React project should look like this:</p>
+      <div class="code-card file-tree"><div class="code-head"><div class="code-file"><span class="lang">Structure</span> Final React project</div><button class="copy-btn" type="button">Copy</button></div><pre tabindex="0"><code>student-management-react/
+â”‚
+â”œâ”€â”€ public/
+â”‚
+â”œâ”€â”€ src/
+â”‚   â”œâ”€â”€ assets/
+â”‚   â”‚
+â”‚   â”œâ”€â”€ components/
+â”‚   â”‚   â”œâ”€â”€ Header.jsx
+â”‚   â”‚   â”œâ”€â”€ Navbar.jsx
+â”‚   â”‚   â”œâ”€â”€ Footer.jsx
+â”‚   â”‚   â”œâ”€â”€ MainLayout.jsx
+â”‚   â”‚   â”œâ”€â”€ StudentCard.jsx
+â”‚   â”‚   â”œâ”€â”€ StudentList.jsx
+â”‚   â”‚   â”œâ”€â”€ StudentStatus.jsx
+â”‚   â”‚   â””â”€â”€ StudentMessage.jsx
+â”‚   â”‚
+â”‚   â”œâ”€â”€ pages/
+â”‚   â”‚   â”œâ”€â”€ Dashboard.jsx
+â”‚   â”‚   â”œâ”€â”€ Students.jsx
+â”‚   â”‚   â”œâ”€â”€ StudentDetails.jsx
+â”‚   â”‚   â”œâ”€â”€ About.jsx
+â”‚   â”‚   â”œâ”€â”€ EffectDemo.jsx
+â”‚   â”‚   â””â”€â”€ LiveClock.jsx
+â”‚   â”‚
+â”‚   â”œâ”€â”€ App.jsx
+â”‚   â”œâ”€â”€ App.css
+â”‚   â”œâ”€â”€ index.css
+â”‚   â””â”€â”€ main.jsx
+â”‚
+â”œâ”€â”€ index.html
+â”œâ”€â”€ package.json
+â”œâ”€â”€ package-lock.json
+â””â”€â”€ vite.config.js</code></pre></div>
+      <div class="final-grid" style="margin-top:16px">
+        <div class="final-card">
+          <h3><span aria-hidden="true">&#128218;</span> Key concepts recap</h3>
+          <div class="qa">
+            <details><summary>What does BrowserRouter do?</summary><p>It enables browser-based routing and provides routing context to every component inside it.</p></details>
+            <details><summary>Why use Link instead of &lt;a&gt;?</summary><p><code class="inline-code">Link</code> performs client-side navigation without a full page reload, keeping React state intact.</p></details>
+            <details><summary>What is a dynamic route?</summary><p>A route with a parameter such as <code class="inline-code">/students/:id</code>. The value is read with <code class="inline-code">useParams()</code>.</p></details>
+            <details><summary>When does an effect with [count] run?</summary><p>After the initial mount and again whenever <code class="inline-code">count</code> changes.</p></details>
+            <details><summary>Why return a cleanup function?</summary><p>To stop timers, listeners and subscriptions before the effect re-runs or the component unmounts.</p></details>
+            <details><summary>What is Outlet?</summary><p>A placeholder inside a parent route where the matching child route renders.</p></details>
+          </div>
+        </div>
+        <div class="final-card">
+          <h3><span aria-hidden="true">&#128736;</span> Common mistakes to avoid</h3>
+          <div class="qa">
+            <details><summary>Placing Navbar outside BrowserRouter</summary><p><code class="inline-code">Link</code> needs router context, so Navbar must be inside <code class="inline-code">BrowserRouter</code>.</p></details>
+            <details><summary>Using absolute child paths</summary><p>Inside a nested route write <code class="inline-code">students</code>, not <code class="inline-code">/students</code>.</p></details>
+            <details><summary>Forgetting the wildcard route</summary><p>Without <code class="inline-code">path="*"</code>, unknown URLs render nothing.</p></details>
+            <details><summary>Missing dependency array items</summary><p>List every value the effect reads; otherwise it may use stale data.</p></details>
+            <details><summary>Not clearing intervals</summary><p>Return a cleanup function and call <code class="inline-code">clearInterval(timer)</code> to avoid leaks.</p></details>
+            <details><summary>Multiple BrowserRouters</summary><p>Use exactly one <code class="inline-code">BrowserRouter</code> for the application.</p></details>
+          </div>
+        </div>
+      </div>
+      <div class="callout success" style="margin-top:18px"><span class="ic" aria-hidden="true">&#10003;</span><p><strong>Day 6 outcome:</strong> The Student Management System now has multiple routed pages, client-side navigation, dynamic student URLs, redirects, lifecycle effects with cleanup, conditional UI, fragments and a shared nested layout.</p></div>
+      <div class="deliverables"><h4>Final review checklist</h4><ul class="checklist">
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-router"><span><code class="inline-code">react-router-dom</code> is installed and the app runs.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-pages"><span>All pages exist and render through <code class="inline-code">Routes</code> / <code class="inline-code">Route</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-link"><span>Navbar uses <code class="inline-code">Link</code> with no full page reloads.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-params"><span><code class="inline-code">/students/:id</code> displays the correct ID via <code class="inline-code">useParams</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-navigate"><span>Unknown routes redirect with <code class="inline-code">Navigate</code>.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-effect"><span><code class="inline-code">useEffect</code> runs correctly with its dependency array.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-cleanup"><span>The clock cleanup clears its interval on unmount.</span></label></li>
+        <li><label class="check-item"><input class="task-check" type="checkbox" data-task="final-layout"><span><code class="inline-code">MainLayout</code> shares Navbar, Outlet and Footer across pages.</span></label></li>
+      </ul></div>
+      <div class="next-steps">
+        <div class="next-card"><h5>What you built</h5><p>A routed Student Management System with a shared layout, dynamic student pages, lifecycle-driven clock, and conditional UI.</p></div>
+        <div class="next-card"><h5>What comes next</h5><p>Next, connect the app to a backend API, load students with <code class="inline-code">fetch</code> inside <code class="inline-code">useEffect</code>, and manage loading and error states.</p></div>
+      </div>
+      <div class="complete-banner"><div><h4>Day 6 lab complete</h4><p>Your Student Management System now behaves like a real multi-page React application. Keep this project for the next MERN module.</p></div><div class="done-actions"><button class="btn btn-primary" id="resetChecks" type="button">Reset checklist progress</button><button class="btn btn-ghost" type="button" onclick="window.print()">Print / Save PDF</button></div></div>
+    </section>
+
+    <footer class="footer">
+      <p>MERN Stack ILT &middot; Day 6 &middot; React Routing &amp; Component Lifecycle</p>
+      <a href="#main">Back to top &uarr;</a>
+    </footer>
+
+  </main>
+</div>
+<script>
+(function () {
+  "use strict";
+
+  var sidebar = document.getElementById("sidebar");
+  var overlay = document.getElementById("sidebarOverlay");
+  var menuBtn = document.getElementById("menuBtn");
+  var progress = document.getElementById("readProgress");
+  var sidePercent = document.getElementById("sidePercent");
+  var sideFill = document.getElementById("sideFill");
+  var sections = Array.prototype.slice.call(document.querySelectorAll(".section[id]"));
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll(".side-link"));
+
+  function closeNav() {
+    if (!sidebar) return;
+    sidebar.classList.remove("open");
+    if (overlay) overlay.classList.remove("show");
+    if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+    document.body.style.overflow = "";
+  }
+
+  if (menuBtn) {
+    menuBtn.addEventListener("click", function () {
+      var open = !sidebar.classList.contains("open");
+      sidebar.classList.toggle("open", open);
+      if (overlay) overlay.classList.toggle("show", open);
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      document.body.style.overflow = open ? "hidden" : "";
+    });
+  }
+  if (overlay) overlay.addEventListener("click", closeNav);
+  navLinks.forEach(function (link) {
+    link.addEventListener("click", function () {
+      if (window.matchMedia("(max-width: 860px)").matches) closeNav();
+    });
+  });
+
+  var ticking = false;
+  function updateScrollUI() {
+    var scrollTop = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var docHeight = Math.max(
+      document.body.scrollHeight,
+      document.documentElement.scrollHeight,
+      document.body.offsetHeight,
+      document.documentElement.offsetHeight,
+      document.body.clientHeight,
+      document.documentElement.clientHeight
+    );
+    var max = Math.max(1, docHeight - window.innerHeight);
+    var pct = Math.min(100, Math.max(0, Math.round((scrollTop / max) * 100)));
+
+    if (progress) progress.style.width = pct + "%";
+    if (sidePercent) sidePercent.textContent = pct + "%";
+    if (sideFill) sideFill.style.width = pct + "%";
+
+    var current = sections[0];
+    sections.forEach(function (section) {
+      if (section.getBoundingClientRect().top <= 140) current = section;
+    });
+
+    if (current) {
+      var currentId = current.id;
+      navLinks.forEach(function (link) {
+        var isActive = link.getAttribute("href") === "#" + currentId;
+        link.classList.toggle("active", isActive);
+        if (isActive) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      });
+    }
+    ticking = false;
+  }
+
+  function requestScrollUpdate() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(updateScrollUI);
+    }
+  }
+
+  window.addEventListener("scroll", requestScrollUpdate, { passive: true });
+  window.addEventListener("resize", requestScrollUpdate);
+  updateScrollUI();
+
+  /* ---------- Copy buttons ---------- */
+  document.querySelectorAll(".code-card").forEach(function (card) {
+    var btn = card.querySelector(".copy-btn");
+    var code = card.querySelector("pre code");
+    if (!btn || !code) return;
+
+    btn.addEventListener("click", function () {
+      var text = code.textContent;
+      var done = function () {
+        var original = btn.textContent;
+        btn.textContent = "Copied!";
+        window.setTimeout(function () { btn.textContent = original; }, 1400);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+      } else {
+        fallbackCopy(text, done);
+      }
+    });
+  });
+
+  function fallbackCopy(text, done) {
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.left = "-9999px";
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand("copy"); done(); } catch (error) { /* no-op */ }
+    document.body.removeChild(area);
+  }
+
+  /* ---------- Persist checklist progress ---------- */
+  var checks = Array.prototype.slice.call(document.querySelectorAll(".task-check"));
+  checks.forEach(function (box) {
+    var key = "mern-day6-react-" + (box.getAttribute("data-task") || checks.indexOf(box));
+    try {
+      if (localStorage.getItem(key) === "1") box.checked = true;
+    } catch (error) { /* storage may be unavailable */ }
+
+    box.addEventListener("change", function () {
+      try { localStorage.setItem(key, box.checked ? "1" : "0"); } catch (error) { /* no-op */ }
+    });
+  });
+
+  var resetBtn = document.getElementById("resetChecks");
+  if (resetBtn) {
+    resetBtn.addEventListener("click", function () {
+      checks.forEach(function (box, index) {
+        box.checked = false;
+        var key = "mern-day6-react-" + (box.getAttribute("data-task") || index);
+        try { localStorage.removeItem(key); } catch (error) { /* no-op */ }
+      });
+      resetBtn.textContent = "Checklist reset";
+      window.setTimeout(function () { resetBtn.textContent = "Reset checklist progress"; }, 1600);
+    });
+  }
+
+  /* ---------- Hero mini router ---------- */
+  var heroPanels = Array.prototype.slice.call(document.querySelectorAll("[data-hero-panel]"));
+  var heroLinks = Array.prototype.slice.call(document.querySelectorAll("[data-hero-route]"));
+  var heroUrl = document.getElementById("heroUrl");
+  var heroPaths = { dashboard: "/", students: "/students", about: "/about", clock: "/live-clock" };
+
+  heroLinks.forEach(function (link) {
+    link.addEventListener("click", function () {
+      var route = link.getAttribute("data-hero-route");
+      heroLinks.forEach(function (item) { item.classList.toggle("on", item === link); });
+      heroPanels.forEach(function (panel) {
+        panel.classList.toggle("on", panel.getAttribute("data-hero-panel") === route);
+      });
+      if (heroUrl) heroUrl.textContent = "localhost:5173" + heroPaths[route];
+    });
+  });
+
+  var heroClock = document.getElementById("heroClock");
+  function tickHeroClock() {
+    if (heroClock) heroClock.textContent = new Date().toLocaleTimeString();
+  }
+  tickHeroClock();
+  window.setInterval(tickHeroClock, 1000);
+
+  /* ---------- Exercise 2 route demo ---------- */
+  var routeDemoNav = document.getElementById("routeDemoNav");
+  var routeDemoStage = document.getElementById("routeDemoStage");
+  var routeDemoUrl = document.getElementById("routeDemoUrl");
+  var routePages = {
+    "/": { title: "Dashboard", body: "Welcome to the Student Management System." },
+    "/students": { title: "Students", body: "View and manage student records." },
+    "/students/101": { title: "Student Details", body: "Student ID: 101" },
+    "/about": { title: "About Us", body: "This application manages student information." }
+  };
+
+  if (routeDemoNav && routeDemoStage) {
+    var routeLinks = Array.prototype.slice.call(routeDemoNav.querySelectorAll("[data-route-demo]"));
+    routeLinks.forEach(function (link) {
+      link.addEventListener("click", function () {
+        var path = link.getAttribute("data-route-demo");
+        var page = routePages[path];
+        routeLinks.forEach(function (item) { item.classList.toggle("active", item === link); });
+        routeDemoStage.querySelector("h4").textContent = page.title;
+        routeDemoStage.querySelector("p").textContent = page.body;
+        if (routeDemoUrl) routeDemoUrl.textContent = "localhost:5173" + path;
+      });
+    });
+  }
+
+  /* ---------- Exercise 3 link demo ---------- */
+  var linkDemoNav = document.getElementById("linkDemoNav");
+  var linkDemoStage = document.getElementById("linkDemoStage");
+  var linkDemoUrl = document.getElementById("linkDemoUrl");
+  var linkPages = {
+    "/": { title: "Dashboard", body: "Welcome to the Student Management System." },
+    "/students": { title: "Students", body: "View and manage student records." },
+    "/about": { title: "About Us", body: "This application manages student information." }
+  };
+
+  if (linkDemoNav && linkDemoStage) {
+    var linkLinks = Array.prototype.slice.call(linkDemoNav.querySelectorAll("[data-link-demo]"));
+    linkLinks.forEach(function (link) {
+      link.addEventListener("click", function () {
+        var path = link.getAttribute("data-link-demo");
+        var page = linkPages[path];
+        linkLinks.forEach(function (item) { item.classList.toggle("active", item === link); });
+        linkDemoStage.querySelector("h4").textContent = page.title;
+        linkDemoStage.querySelector("p").textContent = page.body;
+        if (linkDemoUrl) linkDemoUrl.textContent = "localhost:5173" + path;
+      });
+    });
+  }
+
+  /* ---------- Exercise 6 effect demo ---------- */
+  var effectCount = 0;
+  var effectCountValue = document.getElementById("effectCountValue");
+  var effectLog = document.getElementById("effectLog");
+  var effectIncrease = document.getElementById("effectIncrease");
+  var effectReset = document.getElementById("effectReset");
+
+  function logEffect(target, message, dim) {
+    if (!target) return;
+    var line = document.createElement("div");
+    line.className = "line" + (dim ? " dim" : "");
+    line.textContent = message;
+    target.appendChild(line);
+    while (target.children.length > 6) target.removeChild(target.firstChild);
+    target.scrollTop = target.scrollHeight;
+  }
+
+  if (effectIncrease) {
+    effectIncrease.addEventListener("click", function () {
+      effectCount += 1;
+      if (effectCountValue) effectCountValue.textContent = effectCount;
+      logEffect(effectLog, "Component mounted or count changed (count = " + effectCount + ")", false);
+    });
+  }
+  if (effectReset) {
+    effectReset.addEventListener("click", function () {
+      effectCount = 0;
+      if (effectCountValue) effectCountValue.textContent = effectCount;
+      logEffect(effectLog, "Component mounted or count changed (count = 0)", true);
+    });
+  }
+
+  /* ---------- Exercise 7 live clock ---------- */
+  var liveClockTime = document.getElementById("liveClockTime");
+  var liveClockState = document.getElementById("liveClockState");
+  var clockMount = document.getElementById("clockMount");
+  var clockUnmount = document.getElementById("clockUnmount");
+  var clockLog = document.getElementById("clockLog");
+  var clockInterval = null;
+
+  function renderClock() {
+    if (liveClockTime) liveClockTime.textContent = new Date().toLocaleTimeString();
+  }
+
+  if (clockMount) {
+    clockMount.addEventListener("click", function () {
+      if (clockInterval) return;
+      renderClock();
+      clockInterval = window.setInterval(renderClock, 1000);
+      if (liveClockState) liveClockState.textContent = "Running (component mounted)";
+      logEffect(clockLog, "Timer started (mounted)", false);
+    });
+  }
+  if (clockUnmount) {
+    clockUnmount.addEventListener("click", function () {
+      if (!clockInterval) return;
+      window.clearInterval(clockInterval);
+      clockInterval = null;
+      if (liveClockState) liveClockState.textContent = "Stopped (component unmounted)";
+      logEffect(clockLog, "Timer stopped (cleanup)", true);
+    });
+  }
+  renderClock();
+
+  /* ---------- Exercise 8 status toggle ---------- */
+  var statusMsg = document.getElementById("statusMsg");
+  var statusToggle = document.getElementById("statusToggle");
+  if (statusToggle && statusMsg) {
+    statusToggle.addEventListener("click", function () {
+      var isActive = statusMsg.classList.contains("active");
+      statusMsg.textContent = isActive ? "Student is Inactive" : "Student is Active";
+      statusMsg.classList.toggle("active", !isActive);
+      statusMsg.classList.toggle("inactive", isActive);
+    });
+  }
+
+  /* ---------- Exercise 8 student message ---------- */
+  var studentMessageOutput = document.getElementById("studentMessageOutput");
+  var studentMsgFive = document.getElementById("studentMsgFive");
+  var studentMsgZero = document.getElementById("studentMsgZero");
+  if (studentMsgFive && studentMessageOutput) {
+    studentMsgFive.addEventListener("click", function () {
+      studentMessageOutput.innerHTML = "<strong>Total students: 5</strong>";
+    });
+  }
+  if (studentMsgZero && studentMessageOutput) {
+    studentMsgZero.addEventListener("click", function () {
+      studentMessageOutput.textContent = "No students available.";
+    });
+  }
+})();
+</script>
+</body>
+</html>
+
