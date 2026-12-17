@@ -109,3 +109,24 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+.spinner {
+  width: 48px;
+  height: 48px;
+  border: 5px solid #e0e0e0; /* Light gray background ring */
+  border-top-color: #3498db; /* Primary spinning color */
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.active {
+  color: red;
+  font-weight: bold;
+  /* text-decoration: underline; */
+}

@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAY 9 &#8211; React Query + RxJS Introduction | MERN Stack ILT</title>
+<meta name="description" content="Day 9 of the MERN Stack ILT: TanStack Query (React Query) for server data fetching, caching, mutations, and pagination, plus RxJS Observables, Subjects, operators, and React integration for the ABC Bank app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#26343b;--ink-soft:#53636c;--paper:#fafbfc;--paper-2:#eef3f6;--surface:#fff;
+  --stage:#1d272e;--stage-2:#2b3942;--teal:#0694d1;--teal-d:#05709d;--teal-l:#e7f5fb;
+  --coral:#df8438;--coral-l:#fdf0e3;--amber:#dca128;--amber-l:#fcf3d9;--green:#2e8a60;--green-l:#e4f3eb;
+  --red:#bd463f;--red-l:#f9e6e4;--line:#dce4e9;--muted:#7a8790;
+  --shadow:0 26px 70px rgba(0,0,0,.46),0 5px 16px rgba(0,0,0,.18);
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'Space Grotesk',var(--font-body);
+  --font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;font-size:16px}
+body{font-family:var(--font-body);background:var(--stage);background-image:radial-gradient(1200px 650px at 52% -12%,#2a3b46 0%,transparent 62%),radial-gradient(900px 600px at 100% 100%,rgba(6,148,209,.12),transparent 65%);color:var(--ink);overflow:hidden;height:100vh;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid rgba(6,148,209,.55);outline-offset:2px}
+::selection{background:rgba(6,148,209,.2)}
+#deck{position:relative;height:100vh;width:100vw;overflow:hidden}
+.slide{position:absolute;inset:0;display:none;padding:16px 20px 64px;align-items:flex-start;justify-content:center}
+.slide.active{display:flex;animation:slideIn .42s cubic-bezier(.2,.8,.25,1)}
+@keyframes slideIn{from{opacity:0;transform:translateY(14px) scale(.994)}to{opacity:1;transform:none}}
+.sheet{position:relative;width:min(1680px,100%);height:100%;background:#fff;background-image:radial-gradient(rgba(6,148,209,.095) 1px,transparent 1px),radial-gradient(780px 460px at 92% 0%,rgba(6,148,209,.065),transparent 70%),linear-gradient(180deg,#fff 0%,var(--paper) 100%);background-size:22px 22px,100% 100%,100% 100%;border-radius:22px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.62)}
+.sheet::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;z-index:2;background:linear-gradient(90deg,var(--teal) 0%,var(--teal) 78%,var(--amber) 78%,var(--coral) 100%)}
+.sheet-inner{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:25px 38px 20px;font-size:15px;line-height:1.6;scrollbar-width:thin;scrollbar-color:#b9c8d2 transparent;scrollbar-gutter:stable}
+.sheet-inner::-webkit-scrollbar{width:8px}
+.sheet-inner::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b9c8d2,#9fb2be);border-radius:8px}
+.sheet-foot{position:relative;flex:0 0 42px;width:100%;height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;border-top:1px solid var(--line);background:rgba(250,251,252,.92);backdrop-filter:blur(5px);font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.035em;z-index:3}
+.sheet-foot .brand{display:flex;align-items:center;gap:9px}
+.brand-mark{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;background:var(--ink);color:#fff;font-family:var(--font-head);font-size:11px;font-weight:700;box-shadow:0 2px 5px rgba(24,36,48,.18)}
+.page-num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sheet-foot .foot-right{display:flex;align-items:center;gap:14px}
+.foot-logo{display:block;height:16px;width:auto;opacity:.92}
+.slide.title .sheet-foot .foot-logo,.slide.divider .sheet-foot .foot-logo{background:#fff;border-radius:4px;padding:3px 5px;height:22px;opacity:1}
+.partner-logo{position:absolute;top:28px;right:36px;z-index:6;display:flex;align-items:center;background:#fff;border-radius:12px;padding:9px 14px;box-shadow:0 10px 26px rgba(0,0,0,.3)}
+.partner-logo img{display:block;height:30px;width:auto}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.13;margin:0;letter-spacing:-.015em}
+h1{font-size:clamp(38px,5.2vw,66px);letter-spacing:-.03em}
+h2{font-size:clamp(24px,2.65vw,34px)}
+h3{font-size:17px}
+h4{font-size:14.5px}
+p{line-height:1.6}
+strong{color:var(--ink);font-weight:700}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--teal);background:var(--teal-l);padding:6px 12px;border-radius:100px;margin-bottom:11px}
+.kicker .dot{width:6px;height:6px;border-radius:50%;background:var(--teal)}
+.head-row{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:16px;flex-wrap:wrap}
+.head-row h2{position:relative;padding-bottom:10px;font-size:clamp(24px,2.55vw,33px)}
+.head-row h2::after{content:"";position:absolute;left:0;bottom:0;width:48px;height:3px;border-radius:100px;background:linear-gradient(90deg,var(--teal),var(--amber))}
+.subtitle{font-size:14.5px;color:var(--ink-soft);margin:7px 0 0;max-width:940px;line-height:1.5}
+.lead{font-size:15.5px;line-height:1.65;color:var(--ink-soft)}
+.num{font-family:var(--font-head);font-size:11.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:100px;padding:5px 11px;background:linear-gradient(180deg,#fff,var(--paper-2));box-shadow:0 2px 6px rgba(24,36,48,.05);white-space:nowrap}
+code.inline{font-family:var(--font-mono);font-size:.88em;background:var(--paper-2);border:1px solid var(--line);padding:1px 6px;border-radius:6px;color:var(--teal-d);white-space:nowrap}
+.mono{font-family:var(--font-mono)}
+.muted{color:var(--muted)}
+.center{text-align:center}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.split-wide{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(300px,.78fr);gap:18px;align-items:start}
+.split-code{display:grid;grid-template-columns:minmax(0,1.34fr) minmax(280px,.66fr);gap:18px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 2px 0 rgba(24,36,48,.03),0 7px 18px rgba(24,36,48,.04);transition:transform .2s,box-shadow .2s,border-color .2s;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,var(--teal),#8ad4f0,var(--amber));opacity:.72}
+.card.hoverable{cursor:pointer}
+.card.hoverable:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(24,36,48,.11);border-color:#c9d8d5}
+.card .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:15px;font-weight:800;margin-bottom:10px;background:var(--teal-l);color:var(--teal-d);font-family:var(--font-head)}
+.card h3{font-size:16.5px;margin-bottom:5px}
+.card p{font-size:13.5px;color:var(--ink-soft);margin:0;line-height:1.55}
+.bullets{list-style:none;padding:0;margin:8px 0;display:grid;gap:7px}
+.bullets li{position:relative;padding:5px 9px 5px 28px;font-size:14px;color:var(--ink-soft);line-height:1.52;border-radius:8px}
+.bullets li::before{content:"";position:absolute;left:10px;top:12px;width:8px;height:8px;border-radius:3px;background:var(--teal);transform:rotate(45deg)}
+.bullets.coral li::before{background:var(--coral)}
+.bullets.amber li::before{background:var(--amber)}
+.bullets.green li::before{background:var(--green)}
+.bullets.two-col{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
+.bullets li.done{color:var(--muted);text-decoration:line-through;opacity:.72}
+.bullets li.done::before{background:var(--green);transform:rotate(45deg) scale(1.15)}
+.callout{border-left:4px solid var(--teal);background:var(--teal-l);border-radius:0 11px 11px 0;padding:11px 15px;font-size:14px;color:#175c7c;line-height:1.55}
+.callout.coral{border-color:var(--coral);background:var(--coral-l);color:#874028}
+.callout.amber{border-color:var(--amber);background:var(--amber-l);color:#795615}
+.callout.green{border-color:var(--green);background:var(--green-l);color:#1d5f43}
+.callout strong{color:inherit}
+.subhead{font-size:13px;font-weight:750;color:var(--teal-d);border-left:3px solid var(--teal);background:linear-gradient(90deg,rgba(231,245,251,.85),transparent);border-radius:0 8px 8px 0;padding:5px 0 5px 11px;margin:13px 0 7px;line-height:1.35}
+.mini-head{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{background:var(--paper-2);border:1px solid var(--line);border-radius:100px;padding:5px 10px;font-size:11.5px;font-weight:650;color:var(--ink-soft)}
+.chip.teal{background:var(--teal-l);border-color:#bfe3f1;color:var(--teal-d)}
+.chip.coral{background:var(--coral-l);border-color:#f0cbb4;color:#984823}
+.chip.amber{background:var(--amber-l);border-color:#ecd39a;color:#7e5a13}
+.chip.green{background:var(--green-l);border-color:#bfe0cf;color:var(--green)}
+table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;border:1px solid var(--line);border-radius:11px;overflow:hidden;box-shadow:0 5px 16px rgba(24,36,48,.04)}
+table.tbl th{background:linear-gradient(90deg,var(--ink),#3a4a55);color:#fff;text-align:left;padding:9px 11px;font-weight:650;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
+table.tbl td{border-bottom:1px solid var(--line);padding:8px 11px;vertical-align:top;line-height:1.48}
+table.tbl tbody tr:last-child td{border-bottom:none}
+table.tbl tbody tr:nth-child(even) td{background:rgba(238,243,246,.62)}
+table.tbl td:first-child{font-weight:650;color:var(--ink)}
+table.tbl code{font-family:var(--font-mono);font-size:11.5px;color:var(--teal-d)}
+table.tbl.compact td{padding:7px 10px;font-size:12.5px}
+table.tbl.compact th{padding:8px 10px}
+.code-wrap{position:relative;margin:8px 0 0;border-radius:9px;box-shadow:0 9px 20px rgba(0,0,0,.14)}
+.code-head{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#2b3a45,var(--stage-2));color:#a9b6c2;padding:7px 11px;border-radius:9px 9px 0 0;font-size:11.5px;font-family:var(--font-mono)}
+.code-head .file{color:#79cdf5}
+.copy-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#cfd8e0;border-radius:6px;padding:3px 9px;font-size:10.5px;transition:.2s}
+.copy-btn:hover{background:var(--teal);border-color:var(--teal);color:#fff}
+pre{margin:0;background:#0f1720;color:#dbe4ec;border-radius:0 0 9px 9px;padding:12px 14px;overflow:auto;font-family:var(--font-mono);font-size:12px;line-height:1.62;white-space:pre-wrap;word-break:break-word;border-top:1px solid #1b2833;scrollbar-width:thin;scrollbar-color:#465662 transparent}
+pre.small{font-size:10.8px;line-height:1.52;max-height:548px}
+pre.tiny{font-size:10.1px;line-height:1.45;max-height:552px}
+.code-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.panel{border-radius:12px;padding:12px 14px;border:1px solid}
+.panel.bad{background:var(--red-l);border-color:#f0c4c0}
+.panel.good{background:var(--green-l);border-color:#bfe0cf}
+.panel .tag{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;display:inline-flex;gap:6px;align-items:center;margin-bottom:7px}
+.panel.bad .tag{color:var(--red)}
+.panel.good .tag{color:var(--green)}
+.panel .note{font-size:12.5px;color:var(--ink-soft);margin-top:7px;line-height:1.5}
+.slide.title .sheet,.slide.divider .sheet{background:var(--ink);border-color:#2a3947;background-image:none}
+.slide.title .sheet::before{background:linear-gradient(90deg,var(--teal),#8ad4f0 52%,var(--amber) 78%,var(--coral))}
+.slide.divider .sheet::before{background:linear-gradient(90deg,var(--teal),#8ad4f0)}
+.slide.title .sheet-inner{display:flex;align-items:center;overflow:hidden;background-image:radial-gradient(760px 540px at 84% 30%,rgba(6,148,209,.31),transparent 70%),radial-gradient(560px 430px at 6% 100%,rgba(224,132,56,.15),transparent 70%);padding:44px 52px 38px}
+.title-grid{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(350px,.86fr);gap:48px;align-items:center;width:100%}
+.title-badge{display:inline-flex;gap:10px;align-items:center;color:#8fd4f5;font-weight:700;letter-spacing:.17em;font-size:12px;text-transform:uppercase;margin-bottom:18px}
+.title-badge .ln{width:34px;height:2px;background:var(--amber)}
+.slide.title h1{color:#fff;max-width:900px;font-size:clamp(40px,5.4vw,72px)}
+.slide.title h1 .em{color:#69c6f2}
+.slide.title .sub{color:#b7c4cf;font-size:17px;margin-top:18px;max-width:680px;line-height:1.6}
+.slide.title .meta{display:flex;gap:9px;margin-top:24px;flex-wrap:wrap}
+.slide.title .meta .m{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:100px;padding:7px 13px;color:#d6e0e7;font-size:12.5px;font-weight:600}
+.slide.title .sheet-foot,.slide.divider .sheet-foot{background:transparent;border-color:#2a3947;color:#7d8b98}
+.slide.title .brand-mark,.slide.divider .brand-mark{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.14)}
+.hero-stack{display:grid;gap:12px;perspective:1100px;width:min(415px,100%);margin-left:auto}
+.hero-layer{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:15px;background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.18);box-shadow:0 18px 38px rgba(0,0,0,.25);transform:rotateY(-7deg) rotateX(2deg);backdrop-filter:blur(6px)}
+.hero-layer:nth-child(2){margin-left:24px}
+.hero-layer:nth-child(3){margin-left:48px}
+.hero-layer .hl-ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;font-family:var(--font-head);font-size:17px;font-weight:800;color:#fff;background:rgba(6,148,209,.9)}
+.hero-layer:nth-child(2) .hl-ico{background:rgba(220,161,40,.92);color:#2b2b1b}
+.hero-layer:nth-child(3) .hl-ico{background:rgba(46,138,96,.94)}
+.hero-layer .hl-k{font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#8fd4f5;margin-bottom:2px}
+.hero-layer .hl-t{font-family:var(--font-head);font-size:17px;font-weight:700;color:#fff;line-height:1.2}
+.hero-layer .hl-s{font-size:11.5px;color:#a8b8c4;margin-top:2px}
+.hero-stack-note{margin:12px 4px 0 auto;max-width:365px;color:#8fa2b0;font-size:11.5px;line-height:1.5;text-align:right}
+.hero-stack-wrap{width:100%}
+.slide.divider .sheet-inner{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background-image:radial-gradient(650px 430px at 84% 42%,rgba(6,148,209,.3),transparent 70%);padding:54px 58px;overflow:hidden}
+.slide.divider h2{color:#fff;font-size:clamp(38px,5.8vw,70px);letter-spacing:-.035em;max-width:900px}
+.slide.divider .kicker{background:rgba(255,255,255,.1);color:#8fd4f5}
+.slide.divider .subtitle{color:#9fb0bd;font-size:16.5px;max-width:720px;margin-top:12px}
+.slide.divider .big-index{position:absolute;right:46px;top:45px;font-family:var(--font-head);font-size:190px;font-weight:700;color:rgba(255,255,255,.05);line-height:1;pointer-events:none}
+.divider-topics{display:flex;gap:7px;flex-wrap:wrap;margin-top:22px}
+.divider-topics span{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#c5d2dc;border-radius:100px;padding:7px 12px;font-size:12px;font-weight:600}
+.scenario-card{background:linear-gradient(160deg,#fff,#f1f8fb);border:1px solid var(--line);border-radius:14px;padding:16px}
+.scenario-card .sc-title{display:flex;align-items:center;gap:8px;font-family:var(--font-head);font-weight:800;font-size:16px;margin-bottom:9px}
+.scenario-card .sc-title .badge-s{width:25px;height:25px;border-radius:8px;background:var(--amber-l);color:#7e5a13;display:grid;place-items:center;font-size:11px}
+.scenario-row{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:12.5px;line-height:1.45}
+.scenario-row:last-child{border-bottom:none}
+.scenario-row b{min-width:74px;color:var(--teal-d);font-family:var(--font-head);font-size:12px}
+.scenario-row span{color:var(--ink-soft)}
+.terminal{border-radius:10px;overflow:hidden;background:#0f1720;box-shadow:0 9px 20px rgba(0,0,0,.15)}
+.terminal-bar{display:flex;align-items:center;gap:6px;background:#26333d;padding:8px 12px}
+.terminal-bar .t-dot{width:8px;height:8px;border-radius:50%;background:#ff6b6b;opacity:.8}
+.terminal-bar .t-dot:nth-child(2){background:#f6c14f}
+.terminal-bar .t-dot:nth-child(3){background:#48c78e}
+.terminal-bar .t-title{margin-left:8px;font-family:var(--font-mono);font-size:10.5px;color:#9fb0bd}
+.terminal-body{padding:13px 15px;font-family:var(--font-mono);font-size:12px;line-height:1.75;color:#dbe4ec}
+.terminal-line{display:block;white-space:pre-wrap}
+.t-prompt{color:#79cdf5}
+.t-out{color:#c3e88d}
+.t-dim{color:#7d8b98}
+.t-coral{color:#f2a06b}
+.console-out{background:#0f1720;border:1px solid #223140;border-radius:10px;overflow:hidden;box-shadow:0 8px 20px rgba(15,23,32,.16)}
+.console-head{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#151f29;border-bottom:1px solid #223140;color:#8fa2b0;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase}
+.dotrow{display:flex;gap:4px}
+.dotrow i{width:7px;height:7px;border-radius:50%;background:#3a4a55}
+.dotrow i:nth-child(1){background:#e0605a}
+.dotrow i:nth-child(2){background:#e0b050}
+.dotrow i:nth-child(3){background:#4fae6e}
+.console-out pre{margin:0;padding:8px 11px;background:transparent;border:none;border-radius:0;color:#c3e88d;font-family:var(--font-mono);font-size:11.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word;max-height:none}
+.steps-list{display:grid;gap:5px}
+.steps-list>div{display:flex;gap:9px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 9px}
+.steps-list b{width:18px;height:18px;border-radius:6px;background:var(--teal-l);color:var(--teal-d);display:grid;place-items:center;font-size:9.5px;font-family:var(--font-head);flex:none;margin-top:1px}
+.steps-list span{font-size:11px;line-height:1.38;color:var(--ink-soft)}
+.steps-list span b{display:inline;width:auto;height:auto;background:none;color:var(--ink);font-family:var(--font-body);font-size:inherit;margin:0}
+.compare-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.compare-cell{background:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 9px}
+.compare-cell .cc-k{display:block;font-family:var(--font-head);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.compare-cell.old{border-color:#ecd39a;background:var(--amber-l)}
+.compare-cell.new{border-color:#bfe0cf;background:var(--green-l)}
+.compare-cell code{font-family:var(--font-mono);font-size:10px;color:var(--ink);line-height:1.5;white-space:pre-wrap;display:block}
+.practice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.practice-item{display:flex;align-items:flex-start;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 11px;font-size:12.5px;line-height:1.45;color:var(--ink-soft);transition:.18s}
+.practice-item:hover{border-color:var(--teal);background:var(--teal-l)}
+.practice-item .p-n{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--teal-l);color:var(--teal-d);font-family:var(--font-head);font-size:10px;font-weight:800}
+.practice-item .p-txt b{color:var(--ink);font-weight:700}
+.action-card{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 11px}
+.action-card .a-n{width:25px;height:25px;border-radius:8px;display:grid;place-items:center;background:var(--teal-l);color:var(--teal-d);font-family:var(--font-head);font-size:11px;font-weight:800;flex:none}
+.action-card b{display:block;font-size:12.5px;line-height:1.3;margin-bottom:2px}
+.action-card span{font-size:11.5px;color:var(--ink-soft);line-height:1.4}
+.form-demo{background:linear-gradient(160deg,#fff,#f1f8fb);border:1px solid var(--line);border-radius:13px;padding:14px;box-shadow:0 8px 20px rgba(24,36,48,.06);align-self:start}
+.form-demo .fd-title{font-family:var(--font-head);font-weight:800;font-size:14px;margin-bottom:9px;display:flex;align-items:center;gap:7px}
+.form-demo .fd-title i{width:22px;height:22px;border-radius:7px;background:var(--teal-l);color:var(--teal-d);display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:800}
+.form-field{display:grid;gap:4px;margin-bottom:8px}
+.form-field label{font-size:11px;font-weight:700;color:var(--ink-soft)}
+.form-input{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12px;color:var(--muted)}
+.form-input.filled{color:var(--ink)}
+.form-input.error{border-color:var(--red);background:var(--red-l);color:var(--red)}
+.form-err{font-size:10.5px;color:var(--red);font-weight:600}
+.form-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--teal);color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:700}
+.form-btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.form-btn:disabled{opacity:.45}
+.form-check{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:11.5px;color:var(--ink-soft);margin-bottom:6px}
+.form-check input{accent-color:var(--teal);width:15px;height:15px;flex:none}
+.form-select{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12px;color:var(--ink);display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.form-select .caret{color:var(--muted);font-size:10px}
+.pill-state{display:inline-flex;align-items:center;gap:6px;border-radius:100px;padding:3px 9px;font-size:10.5px;font-weight:700;border:1px solid}
+.pill-state.ok{background:var(--green-l);border-color:#bfe0cf;color:var(--green)}
+.pill-state.no{background:var(--red-l);border-color:#f0c4c0;color:var(--red)}
+.flow-diagram{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin-top:6px}
+.flow-step{flex:1 1 118px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;min-width:0;box-shadow:0 4px 12px rgba(24,36,48,.04)}
+.flow-step .fs-n{width:24px;height:24px;border-radius:8px;background:var(--teal-l);color:var(--teal-d);display:grid;place-items:center;font-family:var(--font-head);font-size:10px;font-weight:800;margin:0 auto 6px}
+.flow-step b{display:block;font-family:var(--font-head);font-size:12.5px;color:var(--ink);line-height:1.25}
+.flow-step span{display:block;font-size:10.5px;color:var(--muted);line-height:1.35;margin-top:2px}
+.flow-arrow{align-self:center;color:var(--coral);font-weight:800;font-size:16px}
+.closing-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:48px;align-items:center;width:100%}
+.closing-check{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:rgba(6,148,209,.14);border:1px solid rgba(138,212,240,.4);margin:0 auto;box-shadow:0 0 0 18px rgba(6,148,209,.06)}
+.closing-check span{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:var(--teal);color:#fff;font-size:34px;box-shadow:0 12px 28px rgba(6,148,209,.35)}
+.closing-list{display:grid;gap:9px;margin-top:18px}
+.closing-item{display:flex;align-items:flex-start;gap:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);border-radius:11px;padding:11px 13px;color:#c9d6df;font-size:13px;line-height:1.45}
+.closing-item .ci-n{color:#8fd4f5;font-family:var(--font-head);font-weight:800;font-size:11px;margin-top:2px}
+.closing-item b{color:#fff;display:block;font-size:13.5px;margin-bottom:2px}
+.closing-item span{color:#aabac6;font-size:12.5px}
+.slide.title .closing-sub{color:#b7c4cf;font-size:16px;margin-top:14px;max-width:600px;line-height:1.6}
+.reveal{opacity:0;transform:translateY(13px);transition:opacity .48s ease,transform .48s cubic-bezier(.2,.8,.25,1)}
+.slide.active .reveal{opacity:1;transform:none}
+.slide.active .reveal:nth-child(1){transition-delay:.03s}
+.slide.active .reveal:nth-child(2){transition-delay:.08s}
+.slide.active .reveal:nth-child(3){transition-delay:.13s}
+.slide.active .reveal:nth-child(4){transition-delay:.18s}
+.slide.active .reveal:nth-child(5){transition-delay:.23s}
+.slide.active .card,.slide.active .scenario-card,.slide.active .terminal,.slide.active .code-wrap,.slide.active .form-demo,.slide.active .flow-step,.slide.active .practice-item,.slide.active .action-card{animation:cardRise .45s cubic-bezier(.2,.8,.25,1) both}
+@keyframes cardRise{from{opacity:0;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+.dock{position:fixed;bottom:13px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;z-index:50;background:rgba(17,24,31,.9);border:1px solid rgba(255,255,255,.12);padding:7px 11px;border-radius:100px;backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.38);max-width:calc(100vw - 20px)}
+.nav-btn{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-size:16px;display:grid;place-items:center;transition:.2s;flex:none}
+.nav-btn:hover{background:var(--teal);border-color:var(--teal);transform:translateY(-1px)}
+.nav-btn:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.progress-track{width:min(29vw,250px);height:5px;background:rgba(255,255,255,.15);border-radius:100px;overflow:hidden;flex:none}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),#8ad4f0);border-radius:100px;transition:width .35s ease}
+.dock-count{color:#cfd8e0;font-size:12px;font-variant-numeric:tabular-nums;min-width:58px;text-align:center;font-weight:650}
+.dots{display:flex;gap:4px;align-items:center;max-width:min(25vw,220px);overflow:hidden;flex:none}
+.dot-btn{width:6px;height:6px;border-radius:50%;border:none;background:rgba(255,255,255,.25);padding:0;transition:.2s;flex:0 0 auto}
+.dot-btn:hover{background:#fff;transform:scale(1.3)}
+.dot-btn.active{background:var(--amber);width:18px;border-radius:100px}
+.hint-key{color:#7d8b98;font-size:10.5px;padding:0 3px;white-space:nowrap}
+.kbd{font-family:var(--font-mono);font-size:9.5px;border:1px solid rgba(255,255,255,.25);border-bottom-width:2px;border-radius:4px;padding:1px 4px;color:#cfd8e0}
+@media(max-width:1180px){.title-grid{grid-template-columns:1fr;gap:26px}.hero-stack{display:none}.slide.title .sheet-inner{padding:34px 40px}.slide.divider .sheet-inner{padding:44px 46px}.split-wide,.split-code{grid-template-columns:1fr}.code-pair{grid-template-columns:1fr}}
+@media(max-width:980px){.hint-key{display:none}.dots{display:none}}
+@media(max-width:900px){.slide{padding:10px 10px 60px}.sheet{border-radius:15px}.sheet-inner{padding:20px 22px 16px}.sheet-foot{padding:0 18px;font-size:10.5px}.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.bullets.two-col{grid-template-columns:1fr}.practice-grid,.two-col{grid-template-columns:1fr}.slide.title h1{font-size:clamp(36px,8vw,60px)}.partner-logo{top:16px;right:18px;padding:6px 10px;border-radius:9px}.partner-logo img{height:22px}.foot-logo{height:14px}}
+@media(max-width:640px){.slide{padding:7px 7px 58px}.sheet-inner{padding:17px 15px 12px;font-size:14px}.g2,.g3,.g4{grid-template-columns:1fr}.head-row{display:block}.head-row .num{margin-top:7px;display:inline-block}.sheet-foot{padding:0 13px;height:36px;flex-basis:36px}.slide.divider .big-index{font-size:105px;right:16px;top:20px}.slide.divider .sheet-inner,.slide.title .sheet-inner{padding:28px 22px}.partner-logo{display:none}.sheet-foot .foot-right{gap:10px}.foot-logo{height:12px}pre.small,pre.tiny{max-height:360px}.flow-diagram{display:grid;grid-template-columns:1fr}.flow-arrow{display:none}}
+@media print{body{overflow:visible;background:#fff;height:auto}#deck{height:auto}.slide{display:flex!important;position:relative;page-break-after:always;height:100vh;padding:0}.dock{display:none}.sheet{box-shadow:none;border-radius:0;width:100%}.sheet-inner{overflow:visible}}
+@media (max-height:880px){.sheet-inner{padding:16px 30px 12px;font-size:13.5px;line-height:1.5}.kicker{font-size:9.5px;padding:4px 9px;margin-bottom:6px}.head-row{margin-bottom:10px;gap:12px}.head-row h2{font-size:24px;padding-bottom:7px}.subtitle{font-size:12.5px;margin-top:4px;line-height:1.4}.num{font-size:9.5px;padding:3px 8px}.lead{font-size:13px;line-height:1.5}.subhead{font-size:11.5px;padding:3px 8px;margin:7px 0 5px}.bullets{gap:3px;margin:5px 0}.bullets li{font-size:12.5px;padding:3px 7px 3px 24px;line-height:1.42}.bullets li::before{top:9px;left:8px;width:7px;height:7px}.callout{padding:7px 11px;font-size:12px;line-height:1.45;margin-top:7px}.grid{gap:9px}.card{padding:11px;border-radius:11px}.card h3{font-size:13.5px}.card p{font-size:11.5px;line-height:1.4}.card .ico{width:26px;height:26px;font-size:10.5px;margin-bottom:6px}.scenario-card{padding:11px}.scenario-card .sc-title{font-size:13.5px;margin-bottom:6px}.scenario-row{padding:5px 0;font-size:11.5px}.scenario-row b{font-size:11px;min-width:64px}table.tbl{font-size:11.5px}table.tbl th{padding:5px 8px;font-size:9.5px}table.tbl td{padding:5px 8px;line-height:1.38}table.tbl.compact td{padding:3.5px 8px;font-size:11px}table.tbl.compact th{padding:5px 8px}.chip{padding:3px 8px;font-size:10.5px}.practice-item{padding:7px 8px;font-size:11px;border-radius:8px}.practice-item .p-n{width:19px;height:19px;font-size:9px}.code-head{padding:5px 9px;font-size:10.5px}.copy-btn{padding:2px 8px;font-size:9.5px}pre{padding:9px 11px}pre.small{font-size:9.4px;line-height:1.38;max-height:calc(100vh - 318px)}pre.tiny{font-size:9.1px;line-height:1.36;max-height:calc(100vh - 318px)}.slide.title h1{font-size:clamp(32px,4.2vw,52px)}.slide.title .sub{font-size:14.5px;margin-top:12px}.slide.title .meta{margin-top:16px;gap:7px}.slide.title .meta .m{padding:5px 10px;font-size:11.5px}.hero-stack{gap:9px;width:min(360px,100%)}.hero-layer{padding:11px 13px;border-radius:12px;gap:11px}.hero-layer .hl-ico{width:36px;height:36px}.hero-layer .hl-t{font-size:15px}.hero-layer .hl-s{font-size:10.5px}.slide.title .sheet-inner{padding:30px 40px 20px}.console-out pre{font-size:10.5px;padding:7px 9px;line-height:1.5}.console-head{padding:5px 9px;font-size:9px}.steps-list span{font-size:10.5px}.steps-list b{width:16px;height:16px;font-size:8.5px}.compare-cell{padding:6px 8px}.compare-cell code{font-size:9.3px}.form-demo{padding:11px}.form-demo .fd-title{font-size:12.5px;margin-bottom:7px}.action-card{padding:8px 9px}}
+@media (max-height:760px){.head-row h2{font-size:22px}.subtitle{font-size:12px}.recap-table td{font-size:10px;padding:2.5px 8px}.recap-table th{padding:4px 8px}pre.small,pre.tiny{max-height:calc(100vh - 300px)}.callout{padding:6px 10px;font-size:11.5px}.bullets li{font-size:12px;padding:2.5px 7px 2.5px 23px}.console-out pre{font-size:10px;padding:6px 8px}.steps-list{gap:4px}.steps-list>div{padding:4px 8px}.flow-step{padding:8px}.flow-step b{font-size:11.5px}.form-input{padding:6px 9px;font-size:11px}}
+</style>
+</head>
+<body>
+<div id="deck">
+<style>
+/* DAY 9 - INTERACTIVE DEMOS */
+.rq-demo,.rx-demo{background:linear-gradient(160deg,#fff,#eef8fc);border:1px solid var(--line);border-radius:13px;padding:14px;box-shadow:0 8px 20px rgba(24,36,48,.06)}
+.demo-title{font-family:'Space Grotesk',sans-serif;font-size:.84rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.demo-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.demo-btn{font-family:'Space Grotesk',sans-serif;font-size:.74rem;font-weight:700;border-radius:9px;padding:8px 14px;border:1px solid var(--line);background:#fff;cursor:pointer;transition:.18s ease}
+.demo-btn:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(24,36,48,.08)}
+.demo-btn.primary{background:var(--teal);color:#fff;border-color:#228a93}
+.demo-btn.amber{background:var(--amber);color:var(--ink);border-color:#d0932b}
+.demo-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.demo-input{font-family:'JetBrains Mono',monospace;font-size:.82rem;padding:10px 12px;border:1px solid var(--line);border-radius:9px;min-width:220px;flex:1;background:#fff;color:var(--ink)}
+.demo-input:focus{outline:2px solid rgba(43,154,163,.25);border-color:var(--teal)}
+.demo-out{background:#1f2b37;color:#ecf4fa;border-radius:10px;padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:.76rem;line-height:1.7;min-height:64px;border:1px solid #3a4d5f}
+.demo-out .ok{color:#9be3a1}.demo-out .warn{color:#ffd58a}.demo-out .err{color:#ffb3a8}.demo-out .dim{color:#9fb3c4}
+.status-pill{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:.66rem;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:#fff}
+.status-pill.fresh{background:var(--teal-l);color:#1a6d74;border-color:#b8dde0}
+.status-pill.loading{background:var(--blue-l);color:var(--blue);border-color:#c5d8e8}
+.mini-table{width:100%;border-collapse:collapse;font-size:.72rem;margin-top:8px}
+.mini-table th,.mini-table td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.mini-table th{font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.64rem;text-transform:uppercase;letter-spacing:.05em}
+</style>
+<section class="slide title active" data-slide="1" aria-label="Slide 1">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="partner-logo"><img src="assets/koenig-logo.svg" alt="Koenig Solutions"></div>
+      <div class="title-grid">
+        <div>
+          <div class="reveal"><div class="title-badge"><span class="ln"></span> MERN STACK &middot; DAY 9</div></div>
+          <div class="reveal"><h1>React Query &amp;<br><span class="em">RxJS Introduction</span></h1></div>
+          <div class="reveal"><p class="sub">ABC Bank's React app needs reliable server-data handling and responsive event streams. Today you'll fetch, cache, and sync data with TanStack Query, then manage async events with RxJS Observables, Subjects, and operators.</p></div>
+          <div class="reveal">
+            <div class="meta">
+              <span class="m">&bull; TanStack Query</span>
+              <span class="m">&bull; useQuery / useMutation</span>
+              <span class="m">&bull; Caching &amp; Pagination</span>
+              <span class="m">&bull; RxJS Observables</span>
+              <span class="m">&bull; debounceTime</span>
+            </div>
+          </div>
+        </div>
+        <div class="title-art reveal">
+          <div class="title-code-card">
+            <div class="code-top"><div class="dots"><span></span><span></span><span></span></div><span class="code-file">server-state.jsx</span><span class="code-lang">jsx</span></div>
+            <pre><code><span class="kw">const</span> { data, isLoading } = <span class="fn">useQuery</span>({
+  <span class="attr">queryKey</span>: [<span class="str">"account"</span>],
+  <span class="attr">queryFn</span>: fetchAccount
+});
+
+<span class="cm">// RxJS: wait for typing to pause</span>
+search$.<span class="fn">pipe</span>(<span class="fn">debounceTime</span>(<span class="num">500</span>))
+  .<span class="fn">subscribe</span>(<span class="fn">runSearch</span>);</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 9</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num">01 / 28</span></span></div>
+  </div>
+</section>
+<section class="slide" data-slide="2" aria-label="Slide 2">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="kicker reveal"><span class="dot"></span>Industry Scenario</div>
+      <div class="head-row"><div><h2 class="reveal">ABC Bank &mdash; <span style="color:var(--teal)">the real-world problem</span></h2><p class="subtitle reveal">A customer-facing React app that fetches, updates, caches, and searches server data.</p></div><span class="num reveal">02 / 28</span></div>
+      <div class="scenario-card reveal">
+        <div class="label">ABC Bank &bull; Customer Web App</div>
+        <p>ABC Bank has a React application where customers can view <strong>account details</strong>, <strong>transaction history</strong>, and <strong>account activity</strong>. The app talks to a backend &mdash; bringing challenges beyond local UI state.</p>
+        <div class="tags"><span class="tag">Dashboard</span><span class="tag">Transactions</span><span class="tag">Live Search</span><span class="tag">Server Data</span></div>
+      </div>
+      <div class="grid g2 reveal" style="margin-top:14px">
+        <div class="card"><div class="ico">&#8644;</div><h3>Server-data situations</h3><ul class="bullets"><li>Dashboard opens &rarr; fetch <strong>account details</strong> from server.</li><li>Customer deposits money &rarr; <strong>send update</strong> to backend.</li><li>Revisit transaction page &rarr; <strong>reuse cached data</strong> if still valid.</li></ul></div>
+        <div class="card"><div class="ico">&#128269;</div><h3>Event-stream situation</h3><ul class="bullets"><li>Customer types a transaction search query.</li><li>Each keystroke is an event &mdash; don't fire a request per key.</li><li><strong>Wait until typing stops</strong>, then make one search request.</li></ul></div>
+      </div>
+      <div class="callout teal reveal" style="margin-top:12px"><strong>Today's plan:</strong> TanStack Query (React Query) for server data management, and RxJS for handling asynchronous data streams and events.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 9</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num">02 / 28</span></span></div>
+  </div>
+</section>
+<section class="slide" data-slide="3" aria-label="Slide 3">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="kicker reveal"><span class="dot"></span>Today's Roadmap</div>
+      <div class="head-row"><div><h2 class="reveal">What we will <span style="color:var(--teal)">cover today</span></h2></div><span class="num reveal">03 / 28</span></div>
+      <div class="grid g3 reveal">
+        <div class="card hoverable" data-goto="4"><div class="ico">&#128218;</div><h3>1. React Query Intro</h3><p>What it is, why we need it, install, and the mental model.</p><p style="margin-top:8px;color:var(--teal);font-weight:700;font-size:12px">Go to section &rarr;</p></div>
+        <div class="card hoverable" data-goto="7"><div class="ico">&#9889;</div><h3>2. useQuery()</h3><p>Fetch account details, configure QueryClient, read loading/error/data.</p><p style="margin-top:8px;color:var(--teal);font-weight:700;font-size:12px">Go to section &rarr;</p></div>
+        <div class="card hoverable" data-goto="10"><div class="ico">&#9998;</div><h3>3. useMutation()</h3><p>Create/update/delete server data and refresh the cache.</p><p style="margin-top:8px;color:var(--teal);font-weight:700;font-size:12px">Go to section &rarr;</p></div>
+        <div class="card hoverable" data-goto="13"><div class="ico">&#128451;</div><h3>4. Caching &amp; Pagination</h3><p>staleTime/gcTime, query cache reuse, and paginated transactions.</p><p style="margin-top:8px;color:var(--teal);font-weight:700;font-size:12px">Go to section &rarr;</p></div>
+        <div class="card hoverable" data-goto="18"><div class="ico">&#8767;</div><h3>5. RxJS Core</h3><p>Observables, Subjects, and values arriving over time.</p><p style="margin-top:8px;color:var(--teal);font-weight:700;font-size:12px">Go to section &rarr;</p></div>
+        <div class="card hoverable" data-goto="22"><div class="ico">&#9881;</div><h3>6. Operators &amp; Integration</h3><p>map, debounceTime, and a <code class="inline">useSearchStream</code> hook.</p><p style="margin-top:8px;color:var(--teal);font-weight:700;font-size:12px">Go to section &rarr;</p></div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 9</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num">03 / 28</span></span></div>
+  </div>
+</section>
+<section class="slide" data-slide="4" aria-label="Slide 4">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="kicker reveal"><span class="dot"></span>Section 1 &middot; React Query Introduction</div>
+      <div class="head-row"><div><h2 class="reveal">What is <span style="color:var(--teal)">React Query?</span></h2></div><span class="num reveal">04 / 28</span></div>
+      <div class="grid g2 reveal">
+        <div class="card"><div class="ico">&#128421;</div><h3>Definition</h3><p><strong>React Query</strong> (now <strong>TanStack Query</strong>) is a library used to <strong>fetch, cache, synchronize, and update</strong> server data in React applications.</p><p style="margin-top:8px">It reduces the need to manually manage API-related state such as loading, errors, and cached responses.</p></div>
+        <div class="card"><div class="ico">&#127974;</div><h3>ABC Bank example</h3><p>When a customer opens the dashboard, the app fetches their <strong>account details</strong> from the backend.</p><p style="margin-top:8px">React Query manages that request, its loading/error state, and the result &mdash; so the component stays simple.</p></div>
+      </div>
+      <div class="callout teal reveal" style="margin-top:14px"><strong>Server state is different from UI state.</strong> It lives on the server, can be changed by others, and can go stale. React Query is built specifically for this kind of state.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 9</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num">04 / 28</span></span></div>
+  </div>
+</section>
+<section class="slide" data-slide="5" aria-label="Slide 5">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="kicker reveal"><span class="dot"></span>The Problem It Solves</div>
+      <div class="head-row"><div><h2 class="reveal">Why do we need <span style="color:var(--teal)">React Query?</span></h2></div><span class="num reveal">05 / 28</span></div>
+      <div class="grid g2 reveal">
+        <div class="card"><div class="ico" style="background:var(--coral-l);color:var(--coral)">&#10007;</div><h3>Without React Query (manual)</h3><ul class="bullets"><li>Write API requests with <code class="inline">fetch</code> / Axios.</li><li>Track <code class="inline">loading</code> state yourself.</li><li>Track <code class="inline">error</code> state yourself.</li><li>Store and share API response data.</li><li>Build your own <strong>caching</strong> logic.</li><li>Decide when to <strong>refetch</strong> data.</li></ul></div>
+        <div class="card"><div class="ico" style="background:var(--green-l);color:var(--green)">&#10003;</div><h3>With React Query (built-in)</h3><ul class="bullets"><li><code class="inline">useQuery()</code> handles fetch + status flags.</li><li><code class="inline">data / isLoading / isError</code> out of the box.</li><li>Automatic <strong>query caching</strong> by key.</li><li>Background refetching when data goes stale.</li><li>Deduped requests &amp; shared results across components.</li><li>Dev-friendly patterns for mutations &amp; pagination.</li></ul></div>
+      </div>
+      <div class="code-wrap reveal" style="margin-top:12px">
+        <div class="code-top"><div class="dots"><span></span><span></span><span></span></div><span class="code-file">terminal</span><span class="code-lang">bash</span><button class="copy-btn">Copy</button></div>
+        <pre><code><span class="cm"># Install TanStack Query for a React app</span>
+npm install @tanstack/react-query</code></pre>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 9</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num">05 / 28</span></span></div>
+  </div>
+</section>
+<section class="slide" data-slide="6" aria-label="Slide 6">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="kicker reveal"><span class="dot"></span>Mental Model</div>
+      <div class="head-row"><div><h2 class="reveal">How React Query <span style="color:var(--teal)">works</span></h2></div><span class="num reveal">06 / 28</span></div>
+      <div class="flow-rail reveal">
+        <div class="flow-node"><div class="flow-box"><h4>React Component</h4><p>Requests account info</p></div></div>
+        <div class="flow-arrow"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        <div class="flow-node"><div class="flow-box hl-teal"><h4>useQuery()</h4><p>Checks cache by key</p></div></div>
+        <div class="flow-arrow"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        <div class="flow-node"><div class="flow-box hl-amber"><h4>API / Backend</h4><p>Fetches if needed</p></div></div>
+        <div class="flow-arrow"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        <div class="flow-node"><div class="flow-box hl-coral"><h4>Query Cache</h4><p>Stores the response</p></div></div>
+        <div class="flow-arrow"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        <div class="flow-node"><div class="flow-box"><h4>UI Updates</h4><p>Renders the data</p></div></div>
+      </div>
+      <div class="grid g3 reveal" style="margin-top:14px">
+        <div class="card"><div class="ico">1</div><h3>Ask</h3><p>Component calls <code class="inline">useQuery</code> with a <strong>queryKey</strong> and a <strong>queryFn</strong>.</p></div>
+        <div class="card"><div class="ico">2</div><h3>Cache check</h3><p>React Query looks up the key. Fresh cached data can be returned instantly.</p></div>
+        <div class="card"><div class="ico">3</div><h3>Fetch &amp; sync</h3><p>If needed, it fetches, caches the result, and updates every subscribed component.</p></div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 9</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num">06 / 28</span></span></div>
+  </div>
+</section>
+<section class="slide" data-slide="7" aria-label="Slide 7">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="kicker reveal"><span class="dot"></span>Section 2 &middot; useQuery()</div>
+      <div class="head-row"><div><h2 class="reveal">Configure <span style="color:var(--teal)">QueryClient</span></h2><p class="subtitle reveal"><code class="inline">useQuery()</code> fetches data and manages loading, error, and success states. It needs a QueryClient.</p></div><span class="num reveal">07 / 28</span></div>
+      <div class="two-col reveal">
+        <div>
+          <div class="code-wrap">
+            <div class="code-top"><div class="dots"><span></span><span></span><span></span></div><span class="code-file">src/main.jsx</span><span class="code-lang">jsx</span><button class="copy-btn">Copy</button></div>
+            <pre><code><span class="kw">import</span> React <span class="kw">from</span> <span class="str">"react"</span>;
+<span class="kw">import</span> ReactDOM <span class="kw">from</span> <span class="str">"react-dom/client"</span>;
+<span class="kw">import</span> { <span class="fn">QueryClient</span>, <span class="fn">QueryClientProvider</span> } <span class="kw">from</span> <span class="str">"@tanstack/react-query"</span>;
+<span class="kw">import</span> App <span class="kw">from</span> <span class="str">"./App"</span>;
+
+<span class="kw">const</span> queryClient = <span class="kw">new</span> <span class="fn">QueryClient</span>();
+
+ReactDOM.<span class="fn">createRoot</span>(document.<span class="fn">getElementById</span>(<span class="str">"root"</span>)).<span class="fn">render</span>(
+  <span class="tag">&lt;QueryClientProvider</span> <span class="attr">client</span>={queryClient}<span class="tag">&gt;</span>
+    <span class="tag">&lt;App /&gt;</span>
+  <span class="tag">&lt;/QueryClientProvider&gt;</span>
+);</code></pre>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:12px"><div class="ico">&#9881;</div><h3>Three key pieces</h3><ul class="bullets"><li><code class="inline">QueryClient</code> &mdash; manages queries and cached data.</li><li><code class="inline">QueryClientProvider</code> &mdash; makes the client available to components.</li><li><code class="inline">queryClient</code> &mdash; the central instance used by React Query.</li></ul></div>
+          <div class="callout green"><strong>Place it at the root</strong> (usually <code class="inline">main.jsx</code>) so any component in the tree can use <code class="inline">useQuery</code> / <code class="inline">useMutation</code>.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 9</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num">07 / 28</span></span></div>
+  </div>
+</section>
+<section class="slide" data-slide="8" aria-label="Slide 8">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="kicker reveal"><span class="dot"></span>Fetch with useQuery</div>
+      <div class="head-row"><div><h2 class="reveal">Fetch account details <span style="color:var(--teal)">using useQuery()</span></h2></div><span class="num reveal">08 / 28</span></div>
+      <div class="code-wrap reveal">
+        <div class="code-top"><div class="dots"><span></span><span></span><span></span></div><span class="code-file">src/components/AccountDetails.jsx</span><span class="code-lang">jsx</span><button class="copy-btn">Copy</button></div>
+        <pre><code><span class="kw">import</span> { <span class="fn">useQuery</span> } <span class="kw">from</span> <span class="str">"@tanstack/react-query"</span>;
+
+<span class="kw">const</span> <span class="fn">fetchAccount</span> = <span class="kw">async</span> () =&gt; {
+  <span class="kw">const</span> response = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">"https://jsonplaceholder.typicode.com/users/1"</span>);
+  <span class="kw">if</span> (!response.ok) <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="str">"Unable to fetch account details"</span>);
+  <span class="kw">return</span> response.<span class="fn">json</span>();
+};
+
+<span class="kw">const</span> <span class="fn">AccountDetails</span> = () =&gt; {
+  <span class="kw">const</span> { data, isLoading, isError, error } = <span class="fn">useQuery</span>({
+    queryKey: [<span class="str">"account"</span>],
+    queryFn: fetchAccount
+  });
+
+  <span class="kw">if</span> (isLoading) <span class="kw">return</span> <span class="tag">&lt;p&gt;</span>Loading account details...<span class="tag">&lt;/p&gt;</span>;
+  <span class="kw">if</span> (isError)   <span class="kw">return</span> <span class="tag">&lt;p&gt;</span>Error: {error.message}<span class="tag">&lt;/p&gt;</span>;
+
+  <span class="kw">return</span> (
+    <span class="tag">&lt;div&gt;</span>
+      <span class="tag">&lt;h2&gt;</span>ABC Bank Account Details<span class="tag">&lt;/h2&gt;</span>
+      <span class="tag">&lt;p&gt;</span>Customer: {data.name}<span class="tag">&lt;/p&gt;</span>
+      <span class="tag">&lt;p&gt;</span>Email: {data.email}<span class="tag">&lt;/p&gt;</span>
+      <span class="tag">&lt;p&gt;</span>City: {data.address.city}<span class="tag">&lt;/p&gt;</span>
+    <span class="tag">&lt;/div&gt;</span>
+  );
+};
+<span class="kw">export default</span> AccountDetails;</code></pre>
+      </div>
+      <div class="callout amber reveal" style="margin-top:10px"><strong>Note:</strong> JSONPlaceholder is a sample API. It returns demo user data, not real bank account data.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 9</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num">08 / 28</span></span></div>
+  </div>
+</section>
+<section class="slide" data-slide="9" aria-label="Slide 9">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="kicker reveal"><span class="dot"></span>useQuery &middot; Properties</div>
+      <div class="head-row"><div><h2 class="reveal">Important properties <span style="color:var(--teal)">&amp; what to observe</span></h2></div><span class="num reveal">09 / 28</span></div>
+      <div class="two-col reveal">
+        <div class="card"><div class="ico">&#128203;</div><h3>Key useQuery properties</h3>
+          <table class="tbl" style="margin-top:8px"><thead><tr><th>Property</th><th>Purpose</th></tr></thead><tbody>
+            <tr><td><code class="inline">queryKey</code></td><td>Uniquely identifies the query (and cache entry)</td></tr>
+            <tr><td><code class="inline">queryFn</code></td><td>Function that fetches the data</td></tr>
+            <tr><td><code class="inline">data</code></td><td>The API response (when successful)</td></tr>
+            <tr><td><code class="inline">isLoading</code></td><td>Initial loading, no data yet</td></tr>
+            <tr><td><code class="inline">isError</code></td><td>The request failed</td></tr>
+            <tr><td><code class="inline">error</code></td><td>Error information</td></tr>
+          </tbody></table>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:12px"><div class="ico">&#128065;</div><h3>Observe the output</h3>
+            <ul class="steps-list" style="margin-top:8px">
+              <li><div class="step-num">1</div><div class="step-body"><p>Initially, the <strong>loading message</strong> appears.</p></div></li>
+              <li><div class="step-num">2</div><div class="step-body"><p>The API request is executed.</p></div></li>
+              <li><div class="step-num">3</div><div class="step-body"><p>Customer details appear after a successful response.</p></div></li>
+              <li><div class="step-num">4</div><div class="step-body"><p>If the API fails, an <strong>error message</strong> is displayed.</p></div></li>
+            </ul>
+          </div>
+          <div class="callout teal"><strong>queryKey matters.</strong> React Query uses it to cache, dedupe, and refetch the right data. Treat it like the query's ID.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 9</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num">09 / 28</span></span></div>
+  </div>
+</section>
+<section class="slide" data-slide="10" aria-label="Slide 10">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="kicker reveal"><span class="dot"></span>Section 3 &middot; useMutation()</div>
+      <div class="head-row"><div><h2 class="reveal">What is <span style="color:var(--teal)">useMutation()?</span></h2></div><span class="num reveal">10 / 28</span></div>
+      <div class="grid g2 reveal">
+        <div class="card"><div class="ico">&#9998;</div><h3>Definition</h3><p><code class="inline">useMutation()</code> is used to perform operations that <strong>change server-side data</strong>.</p><ul class="bullets" style="margin-top:8px"><li>Creating a customer</li><li>Depositing money</li><li>Updating account information</li><li>Deleting a transaction record</li></ul></div>
+        <div class="card"><div class="ico">&#8644;</div><h3>useQuery() vs useMutation()</h3>
+          <table class="tbl" style="margin-top:8px"><thead><tr><th>useQuery()</th><th>useMutation()</th></tr></thead><tbody>
+            <tr><td>Mainly used to <strong>fetch</strong> data</td><td>Used to <strong>create / update / delete</strong> data</td></tr>
+            <tr><td>Manages query caching</td><td>Does not auto-cache results as queries</td></tr>
+            <tr><td>Usually runs when query is enabled</td><td>Usually runs when <code class="inline">mutate()</code> is called</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+      <div class="callout teal reveal" style="margin-top:12px"><strong>Rule of thumb:</strong> read server data with <code class="inline">useQuery</code>, write server data with <code class="inline">useMutation</code>.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 9</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num">10 / 28</span></span></div>
+  </div>
+</section>
+<section class="slide" data-slide="11" aria-label="Slide 11">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="kicker reveal"><span class="dot"></span>Mutation Example</div>
+      <div class="head-row"><div><h2 class="reveal">Update customer <span style="color:var(--teal)">with useMutation()</span></h2></div><span class="num reveal">11 / 28</span></div>
+      <div class="code-wrap reveal">
+        <div class="code-top"><div class="dots"><span></span><span></span><span></span></div><span class="code-file">src/components/UpdateCustomer.jsx</span><span class="code-lang">jsx</span><button class="copy-btn">Copy</button></div>
+        <pre><code><span class="kw">import</span> { <span class="fn">useMutation</span> } <span class="kw">from</span> <span class="str">"@tanstack/react-query"</span>;
+
+<span class="kw">const</span> <span class="fn">updateCustomer</span> = <span class="kw">async</span> (customer) =&gt; {
+  <span class="kw">const</span> response = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">"https://jsonplaceholder.typicode.com/users/1"</span>, {
+    method: <span class="str">"PUT"</span>,
+    headers: { <span class="str">"Content-Type"</span>: <span class="str">"application/json"</span> },
+    body: JSON.<span class="fn">stringify</span>(customer)
+  });
+  <span class="kw">if</span> (!response.ok) <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="str">"Unable to update customer"</span>);
+  <span class="kw">return</span> response.<span class="fn">json</span>();
+};
+
+<span class="kw">const</span> <span class="fn">UpdateCustomer</span> = () =&gt; {
+  <span class="kw">const</span> mutation = <span class="fn">useMutation</span>({ mutationFn: updateCustomer });
+  <span class="kw">const</span> <span class="fn">handleUpdate</span> = () =&gt; {
+    mutation.<span class="fn">mutate</span>({ name: <span class="str">"Rahul Sharma"</span>, email: <span class="str">"rahul@abcbank.com"</span> });
+  };
+
+  <span class="kw">return</span> (
+    <span class="tag">&lt;div&gt;</span>
+      <span class="tag">&lt;h2&gt;</span>Update Customer<span class="tag">&lt;/h2&gt;</span>
+      <span class="tag">&lt;button</span> <span class="attr">onClick</span>={handleUpdate} <span class="attr">disabled</span>={mutation.isPending}<span class="tag">&gt;</span>
+        {mutation.isPending ? <span class="str">"Updating..."</span> : <span class="str">"Update Customer"</span>}
+      <span class="tag">&lt;/button&gt;</span>
+      {mutation.isSuccess &amp;&amp; <span class="tag">&lt;p&gt;</span>Customer updated successfully!<span class="tag">&lt;/p&gt;</span>}
+      {mutation.isError &amp;&amp; <span class="tag">&lt;p&gt;</span>Error: {mutation.error.message}<span class="tag">&lt;/p&gt;</span>}
+    <span class="tag">&lt;/div&gt;</span>
+  );
+};
+<span class="kw">export default</span> UpdateCustomer;</code></pre>
+      </div>
+      <div class="callout amber reveal" style="margin-top:10px"><strong>Note:</strong> JSONPlaceholder simulates write operations. It does not permanently save the updated customer data.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 9</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num">11 / 28</span></span></div>
+  </div>
+</section>
+<section class="slide" data-slide="12" aria-label="Slide 12">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="kicker reveal"><span class="dot"></span>Mutation &middot; Sync the Cache</div>
+      <div class="head-row"><div><h2 class="reveal">Mutation properties <span style="color:var(--teal)">&amp; cache refresh</span></h2></div><span class="num reveal">12 / 28</span></div>
+      <div class="two-col reveal">
+        <div class="card"><div class="ico">&#128203;</div><h3>Important properties</h3>
+          <table class="tbl" style="margin-top:8px"><thead><tr><th>Property</th><th>Purpose</th></tr></thead><tbody>
+            <tr><td><code class="inline">mutationFn</code></td><td>Function that performs the API operation</td></tr>
+            <tr><td><code class="inline">mutate()</code></td><td>Starts the mutation</td></tr>
+            <tr><td><code class="inline">isPending</code></td><td>Operation is running</td></tr>
+            <tr><td><code class="inline">isSuccess</code></td><td>Operation succeeded</td></tr>
+            <tr><td><code class="inline">isError</code></td><td>Operation failed</td></tr>
+          </tbody></table>
+        </div>
+        <div>
+          <div class="code-wrap">
+            <div class="code-top"><div class="dots"><span></span><span></span><span></span></div><span class="code-file">invalidate after update</span><span class="code-lang">jsx</span><button class="copy-btn">Copy</button></div>
+            <pre><code><span class="kw">import</span> { <span class="fn">useMutation</span>, <span class="fn">useQueryClient</span> } <span class="kw">from</span> <span class="str">"@tanstack/react-query"</span>;
+
+<span class="kw">const</span> queryClient = <span class="fn">useQueryClient</span>();
+
+<span class="kw">const</span> mutation = <span class="fn">useMutation</span>({
+  mutationFn: updateCustomer,
+  onSuccess: () =&gt; {
+    queryClient.<span class="fn">invalidateQueries</span>({
+      queryKey: [<span class="str">"account"</span>]
+    });
+  }
+});</code></pre>
+          </div>
+          <div class="callout green" style="margin-top:10px">After a successful update, <code class="inline">invalidateQueries</code> marks the <code class="inline">["account"]</code> query stale so active components refetch fresh data.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 9</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num">12 / 28</span></span></div>
+  </div>
+</section>
+<section class="slide" data-slide="13" aria-label="Slide 13">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="kicker reveal"><span class="dot"></span>Section 4 &middot; Caching &amp; Stale Time</div>
+      <div class="head-row"><div><h2 class="reveal">Query caching <span style="color:var(--teal)">&amp; staleTime</span></h2></div><span class="num reveal">13 / 28</span></div>
+      <div class="grid g2 reveal">
+        <div class="card"><div class="ico">&#128451;</div><h3>What is Query Caching?</h3><p>Storing previously fetched API data so it can be reused instead of making unnecessary API requests.</p><p style="margin-top:8px"><strong>ABC Bank:</strong> Customer opens Dashboard (fetches account details), then navigates to Accounts &mdash; the same query key means React Query can <strong>reuse the cached response</strong>.</p></div>
+        <div class="card"><div class="ico">&#9201;</div><h3>What is <code class="inline">staleTime</code>?</h3><p>How long fetched data is considered <strong>fresh</strong>.</p>
+          <div class="code-wrap" style="margin-top:10px"><div class="code-top"><div class="dots"><span></span><span></span><span></span></div><span class="code-file">useQuery option</span><span class="code-lang">js</span><button class="copy-btn">Copy</button></div>
+<pre><code><span class="fn">useQuery</span>({
+  queryKey: [<span class="str">"account"</span>],
+  queryFn: fetchAccount,
+  staleTime: <span class="num">30000</span> <span class="cm">// 30 seconds</span>
+});</code></pre></div>
+        </div>
+      </div>
+      <div class="callout teal reveal" style="margin-top:12px">Within 30s the cached data is <strong>fresh</strong> (no refetch needed). After 30s it becomes <strong>stale</strong> &mdash; a stale query can refetch automatically (e.g., on mount or window focus).</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 9</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num">13 / 28</span></span></div>
+  </div>
+</section>
+<section class="slide" data-slide="14" aria-label="Slide 14">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="kicker reveal"><span class="dot"></span>Freshness vs Garbage Collection</div>
+      <div class="head-row"><div><h2 class="reveal">staleTime <span style="color:var(--teal)">vs</span> gcTime</h2></div><span class="num reveal">14 / 28</span></div>
+      <div class="two-col reveal">
+        <div>
+          <table class="tbl"><thead><tr><th>Property</th><th>Purpose</th></tr></thead><tbody>
+            <tr><td><code class="inline">staleTime</code></td><td>How long data remains <strong>fresh</strong></td></tr>
+            <tr><td><code class="inline">gcTime</code></td><td>How long <strong>inactive</strong> cached data stays in memory before garbage collection</td></tr>
+          </tbody></table>
+          <div class="code-wrap" style="margin-top:12px"><div class="code-top"><div class="dots"><span></span><span></span><span></span></div><span class="code-file">staleTime + gcTime</span><span class="code-lang">js</span><button class="copy-btn">Copy</button></div>
+<pre><code><span class="fn">useQuery</span>({
+  queryKey: [<span class="str">"account"</span>],
+  queryFn: fetchAccount,
+  staleTime: <span class="num">30000</span>,  <span class="cm">// fresh for 30s</span>
+  gcTime: <span class="num">300000</span>    <span class="cm">// keep inactive cache 5 min</span>
+});</code></pre></div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:10px"><div class="ico">&#9201;</div><h3>Timeline</h3><ul class="bullets"><li><strong>0&ndash;30s:</strong> data is fresh &rarr; serve from cache, no refetch.</li><li><strong>After 30s:</strong> data is stale &rarr; may refetch on trigger.</li><li><strong>Query inactive:</strong> cached data kept up to 5 min, then garbage-collected.</li></ul></div>
+          <div class="callout amber"><strong>Important:</strong> <code class="inline">staleTime</code> does <em>not</em> delete cached data. It only decides whether data is considered fresh or stale.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 9</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num">14 / 28</span></span></div>
+  </div>
+</section>
+<section class="slide" data-slide="15" aria-label="Slide 15">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="kicker reveal"><span class="dot"></span>Section 4 &middot; Pagination</div>
+      <div class="head-row"><div><h2 class="reveal">Pagination <span style="color:var(--teal)">with React Query</span></h2></div><span class="num reveal">15 / 28</span></div>
+      <div class="code-wrap reveal">
+        <div class="code-top"><div class="dots"><span></span><span></span><span></span></div><span class="code-file">src/components/TransactionHistory.jsx</span><span class="code-lang">jsx</span><button class="copy-btn">Copy</button></div>
+        <pre><code><span class="kw">import</span> { useState } <span class="kw">from</span> <span class="str">"react"</span>;
+<span class="kw">import</span> { <span class="fn">useQuery</span>, <span class="fn">keepPreviousData</span> } <span class="kw">from</span> <span class="str">"@tanstack/react-query"</span>;
+
+<span class="kw">const</span> <span class="fn">fetchTransactions</span> = <span class="kw">async</span> (page) =&gt; {
+  <span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`https://jsonplaceholder.typicode.com/posts?_page=${page}&amp;_limit=5`</span>);
+  <span class="kw">if</span> (!res.ok) <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="str">"Unable to fetch transactions"</span>);
+  <span class="kw">return</span> res.<span class="fn">json</span>();
+};
+
+<span class="kw">const</span> <span class="fn">TransactionHistory</span> = () =&gt; {
+  <span class="kw">const</span> [page, setPage] = <span class="fn">useState</span>(<span class="num">1</span>);
+  <span class="kw">const</span> { data, isPending, isError, error, isFetching } = <span class="fn">useQuery</span>({
+    queryKey: [<span class="str">"transactions"</span>, page],
+    queryFn: () =&gt; <span class="fn">fetchTransactions</span>(page),
+    placeholderData: keepPreviousData
+  });
+  <span class="kw">if</span> (isPending) <span class="kw">return</span> <span class="tag">&lt;p&gt;</span>Loading transactions...<span class="tag">&lt;/p&gt;</span>;
+  <span class="kw">if</span> (isError) <span class="kw">return</span> <span class="tag">&lt;p&gt;</span>Error: {error.message}<span class="tag">&lt;/p&gt;</span>;
+  <span class="kw">return</span> (
+    <span class="tag">&lt;div&gt;</span>
+      <span class="tag">&lt;h2&gt;</span>ABC Bank Transaction History<span class="tag">&lt;/h2&gt;</span>
+      {data.<span class="fn">map</span>((t) =&gt; <span class="tag">&lt;p</span> <span class="attr">key</span>={t.id}<span class="tag">&gt;</span>Transaction ID: {t.id} - {t.title}<span class="tag">&lt;/p&gt;</span>)}
+      <span class="tag">&lt;button</span> <span class="attr">disabled</span>={page === <span class="num">1</span>} <span class="attr">onClick</span>={() =&gt; <span class="fn">setPage</span>((p) =&gt; p - <span class="num">1</span>)}<span class="tag">&gt;</span>Previous<span class="tag">&lt;/button&gt;</span>
+      <span class="tag">&lt;span&gt;</span> Page {page} <span class="tag">&lt;/span&gt;</span>
+      <span class="tag">&lt;button</span> <span class="attr">onClick</span>={() =&gt; <span class="fn">setPage</span>((p) =&gt; p + <span class="num">1</span>)}<span class="tag">&gt;</span>Next<span class="tag">&lt;/button&gt;</span>
+      {isFetching &amp;&amp; <span class="tag">&lt;p&gt;</span>Fetching next page...<span class="tag">&lt;/p&gt;</span>}
+    <span class="tag">&lt;/div&gt;</span>
+  );
+};</code></pre>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 9</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num">15 / 28</span></span></div>
+  </div>
+</section>
+<section class="slide" data-slide="16" aria-label="Slide 16">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="kicker reveal"><span class="dot"></span>Pagination &middot; How It Behaves</div>
+      <div class="head-row"><div><h2 class="reveal">Pagination <span style="color:var(--teal)">key points</span></h2></div><span class="num reveal">16 / 28</span></div>
+      <div class="two-col reveal">
+        <div class="card"><div class="ico">&#128203;</div><h3>What to notice</h3>
+          <ul class="bullets"><li><code class="inline">useState()</code> stores the current page number.</li><li><code class="inline">queryKey</code> includes <code class="inline">page</code> &rarr; each page is a distinct cache entry.</li><li>When page changes, React Query fetches data for the new key.</li><li><code class="inline">keepPreviousData</code> keeps the previous page visible while next loads.</li><li><code class="inline">isFetching</code> indicates a request is running (even with old data shown).</li></ul>
+          <div class="callout teal" style="margin-top:10px"><code class="inline">keepPreviousData</code> is used via <code class="inline">placeholderData</code> in the current TanStack Query API.</div>
+        </div>
+        <div class="rq-demo">
+          <div class="demo-title">Live Demo &middot; Paginated Transactions</div>
+          <div class="demo-row">
+            <button class="demo-btn" id="pg-prev">&#8592; Previous</button>
+            <span class="status-pill loading" id="pg-pill">Page 1</span>
+            <button class="demo-btn primary" id="pg-next">Next &#8594;</button>
+            <span id="pg-fetch" style="font-size:.72rem;color:var(--muted);font-family:'Space Grotesk',sans-serif"></span>
+          </div>
+          <div class="demo-out" id="pg-out"></div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 9</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num">16 / 28</span></span></div>
+  </div>
+</section>
+<section class="slide" data-slide="17" aria-label="Slide 17">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="kicker reveal"><span class="dot"></span>Handling Request States</div>
+      <div class="head-row"><div><h2 class="reveal">Error &amp; <span style="color:var(--teal)">loading states</span></h2></div><span class="num reveal">17 / 28</span></div>
+      <div class="two-col reveal">
+        <div>
+          <table class="tbl"><thead><tr><th>Property</th><th>Meaning</th></tr></thead><tbody>
+            <tr><td><code class="inline">isPending</code></td><td>No data yet and the query is pending</td></tr>
+            <tr><td><code class="inline">isFetching</code></td><td>A request is currently running (incl. background)</td></tr>
+            <tr><td><code class="inline">isError</code></td><td>The request resulted in an error</td></tr>
+            <tr><td><code class="inline">error</code></td><td>Contains error details</td></tr>
+            <tr><td><code class="inline">isSuccess</code></td><td>Data is available successfully</td></tr>
+          </tbody></table>
+          <div class="callout green" style="margin-top:12px"><strong>Key distinction:</strong> <code class="inline">isPending</code> = no data to show yet. <code class="inline">isFetching</code> = a request in flight (you may already have cached data on screen).</div>
+        </div>
+        <div class="code-wrap">
+          <div class="code-top"><div class="dots"><span></span><span></span><span></span></div><span class="code-file">handling states</span><span class="code-lang">jsx</span><button class="copy-btn">Copy</button></div>
+          <pre><code><span class="kw">const</span> { data, isPending, isError, error, isFetching } = <span class="fn">useQuery</span>({
+  queryKey: [<span class="str">"account"</span>],
+  queryFn: fetchAccount
+});
+
+<span class="kw">if</span> (isPending) <span class="kw">return</span> <span class="tag">&lt;p&gt;</span>Loading account information...<span class="tag">&lt;/p&gt;</span>;
+<span class="kw">if</span> (isError)   <span class="kw">return</span> <span class="tag">&lt;p&gt;</span>Error: {error.message}<span class="tag">&lt;/p&gt;</span>;
+
+<span class="kw">return</span> (
+  <span class="tag">&lt;div&gt;</span>
+    <span class="tag">&lt;h2&gt;</span>{data.name}<span class="tag">&lt;/h2&gt;</span>
+    {isFetching &amp;&amp; <span class="tag">&lt;p&gt;</span>Refreshing account information...<span class="tag">&lt;/p&gt;</span>}
+  <span class="tag">&lt;/div&gt;</span>
+);</code></pre>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 9</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num">17 / 28</span></span></div>
+  </div>
+</section>
+<section class="slide" data-slide="18" aria-label="Slide 18">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="kicker reveal"><span class="dot"></span>Section 5 &middot; RxJS Introduction</div>
+      <div class="head-row"><div><h2 class="reveal">What is <span style="color:var(--teal)">RxJS?</span></h2></div><span class="num reveal">18 / 28</span></div>
+      <div class="grid g2 reveal">
+        <div class="card"><div class="ico">&#8767;</div><h3>Definition</h3><p><strong>RxJS</strong> (Reactive Extensions for JavaScript) is a library for working with <strong>asynchronous data streams and events</strong>.</p><p style="margin-top:8px">A <strong>data stream</strong> is a sequence of values or events that occur over time.</p></div>
+        <div class="card"><div class="ico">&#128269;</div><h3>ABC Bank scenario</h3><p>A customer types a transaction ID into a search box. Every keystroke is a new input event.</p><p style="margin-top:8px">RxJS can process these events and <strong>wait until the customer stops typing</strong> before performing the search.</p></div>
+      </div>
+      <div class="grid g2 reveal" style="margin-top:12px">
+        <div class="card"><div class="ico">&#10003;</div><h3>Why RxJS?</h3><ul class="bullets"><li>Search input events &amp; user interactions</li><li>Multiple async events over time</li><li>Real-time data streams</li><li>Data transformation, filtering, and timing</li></ul></div>
+        <div>
+          <div class="code-wrap"><div class="code-top"><div class="dots"><span></span><span></span><span></span></div><span class="code-file">terminal</span><span class="code-lang">bash</span><button class="copy-btn">Copy</button></div>
+<pre><code><span class="cm"># Install RxJS</span>
+npm install rxjs</code></pre></div>
+          <div class="callout teal" style="margin-top:10px"><strong>Promise vs Observable:</strong> a Promise gives one future value. An Observable can emit <em>many</em> values over time.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 9</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num">18 / 28</span></span></div>
+  </div>
+</section>
+<section class="slide" data-slide="19" aria-label="Slide 19">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="kicker reveal"><span class="dot"></span>RxJS Core</div>
+      <div class="head-row"><div><h2 class="reveal">Observables <span style="color:var(--teal)">&mdash; values over time</span></h2></div><span class="num reveal">19 / 28</span></div>
+      <div class="two-col reveal">
+        <div>
+          <p class="lead" style="margin-bottom:10px">An <strong>Observable</strong> is a source that produces values over time. Other parts of the app <strong>subscribe</strong> to receive those values.</p>
+          <div class="code-wrap">
+            <div class="code-top"><div class="dots"><span></span><span></span><span></span></div><span class="code-file">src/rxjs/observableDemo.js</span><span class="code-lang">js</span><button class="copy-btn">Copy</button></div>
+            <pre><code><span class="kw">import</span> { <span class="fn">Observable</span> } <span class="kw">from</span> <span class="str">"rxjs"</span>;
+
+<span class="kw">const</span> accountObservable = <span class="kw">new</span> <span class="fn">Observable</span>((subscriber) =&gt; {
+  subscriber.<span class="fn">next</span>(<span class="str">"Account Created"</span>);
+  subscriber.<span class="fn">next</span>(<span class="str">"Money Deposited"</span>);
+  subscriber.<span class="fn">next</span>(<span class="str">"Balance Updated"</span>);
+  subscriber.<span class="fn">complete</span>();
+});
+
+accountObservable.<span class="fn">subscribe</span>({
+  next: (value) =&gt; console.<span class="fn">log</span>(value),
+  error: (error) =&gt; console.<span class="fn">log</span>(error),
+  complete: () =&gt; console.<span class="fn">log</span>(<span class="str">"Stream completed"</span>)
+});</code></pre>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:10px"><div class="ico">&#128203;</div><h3>Key methods</h3>
+            <table class="tbl" style="margin-top:8px"><thead><tr><th>Method</th><th>Purpose</th></tr></thead><tbody>
+              <tr><td><code class="inline">next()</code></td><td>Sends a value to subscribers</td></tr>
+              <tr><td><code class="inline">error()</code></td><td>Sends an error and terminates</td></tr>
+              <tr><td><code class="inline">complete()</code></td><td>Signals the stream has finished</td></tr>
+              <tr><td><code class="inline">subscribe()</code></td><td>Starts listening to the Observable</td></tr>
+            </tbody></table>
+          </div>
+          <div class="console-out"><span class="dim">$ node observableDemo.js</span>
+Account Created
+Money Deposited
+Balance Updated
+<span class="ok">Stream completed</span></div>
+        </div>
+      </div>
+      <div class="callout amber reveal" style="margin-top:10px"><strong>Important:</strong> An Observable generally doesn't produce values until someone <code class="inline">subscribe()</code>s. For ongoing streams, clean up subscriptions when no longer needed.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 9</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num">19 / 28</span></span></div>
+  </div>
+</section>
+<section class="slide" data-slide="20" aria-label="Slide 20">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="kicker reveal"><span class="dot"></span>RxJS Core</div>
+      <div class="head-row"><div><h2 class="reveal">Subjects <span style="color:var(--teal)">&mdash; multicast events</span></h2></div><span class="num reveal">20 / 28</span></div>
+      <div class="two-col reveal">
+        <div>
+          <p class="lead" style="margin-bottom:10px">A <strong>Subject</strong> is a special Observable that can both <strong>send</strong> and <strong>receive</strong> values. You push values with <code class="inline">next()</code>, and it broadcasts to <strong>multiple subscribers</strong>.</p>
+          <div class="code-wrap">
+            <div class="code-top"><div class="dots"><span></span><span></span><span></span></div><span class="code-file">src/rxjs/subjectDemo.js</span><span class="code-lang">js</span><button class="copy-btn">Copy</button></div>
+            <pre><code><span class="kw">import</span> { <span class="fn">Subject</span> } <span class="kw">from</span> <span class="str">"rxjs"</span>;
+
+<span class="kw">const</span> transactionSubject = <span class="kw">new</span> <span class="fn">Subject</span>();
+
+transactionSubject.<span class="fn">subscribe</span>((msg) =&gt; console.<span class="fn">log</span>(<span class="str">"Dashboard:"</span>, msg));
+transactionSubject.<span class="fn">subscribe</span>((msg) =&gt; console.<span class="fn">log</span>(<span class="str">"Notification:"</span>, msg));
+
+transactionSubject.<span class="fn">next</span>(<span class="str">"New transaction completed"</span>);
+transactionSubject.<span class="fn">next</span>(<span class="str">"Account balance updated"</span>);</code></pre>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:10px"><div class="ico">&#128226;</div><h3>ABC Bank scenario</h3><p>When a transaction completes, multiple components react:</p><ul class="bullets"><li>Dashboard shows a notification</li><li>Transaction section updates</li><li>Notification component alerts the user</li></ul></div>
+          <div class="console-out"><span class="dim">$ node subjectDemo.js</span>
+Dashboard: New transaction completed
+Notification: New transaction completed
+
+Dashboard: Account balance updated
+Notification: Account balance updated</div>
+        </div>
+      </div>
+      <div class="callout teal reveal" style="margin-top:10px">A Subject is both an <strong>Observable</strong> (can be subscribed to) and an <strong>Observer</strong> (can receive values via <code class="inline">next</code>).</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 9</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num">20 / 28</span></span></div>
+  </div>
+</section>
+<section class="slide" data-slide="21" aria-label="Slide 21">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="kicker reveal"><span class="dot"></span>Section 6 &middot; RxJS Operators</div>
+      <div class="head-row"><div><h2 class="reveal">Operators: <span style="color:var(--teal)">map()</span></h2></div><span class="num reveal">21 / 28</span></div>
+      <div class="two-col reveal">
+        <div>
+          <p class="lead" style="margin-bottom:10px">Operators are functions used to <strong>transform, filter, or control</strong> values emitted by Observables. We combine them with <code class="inline">pipe()</code>.</p>
+          <div class="card" style="margin-bottom:10px"><div class="ico">&#8634;</div><h3>map() &mdash; transform each value</h3><p>Works like <code class="inline">Array.map()</code>, but for Observable streams. Each emitted value becomes a new value.</p></div>
+          <div class="console-out"><span class="dim">$ node mapDemo.js</span>
+Deposited Amount: &#8377;1000
+Deposited Amount: &#8377;2000
+Deposited Amount: &#8377;3000</div>
+        </div>
+        <div class="code-wrap">
+          <div class="code-top"><div class="dots"><span></span><span></span><span></span></div><span class="code-file">src/rxjs/mapDemo.js</span><span class="code-lang">js</span><button class="copy-btn">Copy</button></div>
+          <pre><code><span class="kw">import</span> { <span class="fn">of</span> } <span class="kw">from</span> <span class="str">"rxjs"</span>;
+<span class="kw">import</span> { <span class="fn">map</span> } <span class="kw">from</span> <span class="str">"rxjs/operators"</span>;
+
+<span class="kw">const</span> transactions = <span class="fn">of</span>(<span class="num">1000</span>, <span class="num">2000</span>, <span class="num">3000</span>);
+
+transactions
+  .<span class="fn">pipe</span>(
+    <span class="fn">map</span>((amount) =&gt; <span class="str">`Deposited Amount: &#8377;${amount}`</span>)
+  )
+  .<span class="fn">subscribe</span>((value) =&gt; console.<span class="fn">log</span>(value));</code></pre>
+        </div>
+      </div>
+      <div class="callout teal reveal" style="margin-top:10px"><strong>Flow:</strong> <code class="inline">of()</code> creates the stream &rarr; <code class="inline">pipe()</code> applies operators &rarr; <code class="inline">map()</code> transforms &rarr; <code class="inline">subscribe()</code> receives.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 9</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num">21 / 28</span></span></div>
+  </div>
+</section>
+<section class="slide" data-slide="22" aria-label="Slide 22">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="kicker reveal"><span class="dot"></span>RxJS Operators</div>
+      <div class="head-row"><div><h2 class="reveal">debounceTime() <span style="color:var(--teal)">&mdash; wait for pause</span></h2></div><span class="num reveal">22 / 28</span></div>
+      <div class="two-col reveal">
+        <div>
+          <p class="lead" style="margin-bottom:10px"><code class="inline">debounceTime()</code> waits for a period after the latest value. If a new value arrives before the wait ends, the previous pending value is <strong>dropped</strong>.</p>
+          <div class="grid g2" style="margin-bottom:10px">
+            <div class="card" style="padding:12px"><h3 style="color:var(--coral);font-size:.9rem">Without debounce</h3><p style="font-size:.78rem">R, RA, RAH, RAHU, RAHUL &rarr; <strong>5 API requests</strong></p></div>
+            <div class="card" style="padding:12px"><h3 style="color:var(--green);font-size:.9rem">With debounceTime(500)</h3><p style="font-size:.78rem">Type "RAHUL", pause 500ms &rarr; <strong>1 request</strong></p></div>
+          </div>
+          <div class="code-wrap">
+            <div class="code-top"><div class="dots"><span></span><span></span><span></span></div><span class="code-file">src/rxjs/debounceDemo.js</span><span class="code-lang">js</span><button class="copy-btn">Copy</button></div>
+            <pre><code><span class="kw">import</span> { <span class="fn">Subject</span> } <span class="kw">from</span> <span class="str">"rxjs"</span>;
+<span class="kw">import</span> { <span class="fn">debounceTime</span> } <span class="kw">from</span> <span class="str">"rxjs/operators"</span>;
+
+<span class="kw">const</span> searchSubject = <span class="kw">new</span> <span class="fn">Subject</span>();
+searchSubject.<span class="fn">pipe</span>(<span class="fn">debounceTime</span>(<span class="num">500</span>)).<span class="fn">subscribe</span>((value) =&gt; {
+  console.<span class="fn">log</span>(<span class="str">"Search API called:"</span>, value);
+});
+
+searchSubject.<span class="fn">next</span>(<span class="str">"R"</span>); searchSubject.<span class="fn">next</span>(<span class="str">"RA"</span>);
+searchSubject.<span class="fn">next</span>(<span class="str">"RAH"</span>); searchSubject.<span class="fn">next</span>(<span class="str">"RAHU"</span>);
+searchSubject.<span class="fn">next</span>(<span class="str">"RAHUL"</span>);</code></pre>
+          </div>
+        </div>
+        <div>
+          <div class="console-out" style="margin-bottom:12px"><span class="dim">$ node debounceDemo.js</span>
+<span class="ok">Search API called: RAHUL</span>
+
+<span class="dim"># only the last value emitted (others dropped within 500ms)</span></div>
+          <div class="rx-demo">
+            <div class="demo-title">Live Demo &middot; debounceTime(500ms)</div>
+            <div class="demo-row">
+              <input class="demo-input" id="db-input" type="text" placeholder="Type a transaction name..." />
+              <button class="demo-btn" id="db-clear">Clear</button>
+            </div>
+            <div style="font-size:.72rem;color:var(--muted);margin-bottom:6px;font-family:'Space Grotesk',sans-serif">Keystrokes: <strong id="db-count" style="color:var(--coral)">0</strong> &nbsp;|&nbsp; API calls (debounced): <strong id="db-api" style="color:var(--green)">0</strong></div>
+            <div class="demo-out" id="db-out"><span class="dim">Start typing to see events...</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 9</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num">22 / 28</span></span></div>
+  </div>
+</section>
+<section class="slide" data-slide="23" aria-label="Slide 23">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="kicker reveal"><span class="dot"></span>Section 7 &middot; RxJS + React</div>
+      <div class="head-row"><div><h2 class="reveal">Custom Hook: <span style="color:var(--teal)">useSearchStream</span></h2></div><span class="num reveal">23 / 28</span></div>
+      <div class="code-wrap reveal">
+        <div class="code-top"><div class="dots"><span></span><span></span><span></span></div><span class="code-file">src/hooks/useSearchStream.js</span><span class="code-lang">js</span><button class="copy-btn">Copy</button></div>
+        <pre><code><span class="kw">import</span> { useEffect, useRef, useState } <span class="kw">from</span> <span class="str">"react"</span>;
+<span class="kw">import</span> { Subject, map, debounceTime, distinctUntilChanged } <span class="kw">from</span> <span class="str">"rxjs"</span>;
+
+<span class="kw">const</span> <span class="fn">useSearchStream</span> = () =&gt; {
+  <span class="kw">const</span> [searchTerm, setSearchTerm] = <span class="fn">useState</span>(<span class="str">""</span>);
+  <span class="kw">const</span> searchSubject = <span class="fn">useRef</span>(<span class="kw">new</span> <span class="fn">Subject</span>());
+
+  <span class="fn">useEffect</span>(() =&gt; {
+    <span class="kw">const</span> subscription = searchSubject.current.<span class="fn">pipe</span>(
+      <span class="fn">debounceTime</span>(<span class="num">500</span>),
+      <span class="fn">map</span>((value) =&gt; value.<span class="fn">trim</span>()),
+      <span class="fn">distinctUntilChanged</span>()
+    ).<span class="fn">subscribe</span>((value) =&gt; { <span class="fn">setSearchTerm</span>(value); });
+
+    <span class="kw">return</span> () =&gt; { subscription.<span class="fn">unsubscribe</span>(); };
+  }, []);
+
+  <span class="kw">const</span> <span class="fn">handleSearch</span> = (value) =&gt; { searchSubject.current.<span class="fn">next</span>(value); };
+  <span class="kw">return</span> { searchTerm, handleSearch };
+};
+<span class="kw">export default</span> useSearchStream;</code></pre>
+      </div>
+      <div class="grid g4 reveal" style="margin-top:10px">
+        <div class="card" style="padding:10px"><h3 style="font-size:.85rem">Subject</h3><p style="font-size:.74rem">Receives raw input values</p></div>
+        <div class="card" style="padding:10px"><h3 style="font-size:.85rem">debounceTime(500)</h3><p style="font-size:.74rem">Waits for a pause</p></div>
+        <div class="card" style="padding:10px"><h3 style="font-size:.85rem">map + distinct</h3><p style="font-size:.74rem">Trim &amp; skip duplicates</p></div>
+        <div class="card" style="padding:10px"><h3 style="font-size:.85rem">unsubscribe()</h3><p style="font-size:.74rem">Cleanup on unmount</p></div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 9</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num">23 / 28</span></span></div>
+  </div>
+</section>
+<section class="slide" data-slide="24" aria-label="Slide 24">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="kicker reveal"><span class="dot"></span>Use the Hook</div>
+      <div class="head-row"><div><h2 class="reveal">Transaction search <span style="color:var(--teal)">component</span></h2></div><span class="num reveal">24 / 28</span></div>
+      <div class="two-col reveal">
+        <div class="code-wrap">
+          <div class="code-top"><div class="dots"><span></span><span></span><span></span></div><span class="code-file">src/components/TransactionSearch.jsx</span><span class="code-lang">jsx</span><button class="copy-btn">Copy</button></div>
+          <pre><code><span class="kw">import</span> { useState } <span class="kw">from</span> <span class="str">"react"</span>;
+<span class="kw">import</span> useSearchStream <span class="kw">from</span> <span class="str">"../hooks/useSearchStream"</span>;
+
+<span class="kw">const</span> <span class="fn">TransactionSearch</span> = () =&gt; {
+  <span class="kw">const</span> [input, setInput] = <span class="fn">useState</span>(<span class="str">""</span>);
+  <span class="kw">const</span> { searchTerm, handleSearch } = <span class="fn">useSearchStream</span>();
+
+  <span class="kw">const</span> <span class="fn">handleChange</span> = (e) =&gt; {
+    <span class="kw">const</span> value = e.target.value;
+    <span class="fn">setInput</span>(value);
+    <span class="fn">handleSearch</span>(value);
+  };
+
+  <span class="kw">return</span> (
+    <span class="tag">&lt;div&gt;</span>
+      <span class="tag">&lt;h2&gt;</span>ABC Bank Transaction Search<span class="tag">&lt;/h2&gt;</span>
+      <span class="tag">&lt;input</span> <span class="attr">value</span>={input} <span class="attr">onChange</span>={handleChange}
+        <span class="attr">placeholder</span>=<span class="str">"Enter transaction ID or name"</span> <span class="tag">/&gt;</span>
+      <span class="tag">&lt;p&gt;</span>Typed Value: {input}<span class="tag">&lt;/p&gt;</span>
+      <span class="tag">&lt;p&gt;</span>Processed Search Value: {searchTerm}<span class="tag">&lt;/p&gt;</span>
+    <span class="tag">&lt;/div&gt;</span>
+  );
+};
+<span class="kw">export default</span> TransactionSearch;</code></pre>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:10px"><div class="ico">&#128065;</div><h3>Observe the output</h3>
+            <ul class="steps-list" style="margin-top:8px">
+              <li><div class="step-num">1</div><div class="step-body"><p>Type <strong>RAHUL</strong> in the search box.</p></div></li>
+              <li><div class="step-num">2</div><div class="step-body"><p><strong>Typed Value</strong> updates immediately on every keystroke.</p></div></li>
+              <li><div class="step-num">3</div><div class="step-body"><p><strong>Processed Search Value</strong> updates after you stop typing for 500ms.</p></div></li>
+              <li><div class="step-num">4</div><div class="step-body"><p>Keep typing &rarr; the waiting period restarts.</p></div></li>
+            </ul>
+          </div>
+          <div class="callout teal">This hook processes input only. To hit a real API, feed the processed <code class="inline">searchTerm</code> into a React Query <code class="inline">useQuery</code> (with <code class="inline">searchTerm</code> in the <code class="inline">queryKey</code>).</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 9</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num">24 / 28</span></span></div>
+  </div>
+</section>
+<section class="slide" data-slide="25" aria-label="Slide 25">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="kicker reveal"><span class="dot"></span>Connecting the Pieces</div>
+      <div class="head-row"><div><h2 class="reveal">Mutation &rarr; <span style="color:var(--teal)">invalidate &rarr; refetch</span></h2></div><span class="num reveal">25 / 28</span></div>
+      <div class="flow-rail reveal">
+        <div class="flow-node"><div class="flow-box"><h4>User clicks</h4><p>Update Customer</p></div></div>
+        <div class="flow-arrow"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        <div class="flow-node"><div class="flow-box hl-teal"><h4>useMutation()</h4><p>Sends PUT request</p></div></div>
+        <div class="flow-arrow"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        <div class="flow-node"><div class="flow-box hl-amber"><h4>onSuccess()</h4><p>Mutation succeeded</p></div></div>
+        <div class="flow-arrow"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        <div class="flow-node"><div class="flow-box hl-coral"><h4>invalidateQueries</h4><p>Marks ["account"] stale</p></div></div>
+        <div class="flow-arrow"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        <div class="flow-node"><div class="flow-box"><h4>UI refetches</h4><p>Fresh data shown</p></div></div>
+      </div>
+      <div class="grid g2 reveal" style="margin-top:14px">
+        <div class="card"><div class="ico">&#10003;</div><h3>Why this matters</h3><p>After a profile update, the Dashboard should show the latest info. Invalidating the query keeps server data <strong>synchronized across components</strong> without manual state plumbing.</p></div>
+        <div class="card"><div class="ico">&#9889;</div><h3>Where RxJS fits here</h3><p>React Query owns <strong>server state</strong> (fetch/cache/sync). RxJS owns <strong>event streams</strong> (keystrokes, live events). Use them together: RxJS shapes the input, React Query fetches the right data.</p></div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 9</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num">25 / 28</span></span></div>
+  </div>
+</section>
+<section class="slide" data-slide="26" aria-label="Slide 26">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="kicker reveal"><span class="dot"></span>Decision Guide</div>
+      <div class="head-row"><div><h2 class="reveal">When to use <span style="color:var(--teal)">what</span></h2></div><span class="num reveal">26 / 28</span></div>
+      <div class="compare reveal">
+        <div class="compare-col ctx">
+          <div class="compare-head">React Query</div>
+          <div class="compare-body"><ul class="bullets"><li>Server data: fetch, cache, sync, refetch</li><li>Loading / error / success states for APIs</li><li>Mutations + cache invalidation</li><li>Pagination, background refresh</li><li>Source of truth lives on the <strong>server</strong></li></ul></div>
+        </div>
+        <div class="compare-col rtk">
+          <div class="compare-head">RxJS</div>
+          <div class="compare-body"><ul class="bullets"><li>Streams of events over time</li><li>Keystrokes, clicks, websocket/live feeds</li><li>Compose with operators (map, debounce, filter&hellip;)</li><li>Cancel/cleanup via unsubscribe</li><li>Great for <strong>event shaping</strong> before acting</li></ul></div>
+        </div>
+      </div>
+      <div class="callout green reveal" style="margin-top:12px"><strong>ABC Bank combo:</strong> RxJS debounces the search box input &rarr; the debounced value drives a React Query <code class="inline">useQuery</code> &rarr; cached, deduped, and synchronized results.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 9</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num">26 / 28</span></span></div>
+  </div>
+</section>
+<section class="slide" data-slide="27" aria-label="Slide 27">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="kicker reveal"><span class="dot"></span>Recap</div>
+      <div class="head-row"><div><h2 class="reveal">Key takeaways <span style="color:var(--teal)">&mdash; Day 9</span></h2></div><span class="num reveal">27 / 28</span></div>
+      <div class="grid g3 reveal">
+        <div class="card"><div class="ico">&#128421;</div><h3>TanStack Query</h3><p>Manages server state: fetch, cache, sync, update. Configure once with <code class="inline">QueryClientProvider</code>.</p></div>
+        <div class="card"><div class="ico">&#9889;</div><h3>useQuery / useMutation</h3><p><code class="inline">useQuery</code> reads (key + fn). <code class="inline">useMutation</code> writes (mutate). Invalidate queries to refetch fresh data.</p></div>
+        <div class="card"><div class="ico">&#9201;</div><h3>Cache &amp; Freshness</h3><p><code class="inline">staleTime</code> = freshness window. <code class="inline">gcTime</code> = inactive cache lifetime. <code class="inline">keepPreviousData</code> smooths pagination.</p></div>
+        <div class="card"><div class="ico">&#8767;</div><h3>Observables &amp; Subjects</h3><p>Observable emits values over time; <code class="inline">subscribe()</code> to listen. Subject multicasts with <code class="inline">next()</code> to many subscribers.</p></div>
+        <div class="card"><div class="ico">&#8634;</div><h3>Operators</h3><p><code class="inline">pipe()</code> composes behavior. <code class="inline">map()</code> transforms values; <code class="inline">debounceTime()</code> waits for a pause to cut noise.</p></div>
+        <div class="card"><div class="ico">&#128279;</div><h3>RxJS + React</h3><p>Wrap streams in a custom hook, manage subscription lifecycle, and feed the processed value into your UI (or React Query).</p></div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 9</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num">27 / 28</span></span></div>
+  </div>
+</section>
+<section class="slide divider" data-slide="28" aria-label="Slide 28">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="reveal">
+        <div class="kicker"><span class="dot"></span>Day 9 Complete</div>
+        <h2 style="font-size:clamp(30px,4vw,52px);margin-top:10px">Server data <span style="color:var(--teal)">in sync.</span><br>Events under <span style="color:var(--amber)">control.</span></h2>
+        <p class="lead" style="margin-top:14px;max-width:760px">You can now fetch and cache server data with TanStack Query, handle mutations safely, and tame noisy event streams with RxJS.</p>
+        <div class="meta" style="margin-top:16px">
+          <span class="m">&bull; useQuery</span><span class="m">&bull; useMutation</span><span class="m">&bull; staleTime / gcTime</span>
+          <span class="m">&bull; Observable</span><span class="m">&bull; debounceTime</span><span class="m">&bull; Custom Hook</span>
+        </div>
+        <p style="margin-top:28px;font-size:13px;color:var(--muted)"><strong>Naveen Kumar Sharma</strong> &middot; MERN Stack ILT &middot; Day 9 / 28</p>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 9</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num">28 / 28</span></span></div>
+  </div>
+</section>
+</div>
+<div class="dock" role="navigation" aria-label="Slide navigation">
+  <button class="nav-btn" id="prev" type="button" aria-label="Previous slide">&#8249;</button>
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress"></div></div>
+  <span class="dock-count" id="count">01 / 28</span>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <button class="nav-btn" id="next" type="button" aria-label="Next slide">&#8250;</button>
+  <span class="hint-key"><span class="kbd">&#8592;</span> <span class="kbd">&#8594;</span></span>
+</div>
+
+<script>
+/* Day 9 demos */
+(() => {
+  const data = {
+    1: [["TXN-1001","Salary credit","₹50,000"],["TXN-1002","UPI to Rohan","₹1,200"],["TXN-1003","Electricity bill","₹2,450"],["TXN-1004","ATM withdrawal","₹5,000"],["TXN-1005","Interest credit","₹320"]],
+    2: [["TXN-1006","Mobile recharge","₹599"],["TXN-1007","Deposit - branch","₹10,000"],["TXN-1008","IMPS to Neha","₹3,500"],["TXN-1009","Groceries","₹1,860"],["TXN-1010","Fuel","₹2,200"]],
+    3: [["TXN-1011","Rent transfer","₹15,000"],["TXN-1012","Cashback","₹75"],["TXN-1013","Movie tickets","₹800"],["TXN-1014","Insurance premium","₹4,200"],["TXN-1015","FD interest","₹1,100"]]
+  };
+  let page = 1; let timer = null;
+  const outEl = document.getElementById('pg-out');
+  const pill = document.getElementById('pg-pill');
+  const fetchEl = document.getElementById('pg-fetch');
+  const prev = document.getElementById('pg-prev');
+  const next = document.getElementById('pg-next');
+  const render = (p, loading) => {
+    const rows = data[p].map(r => '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('');
+    outEl.innerHTML = '<table class="mini-table"><thead><tr><th>ID</th><th>Description</th><th>Amount</th></tr></thead><tbody>'+rows+'</tbody></table>' + (loading ? '<div class="dim" style="margin-top:8px">Showing previous page while fetching page '+p+'...</div>' : '<div class="ok" style="margin-top:8px">queryKey: ["transactions", '+p+'] &mdash; served</div>');
+    pill.textContent = 'Page ' + p + ' of 3';
+    prev.disabled = p === 1; next.disabled = p === 3;
+  };
+  const go = (dir) => {
+    const np = Math.min(3, Math.max(1, page + dir));
+    if (np === page) return;
+    fetchEl.textContent = 'isFetching: true...';
+    pill.className = 'status-pill loading';
+    render(page, true);
+    clearTimeout(timer);
+    timer = setTimeout(() => { page = np; render(page, false); fetchEl.textContent = ''; pill.className = 'status-pill fresh'; }, 700);
+  };
+  if (prev && next) { prev.addEventListener('click', () => go(-1)); next.addEventListener('click', () => go(1)); render(1, false); pill.className = 'status-pill fresh'; }
+
+  const inp = document.getElementById('db-input');
+  const outDb = document.getElementById('db-out');
+  const countEl = document.getElementById('db-count');
+  const apiEl = document.getElementById('db-api');
+  const clear = document.getElementById('db-clear');
+  let keystrokes = 0, apiCalls = 0, dbTimer = null;
+  const log = (msg, cls) => { const d = document.createElement('div'); d.className = cls||''; d.textContent = msg; outDb.appendChild(d); outDb.scrollTop = outDb.scrollHeight; };
+  if (inp) {
+    inp.addEventListener('input', (e) => {
+      keystrokes++; countEl.textContent = keystrokes;
+      log('next("' + e.target.value + '")  (keystroke)', 'dim');
+      clearTimeout(dbTimer);
+      dbTimer = setTimeout(() => {
+        if (e.target.value.trim() === '') return;
+        apiCalls++; apiEl.textContent = apiCalls;
+        log('=> Search API called: "' + e.target.value.trim() + '"', 'ok');
+      }, 500);
+    });
+    clear.addEventListener('click', () => { inp.value=''; outDb.innerHTML='<span class="dim">Start typing to see events...</span>'; keystrokes=0; apiCalls=0; countEl.textContent='0'; apiEl.textContent='0'; clearTimeout(dbTimer); });
+  }
+})();
+</script>
+
+<script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  const countEl = document.getElementById('count');
+  const progressEl = document.getElementById('progress');
+  const dotsEl = document.getElementById('dots');
+  const prevBtn = document.getElementById('prev');
+  const nextBtn = document.getElementById('next');
+  let current = 0;
+  const pad2 = (n) => String(n).padStart(2, '0');
+  slides.forEach((_, i) => { const b = document.createElement('button'); b.type='button'; b.className='dot-btn'; b.setAttribute('aria-label','Go to slide '+(i+1)); b.addEventListener('click',()=>goTo(i)); dotsEl.appendChild(b); });
+  const dots = Array.from(dotsEl.children);
+  function goTo(index){
+    const next = Math.max(0, Math.min(total - 1, index));
+    if (next === current && slides[current].classList.contains('active')) { updateUI(); return; }
+    slides[current].classList.remove('active');
+    current = next;
+    slides[current].classList.add('active');
+    updateUI();
+  }
+  function updateUI(){
+    countEl.textContent = pad2(current + 1) + ' / ' + pad2(total);
+    progressEl.style.width = ((current + 1) / total * 100) + '%';
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === total - 1;
+    dots.forEach((d,i)=>d.classList.toggle('active', i===current));
+    const activeDot = dots[current];
+    if (activeDot) activeDot.scrollIntoView({block:'nearest', inline:'nearest'});
+    slides[current].querySelectorAll('.reveal').forEach((el)=>{ el.style.animation='none'; el.offsetHeight; el.style.animation=''; });
+  }
+  function next(){ if(current < total-1) goTo(current+1); }
+  function prev(){ if(current > 0) goTo(current-1); }
+  prevBtn.addEventListener('click', prev);
+  nextBtn.addEventListener('click', next);
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest('input,textarea,select,[contenteditable="true"]')) return;
+    if (e.key==='ArrowRight' || e.key==='PageDown' || e.key===' ') { e.preventDefault(); next(); }
+    else if (e.key==='ArrowLeft' || e.key==='PageUp') { e.preventDefault(); prev(); }
+    else if (e.key==='Home') { e.preventDefault(); goTo(0); }
+    else if (e.key==='End') { e.preventDefault(); goTo(total-1); }
+  });
+  let touchX = null;
+  document.addEventListener('touchstart',(e)=>{ touchX = e.changedTouches[0].clientX; }, {passive:true});
+  document.addEventListener('touchend',(e)=>{ if(touchX===null) return; const dx = e.changedTouches[0].clientX - touchX; touchX=null; if(Math.abs(dx)>50){ dx<0?next():prev(); } }, {passive:true});
+  document.querySelectorAll('[data-goto]').forEach((el) => {
+    const handler = () => { const n = parseInt(el.getAttribute('data-goto'),10); if(!Number.isNaN(n)) goTo(n-1); };
+    el.addEventListener('click', handler);
+    el.addEventListener('keydown', (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); handler(); } });
+    if(!el.hasAttribute('tabindex')) el.setAttribute('tabindex','0');
+    el.setAttribute('role','button');
+  });
+  const copyToClipboard = async (text) => {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch { const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.focus(); ta.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(e){ ok=false; } document.body.removeChild(ta); return ok; }
+  };
+  document.querySelectorAll('.code-wrap').forEach((block) => {
+    const btn = block.querySelector('.copy-btn'); const code = block.querySelector('pre');
+    if(!btn||!code) return;
+    btn.addEventListener('click', async () => { const ok = await copyToClipboard(code.innerText); btn.textContent = ok ? 'Copied!' : 'Failed'; btn.classList.toggle('copied', ok); setTimeout(()=>{ btn.textContent='Copy'; btn.classList.remove('copied'); }, 1200); });
+  });
+  goTo(0);
+})();
+</script>
+</body>
+</html>
