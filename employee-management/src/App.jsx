@@ -1,14 +1,10 @@
 import { Navigate, Route, Routes } from "react-router";
 import Menu from "./pages/Menu";
 import Home from "./components/Home";
-import Employees from "./components/Employees";
 import EmployeeDetails from "./components/EmployeeDetails";
 import PersonalDetails from "./components/PersonalDetails"
 import AddressDetails from "./components/AddressDetails"
-import PageNotFound from "./components/PageNotFound";
 import AccountBalance from "./components/AccountBalance";
-import CustomerDetails from "./components/CustomerDetails";
-import Dashboard from "./components/Dashboard";
 import { useTheme } from "./context/ThemeContext";
 
 const App = () => {
@@ -26,7 +22,7 @@ const App = () => {
       <h1>Employee Management System</h1>
       <Menu/>   
       <Routes>
-         <Route path="/" element={<Dashboard/>} />
+         <Route path="/" element={<Home/>} />
          <Route path="/employees" element={<AccountBalance/>} />
          <Route path="/account" element={<AccountBalance/>}/>
          

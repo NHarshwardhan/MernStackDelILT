@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 10 Lab Guide | Node.js Fundamentals &amp; Express APIs</title>
+<meta name="description" content="Hands-on Day 10 lab guide for the Student Management System: Node.js fundamentals, event loop, core modules, Express.js, REST APIs, middleware, error handling, logging, and connecting React to Express.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#182830;--ink-soft:#4d6069;--muted:#75868f;--paper:#f4f8fa;--surface:#ffffff;--surface-2:#eef5f8;
+  --teal:#0788b8;--teal-deep:#06688f;--teal-soft:#e6f6fb;--amber:#d99b22;--amber-soft:#fdf4dc;
+  --coral:#d87838;--coral-soft:#fdf0e5;--green:#2e8961;--green-soft:#e6f5ed;--red:#b64b43;--red-soft:#fbeae8;
+  --violet:#6a5bb5;--violet-soft:#efecfa;--line:#d9e4e8;--line-strong:#c8d8de;
+  --shadow-sm:0 1px 2px rgba(24,40,48,.03),0 8px 24px rgba(24,40,48,.05);
+  --shadow-lg:0 24px 60px rgba(24,40,48,.12);--radius:18px;--radius-sm:12px;--sidebar:292px;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'Space Grotesk',var(--font-body);--font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font-body);color:var(--ink);background:radial-gradient(900px 600px at 92% -10%,rgba(7,136,184,.09),transparent 62%),radial-gradient(700px 480px at 0% 100%,rgba(217,155,34,.05),transparent 64%),var(--paper);line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:rgba(7,136,184,.2)}
+a{color:var(--teal-deep)}a:hover{color:var(--teal)}button{font:inherit;cursor:pointer}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.16;letter-spacing:-.02em;margin:0}
+p{margin:0 0 12px}p:last-child{margin-bottom:0}
+code{font-family:var(--font-mono)}
+.skip-link{position:fixed;left:12px;top:-60px;z-index:999;background:var(--ink);color:#fff;padding:9px 14px;border-radius:8px;text-decoration:none;transition:top .2s}
+.skip-link:focus{top:12px}
+:focus-visible{outline:3px solid rgba(7,136,184,.5);outline-offset:2px}
+.sidebar{position:fixed;inset:0 auto 0 0;z-index:60;width:var(--sidebar);display:flex;flex-direction:column;overflow-y:auto;color:#d8e6eb;background:radial-gradient(500px 320px at 20% 0%,rgba(7,136,184,.2),transparent 70%),linear-gradient(180deg,#10232c 0%,#0d1c23 100%);border-right:1px solid rgba(255,255,255,.07);padding:22px 16px 18px;scrollbar-width:thin;scrollbar-color:#35515d transparent}
+.sidebar::-webkit-scrollbar{width:6px}.sidebar::-webkit-scrollbar-thumb{background:#35515d;border-radius:6px}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 20px;border-bottom:1px solid rgba(255,255,255,.09)}
+.brand-mark{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;font-family:var(--font-head);font-weight:700;font-size:15px;color:#fff;background:linear-gradient(135deg,var(--teal),#0b6f95);box-shadow:0 8px 20px rgba(7,136,184,.35)}
+.brand-name{font-family:var(--font-head);font-size:14px;font-weight:700;color:#fff;letter-spacing:-.01em;line-height:1.2}
+.brand p{margin:2px 0 0;font-size:10.5px;color:#8fa6b0;line-height:1.35}
+.side-label{margin:22px 10px 8px;font-size:9.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#6f8792}
+.side-nav{display:grid;gap:3px}
+.side-link{position:relative;display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;color:#a9bdc6;text-decoration:none;font-size:12.3px;font-weight:500;transition:background .16s,color .16s,transform .16s}
+.side-link .n{width:24px;height:24px;flex:none;border-radius:7px;display:grid;place-items:center;font-family:var(--font-head);font-size:10px;font-weight:700;background:rgba(255,255,255,.06);color:#8fa6b0;transition:.16s}
+.side-link:hover{background:rgba(255,255,255,.055);color:#fff;transform:translateX(2px)}
+.side-link.active{background:rgba(7,136,184,.17);color:#fff}
+.side-link.active .n{background:var(--teal);color:#fff;box-shadow:0 2px 8px rgba(7,136,184,.35)}
+.side-link.active::before{content:"";position:absolute;left:-16px;top:8px;bottom:8px;width:3px;border-radius:0 4px 4px 0;background:var(--teal)}
+.side-progress{margin-top:auto;padding:15px 13px;border:1px solid rgba(255,255,255,.1);border-radius:13px;background:rgba(255,255,255,.045)}
+.side-progress-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10.5px;color:#a9bdc6}
+.side-progress-top strong{font-family:var(--font-head);font-size:13px;color:#fff}
+.progress-track{height:5px;margin:9px 0 8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.progress-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--teal),#4fc3e8);transition:width .15s}
+.side-progress p{margin:0;font-size:9.8px;line-height:1.45;color:#7f97a2}
+.print-link{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:10px;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.055);color:#d8e6eb;font-size:10.5px;font-weight:600}
+.print-link:hover{background:rgba(7,136,184,.22);border-color:rgba(7,136,184,.45);color:#fff}
+.main-shell{margin-left:var(--sidebar);min-height:100vh}
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 34px;background:rgba(244,248,250,.88);border-bottom:1px solid rgba(217,228,232,.9);backdrop-filter:blur(12px)}
+.breadcrumb{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted);min-width:0}
+.breadcrumb strong{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.breadcrumb .sep{opacity:.45}
+.top-actions{display:flex;align-items:center;gap:8px}
+.top-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;border:1px solid var(--line-strong);background:#fff;color:var(--ink-soft);font-size:11px;font-weight:600;text-decoration:none;transition:.16s}
+.top-btn:hover{border-color:var(--teal);color:var(--teal-deep);background:var(--teal-soft)}
+.top-btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.top-btn.primary:hover{background:var(--teal-deep);border-color:var(--teal-deep);color:#fff}
+.menu-btn{display:none;width:36px;height:36px;border:1px solid var(--line-strong);background:#fff;border-radius:8px;color:var(--ink);font-size:17px}
+.read-progress{position:fixed;left:var(--sidebar);right:0;top:0;height:3px;z-index:70;background:transparent}
+.read-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--amber),var(--coral));transition:width .12s}
+.content{max-width:1120px;margin:0 auto;padding:30px 38px 84px}
+.hero{position:relative;overflow:hidden;padding:42px 40px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,#fff 0%,#f4fbfd 58%,#eef7fa 100%);box-shadow:var(--shadow-sm)}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(7,136,184,.13) 1px,transparent 1px);background-size:22px 22px;opacity:.35;mask-image:linear-gradient(90deg,transparent 40%,#000 100%)}
+.hero::after{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--teal) 0%,var(--teal) 72%,var(--amber) 72%,var(--coral) 100%)}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);gap:38px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border-radius:99px;background:var(--teal-soft);color:var(--teal-deep);font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin-bottom:15px}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(7,136,184,.12)}
+.hero h1{font-size:clamp(2.2rem,4.6vw,3.8rem);line-height:1;letter-spacing:-.045em}
+.hero h1 span{color:var(--teal)}
+.hero-lede{max-width:580px;margin:18px 0 0;color:var(--ink-soft);font-size:14.5px;line-height:1.7}
+.meta-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:20px}
+.meta-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.82);color:var(--ink-soft);font-size:10.5px;font-weight:600}
+.meta-chip strong{color:var(--ink);font-weight:700}
+.cta-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 16px;border-radius:9px;border:1px solid transparent;font-size:12px;font-weight:700;text-decoration:none;transition:transform .16s,box-shadow .16s,background .16s}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--ink);color:#fff;box-shadow:0 8px 20px rgba(24,40,48,.18)}
+.btn-primary:hover{background:var(--teal-deep);color:#fff;box-shadow:0 10px 24px rgba(7,136,184,.25)}
+.btn-ghost{background:#fff;border-color:var(--line-strong);color:var(--ink-soft)}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal-deep);background:var(--teal-soft)}
+.hero-note{display:flex;align-items:flex-start;gap:7px;margin-top:16px;font-size:10.5px;color:var(--muted)}
+.hero-note .tick{color:var(--green);font-weight:800}
+.section{margin-top:28px;scroll-margin-top:92px}
+.section-head{display:flex;align-items:flex-start;gap:15px;margin-bottom:18px}
+.section-num{width:47px;height:47px;flex:none;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--teal),var(--teal-deep));color:#fff;font-family:var(--font-head);font-size:15px;font-weight:700;box-shadow:0 8px 18px rgba(7,136,184,.22)}
+.section-head .kicker{display:block;margin:0 0 3px;font-size:9.5px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--teal-deep)}
+.section-head h2{font-size:clamp(1.4rem,2.2vw,1.85rem)}
+.section-head p{margin:4px 0 0;color:var(--ink-soft);font-size:12.5px}
+.exercise{padding:34px 36px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.brief-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-bottom:22px}
+.brief{padding:15px 16px;border:1px solid;border-radius:var(--radius-sm)}
+.brief.scenario{background:var(--amber-soft);border-color:#f0dcae}
+.brief.objective{background:var(--teal-soft);border-color:#c3e8f4}
+.brief h4{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.brief.scenario h4{color:#8a6514}.brief.objective h4{color:var(--teal-deep)}
+.brief p{margin:0;color:var(--ink-soft);font-size:12px;line-height:1.6}
+.step{margin-top:25px}
+.step-title{display:flex;align-items:center;gap:9px;margin:0 0 10px;font-family:var(--font-head);font-size:15px;font-weight:700;color:var(--ink)}
+.step-badge{flex:none;padding:4px 8px;border-radius:6px;background:var(--teal-soft);color:var(--teal-deep);font-family:var(--font-body);font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.step-body{padding-left:0}
+.step-body > p,.step-body > ul,.step-body > ol{color:var(--ink-soft);font-size:12.7px}
+.step-body > p{margin-bottom:10px}
+.step-body ul,.step-body ol{padding-left:20px}
+.step-body li{margin-bottom:4px}
+.callout{display:flex;gap:11px;padding:13px 15px;border-left:4px solid;border-radius:0 10px 10px 0;margin:14px 0;font-size:12px;line-height:1.6}
+.callout .ic{flex:none;font-weight:800;font-size:13px;line-height:1.4}
+.callout.info{background:var(--teal-soft);border-color:var(--teal);color:#145a76}
+.callout.success{background:var(--green-soft);border-color:var(--green);color:#1d5d43}
+.callout.warning{background:var(--amber-soft);border-color:var(--amber);color:#785613}
+.callout.danger{background:var(--red-soft);border-color:var(--red);color:#83322d}
+.callout p{margin:0}
+.table-wrap{margin:12px 0 16px;overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:#f2f8fa;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+tr:last-child td{border-bottom:none}
+.code-block{margin:12px 0 16px;border:1px solid #263845;border-radius:12px;overflow:hidden;background:#15232d;box-shadow:0 10px 24px rgba(10,20,26,.12)}
+.code-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:#1b2f3b;border-bottom:1px solid #2a4250}
+.code-head .dots{display:flex;gap:5px}.code-head .dots span{width:8px;height:8px;border-radius:50%;display:block}
+.code-head .dots span:nth-child(1){background:#ef6b5d}.code-head .dots span:nth-child(2){background:#efbf4d}.code-head .dots span:nth-child(3){background:#61c455}
+.code-head .label{margin-left:auto;font-family:var(--font-mono);font-size:9.5px;color:#8aa1ad}
+.code-head .lang{padding:3px 7px;border-radius:5px;background:rgba(7,136,184,.2);color:#8fd8f0;font-size:9px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+pre{margin:0;padding:16px 18px;overflow-x:auto;font-family:var(--font-mono);font-size:11.5px;line-height:1.75;color:#d8e8ef}
+pre code{font:inherit;color:inherit;white-space:pre}
+.inline-code{padding:2px 6px;border-radius:5px;background:#eef3f6;border:1px solid #dbe7eb;font-size:.92em;color:var(--teal-deep)}
+.output{margin:12px 0 16px;border:1px solid #cfe0d7;border-radius:12px;overflow:hidden;background:#fbfefd}
+.output-head{padding:8px 12px;background:#eaf6f0;border-bottom:1px solid #cfe0d7;font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#2d6f54}
+.output pre{background:transparent;color:#254338;padding:14px 16px;font-size:11.3px}
+.card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:12px 0 16px}
+.info-card{padding:15px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 2px 0 rgba(24,40,48,.02)}
+.info-card .mark{display:inline-grid;place-items:center;width:29px;height:29px;margin-bottom:8px;border-radius:8px;background:var(--teal-soft);color:var(--teal-deep);font-family:var(--font-head);font-size:10px;font-weight:700}
+.info-card h4{margin:0 0 3px;font-size:12.5px}
+.info-card p{margin:0;color:var(--ink-soft);font-size:11.2px;line-height:1.55}
+.pill-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.pill{padding:4px 9px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:10px;font-weight:600;color:var(--ink-soft)}
+.pill.teal{background:var(--teal-soft);border-color:#c3e8f4;color:var(--teal-deep)}
+.pill.amber{background:var(--amber-soft);border-color:#f0dcae;color:#8a6514}
+.pill.violet{background:var(--violet-soft);border-color:#d6d0f0;color:var(--violet)}
+.list-check{list-style:none;padding-left:0;margin:10px 0}
+.list-check li{position:relative;padding-left:20px;margin-bottom:6px;color:var(--ink-soft);font-size:12.5px}
+.list-check li::before{content:"✓";position:absolute;left:0;top:0;color:var(--green);font-weight:800}
+.deliverables{padding:28px 30px;border:1px solid #cde3d8;border-radius:var(--radius);background:linear-gradient(180deg,#f5fbf8,#fff);box-shadow:var(--shadow-sm)}
+.deliverables h3{margin:0 0 6px;font-size:18px}
+.deliverables > p{color:var(--ink-soft);font-size:12.5px;margin-bottom:14px}
+.check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.check-item{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--ink-soft)}
+.check-item .box{width:16px;height:16px;flex:none;margin-top:1px;border-radius:4px;border:1.5px solid #9dc3ae;background:#fff;display:grid;place-items:center;color:var(--green);font-size:10px;font-weight:800}
+.sidebar-overlay{display:none;position:fixed;inset:0;z-index:55;background:rgba(9,20,25,.55);opacity:0;transition:opacity .2s}
+.sidebar-overlay.show{display:block;opacity:1}
+@media (max-width:1180px){:root{--sidebar:260px}.content{padding:26px 24px 70px}.hero{padding:34px 28px}.hero-grid{grid-template-columns:1fr;gap:24px}.exercise{padding:28px 24px}.card-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:860px){.sidebar{transform:translateX(-100%);transition:transform .24s ease;box-shadow:var(--shadow-lg)}.sidebar.open{transform:translateX(0)}.main-shell{margin-left:0}.read-progress{left:0}.menu-btn{display:inline-grid;place-items:center}.topbar{padding:10px 16px}.content{padding:20px 16px 60px}.hero{padding:26px 20px}.exercise{padding:22px 16px}.brief-grid,.card-grid,.check-grid{grid-template-columns:1fr}.section-head{gap:11px}.top-btn.hide-sm{display:none}}
+@media print{.sidebar,.topbar,.read-progress,.menu-btn,.sidebar-overlay,.print-link,.cta-row,.hero-note{display:none!important}.main-shell{margin-left:0}.content{max-width:none;padding:0}.hero,.exercise,.deliverables{box-shadow:none;border-color:#ccc}.hero-grid{grid-template-columns:1fr}.exercise{margin-top:16px;padding:18px;break-before:page}.exercise:first-of-type{break-before:auto}.code-block,.output,.table-wrap,.callout{break-inside:avoid}pre{white-space:pre-wrap;word-break:break-word}a{color:inherit;text-decoration:none}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+
+<aside class="sidebar" id="sidebar" aria-label="Lab guide navigation">
+  <div class="brand">
+    <div class="brand-mark">D10</div>
+    <div>
+      <div class="brand-name">Node.js + Express APIs</div>
+      <p>Student Management System<br>Day 10 Lab Guide</p>
+    </div>
+  </div>
+  <div class="side-label">Sections</div>
+  <nav class="side-nav" id="sideNav">
+    <a class="side-link" href="#sec-1" data-section="sec-1"><span class="n">01</span><span>Node.js intro &amp; setup</span></a>
+    <a class="side-link" href="#sec-2" data-section="sec-2"><span class="n">02</span><span>Event Loop</span></a>
+    <a class="side-link" href="#sec-3" data-section="sec-3"><span class="n">03</span><span>Core modules (fs/path/http)</span></a>
+    <a class="side-link" href="#sec-4" data-section="sec-4"><span class="n">04</span><span>Express server &amp; routing</span></a>
+    <a class="side-link" href="#sec-5" data-section="sec-5"><span class="n">05</span><span>Middleware</span></a>
+    <a class="side-link" href="#sec-6" data-section="sec-6"><span class="n">06</span><span>REST API design</span></a>
+    <a class="side-link" href="#sec-7" data-section="sec-7"><span class="n">07</span><span>Build CRUD APIs</span></a>
+    <a class="side-link" href="#sec-8" data-section="sec-8"><span class="n">08</span><span>Error handling</span></a>
+    <a class="side-link" href="#sec-9" data-section="sec-9"><span class="n">09</span><span>Logging</span></a>
+    <a class="side-link" href="#sec-10" data-section="sec-10"><span class="n">10</span><span>Test &amp; connect React</span></a>
+  </nav>
+  <div class="side-progress">
+    <div class="side-progress-top"><span>Reading progress</span><strong id="progressPct">0%</strong></div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <p>Scroll through the guide. Your position is tracked automatically.</p>
+    <button class="print-link" type="button" id="printBtn" title="Print or save as PDF">Print / Save as PDF</button>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="main-shell">
+  <header class="topbar">
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">&#9776;</button>
+    <div class="breadcrumb">
+      <span>Training</span><span class="sep">/</span><span>Node.js</span><span class="sep">/</span><strong>Day 10 &mdash; Node.js Fundamentals &amp; Express APIs</strong>
+    </div>
+    <div class="top-actions">
+      <span class="top-btn hide-sm">Beginner &rarr; Intermediate</span>
+      <a class="top-btn primary" href="#sec-1">Start &darr;</a>
+    </div>
+  </header>
+
+  <main class="content" id="main">
+    <section class="hero" id="overview">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow"><span class="dot"></span>Day 10 &bull; Student Management System</div>
+          <h1>Node.js Fundamentals &amp; <span>Express APIs</span></h1>
+          <p class="hero-lede">Build the backend for the Student Management System using Node.js and Express.js &mdash; from core modules and the event loop to REST CRUD APIs, middleware, error handling, logging, and a live React connection.</p>
+          <div class="meta-row">
+            <span class="meta-chip"><strong>Stack:</strong> Node.js, Express.js, JavaScript, REST</span>
+            <span class="meta-chip"><strong>Level:</strong> Beginner to Intermediate</span>
+            <span class="meta-chip"><strong>Project:</strong> student-management-backend</span>
+            <span class="meta-chip"><strong>Day:</strong> 10</span>
+          </div>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#sec-1">Begin Lab 1</a>
+            <a class="btn btn-ghost" href="#deliverables">What you'll build</a>
+          </div>
+          <p class="hero-note"><span class="tick">&#10003;</span> Frontend (React) from previous days connects to this backend in the final lab.</p>
+        </div>
+        <div>
+          <div class="info-card" style="padding:20px 20px 16px;">
+            <div class="mark">GO</div>
+            <h4 style="font-size:14px;margin-bottom:8px;">Learning Objectives</h4>
+            <ul class="list-check" style="margin:0;">
+              <li>Understand Node.js and the Event Loop</li>
+              <li>Use core modules: <code class="inline-code">fs</code>, <code class="inline-code">path</code>, <code class="inline-code">http</code></li>
+              <li>Create a backend app with Express.js</li>
+              <li>Design REST APIs (GET/POST/PUT/DELETE)</li>
+              <li>Handle params, query, and request bodies</li>
+              <li>Implement middleware, error handling, logging</li>
+              <li>Connect a React frontend to an Express API</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="margin-top:22px;">
+      <div class="exercise" style="padding:26px 30px;">
+        <div class="section-head" style="margin-bottom:12px;">
+          <div class="section-num" style="width:42px;height:42px;font-size:14px;">i</div>
+          <div>
+            <span class="kicker">Industry Scenario</span>
+            <h2 style="font-size:1.35rem;">Why we need a backend</h2>
+          </div>
+        </div>
+        <p style="color:var(--ink-soft);font-size:12.8px;margin-bottom:10px;">The Student Management System currently uses sample/frontend data. An organization now needs its own backend to manage student records securely and consistently.</p>
+        <div class="card-grid">
+          <div class="info-card"><div class="mark">API</div><h4>Student CRUD</h4><p>Retrieve all/one student, register, update, and delete records via REST endpoints.</p></div>
+          <div class="info-card"><div class="mark">MW</div><h4>Validation &amp; control</h4><p>Validate incoming requests, handle errors centrally, and log API activity.</p></div>
+          <div class="info-card"><div class="mark">UI</div><h4>React integration</h4><p>React frontend calls the Express API; backend reads/writes JSON storage for this lab.</p></div>
+        </div>
+        <div class="code-block" style="margin-top:10px;">
+          <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">application architecture</span><span class="lang">text</span></div>
+          <pre><code>React Frontend (Student Management System)
+        |
+        v
+Express.js REST API  (Routes · Middleware · Error Handling)
+        |
+        v
+Node.js Backend      (Business logic · File operations)
+        |
+        v
+students.json        (Temporary data storage for this lab)</code></pre>
+        </div>
+      </div>
+    </section>
+    <!-- ==================== SECTION 1 ==================== -->
+    <section class="section" id="sec-1">
+      <div class="section-head">
+        <div class="section-num">01</div>
+        <div>
+          <span class="kicker">Part 1 &mdash; Introduction to Node.js</span>
+          <h2>Node.js Intro &amp; Project Setup</h2>
+          <p>Understand what Node.js is and create the backend project.</p>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Concept</span> What is Node.js?</h3>
+          <div class="step-body">
+            <p>Node.js is a JavaScript runtime that lets you execute JavaScript outside the browser. With Node.js you can create backend apps, build REST APIs, read/write files, connect to databases, handle HTTP requests, and build real-time applications.</p>
+            <div class="table-wrap"><table>
+              <thead><tr><th>JavaScript in Browser</th><th>Node.js</th></tr></thead>
+              <tbody>
+                <tr><td>Runs inside a browser</td><td>Runs outside the browser</td></tr>
+                <tr><td>Mainly handles UI interactions</td><td>Handles backend operations</td></tr>
+                <tr><td>Can access DOM APIs</td><td>Can access filesystem APIs</td></tr>
+                <tr><td>Uses browser APIs</td><td>Uses Node.js APIs</td></tr>
+                <tr><td>Example: React frontend</td><td>Example: Express backend</td></tr>
+              </tbody>
+            </table></div>
+            <div class="callout info"><span class="ic">i</span><p><strong>Why Node.js?</strong> React handles the UI but should not directly access the organization's database. A Node.js backend receives requests, validates input, performs business logic, talks to data storage, and returns responses.</p></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Step 1</span> Check Node.js Installation &amp; Initialize Project</h3>
+          <div class="step-body">
+            <div class="code-block">
+              <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">terminal</span><span class="lang">bash</span></div>
+              <pre><code>node -v
+npm -v
+
+mkdir student-management-backend
+cd student-management-backend
+npm init -y</code></pre>
+            </div>
+            <p><code class="inline-code">npm init -y</code> creates <code class="inline-code">package.json</code> (project name, version, entry point, dependencies, scripts).</p>
+            <div class="code-block">
+              <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">package.json (example)</span><span class="lang">json</span></div>
+              <pre><code>{
+  "name": "student-management-backend",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 2 ==================== -->
+    <section class="section" id="sec-2">
+      <div class="section-head">
+        <div class="section-num">02</div>
+        <div>
+          <span class="kicker">Part 2 &mdash; The Node.js Event Loop</span>
+          <h2>Event Loop &amp; Asynchronous Execution</h2>
+          <p>See how Node.js handles async work without blocking other code.</p>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Concept</span> What is the Event Loop?</h3>
+          <div class="step-body">
+            <p>Node.js uses an event-driven, non-blocking I/O model. It can start a time-consuming operation (like reading a file) without blocking other JavaScript code. The Event Loop coordinates execution of callbacks and asynchronous operations.</p>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Concept</th><th>Meaning</th></tr></thead>
+              <tbody>
+                <tr><td>Call Stack</td><td>Executes JavaScript functions</td></tr>
+                <tr><td>Event Loop</td><td>Coordinates asynchronous callback execution</td></tr>
+                <tr><td>Callback</td><td>Function executed after an operation completes</td></tr>
+                <tr><td>Callback Queue</td><td>Holds callbacks waiting to be processed</td></tr>
+                <tr><td>Microtask Queue</td><td>Handles Promise callbacks and other microtasks</td></tr>
+                <tr><td>Thread Pool</td><td>Performs certain operations outside the JS main thread</td></tr>
+              </tbody>
+            </table></div>
+            <div class="callout warning"><span class="ic">!</span><p><strong>Trainer note:</strong> Node.js JS execution is generally single-threaded, but Node.js uses OS facilities and a worker thread pool for some async operations. The Event Loop is not a separate worker that executes all operations.</p></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Lab 1</span> Compare Synchronous vs Asynchronous Execution</h3>
+          <div class="step-body">
+            <div class="brief-grid">
+              <div class="brief scenario"><h4>Scenario</h4><p>The system needs to read student information from a file without blocking other operations.</p></div>
+              <div class="brief objective"><h4>Objective</h4><p>Compare synchronous and asynchronous file reading.</p></div>
+            </div>
+            <p>Create <code class="inline-code">student.txt</code> in the same folder:</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">student.txt</span><span class="lang">text</span></div><pre><code>Welcome to Node.js
+Student Management System</code></pre></div>
+            <p><strong>Synchronous (blocking):</strong> <code class="inline-code">event-loop-demo.js</code></p>
+            <div class="code-block">
+              <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">event-loop-demo.js</span><span class="lang">js</span></div>
+              <pre><code>const fs = require("fs");
+
+console.log("1. Program Started");
+
+const data = fs.readFileSync("student.txt", "utf8");
+
+console.log("2. File Reading Completed");
+console.log("3. Program Finished");</code></pre>
+            </div>
+            <div class="output"><div class="output-head">Output (sync)</div><pre><code>1. Program Started
+2. File Reading Completed
+3. Program Finished</code></pre></div>
+
+            <p><strong>Asynchronous (non-blocking):</strong> <code class="inline-code">event-loop-async.js</code></p>
+            <div class="code-block">
+              <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">event-loop-async.js</span><span class="lang">js</span></div>
+              <pre><code>const fs = require("fs");
+
+console.log("1. Program Started");
+
+fs.readFile("student.txt", "utf8", (error, data) => {
+  if (error) {
+    console.log("Error:", error.message);
+    return;
+  }
+
+  console.log("2. File Reading Completed");
+  console.log(data);
+});
+
+console.log("3. Program Finished");</code></pre>
+            </div>
+            <div class="output"><div class="output-head">Output (async)</div><pre><code>1. Program Started
+3. Program Finished
+2. File Reading Completed
+Welcome to Node.js
+Student Management System</code></pre></div>
+            <div class="callout info"><span class="ic">i</span><p><code class="inline-code">fs.readFile()</code> starts an async operation; Node.js continues executing. When reading completes, the callback runs. This is why async operations matter for backends serving many requests.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- ==================== SECTION 3 ==================== -->
+    <section class="section" id="sec-3">
+      <div class="section-head">
+        <div class="section-num">03</div>
+        <div>
+          <span class="kicker">Part 3 &mdash; Node.js Core Modules</span>
+          <h2>Core Modules: fs, path, http</h2>
+          <p>Use built-in Node.js modules for files, paths, and a basic HTTP server.</p>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Concept</span> Core Modules Overview</h3>
+          <div class="step-body">
+            <p>Node.js provides built-in modules (no npm install needed). CommonJS import style:</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">import</span><span class="lang">js</span></div><pre><code>const fs = require("fs");
+const path = require("path");
+const http = require("http");</code></pre></div>
+            <div class="table-wrap"><table><thead><tr><th>Module</th><th>Purpose</th></tr></thead><tbody>
+              <tr><td><code class="inline-code">fs</code></td><td>Read and write files</td></tr>
+              <tr><td><code class="inline-code">path</code></td><td>Work with file and directory paths</td></tr>
+              <tr><td><code class="inline-code">http</code></td><td>Create an HTTP server</td></tr>
+            </tbody></table></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Lab 2</span> Read and Write Student Information using fs</h3>
+          <div class="step-body">
+            <div class="brief-grid">
+              <div class="brief scenario"><h4>Scenario</h4><p>The organization wants to store basic student information in a file.</p></div>
+              <div class="brief objective"><h4>Objective</h4><p>Use <code class="inline-code">fs</code> to create, read, and update a text file.</p></div>
+            </div>
+            <p><strong>File:</strong> <code class="inline-code">fs-demo.js</code></p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">fs-demo.js</span><span class="lang">js</span></div><pre><code>const fs = require("fs");
+
+const studentData = `
+Student Name: Rahul Sharma
+Email: rahul@example.com
+Course: React
+`;
+
+fs.writeFile("student-details.txt", studentData, (error) => {
+  if (error) {
+    console.log("Error writing file:", error.message);
+    return;
+  }
+
+  console.log("Student details saved successfully!");
+
+  fs.readFile("student-details.txt", "utf8", (error, data) => {
+    if (error) {
+      console.log("Error reading file:", error.message);
+      return;
+    }
+
+    console.log("Student Details:");
+    console.log(data);
+  });
+});</code></pre></div>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">terminal</span><span class="lang">bash</span></div><pre><code>node fs-demo.js</code></pre></div>
+            <p><strong>Append content:</strong> <code class="inline-code">fs-append-demo.js</code></p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">fs-append-demo.js</span><span class="lang">js</span></div><pre><code>const fs = require("fs");
+
+fs.appendFile("student-details.txt", "\nCourse Status: Active", (error) => {
+  if (error) {
+    console.log("Unable to update file");
+    return;
+  }
+
+  console.log("Student information updated");
+});</code></pre></div>
+            <div class="callout success"><span class="ic">&#10003;</span><p><strong>Practice:</strong> Store another student's info, read it, append a phone number, create a separate course-details file.</p></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Lab 3</span> Work with File Paths (path module)</h3>
+          <div class="step-body">
+            <div class="brief-grid">
+              <div class="brief scenario"><h4>Scenario</h4><p>Backend must locate data files correctly regardless of OS.</p></div>
+              <div class="brief objective"><h4>Objective</h4><p>Use the <code class="inline-code">path</code> module.</p></div>
+            </div>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">path-demo.js</span><span class="lang">js</span></div><pre><code>const path = require("path");
+
+const filePath = path.join(__dirname, "data", "students.json");
+
+console.log("Complete Path:", filePath);
+console.log("File Name:", path.basename(filePath));
+console.log("Directory:", path.dirname(filePath));
+console.log("Extension:", path.extname(filePath));
+console.log("Absolute Path:", path.resolve(filePath));</code></pre></div>
+            <div class="callout info"><span class="ic">i</span><p><code class="inline-code">__dirname</code> is the current file's directory. <code class="inline-code">path.join()</code> builds paths safely across Windows/Linux/macOS.</p></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Lab 4</span> Create a Basic HTTP Server (http module)</h3>
+          <div class="step-body">
+            <div class="brief-grid">
+              <div class="brief scenario"><h4>Scenario</h4><p>We need a simple backend server that responds to browser requests.</p></div>
+              <div class="brief objective"><h4>Objective</h4><p>Create an HTTP server using Node.js.</p></div>
+            </div>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">http-server.js</span><span class="lang">js</span></div><pre><code>const http = require("http");
+
+const server = http.createServer((req, res) => {
+  res.writeHead(200, { "Content-Type": "text/plain" });
+  res.end("Welcome to Student Management API");
+});
+
+server.listen(5000, () => {
+  console.log("Server running on port 5000");
+});</code></pre></div>
+            <div class="output"><div class="output-head">Browser (http://localhost:5000)</div><pre><code>Welcome to Student Management API</code></pre></div>
+            <div class="callout success"><span class="ic">&#10003;</span><p><strong>Practice:</strong> Change the message; return different responses for <code class="inline-code">/students</code> and <code class="inline-code">/courses</code>.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- ==================== SECTION 4 ==================== -->
+    <section class="section" id="sec-4">
+      <div class="section-head">
+        <div class="section-num">04</div>
+        <div>
+          <span class="kicker">Part 4 &amp; 5 &mdash; Express.js</span>
+          <h2>Express Server &amp; Routing</h2>
+          <p>Set up Express, define routes, and understand params, query, and body.</p>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Concept</span> Why Express.js?</h3>
+          <div class="step-body">
+            <p>Express.js is a lightweight web framework on top of Node.js that simplifies servers, routing, middleware, error handling, and REST APIs.</p>
+            <div class="table-wrap"><table><thead><tr><th>Node.js HTTP</th><th>Express.js</th></tr></thead><tbody>
+              <tr><td>Manual routing logic</td><td>Built-in routing methods</td></tr>
+              <tr><td>Manual request-body handling</td><td>Middleware for JSON parsing</td></tr>
+              <tr><td>More code for common API tasks</td><td>Simplifies API development</td></tr>
+              <tr><td>Basic HTTP servers</td><td>Structured backend applications</td></tr>
+            </tbody></table></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Step 1</span> Install Express &amp; Nodemon</h3>
+          <div class="step-body">
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">terminal (inside student-management-backend)</span><span class="lang">bash</span></div><pre><code>npm install express
+npm install --save-dev nodemon</code></pre></div>
+            <p>Update <code class="inline-code">package.json</code> scripts (keep other fields):</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">package.json (scripts)</span><span class="lang">json</span></div><pre><code>"scripts": {
+  "start": "node server.js",
+  "dev": "nodemon server.js"
+}</code></pre></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Lab 5</span> Create an Express Server</h3>
+          <div class="step-body">
+            <div class="brief-grid">
+              <div class="brief scenario"><h4>Scenario</h4><p>The system needs a backend server to handle API requests.</p></div>
+              <div class="brief objective"><h4>Objective</h4><p>Create an Express server and display a welcome message.</p></div>
+            </div>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">server.js</span><span class="lang">js</span></div><pre><code>const express = require("express");
+
+const app = express();
+const PORT = 5000;
+
+app.get("/", (req, res) => {
+  res.send("Welcome to Student Management Backend");
+});
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});</code></pre></div>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">terminal</span><span class="lang">bash</span></div><pre><code>npm run dev</code></pre></div>
+            <div class="output"><div class="output-head">Browser (http://localhost:5000)</div><pre><code>Welcome to Student Management Backend</code></pre></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Concept</span> Routing, params, query, body</h3>
+          <div class="step-body">
+            <div class="table-wrap"><table><thead><tr><th>Method</th><th>URL</th><th>Purpose</th></tr></thead><tbody>
+              <tr><td>GET</td><td><code class="inline-code">/students</code></td><td>Get all students</td></tr>
+              <tr><td>GET</td><td><code class="inline-code">/students/1</code></td><td>Get one student</td></tr>
+              <tr><td>POST</td><td><code class="inline-code">/students</code></td><td>Create a student</td></tr>
+              <tr><td>PUT</td><td><code class="inline-code">/students/1</code></td><td>Update a student</td></tr>
+              <tr><td>DELETE</td><td><code class="inline-code">/students/1</code></td><td>Delete a student</td></tr>
+            </tbody></table></div>
+            <div class="card-grid">
+              <div class="info-card"><div class="mark">P</div><h4>Route params</h4><p><code class="inline-code">/students/101</code> &rarr; <code class="inline-code">req.params.id</code></p></div>
+              <div class="info-card"><div class="mark">Q</div><h4>Query params</h4><p><code class="inline-code">/students?course=React</code> &rarr; <code class="inline-code">req.query.course</code></p></div>
+              <div class="info-card"><div class="mark">B</div><h4>Request body</h4><p>JSON body &rarr; <code class="inline-code">req.body</code> (needs <code class="inline-code">app.use(express.json())</code>)</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 5 ==================== -->
+    <section class="section" id="sec-5">
+      <div class="section-head">
+        <div class="section-num">05</div>
+        <div>
+          <span class="kicker">Part 6 &mdash; Middleware</span>
+          <h2>Express Middleware</h2>
+          <p>Run logic during the request-response cycle (logging, parsing, validation).</p>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Concept</span> What is Middleware?</h3>
+          <div class="step-body">
+            <p>Middleware runs during the request-response cycle. It can log requests, validate data, authenticate, parse bodies, handle errors, or modify the request. It must either send a response or call <code class="inline-code">next()</code> to pass control on.</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">syntax</span><span class="lang">js</span></div><pre><code>const myMiddleware = (req, res, next) => {
+  console.log("Middleware executed");
+  next();
+};</code></pre></div>
+          </div>
+        </div>
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Lab 6</span> Create Custom Middleware</h3>
+          <div class="step-body">
+            <div class="brief-grid">
+              <div class="brief scenario"><h4>Scenario</h4><p>The organization wants to record every API request received by the backend.</p></div>
+              <div class="brief objective"><h4>Objective</h4><p>Create custom middleware to log request information.</p></div>
+            </div>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">server.js (middleware example)</span><span class="lang">js</span></div><pre><code>const express = require("express");
+const app = express();
+const PORT = 5000;
+
+const requestLogger = (req, res, next) => {
+  console.log(`${req.method} ${req.url} - ${new Date().toLocaleString()}`);
+  next();
+};
+
+app.use(requestLogger);
+
+app.get("/", (req, res) => {
+  res.send("Welcome to Student Management Backend");
+});
+
+app.get("/students", (req, res) => {
+  res.json({ message: "Student list requested" });
+});
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});</code></pre></div>
+            <div class="output"><div class="output-head">Terminal (after visiting / and /students)</div><pre><code>Server running on port 5000
+GET / - 12/17/2026, 7:00:00 PM
+GET /students - 12/17/2026, 7:00:05 PM</code></pre></div>
+            <div class="callout info"><span class="ic">i</span><p>Middleware runs before the route handler. If you don't call <code class="inline-code">next()</code> or send a response, the request hangs.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- ==================== SECTION 6 ==================== -->
+    <section class="section" id="sec-6">
+      <div class="section-head">
+        <div class="section-num">06</div>
+        <div>
+          <span class="kicker">Part 7 &mdash; REST API Design</span>
+          <h2>REST API Design</h2>
+          <p>Plan resource-based endpoints, HTTP methods, and status codes.</p>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Concept</span> REST principles</h3>
+          <div class="step-body">
+            <p>REST (Representational State Transfer) is an architectural style for web APIs. React sends a request, Express processes it, reads/updates data, and returns JSON.</p>
+            <div class="card-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+              <div class="info-card"><div class="mark">R</div><h4>Resource URLs</h4><p>Use nouns like <code class="inline-code">/students</code>, not action verbs in the path.</p></div>
+              <div class="info-card"><div class="mark">H</div><h4>HTTP methods + status</h4><p>Use methods to describe the operation and return proper status codes with JSON.</p></div>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>CRUD</th><th>Method</th><th>Purpose</th></tr></thead><tbody>
+              <tr><td>Create</td><td>POST</td><td>Add a new student</td></tr>
+              <tr><td>Read</td><td>GET</td><td>Retrieve student records</td></tr>
+              <tr><td>Update</td><td>PUT</td><td>Replace/update a student record</td></tr>
+              <tr><td>Delete</td><td>DELETE</td><td>Remove a student record</td></tr>
+            </tbody></table></div>
+            <div class="table-wrap"><table><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody>
+              <tr><td>200</td><td>OK &ndash; Request successful</td></tr>
+              <tr><td>201</td><td>Created &ndash; New record created</td></tr>
+              <tr><td>400</td><td>Bad Request &ndash; Invalid input</td></tr>
+              <tr><td>404</td><td>Not Found &ndash; Resource not found</td></tr>
+              <tr><td>500</td><td>Internal Server Error</td></tr>
+            </tbody></table></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Setup</span> Backend Project Structure</h3>
+          <div class="step-body">
+            <p>Create the following folders and files inside <code class="inline-code">student-management-backend</code>:</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">structure</span><span class="lang">text</span></div><pre><code>student-management-backend/
+├── data/
+│   └── students.json
+├── middleware/
+│   └── logger.js
+├── routes/
+│   └── studentRoutes.js
+├── utils/
+│   └── fileHelper.js
+├── server.js
+├── package.json
+└── package-lock.json</code></pre></div>
+            <div class="table-wrap"><table><thead><tr><th>File</th><th>Purpose</th></tr></thead><tbody>
+              <tr><td><code class="inline-code">server.js</code></td><td>Starts Express server and registers middleware</td></tr>
+              <tr><td><code class="inline-code">students.json</code></td><td>Stores student records</td></tr>
+              <tr><td><code class="inline-code">logger.js</code></td><td>Logs incoming API requests</td></tr>
+              <tr><td><code class="inline-code">studentRoutes.js</code></td><td>Defines student REST API routes</td></tr>
+              <tr><td><code class="inline-code">fileHelper.js</code></td><td>Reads and writes student data</td></tr>
+            </tbody></table></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 7 ==================== -->
+    <section class="section" id="sec-7">
+      <div class="section-head">
+        <div class="section-num">07</div>
+        <div>
+          <span class="kicker">Part 8 &mdash; Build the Student REST API</span>
+          <h2>Build CRUD APIs</h2>
+          <p>Create data storage, helpers, and GET/POST/PUT/DELETE student endpoints.</p>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Lab 7</span> Create the Student Data File</h3>
+          <div class="step-body">
+            <p><strong>File:</strong> <code class="inline-code">data/students.json</code></p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">data/students.json</span><span class="lang">json</span></div><pre><code>[
+  { "id": 1, "name": "Rahul Sharma", "email": "rahul@example.com", "course": "React" },
+  { "id": 2, "name": "Priya Singh", "email": "priya@example.com", "course": "Angular" },
+  { "id": 3, "name": "Amit Kumar", "email": "amit@example.com", "course": "Node.js" }
+]</code></pre></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Step</span> Create File Helper Functions</h3>
+          <div class="step-body">
+            <p><strong>File:</strong> <code class="inline-code">utils/fileHelper.js</code></p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">utils/fileHelper.js</span><span class="lang">js</span></div><pre><code>const fs = require("fs/promises");
+const path = require("path");
+
+const filePath = path.join(__dirname, "..", "data", "students.json");
+
+const readStudents = async () => {
+  const data = await fs.readFile(filePath, "utf8");
+  return JSON.parse(data);
+};
+
+const writeStudents = async (students) => {
+  await fs.writeFile(filePath, JSON.stringify(students, null, 2));
+};
+
+module.exports = { readStudents, writeStudents };</code></pre></div>
+            <div class="callout warning"><span class="ic">!</span><p>JSON file storage is fine for this lab, not production. Simultaneous writes can overwrite each other and there are no DB transactions/concurrency controls.</p></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Step</span> Create Logging Middleware</h3>
+          <div class="step-body">
+            <p><strong>File:</strong> <code class="inline-code">middleware/logger.js</code></p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">middleware/logger.js</span><span class="lang">js</span></div><pre><code>const logger = (req, res, next) => {
+  const timestamp = new Date().toISOString();
+  console.log(`[${timestamp}] ${req.method} ${req.originalUrl}`);
+  next();
+};
+
+module.exports = logger;</code></pre></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Step</span> GET All Students + Register Routes</h3>
+          <div class="step-body">
+            <p><strong>File:</strong> <code class="inline-code">routes/studentRoutes.js</code></p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">routes/studentRoutes.js (GET all)</span><span class="lang">js</span></div><pre><code>const express = require("express");
+const router = express.Router();
+const { readStudents } = require("../utils/fileHelper");
+
+router.get("/", async (req, res, next) => {
+  try {
+    const students = await readStudents();
+    res.status(200).json({
+      success: true,
+      count: students.length,
+      data: students
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+module.exports = router;</code></pre></div>
+            <p><strong>File:</strong> <code class="inline-code">server.js</code> (register routes)</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">server.js</span><span class="lang">js</span></div><pre><code>const express = require("express");
+const logger = require("./middleware/logger");
+const studentRoutes = require("./routes/studentRoutes");
+
+const app = express();
+const PORT = 5000;
+
+app.use(express.json());
+app.use(logger);
+
+app.get("/", (req, res) => {
+  res.json({ message: "Student Management API is running" });
+});
+
+app.use("/students", studentRoutes);
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});</code></pre></div>
+            <div class="output"><div class="output-head">GET http://localhost:5000/students</div><pre><code>{ "success": true, "count": 3, "data": [ ...3 students... ] }</code></pre></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Step</span> GET One Student (by ID)</h3>
+          <div class="step-body">
+            <p>Add before <code class="inline-code">module.exports</code> in <code class="inline-code">routes/studentRoutes.js</code>:</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">routes/studentRoutes.js (GET one)</span><span class="lang">js</span></div><pre><code>router.get("/:id", async (req, res, next) => {
+  try {
+    const students = await readStudents();
+    const student = students.find((item) => item.id === Number(req.params.id));
+
+    if (!student) {
+      return res.status(404).json({ success: false, message: "Student not found" });
+    }
+
+    res.status(200).json({ success: true, data: student });
+  } catch (error) {
+    next(error);
+  }
+});</code></pre></div>
+            <div class="callout info"><span class="ic">i</span><p><code class="inline-code">/:id</code> is a dynamic param. Convert with <code class="inline-code">Number()</code> before comparing. Return 404 when missing.</p></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Step</span> POST &mdash; Register a Student</h3>
+          <div class="step-body">
+            <p>Update import to include <code class="inline-code">writeStudents</code>, then add:</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">routes/studentRoutes.js (POST)</span><span class="lang">js</span></div><pre><code>const { readStudents, writeStudents } = require("../utils/fileHelper");
+
+router.post("/", async (req, res, next) => {
+  try {
+    const { name, email, course } = req.body;
+
+    if (!name || !email || !course) {
+      return res.status(400).json({
+        success: false,
+        message: "Name, email and course are required"
+      });
+    }
+
+    const students = await readStudents();
+    const newStudent = {
+      id: Math.max(0, ...students.map((student) => student.id)) + 1,
+      name,
+      email,
+      course
+    };
+
+    students.push(newStudent);
+    await writeStudents(students);
+
+    res.status(201).json({
+      success: true,
+      message: "Student registered successfully",
+      data: newStudent
+    });
+  } catch (error) {
+    next(error);
+  }
+});</code></pre></div>
+            <p><strong>Test (Postman):</strong> POST <code class="inline-code">http://localhost:5000/students</code> with JSON body <code class="inline-code">{"name":"Neha Verma","email":"neha@example.com","course":"Vue.js"}</code> &rarr; <strong>201 Created</strong>.</p>
+            <div class="callout success"><span class="ic">&#10003;</span><p><strong>Practice:</strong> Add another student, try a request missing email (see 400), add a <code class="inline-code">phone</code> field.</p></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Step</span> PUT &mdash; Update Student</h3>
+          <div class="step-body">
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">routes/studentRoutes.js (PUT)</span><span class="lang">js</span></div><pre><code>router.put("/:id", async (req, res, next) => {
+  try {
+    const studentId = Number(req.params.id);
+    const { name, email, course } = req.body;
+
+    if (!name || !email || !course) {
+      return res.status(400).json({
+        success: false,
+        message: "Name, email and course are required"
+      });
+    }
+
+    const students = await readStudents();
+    const studentIndex = students.findIndex((student) => student.id === studentId);
+
+    if (studentIndex === -1) {
+      return res.status(404).json({ success: false, message: "Student not found" });
+    }
+
+    const updatedStudent = { id: studentId, name, email, course };
+    students[studentIndex] = updatedStudent;
+    await writeStudents(students);
+
+    res.status(200).json({
+      success: true,
+      message: "Student updated successfully",
+      data: updatedStudent
+    });
+  } catch (error) {
+    next(error);
+  }
+});</code></pre></div>
+            <div class="callout info"><span class="ic">i</span><p>PUT generally replaces the resource representation. For partial updates, REST APIs commonly use PATCH.</p></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Step</span> DELETE &mdash; Remove a Student</h3>
+          <div class="step-body">
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">routes/studentRoutes.js (DELETE)</span><span class="lang">js</span></div><pre><code>router.delete("/:id", async (req, res, next) => {
+  try {
+    const studentId = Number(req.params.id);
+    const students = await readStudents();
+    const student = students.find((item) => item.id === studentId);
+
+    if (!student) {
+      return res.status(404).json({ success: false, message: "Student not found" });
+    }
+
+    const updatedStudents = students.filter((item) => item.id !== studentId);
+    await writeStudents(updatedStudents);
+
+    res.status(200).json({
+      success: true,
+      message: "Student deleted successfully",
+      data: student
+    });
+  } catch (error) {
+    next(error);
+  }
+});</code></pre></div>
+            <p><strong>Test:</strong> DELETE <code class="inline-code">http://localhost:5000/students/2</code> &rarr; 200 OK, then confirm with GET <code class="inline-code">/students</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- ==================== SECTION 8 ==================== -->
+    <section class="section" id="sec-8">
+      <div class="section-head">
+        <div class="section-num">08</div>
+        <div>
+          <span class="kicker">Part 9 &mdash; Express Error Handling</span>
+          <h2>Centralized Error Handling</h2>
+          <p>Return consistent JSON errors from one place.</p>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Concept</span> Why centralized error handling?</h3>
+          <div class="step-body">
+            <p>Errors happen (missing data, not found, file issues, unexpected failures). Centralized handling avoids repeating response logic. Express error middleware has <strong>four</strong> params: <code class="inline-code">(err, req, res, next)</code> and must be registered <strong>after</strong> routes.</p>
+          </div>
+        </div>
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Lab 8</span> Implement Centralized Error Handling</h3>
+          <div class="step-body">
+            <div class="brief-grid">
+              <div class="brief scenario"><h4>Scenario</h4><p>The backend should return a consistent JSON response whenever an unexpected error occurs.</p></div>
+              <div class="brief objective"><h4>Objective</h4><p>Create centralized error-handling middleware.</p></div>
+            </div>
+            <p><strong>File:</strong> <code class="inline-code">server.js</code> (add after routes)</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">server.js (error handling)</span><span class="lang">js</span></div><pre><code>// Handle unknown routes
+app.use((req, res, next) => {
+  const error = new Error("API route not found");
+  error.statusCode = 404;
+  next(error);
+});
+
+// Centralized error handler
+app.use((err, req, res, next) => {
+  console.error("Error:", err.message);
+  const statusCode = err.statusCode || 500;
+  res.status(statusCode).json({
+    success: false,
+    message: err.message || "Internal Server Error"
+  });
+});</code></pre></div>
+            <div class="output"><div class="output-head">GET /invalid-route &rarr; 404</div><pre><code>{ "success": false, "message": "API route not found" }</code></pre></div>
+            <div class="callout warning"><span class="ic">!</span><p>Good for learning. In production, log with a proper logging system and avoid exposing internal error details to clients.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 9 ==================== -->
+    <section class="section" id="sec-9">
+      <div class="section-head">
+        <div class="section-num">09</div>
+        <div>
+          <span class="kicker">Part 10 &mdash; Logging</span>
+          <h2>Logging API Requests</h2>
+          <p>Record requests to the terminal and to a log file.</p>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Concept</span> Why logging?</h3>
+          <div class="step-body">
+            <p>Logging records application activity so you can monitor requests, track issues, and troubleshoot. Common levels: INFO, WARN, ERROR, DEBUG.</p>
+          </div>
+        </div>
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Lab 9</span> Save API Logs in a File</h3>
+          <div class="step-body">
+            <div class="brief-grid">
+              <div class="brief scenario"><h4>Scenario</h4><p>The organization wants a record of incoming API requests, not just terminal output.</p></div>
+              <div class="brief objective"><h4>Objective</h4><p>Extend logger middleware to append request details to a log file.</p></div>
+            </div>
+            <p>Create <code class="inline-code">logs/access.log</code> (empty file), then update the logger:</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">middleware/logger.js (file logging)</span><span class="lang">js</span></div><pre><code>const fs = require("fs/promises");
+const path = require("path");
+
+const logFile = path.join(__dirname, "..", "logs", "access.log");
+
+const logger = (req, res, next) => {
+  const timestamp = new Date().toISOString();
+  const logMessage = `${timestamp} | ${req.method} | ${req.originalUrl}\n`;
+
+  console.log(logMessage.trim());
+
+  fs.appendFile(logFile, logMessage).catch((error) => {
+    console.error("Unable to write log:", error.message);
+  });
+
+  next();
+};
+
+module.exports = logger;</code></pre></div>
+            <div class="output"><div class="output-head">logs/access.log (example)</div><pre><code>2026-12-17T13:30:00.000Z | GET | /students
+2026-12-17T13:30:10.000Z | POST | /students
+2026-12-17T13:30:15.000Z | PUT | /students/1
+2026-12-17T13:30:20.000Z | DELETE | /students/2</code></pre></div>
+            <div class="callout info"><span class="ic">i</span><p>This records incoming requests. Production loggers (Winston/Pino) also capture status, duration, errors, and structured metadata.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- ==================== SECTION 10 ==================== -->
+    <section class="section" id="sec-10">
+      <div class="section-head">
+        <div class="section-num">10</div>
+        <div>
+          <span class="kicker">Part 11 &amp; 12 &mdash; Testing &amp; React Integration</span>
+          <h2>Test the API &amp; Connect React</h2>
+          <p>Verify CRUD in Postman, then connect the React frontend to Express.</p>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Step</span> Test APIs Using Postman</h3>
+          <div class="step-body">
+            <div class="table-wrap"><table><thead><tr><th>Operation</th><th>Method</th><th>Endpoint</th></tr></thead><tbody>
+              <tr><td>Get all students</td><td>GET</td><td><code class="inline-code">/students</code></td></tr>
+              <tr><td>Get one student</td><td>GET</td><td><code class="inline-code">/students/1</code></td></tr>
+              <tr><td>Add student</td><td>POST</td><td><code class="inline-code">/students</code></td></tr>
+              <tr><td>Update student</td><td>PUT</td><td><code class="inline-code">/students/1</code></td></tr>
+              <tr><td>Delete student</td><td>DELETE</td><td><code class="inline-code">/students/1</code></td></tr>
+            </tbody></table></div>
+            <p><strong>Suggested sequence:</strong> GET all &rarr; GET one &rarr; POST create &rarr; GET verify &rarr; PUT update &rarr; GET verify &rarr; DELETE &rarr; GET verify.</p>
+            <div class="callout success"><span class="ic">&#10003;</span><p><strong>Practice:</strong> Create a Postman collection named "Student Management API" with all five endpoints.</p></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Concept</span> Why connect React and Express? (CORS)</h3>
+          <div class="step-body">
+            <p>React (e.g. <code class="inline-code">http://localhost:5173</code>) and Express (<code class="inline-code">http://localhost:5000</code>) are different origins (different ports). The browser blocks cross-origin requests unless the backend allows it &mdash; configure <strong>CORS</strong> in Express.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Lab 10</span> Connect React Frontend to Express Backend</h3>
+          <div class="step-body">
+            <div class="brief-grid">
+              <div class="brief scenario"><h4>Scenario</h4><p>The React Student Management System should retrieve student records from the Express backend.</p></div>
+              <div class="brief objective"><h4>Objective</h4><p>Connect the frontend and backend applications.</p></div>
+            </div>
+            <p><strong>Step 1 (backend):</strong> Install and configure CORS.</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">terminal (backend)</span><span class="lang">bash</span></div><pre><code>npm install cors</code></pre></div>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">server.js (add CORS)</span><span class="lang">js</span></div><pre><code>const cors = require("cors");
+
+app.use(express.json());
+app.use(cors({ origin: "http://localhost:5173" }));
+app.use(logger);</code></pre></div>
+            <p><strong>Step 2 (frontend):</strong> Create <code class="inline-code">src/services/backendStudentApi.js</code> in the React project.</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">src/services/backendStudentApi.js</span><span class="lang">js</span></div><pre><code>const API_URL = "http://localhost:5000/students";
+
+export const fetchBackendStudents = async () => {
+  const response = await fetch(API_URL);
+  if (!response.ok) {
+    throw new Error("Unable to fetch students");
+  }
+  const result = await response.json();
+  return result.data;
+};
+
+export const createBackendStudent = async (student) => {
+  const response = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(student)
+  });
+
+  const result = await response.json();
+  if (!response.ok) {
+    throw new Error(result.message || "Unable to add student");
+  }
+  return result.data;
+};</code></pre></div>
+            <p><strong>Step 3:</strong> Create <code class="inline-code">src/pages/BackendStudents.jsx</code> (uses React Query from Day 9).</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">src/pages/BackendStudents.jsx</span><span class="lang">jsx</span></div><pre><code>import { useQuery } from "@tanstack/react-query";
+import { fetchBackendStudents } from "../services/backendStudentApi";
+
+const BackendStudents = () => {
+  const { data = [], isLoading, isError, error, refetch } = useQuery({
+    queryKey: ["backend-students"],
+    queryFn: fetchBackendStudents
+  });
+
+  if (isLoading) return &lt;p&gt;Loading students...&lt;/p&gt;;
+
+  if (isError) {
+    return (
+      &lt;div&gt;
+        &lt;p&gt;Error: {error.message}&lt;/p&gt;
+        &lt;button onClick={() =&gt; refetch()}&gt;Try Again&lt;/button&gt;
+      &lt;/div&gt;
+    );
+  }
+
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;Students from Express API&lt;/h1&gt;
+      &lt;p&gt;Total Students: {data.length}&lt;/p&gt;
+      {data.map((student) =&gt; (
+        &lt;div key={student.id}&gt;
+          &lt;h3&gt;{student.name}&lt;/h3&gt;
+          &lt;p&gt;Email: {student.email}&lt;/p&gt;
+          &lt;p&gt;Course: {student.course}&lt;/p&gt;
+        &lt;/div&gt;
+      ))}
+    &lt;/div&gt;
+  );
+};
+
+export default BackendStudents;</code></pre></div>
+            <p><strong>Step 4:</strong> Add route <code class="inline-code">/backend-students</code> and a Navbar link "Backend Students".</p>
+            <p><strong>Step 5:</strong> Run both apps.</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">terminals</span><span class="lang">bash</span></div><pre><code># Terminal 1 (student-management-backend)
+npm run dev
+
+# Terminal 2 (student-management-react)
+npm run dev</code></pre></div>
+            <p>Open <code class="inline-code">http://localhost:5173/backend-students</code>.</p>
+            <div class="callout info"><span class="ic">i</span><p><strong>Flow:</strong> React Query calls the service &rarr; fetch to Express &rarr; logger runs &rarr; route reads JSON file &rarr; JSON response &rarr; React Query caches &rarr; UI renders.</p></div>
+            <div class="callout success"><span class="ic">&#10003;</span><p><strong>Practice:</strong> Build a React registration form that POSTs to <code class="inline-code">/students</code>, show success message, then refresh/invalidate the query.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DELIVERABLES ==================== -->
+    <section class="section" id="deliverables">
+      <div class="section-head">
+        <div class="section-num">&#10003;</div>
+        <div>
+          <span class="kicker">Wrap Up</span>
+          <h2>Final Project Structure &amp; Checklist</h2>
+          <p>What your projects should contain after Day 10.</p>
+        </div>
+      </div>
+      <div class="exercise" style="padding-bottom:28px;">
+        <div class="code-block">
+          <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">backend structure (after Day 10)</span><span class="lang">text</span></div>
+          <pre><code>student-management-backend/
+├── data/
+│   └── students.json
+├── logs/
+│   └── access.log
+├── middleware/
+│   └── logger.js
+├── routes/
+│   └── studentRoutes.js
+├── utils/
+│   └── fileHelper.js
+├── student.txt
+├── student-details.txt
+├── event-loop-demo.js
+├── event-loop-async.js
+├── fs-demo.js
+├── fs-append-demo.js
+├── path-demo.js
+├── http-server.js
+├── server.js
+├── package.json
+└── package-lock.json</code></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">frontend additions</span><span class="lang">text</span></div>
+          <pre><code>student-management-react/src/
+├── services/
+│   └── backendStudentApi.js
+├── pages/
+│   └── BackendStudents.jsx
+└── App.jsx (route + nav link)</code></pre>
+        </div>
+      </div>
+
+      <div class="deliverables" style="margin-top:18px;">
+        <h3>Completion Checklist</h3>
+        <p>Confirm each item before wrapping up Day 10.</p>
+        <div class="check-grid">
+          <div class="check-item"><span class="box">&#10003;</span><span>Node.js installed and backend project initialized (<code class="inline-code">npm init -y</code>)</span></div>
+          <div class="check-item"><span class="box">&#10003;</span><span>Event loop demo shows sync vs async execution order</span></div>
+          <div class="check-item"><span class="box">&#10003;</span><span>Core modules used: <code class="inline-code">fs</code> read/write/append, <code class="inline-code">path</code> join/resolve, <code class="inline-code">http</code> server</span></div>
+          <div class="check-item"><span class="box">&#10003;</span><span>Express server running with Nodemon and basic routing</span></div>
+          <div class="check-item"><span class="box">&#10003;</span><span>Custom middleware logs requests (and <code class="inline-code">next()</code> used correctly)</span></div>
+          <div class="check-item"><span class="box">&#10003;</span><span>REST CRUD APIs work: GET all/one, POST, PUT, DELETE with proper status codes</span></div>
+          <div class="check-item"><span class="box">&#10003;</span><span>Validation returns 400 for missing fields; missing records return 404</span></div>
+          <div class="check-item"><span class="box">&#10003;</span><span>Centralized error handler + unknown-route handler return consistent JSON</span></div>
+          <div class="check-item"><span class="box">&#10003;</span><span>Requests logged to <code class="inline-code">logs/access.log</code></span></div>
+          <div class="check-item"><span class="box">&#10003;</span><span>All endpoints tested in Postman (collection created)</span></div>
+          <div class="check-item"><span class="box">&#10003;</span><span>CORS configured and React fetches/displays students from Express API</span></div>
+          <div class="check-item"><span class="box">&#10003;</span><span>Both backend and frontend run together locally</span></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+(() => {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  const menuBtn = document.getElementById('menuBtn');
+  const links = Array.from(document.querySelectorAll('.side-link[data-section]'));
+  const sections = links.map((link) => document.getElementById(link.dataset.section)).filter(Boolean);
+  const progressFill = document.getElementById('progressFill');
+  const progressPct = document.getElementById('progressPct');
+  const readProgress = document.getElementById('readProgress');
+
+  const closeMenu = () => {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('show');
+    menuBtn.setAttribute('aria-expanded', 'false');
+  };
+
+  menuBtn.addEventListener('click', () => {
+    const open = sidebar.classList.toggle('open');
+    overlay.classList.toggle('show', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+  });
+  overlay.addEventListener('click', closeMenu);
+  links.forEach((link) => link.addEventListener('click', () => {
+    if (window.innerWidth <= 860) closeMenu();
+  }));
+
+  const setActive = (id) => {
+    links.forEach((link) => {
+      const on = link.dataset.section === id;
+      link.classList.toggle('active', on);
+      if (on) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+  };
+
+  const onScroll = () => {
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - doc.clientHeight;
+    const pct = max > 0 ? Math.round((doc.scrollTop / max) * 100) : 0;
+    progressFill.style.width = pct + '%';
+    readProgress.style.width = pct + '%';
+    progressPct.textContent = pct + '%';
+
+    let current = sections[0]?.id;
+    const offset = 140;
+    sections.forEach((section) => {
+      const rect = section.getBoundingClientRect();
+      if (rect.top <= offset && rect.bottom > offset) current = section.id;
+    });
+    if (current) setActive(current);
+  };
+
+  document.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  document.getElementById('printBtn').addEventListener('click', () => window.print());
+})();
+</script>
+</body>
+</html>
