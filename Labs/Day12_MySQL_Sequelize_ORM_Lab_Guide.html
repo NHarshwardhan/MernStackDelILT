@@ -1,0 +1,1312 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 12 Lab Guide | MySQL &amp; Sequelize ORM</title>
+<meta name="description" content="Hands-on Day 12 lab guide for the Student Management System: MySQL, ER diagrams, Sequelize setup, models, CRUD, querying, joins, associations, and Express integration.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#182830;--ink-soft:#4d6069;--muted:#75868f;--paper:#f4f8fa;--surface:#ffffff;--surface-2:#eef5f8;
+  --teal:#0788b8;--teal-deep:#06688f;--teal-soft:#e6f6fb;--amber:#d99b22;--amber-soft:#fdf4dc;
+  --coral:#d87838;--coral-soft:#fdf0e5;--green:#2e8961;--green-soft:#e6f5ed;--red:#b64b43;--red-soft:#fbeae8;
+  --violet:#6a5bb5;--violet-soft:#efecfa;--line:#d9e4e8;--line-strong:#c8d8de;
+  --shadow-sm:0 1px 2px rgba(24,40,48,.03),0 8px 24px rgba(24,40,48,.05);
+  --shadow-lg:0 24px 60px rgba(24,40,48,.12);--radius:18px;--radius-sm:12px;--sidebar:292px;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'Space Grotesk',var(--font-body);--font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font-body);color:var(--ink);background:radial-gradient(900px 600px at 92% -10%,rgba(7,136,184,.09),transparent 62%),radial-gradient(700px 480px at 0% 100%,rgba(217,155,34,.05),transparent 64%),var(--paper);line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:rgba(7,136,184,.2)}
+a{color:var(--teal-deep)}a:hover{color:var(--teal)}button{font:inherit;cursor:pointer}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.16;letter-spacing:-.02em;margin:0}
+p{margin:0 0 12px}p:last-child{margin-bottom:0}
+code{font-family:var(--font-mono)}
+.skip-link{position:fixed;left:12px;top:-60px;z-index:999;background:var(--ink);color:#fff;padding:9px 14px;border-radius:8px;text-decoration:none;transition:top .2s}
+.skip-link:focus{top:12px}
+:focus-visible{outline:3px solid rgba(7,136,184,.5);outline-offset:2px}
+.sidebar{position:fixed;inset:0 auto 0 0;z-index:60;width:var(--sidebar);display:flex;flex-direction:column;overflow-y:auto;color:#d8e6eb;background:radial-gradient(500px 320px at 20% 0%,rgba(7,136,184,.2),transparent 70%),linear-gradient(180deg,#10232c 0%,#0d1c23 100%);border-right:1px solid rgba(255,255,255,.07);padding:22px 16px 18px;scrollbar-width:thin;scrollbar-color:#35515d transparent}
+.sidebar::-webkit-scrollbar{width:6px}.sidebar::-webkit-scrollbar-thumb{background:#35515d;border-radius:6px}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 20px;border-bottom:1px solid rgba(255,255,255,.09)}
+.brand-mark{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;font-family:var(--font-head);font-weight:700;font-size:14px;color:#fff;background:linear-gradient(135deg,var(--teal),#0b6f95);box-shadow:0 8px 20px rgba(7,136,184,.35)}
+.brand-name{font-family:var(--font-head);font-size:14px;font-weight:700;color:#fff;letter-spacing:-.01em;line-height:1.2}
+.brand p{margin:2px 0 0;font-size:10.5px;color:#8fa6b0;line-height:1.35}
+.side-label{margin:22px 10px 8px;font-size:9.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#6f8792}
+.side-nav{display:grid;gap:3px}
+.side-link{position:relative;display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;color:#a9bdc6;text-decoration:none;font-size:12.3px;font-weight:500;transition:background .16s,color .16s,transform .16s}
+.side-link .n{width:24px;height:24px;flex:none;border-radius:7px;display:grid;place-items:center;font-family:var(--font-head);font-size:10px;font-weight:700;background:rgba(255,255,255,.06);color:#8fa6b0;transition:.16s}
+.side-link:hover{background:rgba(255,255,255,.055);color:#fff;transform:translateX(2px)}
+.side-link.active{background:rgba(7,136,184,.17);color:#fff}
+.side-link.active .n{background:var(--teal);color:#fff;box-shadow:0 2px 8px rgba(7,136,184,.35)}
+.side-link.active::before{content:"";position:absolute;left:-16px;top:8px;bottom:8px;width:3px;border-radius:0 4px 4px 0;background:var(--teal)}
+.side-progress{margin-top:auto;padding:15px 13px;border:1px solid rgba(255,255,255,.1);border-radius:13px;background:rgba(255,255,255,.045)}
+.side-progress-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10.5px;color:#a9bdc6}
+.side-progress-top strong{font-family:var(--font-head);font-size:13px;color:#fff}
+.progress-track{height:5px;margin:9px 0 8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.progress-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--teal),#4fc3e8);transition:width .15s}
+.side-progress p{margin:0;font-size:9.8px;line-height:1.45;color:#7f97a2}
+.print-link{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:10px;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.055);color:#d8e6eb;font-size:10.5px;font-weight:600}
+.print-link:hover{background:rgba(7,136,184,.22);border-color:rgba(7,136,184,.45);color:#fff}
+.main-shell{margin-left:var(--sidebar);min-height:100vh}
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 34px;background:rgba(244,248,250,.88);border-bottom:1px solid rgba(217,228,232,.9);backdrop-filter:blur(12px)}
+.breadcrumb{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted);min-width:0}
+.breadcrumb strong{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.breadcrumb .sep{opacity:.45}
+.top-actions{display:flex;align-items:center;gap:8px}
+.top-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;border:1px solid var(--line-strong);background:#fff;color:var(--ink-soft);font-size:11px;font-weight:600;text-decoration:none;transition:.16s}
+.top-btn:hover{border-color:var(--teal);color:var(--teal-deep);background:var(--teal-soft)}
+.top-btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.top-btn.primary:hover{background:var(--teal-deep);border-color:var(--teal-deep);color:#fff}
+.menu-btn{display:none;width:36px;height:36px;border:1px solid var(--line-strong);background:#fff;border-radius:8px;color:var(--ink);font-size:17px}
+.read-progress{position:fixed;left:var(--sidebar);right:0;top:0;height:3px;z-index:70;background:transparent}
+.read-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--amber),var(--coral));transition:width .12s}
+.content{max-width:1120px;margin:0 auto;padding:30px 38px 84px}
+.hero{position:relative;overflow:hidden;padding:42px 40px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,#fff 0%,#f4fbfd 58%,#eef7fa 100%);box-shadow:var(--shadow-sm)}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(7,136,184,.13) 1px,transparent 1px);background-size:22px 22px;opacity:.35;mask-image:linear-gradient(90deg,transparent 40%,#000 100%)}
+.hero::after{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--teal) 0%,var(--teal) 72%,var(--amber) 72%,var(--coral) 100%)}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);gap:38px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border-radius:99px;background:var(--teal-soft);color:var(--teal-deep);font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin-bottom:15px}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(7,136,184,.12)}
+.hero h1{font-size:clamp(2.2rem,4.6vw,3.8rem);line-height:1;letter-spacing:-.045em}
+.hero h1 span{color:var(--teal)}
+.hero-lede{max-width:580px;margin:18px 0 0;color:var(--ink-soft);font-size:14.5px;line-height:1.7}
+.meta-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:20px}
+.meta-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.82);color:var(--ink-soft);font-size:10.5px;font-weight:600}
+.meta-chip strong{color:var(--ink);font-weight:700}
+.hero-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 20px 16px;box-shadow:0 8px 24px rgba(24,40,48,.06)}
+.hero-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.hero-card h3{font-size:13px;color:var(--ink)}
+.live-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:99px;background:var(--green-soft);color:var(--green);font-size:9.5px;font-weight:700}
+.live-badge i{width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{padding:12px 10px;border-radius:11px;background:var(--surface-2);border:1px solid #e3ecef;text-align:center}
+.stat strong{display:block;font-family:var(--font-head);font-size:22px;color:var(--teal);line-height:1;margin-bottom:4px}
+.stat span{display:block;font-size:9.5px;font-weight:600;color:var(--muted);line-height:1.35;text-transform:uppercase;letter-spacing:.04em}
+.hero-note{margin-top:12px;padding:11px 12px;border-radius:10px;background:var(--amber-soft);border:1px solid #f0e2b8;font-size:11px;color:#7a5a10;line-height:1.55}
+.hero-note strong{color:#5f4508}
+section.exercise{margin-top:30px;padding:34px 34px 30px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow-sm);scroll-margin-top:78px}
+.section-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:18px}
+.sec-num{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;font-family:var(--font-head);font-size:15px;font-weight:700;color:var(--teal-deep);background:linear-gradient(180deg,#eef9fc,#e4f3f8);border:1px solid #cce6ee;box-shadow:0 2px 6px rgba(7,136,184,.08)}
+.sec-meta .tag{display:inline-block;margin-bottom:5px;font-size:9.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+.sec-meta h2{font-size:clamp(1.45rem,2.5vw,2rem);letter-spacing:-.03em}
+.lead{color:var(--ink-soft);font-size:13.5px;line-height:1.75;max-width:860px;margin-bottom:16px}
+.brief-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.brief{padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2)}
+.brief h4{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;font-family:var(--font-body)}
+.brief p,.brief li{font-size:12.5px;color:var(--ink-soft);line-height:1.6}
+.brief ul{margin:0;padding-left:18px}
+.card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.card{padding:16px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.card .icon{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:14px;margin-bottom:9px;font-weight:700}
+.card .icon.teal{background:var(--teal-soft);color:var(--teal)}
+.card .icon.amber{background:var(--amber-soft);color:#b07d14}
+.card .icon.coral{background:var(--coral-soft);color:var(--coral)}
+.card .icon.green{background:var(--green-soft);color:var(--green)}
+.card .icon.violet{background:var(--violet-soft);color:var(--violet)}
+.card h4{font-size:13px;margin-bottom:4px}
+.card p{font-size:11.5px;color:var(--ink-soft);line-height:1.6;margin:0}
+.callout{display:flex;gap:12px;padding:14px 16px;margin:16px 0;border-radius:12px;border:1px solid;font-size:12.5px;line-height:1.65}
+.callout .ci{flex:none;font-size:16px;line-height:1.2;font-weight:700}
+.callout strong{display:block;margin-bottom:2px;font-size:12px}
+.callout.note{background:var(--teal-soft);border-color:#c5e4ef;color:#245665}
+.callout.warn{background:var(--amber-soft);border-color:#f0dfaa;color:#6f5310}
+.callout.danger{background:var(--red-soft);border-color:#efcfcb;color:#7a302a}
+.callout.success{background:var(--green-soft);border-color:#c9e6d6;color:#245a42}
+.code-block{margin:16px 0;border:1px solid #d5e2e7;border-radius:14px;overflow:hidden;background:#f7fafb;box-shadow:0 1px 2px rgba(24,40,48,.03)}
+.code-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;background:linear-gradient(180deg,#f2f7f9,#ebf2f5);border-bottom:1px solid #d5e2e7}
+.code-head .dots{display:flex;gap:5px}
+.code-head .dots span{width:9px;height:9px;border-radius:50%;background:#c7d6dc}
+.code-head .dots span:nth-child(1){background:#e8b0aa}
+.code-head .dots span:nth-child(2){background:#ecd48f}
+.code-head .dots span:nth-child(3){background:#b7d9c7}
+.code-label{font-family:var(--font-mono);font-size:10.5px;color:#5a6e78;font-weight:500}
+.code-lang{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:#fff;border:1px solid var(--line);padding:3px 7px;border-radius:6px}
+pre{margin:0;padding:18px 18px;overflow-x:auto;font-family:var(--font-mono);font-size:12.2px;line-height:1.75;color:#24363f;background:#fbfdfe}
+pre code{font-family:inherit}
+.tok-kw{color:#8a3d7a}.tok-str{color:#2f7a5a}.tok-fn{color:#0b6e94}.tok-cm{color:#7a8a92;font-style:italic}.tok-num{color:#b06a2a}.tok-tag{color:#a1473f}.tok-attr{color:#7a5d12}.tok-prop{color:#3b6f8f}
+.output{margin:16px 0;border-radius:14px;overflow:hidden;border:1px solid #2a3f49;background:#16262d;box-shadow:0 4px 14px rgba(18,34,42,.1)}
+.output-head{padding:9px 14px;background:#1d313a;border-bottom:1px solid #2f4651;font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#8fb0bd}
+.output pre{background:transparent;color:#d7e6ec;padding:16px 18px;font-size:11.8px;line-height:1.7}
+.out-ok{color:#7dd3a8}.out-dim{color:#88a0aa}.out-warn{color:#f0d27a}.out-err{color:#f2a6a0}
+.table-wrap{margin:16px 0;overflow:auto;border:1px solid var(--line);border-radius:13px;background:#fff}
+table{width:100%;border-collapse:collapse;min-width:520px;font-size:12.3px}
+th,td{padding:11px 13px;text-align:left;vertical-align:top;border-bottom:1px solid #e3ecef}
+th{background:#f2f7f9;font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#f9fcfd}
+td code{font-size:11px;background:#eef4f7;padding:1px 5px;border-radius:4px;color:var(--teal-deep);word-break:break-word}
+.api-badge{display:inline-block;padding:2px 7px;border-radius:5px;font-family:var(--font-mono);font-size:9.5px;font-weight:700;color:#fff;min-width:44px;text-align:center}
+.api-badge.get{background:#2e8961}.api-badge.post{background:#0788b8}.api-badge.put{background:#c8891a}.api-badge.del{background:#c45a4a}
+.steps{margin:14px 0;display:grid;gap:10px}
+.step{display:flex;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fbfdfe}
+.step-n{width:26px;height:26px;flex:none;border-radius:8px;display:grid;place-items:center;background:var(--ink);color:#fff;font-family:var(--font-head);font-size:11px;font-weight:700}
+.step h4{font-size:12.5px;margin-bottom:2px;font-family:var(--font-body);font-weight:700}
+.step p{font-size:12px;color:var(--ink-soft);margin:0;line-height:1.6}
+.pill-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.pill{padding:4px 9px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:10px;font-weight:600;color:var(--ink-soft)}
+.pill.teal{background:var(--teal-soft);border-color:#c3e8f4;color:var(--teal-deep)}
+.pill.amber{background:var(--amber-soft);border-color:#f0dcae;color:#8a6514}
+.pill.violet{background:var(--violet-soft);border-color:#d6d0f0;color:var(--violet)}
+.pill.green{background:var(--green-soft);border-color:#c9e6d6;color:var(--green)}
+.list-check{list-style:none;padding-left:0;margin:10px 0}
+.list-check li{position:relative;padding-left:20px;margin-bottom:6px;color:var(--ink-soft);font-size:12.5px}
+.list-check li::before{content:"\2713";position:absolute;left:0;top:0;color:var(--green);font-weight:800}
+.deliverables{padding:28px 30px;border:1px solid #cde3d8;border-radius:var(--radius);background:linear-gradient(180deg,#f5fbf8,#fff);box-shadow:var(--shadow-sm)}
+.deliverables h3{margin:0 0 6px;font-size:18px}
+.deliverables > p{color:var(--ink-soft);font-size:12.5px;margin-bottom:14px}
+.check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.check-item{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--ink-soft)}
+.check-item .box{width:16px;height:16px;flex:none;margin-top:1px;border-radius:4px;border:1.5px solid #9dc3ae;background:#fff;display:grid;place-items:center;color:var(--green);font-size:10px;font-weight:800}
+.sidebar-overlay{display:none;position:fixed;inset:0;z-index:55;background:rgba(9,20,25,.55);opacity:0;transition:opacity .2s}
+.sidebar-overlay.show{display:block;opacity:1}
+@media (max-width:1180px){:root{--sidebar:260px}.content{padding:26px 24px 70px}.hero{padding:34px 28px}.hero-grid{grid-template-columns:1fr;gap:24px}.exercise{padding:28px 24px}.card-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:860px){.sidebar{transform:translateX(-100%);transition:transform .24s ease;box-shadow:var(--shadow-lg)}.sidebar.open{transform:translateX(0)}.main-shell{margin-left:0}.read-progress{left:0}.menu-btn{display:inline-grid;place-items:center}.topbar{padding:10px 16px}.content{padding:20px 16px 60px}.hero{padding:26px 20px}.exercise{padding:22px 16px}.brief-grid,.card-grid,.check-grid{grid-template-columns:1fr}.section-head{gap:11px}.top-btn.hide-sm{display:none}}
+@media print{.sidebar,.topbar,.read-progress,.menu-btn,.sidebar-overlay,.print-link,.cta-row,.hero-note{display:none!important}.main-shell{margin-left:0}.content{max-width:none;padding:0}.hero,.exercise,.deliverables{box-shadow:none;border-color:#ccc}.hero-grid{grid-template-columns:1fr}.exercise{margin-top:16px;padding:18px;break-before:page}.exercise:first-of-type{break-before:auto}.code-block,.output,.table-wrap,.callout{break-inside:avoid}pre{white-space:pre-wrap;word-break:break-word}a{color:inherit;text-decoration:none}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+
+<aside class="sidebar" id="sidebar" aria-label="Lab guide navigation">
+  <div class="brand">
+    <div class="brand-mark">D12</div>
+    <div>
+      <div class="brand-name">MySQL + Sequelize ORM</div>
+      <p>Student Management System<br>Day 12 Lab Guide</p>
+    </div>
+  </div>
+  <div class="side-label">Sections</div>
+  <nav class="side-nav" id="sideNav">
+    <a class="side-link" href="#sec-1" data-section="sec-1"><span class="n">01</span><span>MySQL overview</span></a>
+    <a class="side-link" href="#sec-2" data-section="sec-2"><span class="n">02</span><span>ER diagrams &amp; relationships</span></a>
+    <a class="side-link" href="#sec-3" data-section="sec-3"><span class="n">03</span><span>Sequelize setup</span></a>
+    <a class="side-link" href="#sec-4" data-section="sec-4"><span class="n">04</span><span>Model definition</span></a>
+    <a class="side-link" href="#sec-5" data-section="sec-5"><span class="n">05</span><span>CRUD operations</span></a>
+    <a class="side-link" href="#sec-6" data-section="sec-6"><span class="n">06</span><span>Querying &amp; joins</span></a>
+    <a class="side-link" href="#sec-7" data-section="sec-7"><span class="n">07</span><span>Associations</span></a>
+    <a class="side-link" href="#sec-8" data-section="sec-8"><span class="n">08</span><span>Express integration</span></a>
+    <a class="side-link" href="#sec-9" data-section="sec-9"><span class="n">09</span><span>Final project</span></a>
+  </nav>
+  <div class="side-progress">
+    <div class="side-progress-top"><span>Reading progress</span><strong id="progressPct">0%</strong></div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <p>Scroll through the guide. Your position is tracked automatically.</p>
+    <button class="print-link" type="button" id="printBtn" title="Print or save as PDF">Print / Save as PDF</button>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="main-shell">
+  <header class="topbar">
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">&#9776;</button>
+    <div class="breadcrumb">
+      <span>Training</span><span class="sep">/</span><span>MERN Stack</span><span class="sep">/</span><strong>Day 12 &mdash; MySQL &amp; Sequelize ORM</strong>
+    </div>
+    <div class="top-actions">
+      <span class="top-btn hide-sm">Beginner &rarr; Intermediate</span>
+      <a class="top-btn primary" href="#sec-1">Start &darr;</a>
+    </div>
+  </header>
+
+  <main class="content" id="main">
+    <section class="hero" id="overview">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow"><span class="dot"></span>Day 12 &bull; Student Management System</div>
+          <h1>MySQL &amp; <span>Sequelize ORM</span></h1>
+          <p class="hero-lede">Move from MongoDB to a relational database. Learn MySQL tables, keys, ER diagrams, and relationships, then build a database-driven Student Management API with Node.js, Express.js, MySQL, and Sequelize ORM.</p>
+          <div class="meta-row">
+            <span class="meta-chip"><strong>Stack:</strong> MySQL, Sequelize, Express, Node.js</span>
+            <span class="meta-chip"><strong>Level:</strong> Beginner to Intermediate</span>
+            <span class="meta-chip"><strong>Project:</strong> student-management</span>
+            <span class="meta-chip"><strong>Day:</strong> 12</span>
+          </div>
+        </div>
+        <div class="hero-card">
+          <div class="hero-card-head">
+            <h3>What you will build today</h3>
+            <span class="live-badge"><i></i>Hands-on</span>
+          </div>
+          <div class="stats">
+            <div class="stat"><strong>10</strong><span>Labs</span></div>
+            <div class="stat"><strong>4</strong><span>Relations</span></div>
+            <div class="stat"><strong>1</strong><span>Full API</span></div>
+          </div>
+          <div class="hero-note">
+            <strong>Day 11 vs Day 12:</strong> Day 11 used MongoDB + Mongoose (documents, collections, ObjectId). Day 12 uses MySQL + Sequelize (tables, rows, primary/foreign keys, joins).
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="exercise" id="sec-1">
+      <div class="section-head">
+        <div class="sec-num">01</div>
+        <div class="sec-meta">
+          <div class="tag">Part 1 &bull; MySQL Overview</div>
+          <h2>Relational Databases and MySQL</h2>
+        </div>
+      </div>
+      <p class="lead">A training institute wants to develop a Student Management System to manage students, courses, trainers, enrollments, profiles, and relationships. In Day 11 we used MongoDB and Mongoose; in this session we implement the same type of application using MySQL and Sequelize ORM.</p>
+
+      <div class="brief-grid">
+        <div class="brief">
+          <h4>Learning objectives</h4>
+          <ul>
+            <li>Understand relational databases and MySQL.</li>
+            <li>Create databases and tables with keys.</li>
+            <li>Design ER diagrams and relationships.</li>
+            <li>Configure Sequelize and create models.</li>
+            <li>Perform CRUD, joins, and associations.</li>
+            <li>Integrate Sequelize with Express REST APIs.</li>
+          </ul>
+        </div>
+        <div class="brief">
+          <h4>Industry scenario</h4>
+          <p>The system should manage student registration, course details and fees, trainer information, student course enrollment, student profile information, and relationships between students, courses, and trainers.</p>
+        </div>
+      </div>
+
+      <h3 style="margin:18px 0 8px;font-size:18px;">3. What is MySQL?</h3>
+      <p class="lead">MySQL is a Relational Database Management System (RDBMS) used to store and manage structured information in tables. A relational database organizes information using rows and columns.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>student_id</th><th>name</th><th>email</th><th>age</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Rahul</td><td>rahul@gmail.com</td><td>22</td></tr>
+            <tr><td>2</td><td>Priya</td><td>priya@gmail.com</td><td>23</td></tr>
+            <tr><td>3</td><td>Amit</td><td>amit@gmail.com</td><td>21</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card-grid">
+        <div class="card"><div class="icon teal">DB</div><h4>Database</h4><p>Collection of related tables.</p></div>
+        <div class="card"><div class="icon amber">T</div><h4>Table / Row / Column</h4><p>Table stores rows and columns. Row = one record. Column = one attribute.</p></div>
+        <div class="card"><div class="icon violet">K</div><h4>Primary / Foreign Key</h4><p>Primary key uniquely identifies a record. Foreign key connects related tables.</p></div>
+      </div>
+
+      <h3 style="margin:18px 0 8px;font-size:18px;">MongoDB vs MySQL</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>MongoDB</th><th>MySQL</th></tr></thead>
+          <tbody>
+            <tr><td>NoSQL database</td><td>Relational database</td></tr>
+            <tr><td>Collections</td><td>Tables</td></tr>
+            <tr><td>Documents</td><td>Rows</td></tr>
+            <tr><td>Fields</td><td>Columns</td></tr>
+            <tr><td>ObjectId</td><td>Primary key</td></tr>
+            <tr><td>Mongoose</td><td>Sequelize</td></tr>
+            <tr><td>Embedding and referencing</td><td>Foreign keys and joins</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout note"><div class="ci">i</div><div><strong>Environment setup</strong>Requirements: MySQL Server, MySQL Workbench, Node.js, npm, VS Code, Postman.</div></div>
+
+      <h3 style="margin:18px 0 8px;font-size:18px;">Lab 1: Create a Student Management Database</h3>
+      <p class="lead"><strong>Scenario:</strong> The institute wants to maintain student and course information in a centralized database. <strong>Objective:</strong> Create a MySQL database and tables.</p>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">01_create_database.sql</div><div class="code-lang">SQL</div></div>
+        <pre><code><span class="tok-kw">CREATE DATABASE</span> student_management;
+
+<span class="tok-kw">USE</span> student_management;
+
+<span class="tok-kw">CREATE TABLE</span> students (
+    id <span class="tok-kw">INT AUTO_INCREMENT PRIMARY KEY</span>,
+    name <span class="tok-kw">VARCHAR</span>(100) <span class="tok-kw">NOT NULL</span>,
+    email <span class="tok-kw">VARCHAR</span>(150) <span class="tok-kw">UNIQUE NOT NULL</span>,
+    phone <span class="tok-kw">VARCHAR</span>(15),
+    age <span class="tok-kw">INT</span>,
+    status <span class="tok-kw">VARCHAR</span>(20) <span class="tok-kw">DEFAULT</span> <span class="tok-str">'Active'</span>
+);
+
+<span class="tok-kw">CREATE TABLE</span> courses (
+    id <span class="tok-kw">INT AUTO_INCREMENT PRIMARY KEY</span>,
+    course_name <span class="tok-kw">VARCHAR</span>(100) <span class="tok-kw">NOT NULL</span>,
+    duration <span class="tok-kw">VARCHAR</span>(50),
+    fees <span class="tok-kw">DECIMAL</span>(10,2)
+);
+
+<span class="tok-kw">INSERT INTO</span> students (name, email, phone, age)
+<span class="tok-kw">VALUES</span>
+(<span class="tok-str">'Rahul Sharma'</span>, <span class="tok-str">'rahul@gmail.com'</span>, <span class="tok-str">'9876543210'</span>, 22),
+(<span class="tok-str">'Priya Verma'</span>, <span class="tok-str">'priya@gmail.com'</span>, <span class="tok-str">'9876543211'</span>, 23),
+(<span class="tok-str">'Amit Kumar'</span>, <span class="tok-str">'amit@gmail.com'</span>, <span class="tok-str">'9876543212'</span>, 21);
+
+<span class="tok-kw">INSERT INTO</span> courses (course_name, duration, fees)
+<span class="tok-kw">VALUES</span>
+(<span class="tok-str">'Full Stack Development'</span>, <span class="tok-str">'3 Months'</span>, 25000),
+(<span class="tok-str">'Python Programming'</span>, <span class="tok-str">'2 Months'</span>, 18000),
+(<span class="tok-str">'Data Science'</span>, <span class="tok-str">'4 Months'</span>, 35000);
+
+<span class="tok-kw">SELECT</span> * <span class="tok-kw">FROM</span> students;
+<span class="tok-kw">SELECT</span> * <span class="tok-kw">FROM</span> courses;</code></pre>
+      </div>
+
+      <div class="output">
+        <div class="output-head">Expected Output</div>
+        <pre><code><span class="out-ok">Three student records and three course records should be displayed.</span></code></pre>
+      </div>
+      <ul class="list-check">
+        <li>Each student has a unique ID.</li>
+        <li>Email addresses cannot be duplicated.</li>
+        <li>IDs are automatically generated.</li>
+        <li>Student and course information are stored in separate tables.</li>
+      </ul>
+    </section>
+    <section class="exercise" id="sec-2">
+      <div class="section-head">
+        <div class="sec-num">02</div>
+        <div class="sec-meta">
+          <div class="tag">Part 2 &bull; ER Diagrams and Relationships</div>
+          <h2>Design Tables Before You Build Them</h2>
+        </div>
+      </div>
+      <p class="lead">An Entity Relationship Diagram (ER Diagram) visually represents database tables and their relationships. It helps developers plan the database structure before implementing it.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Component</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>Entity</td><td>Database table</td></tr>
+            <tr><td>Attribute</td><td>Table column</td></tr>
+            <tr><td>Primary Key</td><td>Unique identifier</td></tr>
+            <tr><td>Foreign Key</td><td>Reference to another table</td></tr>
+            <tr><td>Relationship</td><td>Connection between entities</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="margin:18px 0 8px;font-size:18px;">6. Types of Database Relationships</h3>
+      <div class="card-grid">
+        <div class="card"><div class="icon teal">1:1</div><h4>One-to-One</h4><p>One student has one profile, and one profile belongs to one student.<br><code>Student (1) -------- (1) StudentProfile</code></p></div>
+        <div class="card"><div class="icon amber">1:N</div><h4>One-to-Many</h4><p>One trainer can teach multiple courses, but each course is assigned to one trainer.<br><code>Trainer (1) -------- (N) Course</code></p></div>
+        <div class="card"><div class="icon violet">N:M</div><h4>Many-to-Many</h4><p>One student can enroll in multiple courses, and one course can have multiple students. Requires a junction table: <code>enrollments</code>.<br><code>Student (N) -------- (M) Course</code></p></div>
+      </div>
+
+      <h3 style="margin:18px 0 8px;font-size:18px;">Lab 2: Create Tables with Relationships</h3>
+      <p class="lead"><strong>Scenario:</strong> The institute wants to connect students with their profiles, trainers, and courses. <strong>Objective:</strong> Implement primary keys, foreign keys, and relational tables.</p>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">Relationship tables</div><div class="code-lang">SQL</div></div>
+        <pre><code><span class="tok-kw">CREATE TABLE</span> trainers (
+    id <span class="tok-kw">INT AUTO_INCREMENT PRIMARY KEY</span>,
+    name <span class="tok-kw">VARCHAR</span>(100) <span class="tok-kw">NOT NULL</span>,
+    email <span class="tok-kw">VARCHAR</span>(150) <span class="tok-kw">UNIQUE</span>
+);
+
+<span class="tok-kw">CREATE TABLE</span> student_profiles (
+    id <span class="tok-kw">INT AUTO_INCREMENT PRIMARY KEY</span>,
+    address <span class="tok-kw">VARCHAR</span>(255),
+    date_of_birth <span class="tok-kw">DATE</span>,
+    student_id <span class="tok-kw">INT UNIQUE</span>,
+    <span class="tok-kw">FOREIGN KEY</span> (student_id) <span class="tok-kw">REFERENCES</span> students(id)
+);
+
+<span class="tok-kw">ALTER TABLE</span> courses
+<span class="tok-kw">ADD COLUMN</span> trainer_id <span class="tok-kw">INT</span>,
+<span class="tok-kw">ADD CONSTRAINT</span> fk_course_trainer
+<span class="tok-kw">FOREIGN KEY</span> (trainer_id) <span class="tok-kw">REFERENCES</span> trainers(id);
+
+<span class="tok-kw">CREATE TABLE</span> enrollments (
+    id <span class="tok-kw">INT AUTO_INCREMENT PRIMARY KEY</span>,
+    student_id <span class="tok-kw">INT NOT NULL</span>,
+    course_id <span class="tok-kw">INT NOT NULL</span>,
+    enrollment_date <span class="tok-kw">DATE</span>,
+    <span class="tok-kw">FOREIGN KEY</span> (student_id) <span class="tok-kw">REFERENCES</span> students(id),
+    <span class="tok-kw">FOREIGN KEY</span> (course_id) <span class="tok-kw">REFERENCES</span> courses(id),
+    <span class="tok-kw">UNIQUE</span> (student_id, course_id)
+);
+
+<span class="tok-kw">INSERT INTO</span> enrollments (student_id, course_id, enrollment_date)
+<span class="tok-kw">VALUES</span>
+(1, 1, <span class="tok-str">'2026-12-01'</span>),
+(1, 2, <span class="tok-str">'2026-12-02'</span>),
+(2, 1, <span class="tok-str">'2026-12-03'</span>),
+(3, 3, <span class="tok-str">'2026-12-04'</span>);
+
+<span class="tok-kw">SELECT</span> * <span class="tok-kw">FROM</span> enrollments;</code></pre>
+      </div>
+
+      <ul class="list-check">
+        <li>Students can enroll in multiple courses.</li>
+        <li>Courses can have multiple students.</li>
+        <li>Foreign keys connect related tables.</li>
+        <li>The unique constraint prevents duplicate enrollment of the same student in the same course.</li>
+      </ul>
+    </section>
+    <section class="exercise" id="sec-3">
+      <div class="section-head">
+        <div class="sec-num">03</div>
+        <div class="sec-meta">
+          <div class="tag">Part 3 &bull; Sequelize ORM Setup</div>
+          <h2>Connect Node.js to MySQL with Sequelize</h2>
+        </div>
+      </div>
+      <p class="lead">Sequelize is an Object Relational Mapping (ORM) library for Node.js. It allows developers to interact with relational databases using JavaScript objects and methods instead of writing SQL queries for every operation.</p>
+
+      <div class="brief-grid">
+        <div class="brief">
+          <h4>Traditional SQL</h4>
+          <p><code>SELECT * FROM students;</code></p>
+        </div>
+        <div class="brief">
+          <h4>Using Sequelize</h4>
+          <p><code>const students = await Student.findAll();</code></p>
+        </div>
+      </div>
+
+      <div class="card-grid">
+        <div class="card"><div class="icon teal">SQL</div><h4>Simplifies DB operations</h4><p>Model-based interaction with MySQL, CRUD methods, validation, and associations.</p></div>
+        <div class="card"><div class="icon green">JS</div><h4>JavaScript-first</h4><p>Use objects and methods in Node.js instead of hand-writing every SQL query.</p></div>
+        <div class="card"><div class="icon amber">EX</div><h4>Express integration</h4><p>Works naturally with controllers and routes in a REST API.</p></div>
+      </div>
+
+      <h3 style="margin:18px 0 8px;font-size:18px;">Lab 3: Configure Sequelize with MySQL</h3>
+      <p class="lead"><strong>Scenario:</strong> The institute already has an Express backend. We want to connect it to MySQL using Sequelize. <strong>Objective:</strong> Install Sequelize and establish a database connection.</p>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">Terminal</div><div class="code-lang">bash</div></div>
+        <pre><code>mkdir student-management
+cd student-management
+npm init -y
+npm install express sequelize@6 mysql2 dotenv</code></pre>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Package</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>express</code></td><td>Backend framework</td></tr>
+            <tr><td><code>sequelize</code></td><td>ORM library</td></tr>
+            <tr><td><code>mysql2</code></td><td>MySQL database driver</td></tr>
+            <tr><td><code>dotenv</code></td><td>Environment variables</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">Project structure</div><div class="code-lang">text</div></div>
+        <pre><code>student-management/
+|
++-- config/
+|   +-- database.js
+|
++-- models/
+|   +-- Student.js
+|   +-- Course.js
+|
++-- controllers/
++-- routes/
++-- .env
++-- server.js
++-- package.json</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">.env</div><div class="code-lang">env</div></div>
+        <pre><code>DB_NAME=student_management
+DB_USER=root
+DB_PASSWORD=your_mysql_password
+DB_HOST=localhost
+DB_PORT=3306</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">config/database.js</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> { Sequelize } = <span class="tok-fn">require</span>(<span class="tok-str">"sequelize"</span>);
+<span class="tok-fn">require</span>(<span class="tok-str">"dotenv"</span>).<span class="tok-fn">config</span>();
+
+<span class="tok-kw">const</span> sequelize = <span class="tok-kw">new</span> <span class="tok-fn">Sequelize</span>(
+    process.env.DB_NAME,
+    process.env.DB_USER,
+    process.env.DB_PASSWORD,
+    {
+        host: process.env.DB_HOST,
+        port: process.env.DB_PORT,
+        dialect: <span class="tok-str">"mysql"</span>,
+        logging: <span class="tok-kw">false</span>
+    }
+);
+
+module.exports = sequelize;</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">server.js</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> express = <span class="tok-fn">require</span>(<span class="tok-str">"express"</span>);
+<span class="tok-kw">const</span> sequelize = <span class="tok-fn">require</span>(<span class="tok-str">"./config/database"</span>);
+
+<span class="tok-kw">const</span> app = <span class="tok-fn">express</span>();
+
+app.<span class="tok-fn">use</span>(express.<span class="tok-fn">json</span>());
+
+<span class="tok-kw">const</span> PORT = <span class="tok-num">5000</span>;
+
+<span class="tok-kw">const</span> <span class="tok-fn">startServer</span> = <span class="tok-kw">async</span> () =&gt; {
+    <span class="tok-kw">try</span> {
+        <span class="tok-kw">await</span> sequelize.<span class="tok-fn">authenticate</span>();
+        console.<span class="tok-fn">log</span>(<span class="tok-str">"MySQL connected successfully!"</span>);
+
+        app.<span class="tok-fn">listen</span>(PORT, () =&gt; {
+            console.<span class="tok-fn">log</span>(<span class="tok-str">`Server running on port ${PORT}`</span>);
+        });
+    } <span class="tok-kw">catch</span> (error) {
+        console.<span class="tok-fn">log</span>(<span class="tok-str">"Database connection failed:"</span>, error.message);
+    }
+};
+
+<span class="tok-fn">startServer</span>();</code></pre>
+      </div>
+
+      <div class="output">
+        <div class="output-head">Expected Output</div>
+        <pre><code><span class="out-ok">MySQL connected successfully!</span>
+<span class="out-ok">Server running on port 5000</span></code></pre>
+      </div>
+      <ul class="list-check">
+        <li>Sequelize establishes a connection with MySQL.</li>
+        <li>Database credentials are loaded from <code>.env</code>.</li>
+        <li>Express starts after successful database connection.</li>
+      </ul>
+    </section>
+    <section class="exercise" id="sec-4">
+      <div class="section-head">
+        <div class="sec-num">04</div>
+        <div class="sec-meta">
+          <div class="tag">Part 4 &bull; Sequelize Model Definition</div>
+          <h2>Define Tables as JavaScript Models</h2>
+        </div>
+      </div>
+      <p class="lead">A Sequelize model represents a database table. It defines table name, column names, data types, validation rules, constraints, and model configuration.</p>
+
+      <h3 style="margin:18px 0 8px;font-size:18px;">Lab 4: Create Student and Course Models</h3>
+      <p class="lead"><strong>Objective:</strong> Define Sequelize models and synchronize them with MySQL.</p>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">models/Student.js</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> { DataTypes } = <span class="tok-fn">require</span>(<span class="tok-str">"sequelize"</span>);
+<span class="tok-kw">const</span> sequelize = <span class="tok-fn">require</span>(<span class="tok-str">"../config/database"</span>);
+
+<span class="tok-kw">const</span> Student = sequelize.<span class="tok-fn">define</span>(<span class="tok-str">"Student"</span>, {
+    id: { type: DataTypes.INTEGER, primaryKey: <span class="tok-kw">true</span>, autoIncrement: <span class="tok-kw">true</span> },
+    name: { type: DataTypes.<span class="tok-fn">STRING</span>(100), allowNull: <span class="tok-kw">false</span> },
+    email: {
+        type: DataTypes.<span class="tok-fn">STRING</span>(150),
+        allowNull: <span class="tok-kw">false</span>,
+        unique: <span class="tok-kw">true</span>,
+        validate: { isEmail: <span class="tok-kw">true</span> }
+    },
+    phone: { type: DataTypes.<span class="tok-fn">STRING</span>(15) },
+    age: { type: DataTypes.INTEGER, validate: { min: 18, max: 60 } },
+    status: { type: DataTypes.<span class="tok-fn">ENUM</span>(<span class="tok-str">"Active"</span>, <span class="tok-str">"Inactive"</span>), defaultValue: <span class="tok-str">"Active"</span> }
+}, { tableName: <span class="tok-str">"students"</span>, timestamps: <span class="tok-kw">true</span> });
+
+module.exports = Student;</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">models/Course.js</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> { DataTypes } = <span class="tok-fn">require</span>(<span class="tok-str">"sequelize"</span>);
+<span class="tok-kw">const</span> sequelize = <span class="tok-fn">require</span>(<span class="tok-str">"../config/database"</span>);
+
+<span class="tok-kw">const</span> Course = sequelize.<span class="tok-fn">define</span>(<span class="tok-str">"Course"</span>, {
+    id: { type: DataTypes.INTEGER, primaryKey: <span class="tok-kw">true</span>, autoIncrement: <span class="tok-kw">true</span> },
+    course_name: { type: DataTypes.<span class="tok-fn">STRING</span>(100), allowNull: <span class="tok-kw">false</span> },
+    duration: { type: DataTypes.<span class="tok-fn">STRING</span>(50) },
+    fees: { type: DataTypes.<span class="tok-fn">DECIMAL</span>(10, 2), allowNull: <span class="tok-kw">false</span> }
+}, { tableName: <span class="tok-str">"courses"</span>, timestamps: <span class="tok-kw">true</span> });
+
+module.exports = Course;</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">server.js (synchronize models)</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> express = <span class="tok-fn">require</span>(<span class="tok-str">"express"</span>);
+<span class="tok-kw">const</span> sequelize = <span class="tok-fn">require</span>(<span class="tok-str">"./config/database"</span>);
+
+<span class="tok-fn">require</span>(<span class="tok-str">"./models/Student"</span>);
+<span class="tok-fn">require</span>(<span class="tok-str">"./models/Course"</span>);
+
+<span class="tok-kw">const</span> app = <span class="tok-fn">express</span>();
+app.<span class="tok-fn">use</span>(express.<span class="tok-fn">json</span>());
+
+<span class="tok-kw">const</span> <span class="tok-fn">startServer</span> = <span class="tok-kw">async</span> () =&gt; {
+    <span class="tok-kw">try</span> {
+        <span class="tok-kw">await</span> sequelize.<span class="tok-fn">authenticate</span>();
+        <span class="tok-kw">await</span> sequelize.<span class="tok-fn">sync</span>();
+        console.<span class="tok-fn">log</span>(<span class="tok-str">"Database connected!"</span>);
+        console.<span class="tok-fn">log</span>(<span class="tok-str">"Models synchronized!"</span>);
+        app.<span class="tok-fn">listen</span>(<span class="tok-num">5000</span>, () =&gt; console.<span class="tok-fn">log</span>(<span class="tok-str">"Server running on port 5000"</span>));
+    } <span class="tok-kw">catch</span> (error) {
+        console.<span class="tok-fn">log</span>(error.message);
+    }
+};
+
+<span class="tok-fn">startServer</span>();</code></pre>
+      </div>
+
+      <div class="callout warn"><div class="ci">!</div><div><strong>Important</strong><code>sequelize.sync()</code> is useful for learning. For production applications, use migrations to manage database changes safely.</div></div>
+      <ul class="list-check">
+        <li>Sequelize creates tables if they do not exist.</li>
+        <li>Model attributes become database columns.</li>
+        <li><code>timestamps: true</code> adds <code>createdAt</code> and <code>updatedAt</code>.</li>
+        <li><code>allowNull: false</code> prevents null values.</li>
+      </ul>
+    </section>
+    <section class="exercise" id="sec-5">
+      <div class="section-head">
+        <div class="sec-num">05</div>
+        <div class="sec-meta">
+          <div class="tag">Part 5 &bull; Sequelize CRUD Operations</div>
+          <h2>Create, Read, Update, Delete with Sequelize</h2>
+        </div>
+      </div>
+      <p class="lead">CRUD represents four basic database operations. Sequelize provides simple model methods for each one.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Operation</th><th>Sequelize Method</th></tr></thead>
+          <tbody>
+            <tr><td>Create</td><td><code>create()</code></td></tr>
+            <tr><td>Read</td><td><code>findAll()</code>, <code>findByPk()</code></td></tr>
+            <tr><td>Update</td><td><code>update()</code></td></tr>
+            <tr><td>Delete</td><td><code>destroy()</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="margin:18px 0 8px;font-size:18px;">Lab 5: Perform CRUD Using Sequelize</h3>
+      <p class="lead"><strong>Scenario:</strong> The administrator wants to register, view, update, and delete student records. <strong>Objective:</strong> Implement CRUD operations using Sequelize.</p>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">testStudent.js (create)</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> sequelize = <span class="tok-fn">require</span>(<span class="tok-str">"./config/database"</span>);
+<span class="tok-kw">const</span> Student = <span class="tok-fn">require</span>(<span class="tok-str">"./models/Student"</span>);
+
+<span class="tok-kw">const</span> <span class="tok-fn">createStudent</span> = <span class="tok-kw">async</span> () =&gt; {
+    <span class="tok-kw">try</span> {
+        <span class="tok-kw">await</span> sequelize.<span class="tok-fn">authenticate</span>();
+        <span class="tok-kw">const</span> student = <span class="tok-kw">await</span> Student.<span class="tok-fn">create</span>({
+            name: <span class="tok-str">"Rahul Sharma"</span>,
+            email: <span class="tok-str">"rahul@gmail.com"</span>,
+            phone: <span class="tok-str">"9876543210"</span>,
+            age: <span class="tok-num">22</span>
+        });
+        console.<span class="tok-fn">log</span>(<span class="tok-str">"Student created:"</span>, student.<span class="tok-fn">toJSON</span>());
+    } <span class="tok-kw">catch</span> (error) {
+        console.<span class="tok-fn">log</span>(error.message);
+    }
+};
+
+<span class="tok-fn">createStudent</span>();</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">Read / Update / Delete examples</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-cm">// Read all</span>
+<span class="tok-kw">const</span> students = <span class="tok-kw">await</span> Student.<span class="tok-fn">findAll</span>();
+console.<span class="tok-fn">log</span>(students.<span class="tok-fn">map</span>((student) =&gt; student.<span class="tok-fn">toJSON</span>()));
+
+<span class="tok-cm">// Read by primary key</span>
+<span class="tok-kw">const</span> student = <span class="tok-kw">await</span> Student.<span class="tok-fn">findByPk</span>(1);
+console.<span class="tok-fn">log</span>(student ? student.<span class="tok-fn">toJSON</span>() : <span class="tok-str">"Student not found"</span>);
+
+<span class="tok-cm">// Update</span>
+<span class="tok-kw">const</span> [updatedCount] = <span class="tok-kw">await</span> Student.<span class="tok-fn">update</span>(
+    { age: <span class="tok-num">24</span> },
+    { where: { id: <span class="tok-num">1</span> } }
+);
+console.<span class="tok-fn">log</span>(<span class="tok-str">"Updated records:"</span>, updatedCount);
+
+<span class="tok-cm">// Delete</span>
+<span class="tok-kw">const</span> deletedCount = <span class="tok-kw">await</span> Student.<span class="tok-fn">destroy</span>({ where: { id: <span class="tok-num">1</span> } });
+console.<span class="tok-fn">log</span>(<span class="tok-str">"Deleted records:"</span>, deletedCount);</code></pre>
+      </div>
+
+      <div class="callout note"><div class="ci">i</div><div><strong>Testing tip</strong>Execute each operation separately while testing.</div></div>
+      <ul class="list-check">
+        <li>New records are inserted.</li>
+        <li>Existing records are retrieved.</li>
+        <li>Student details are updated.</li>
+        <li>Student records are deleted.</li>
+      </ul>
+    </section>
+    <section class="exercise" id="sec-6">
+      <div class="section-head">
+        <div class="sec-num">06</div>
+        <div class="sec-meta">
+          <div class="tag">Part 6 &bull; Sequelize Querying and Joins</div>
+          <h2>Filter, Sort, Select, and Join Related Data</h2>
+        </div>
+      </div>
+      <p class="lead">Sequelize provides methods to retrieve records based on conditions. For related tables, joins combine rows based on matching keys.</p>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">Common query patterns</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> { Op } = <span class="tok-fn">require</span>(<span class="tok-str">"sequelize"</span>);
+
+<span class="tok-cm">// 1. Find all records</span>
+<span class="tok-kw">const</span> allStudents = <span class="tok-kw">await</span> Student.<span class="tok-fn">findAll</span>();
+
+<span class="tok-cm">// 2. Conditions (age &gt;= 21)</span>
+<span class="tok-kw">const</span> filtered = <span class="tok-kw">await</span> Student.<span class="tok-fn">findAll</span>({ where: { age: { [Op.gte]: <span class="tok-num">21</span> } } });
+
+<span class="tok-cm">// 3. Find one by email</span>
+<span class="tok-kw">const</span> one = <span class="tok-kw">await</span> Student.<span class="tok-fn">findOne</span>({ where: { email: <span class="tok-str">"rahul@gmail.com"</span> } });
+
+<span class="tok-cm">// 4. Select specific columns</span>
+<span class="tok-kw">const</span> names = <span class="tok-kw">await</span> Student.<span class="tok-fn">findAll</span>({ attributes: [<span class="tok-str">"id"</span>, <span class="tok-str">"name"</span>, <span class="tok-str">"email"</span>] });
+
+<span class="tok-cm">// 5. Sort</span>
+<span class="tok-kw">const</span> sorted = <span class="tok-kw">await</span> Student.<span class="tok-fn">findAll</span>({ order: [[<span class="tok-str">"name"</span>, <span class="tok-str">"ASC"</span>]] });
+
+<span class="tok-cm">// 6. Limit</span>
+<span class="tok-kw">const</span> topFive = <span class="tok-kw">await</span> Student.<span class="tok-fn">findAll</span>({ limit: <span class="tok-num">5</span> });</code></pre>
+      </div>
+
+      <h3 style="margin:18px 0 8px;font-size:18px;">12. Understanding SQL Joins</h3>
+      <p class="lead">A JOIN combines information from two or more tables based on related columns. <strong>Scenario:</strong> Display student names along with their enrolled course names.</p>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">SQL join</div><div class="code-lang">SQL</div></div>
+        <pre><code><span class="tok-kw">SELECT</span> students.name, courses.course_name
+<span class="tok-kw">FROM</span> students
+<span class="tok-kw">INNER JOIN</span> enrollments <span class="tok-kw">ON</span> students.id = enrollments.student_id
+<span class="tok-kw">INNER JOIN</span> courses <span class="tok-kw">ON</span> enrollments.course_id = courses.id;</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">Sequelize equivalent</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-cm">// After defining the Student-Course association:</span>
+<span class="tok-kw">const</span> students = <span class="tok-kw">await</span> Student.<span class="tok-fn">findAll</span>({
+    include: Course
+});
+
+<span class="tok-cm">// Force inner join with required: true</span>
+<span class="tok-kw">const</span> enrolledStudents = <span class="tok-kw">await</span> Student.<span class="tok-fn">findAll</span>({
+    include: { model: Course, required: <span class="tok-kw">true</span> }
+});</code></pre>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>JOIN</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>INNER JOIN</code></td><td>Returns matching records</td></tr>
+            <tr><td><code>LEFT JOIN</code></td><td>Returns all left table records and matching right records</td></tr>
+            <tr><td><code>RIGHT JOIN</code></td><td>Returns all right table records and matching left records</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout note"><div class="ci">i</div><div><strong>Trainer explanation</strong>Sequelize's <code>include</code> option supports eager loading of associated models. By default, associated records are retrieved using an outer join. Setting <code>required: true</code> produces an inner join.</div></div>
+    </section>
+    <section class="exercise" id="sec-7">
+      <div class="section-head">
+        <div class="sec-num">07</div>
+        <div class="sec-meta">
+          <div class="tag">Part 7 &bull; Sequelize Associations</div>
+          <h2>Model Real Relationships in Sequelize</h2>
+        </div>
+      </div>
+      <p class="lead">Sequelize provides association methods to connect models. All models and associations must be loaded before calling <code>sequelize.sync()</code>. The three relationship examples are separate schema designs within the same project.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Method</th><th>Relationship</th></tr></thead>
+          <tbody>
+            <tr><td><code>hasOne()</code></td><td>One-to-One</td></tr>
+            <tr><td><code>belongsTo()</code></td><td>Many-to-One</td></tr>
+            <tr><td><code>hasMany()</code></td><td>One-to-Many</td></tr>
+            <tr><td><code>belongsToMany()</code></td><td>Many-to-Many</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="margin:18px 0 8px;font-size:18px;">Lab 6: Implement One-to-One Relationship</h3>
+      <p class="lead"><strong>Scenario:</strong> Every student has one profile containing personal information. <code>Student (1) -------- (1) StudentProfile</code></p>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">models/StudentProfile.js</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> { DataTypes } = <span class="tok-fn">require</span>(<span class="tok-str">"sequelize"</span>);
+<span class="tok-kw">const</span> sequelize = <span class="tok-fn">require</span>(<span class="tok-str">"../config/database"</span>);
+
+<span class="tok-kw">const</span> StudentProfile = sequelize.<span class="tok-fn">define</span>(<span class="tok-str">"StudentProfile"</span>, {
+    address: { type: DataTypes.<span class="tok-fn">STRING</span>(255) },
+    date_of_birth: { type: DataTypes.DATEONLY }
+}, { tableName: <span class="tok-str">"student_profiles"</span> });
+
+module.exports = StudentProfile;</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">models/associations.js (1:1)</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> Student = <span class="tok-fn">require</span>(<span class="tok-str">"./Student"</span>);
+<span class="tok-kw">const</span> StudentProfile = <span class="tok-fn">require</span>(<span class="tok-str">"./StudentProfile"</span>);
+
+Student.<span class="tok-fn">hasOne</span>(StudentProfile, { foreignKey: <span class="tok-str">"studentId"</span> });
+StudentProfile.<span class="tok-fn">belongsTo</span>(Student, { foreignKey: <span class="tok-str">"studentId"</span> });
+
+module.exports = { Student, StudentProfile };</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">Create and retrieve profile</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> student = <span class="tok-kw">await</span> Student.<span class="tok-fn">findByPk</span>(1);
+
+<span class="tok-kw">const</span> profile = <span class="tok-kw">await</span> StudentProfile.<span class="tok-fn">create</span>({
+    address: <span class="tok-str">"Delhi, India"</span>,
+    date_of_birth: <span class="tok-str">"2004-05-15"</span>,
+    studentId: student.id
+});
+
+<span class="tok-kw">const</span> studentDetails = <span class="tok-kw">await</span> Student.<span class="tok-fn">findByPk</span>(1, {
+    include: StudentProfile
+});
+console.<span class="tok-fn">log</span>(studentDetails.<span class="tok-fn">toJSON</span>());</code></pre>
+      </div>
+
+      <h3 style="margin:18px 0 8px;font-size:18px;">Lab 7: Implement One-to-Many Relationship</h3>
+      <p class="lead"><strong>Scenario:</strong> One trainer can teach multiple courses. <code>Trainer (1) -------- (N) Course</code></p>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">models/Trainer.js</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> { DataTypes } = <span class="tok-fn">require</span>(<span class="tok-str">"sequelize"</span>);
+<span class="tok-kw">const</span> sequelize = <span class="tok-fn">require</span>(<span class="tok-str">"../config/database"</span>);
+
+<span class="tok-kw">const</span> Trainer = sequelize.<span class="tok-fn">define</span>(<span class="tok-str">"Trainer"</span>, {
+    name: { type: DataTypes.<span class="tok-fn">STRING</span>(100), allowNull: <span class="tok-kw">false</span> },
+    email: { type: DataTypes.<span class="tok-fn">STRING</span>(150), unique: <span class="tok-kw">true</span> }
+}, { tableName: <span class="tok-str">"trainers"</span> });
+
+module.exports = Trainer;</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">associations.js (1:N) + usage</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> Trainer = <span class="tok-fn">require</span>(<span class="tok-str">"./Trainer"</span>);
+<span class="tok-kw">const</span> Course = <span class="tok-fn">require</span>(<span class="tok-str">"./Course"</span>);
+
+Trainer.<span class="tok-fn">hasMany</span>(Course, { foreignKey: <span class="tok-str">"trainerId"</span> });
+Course.<span class="tok-fn">belongsTo</span>(Trainer, { foreignKey: <span class="tok-str">"trainerId"</span> });
+
+<span class="tok-cm">// Create trainer and assign courses</span>
+<span class="tok-kw">const</span> trainer = <span class="tok-kw">await</span> Trainer.<span class="tok-fn">create</span>({ name: <span class="tok-str">"Anil Sharma"</span>, email: <span class="tok-str">"anil@gmail.com"</span> });
+<span class="tok-kw">await</span> Course.<span class="tok-fn">update</span>({ trainerId: trainer.id }, { where: { id: [<span class="tok-num">1</span>, <span class="tok-num">2</span>] } });
+
+<span class="tok-kw">const</span> trainerDetails = <span class="tok-kw">await</span> Trainer.<span class="tok-fn">findByPk</span>(1, { include: Course });
+console.<span class="tok-fn">log</span>(trainerDetails.<span class="tok-fn">toJSON</span>());</code></pre>
+      </div>
+
+      <h3 style="margin:18px 0 8px;font-size:18px;">Lab 8: Implement Many-to-Many Relationship</h3>
+      <p class="lead"><strong>Scenario:</strong> Students can enroll in multiple courses, and each course can have multiple students. <code>Student (N) -------- (M) Course</code> through <code>Enrollment</code>.</p>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">models/Enrollment.js</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> { DataTypes } = <span class="tok-fn">require</span>(<span class="tok-str">"sequelize"</span>);
+<span class="tok-kw">const</span> sequelize = <span class="tok-fn">require</span>(<span class="tok-str">"../config/database"</span>);
+
+<span class="tok-kw">const</span> Enrollment = sequelize.<span class="tok-fn">define</span>(<span class="tok-str">"Enrollment"</span>, {
+    enrollmentDate: { type: DataTypes.DATEONLY, defaultValue: DataTypes.NOW }
+}, { tableName: <span class="tok-str">"enrollments"</span> });
+
+module.exports = Enrollment;</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">associations.js (N:M) + usage</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> Student = <span class="tok-fn">require</span>(<span class="tok-str">"./Student"</span>);
+<span class="tok-kw">const</span> Course = <span class="tok-fn">require</span>(<span class="tok-str">"./Course"</span>);
+<span class="tok-kw">const</span> Enrollment = <span class="tok-fn">require</span>(<span class="tok-str">"./Enrollment"</span>);
+
+Student.<span class="tok-fn">belongsToMany</span>(Course, { through: Enrollment, foreignKey: <span class="tok-str">"studentId"</span> });
+Course.<span class="tok-fn">belongsToMany</span>(Student, { through: Enrollment, foreignKey: <span class="tok-str">"courseId"</span> });
+
+<span class="tok-cm">// Enroll and retrieve</span>
+<span class="tok-kw">const</span> student = <span class="tok-kw">await</span> Student.<span class="tok-fn">findByPk</span>(1);
+<span class="tok-kw">const</span> course = <span class="tok-kw">await</span> Course.<span class="tok-fn">findByPk</span>(1);
+<span class="tok-kw">await</span> student.<span class="tok-fn">addCourse</span>(course);
+
+<span class="tok-kw">const</span> courses = <span class="tok-kw">await</span> Course.<span class="tok-fn">findAll</span>({ where: { id: [<span class="tok-num">1</span>, <span class="tok-num">2</span>] } });
+<span class="tok-kw">await</span> student.<span class="tok-fn">addCourses</span>(courses);
+
+<span class="tok-kw">const</span> studentDetails = <span class="tok-kw">await</span> Student.<span class="tok-fn">findByPk</span>(1, { include: Course });
+console.<span class="tok-fn">log</span>(studentDetails.<span class="tok-fn">toJSON</span>());
+
+<span class="tok-kw">const</span> courseDetails = <span class="tok-kw">await</span> Course.<span class="tok-fn">findAll</span>({ include: Student });
+console.<span class="tok-fn">log</span>(courseDetails.<span class="tok-fn">map</span>((item) =&gt; item.<span class="tok-fn">toJSON</span>()));</code></pre>
+      </div>
+
+      <ul class="list-check">
+        <li>One student can enroll in multiple courses.</li>
+        <li>One course can contain multiple students.</li>
+        <li>Enrollment works as a junction table.</li>
+        <li>Sequelize retrieves related records using associations.</li>
+      </ul>
+    </section>
+    <section class="exercise" id="sec-8">
+      <div class="section-head">
+        <div class="sec-num">08</div>
+        <div class="sec-meta">
+          <div class="tag">Part 8 &bull; Using Sequelize with Express.js</div>
+          <h2>Expose Student Operations as REST APIs</h2>
+        </div>
+      </div>
+      <p class="lead">The institute wants to expose student management operations through REST APIs. Express receives requests, controllers process them, Sequelize interacts with MySQL, and JSON responses return to the client.</p>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">Request flow</div><div class="code-lang">text</div></div>
+        <pre><code>React Client
+    |
+    | HTTP request
+    v
+Express Route  -&gt; Controller -&gt; Sequelize Model -&gt; MySQL
+    ^                                              |
+    |---------------- JSON response ----------------|</code></pre>
+      </div>
+
+      <h3 style="margin:18px 0 8px;font-size:18px;">Lab 9: Build Student REST APIs</h3>
+      <p class="lead"><strong>Objective:</strong> Implement Student CRUD APIs using Express and Sequelize.</p>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">controllers/studentController.js</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> Student = <span class="tok-fn">require</span>(<span class="tok-str">"../models/Student"</span>);
+
+<span class="tok-kw">const</span> <span class="tok-fn">createStudent</span> = <span class="tok-kw">async</span> (req, res, next) =&gt; {
+    <span class="tok-kw">try</span> {
+        <span class="tok-kw">const</span> student = <span class="tok-kw">await</span> Student.<span class="tok-fn">create</span>(req.body);
+        res.<span class="tok-fn">status</span>(<span class="tok-num">201</span>).<span class="tok-fn">json</span>({ message: <span class="tok-str">"Student created successfully"</span>, data: student });
+    } <span class="tok-kw">catch</span> (error) { <span class="tok-fn">next</span>(error); }
+};
+
+<span class="tok-kw">const</span> <span class="tok-fn">getStudents</span> = <span class="tok-kw">async</span> (req, res, next) =&gt; {
+    <span class="tok-kw">try</span> {
+        <span class="tok-kw">const</span> students = <span class="tok-kw">await</span> Student.<span class="tok-fn">findAll</span>();
+        res.<span class="tok-fn">status</span>(<span class="tok-num">200</span>).<span class="tok-fn">json</span>({ data: students });
+    } <span class="tok-kw">catch</span> (error) { <span class="tok-fn">next</span>(error); }
+};
+
+<span class="tok-kw">const</span> <span class="tok-fn">getStudentById</span> = <span class="tok-kw">async</span> (req, res, next) =&gt; {
+    <span class="tok-kw">try</span> {
+        <span class="tok-kw">const</span> student = <span class="tok-kw">await</span> Student.<span class="tok-fn">findByPk</span>(req.params.id);
+        <span class="tok-kw">if</span> (!student) <span class="tok-kw">return</span> res.<span class="tok-fn">status</span>(<span class="tok-num">404</span>).<span class="tok-fn">json</span>({ message: <span class="tok-str">"Student not found"</span> });
+        res.<span class="tok-fn">status</span>(<span class="tok-num">200</span>).<span class="tok-fn">json</span>({ data: student });
+    } <span class="tok-kw">catch</span> (error) { <span class="tok-fn">next</span>(error); }
+};
+
+<span class="tok-kw">const</span> <span class="tok-fn">updateStudent</span> = <span class="tok-kw">async</span> (req, res, next) =&gt; {
+    <span class="tok-kw">try</span> {
+        <span class="tok-kw">const</span> student = <span class="tok-kw">await</span> Student.<span class="tok-fn">findByPk</span>(req.params.id);
+        <span class="tok-kw">if</span> (!student) <span class="tok-kw">return</span> res.<span class="tok-fn">status</span>(<span class="tok-num">404</span>).<span class="tok-fn">json</span>({ message: <span class="tok-str">"Student not found"</span> });
+        <span class="tok-kw">await</span> student.<span class="tok-fn">update</span>(req.body);
+        res.<span class="tok-fn">status</span>(<span class="tok-num">200</span>).<span class="tok-fn">json</span>({ message: <span class="tok-str">"Student updated successfully"</span>, data: student });
+    } <span class="tok-kw">catch</span> (error) { <span class="tok-fn">next</span>(error); }
+};
+
+<span class="tok-kw">const</span> <span class="tok-fn">deleteStudent</span> = <span class="tok-kw">async</span> (req, res, next) =&gt; {
+    <span class="tok-kw">try</span> {
+        <span class="tok-kw">const</span> student = <span class="tok-kw">await</span> Student.<span class="tok-fn">findByPk</span>(req.params.id);
+        <span class="tok-kw">if</span> (!student) <span class="tok-kw">return</span> res.<span class="tok-fn">status</span>(<span class="tok-num">404</span>).<span class="tok-fn">json</span>({ message: <span class="tok-str">"Student not found"</span> });
+        <span class="tok-kw">await</span> student.<span class="tok-fn">destroy</span>();
+        res.<span class="tok-fn">status</span>(<span class="tok-num">200</span>).<span class="tok-fn">json</span>({ message: <span class="tok-str">"Student deleted successfully"</span> });
+    } <span class="tok-kw">catch</span> (error) { <span class="tok-fn">next</span>(error); }
+};
+
+module.exports = { createStudent, getStudents, getStudentById, updateStudent, deleteStudent };</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">routes/studentRoutes.js</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> express = <span class="tok-fn">require</span>(<span class="tok-str">"express"</span>);
+<span class="tok-kw">const</span> {
+    createStudent,
+    getStudents,
+    getStudentById,
+    updateStudent,
+    deleteStudent
+} = <span class="tok-fn">require</span>(<span class="tok-str">"../controllers/studentController"</span>);
+
+<span class="tok-kw">const</span> router = express.<span class="tok-fn">Router</span>();
+
+router.<span class="tok-fn">post</span>(<span class="tok-str">"/"</span>, createStudent);
+router.<span class="tok-fn">get</span>(<span class="tok-str">"/"</span>, getStudents);
+router.<span class="tok-fn">get</span>(<span class="tok-str">"/:id"</span>, getStudentById);
+router.<span class="tok-fn">put</span>(<span class="tok-str">"/:id"</span>, updateStudent);
+router.<span class="tok-fn">delete</span>(<span class="tok-str">"/:id"</span>, deleteStudent);
+
+module.exports = router;</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">server.js (Express + Sequelize + error handling)</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> express = <span class="tok-fn">require</span>(<span class="tok-str">"express"</span>);
+<span class="tok-kw">const</span> sequelize = <span class="tok-fn">require</span>(<span class="tok-str">"./config/database"</span>);
+
+<span class="tok-fn">require</span>(<span class="tok-str">"./models/associations"</span>);
+
+<span class="tok-kw">const</span> studentRoutes = <span class="tok-fn">require</span>(<span class="tok-str">"./routes/studentRoutes"</span>);
+
+<span class="tok-kw">const</span> app = <span class="tok-fn">express</span>();
+app.<span class="tok-fn">use</span>(express.<span class="tok-fn">json</span>());
+app.<span class="tok-fn">use</span>(<span class="tok-str">"/api/students"</span>, studentRoutes);
+
+app.<span class="tok-fn">use</span>((error, req, res, next) =&gt; {
+    console.<span class="tok-fn">error</span>(error);
+
+    <span class="tok-kw">if</span> (error.name === <span class="tok-str">"SequelizeValidationError"</span>) {
+        <span class="tok-kw">return</span> res.<span class="tok-fn">status</span>(<span class="tok-num">400</span>).<span class="tok-fn">json</span>({
+            message: <span class="tok-str">"Validation failed"</span>,
+            errors: error.errors.<span class="tok-fn">map</span>((item) =&gt; item.message)
+        });
+    }
+
+    <span class="tok-kw">if</span> (error.name === <span class="tok-str">"SequelizeUniqueConstraintError"</span>) {
+        <span class="tok-kw">return</span> res.<span class="tok-fn">status</span>(<span class="tok-num">409</span>).<span class="tok-fn">json</span>({ message: <span class="tok-str">"Duplicate value"</span> });
+    }
+
+    res.<span class="tok-fn">status</span>(<span class="tok-num">500</span>).<span class="tok-fn">json</span>({ message: <span class="tok-str">"Internal server error"</span> });
+});
+
+<span class="tok-kw">const</span> <span class="tok-fn">startServer</span> = <span class="tok-kw">async</span> () =&gt; {
+    <span class="tok-kw">try</span> {
+        <span class="tok-kw">await</span> sequelize.<span class="tok-fn">authenticate</span>();
+        <span class="tok-kw">await</span> sequelize.<span class="tok-fn">sync</span>();
+        console.<span class="tok-fn">log</span>(<span class="tok-str">"Database connected!"</span>);
+        app.<span class="tok-fn">listen</span>(<span class="tok-num">5000</span>, () =&gt; console.<span class="tok-fn">log</span>(<span class="tok-str">"Server running on port 5000"</span>));
+    } <span class="tok-kw">catch</span> (error) {
+        console.<span class="tok-fn">error</span>(error.message);
+    }
+};
+
+<span class="tok-fn">startServer</span>();</code></pre>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Method</th><th>Endpoint</th><th>Operation</th></tr></thead>
+          <tbody>
+            <tr><td><span class="api-badge post">POST</span></td><td><code>/api/students</code></td><td>Create student</td></tr>
+            <tr><td><span class="api-badge get">GET</span></td><td><code>/api/students</code></td><td>Get all students</td></tr>
+            <tr><td><span class="api-badge get">GET</span></td><td><code>/api/students/1</code></td><td>Get student by ID</td></tr>
+            <tr><td><span class="api-badge put">PUT</span></td><td><code>/api/students/1</code></td><td>Update student</td></tr>
+            <tr><td><span class="api-badge del">DEL</span></td><td><code>/api/students/1</code></td><td>Delete student</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">POST /api/students request body</div><div class="code-lang">JSON</div></div>
+        <pre><code>{
+    "name": "Rahul Sharma",
+    "email": "rahul@gmail.com",
+    "phone": "9876543210",
+    "age": 22,
+    "status": "Active"
+}</code></pre>
+      </div>
+
+      <div class="output">
+        <div class="output-head">Expected Response</div>
+        <pre><code>{
+  <span class="out-ok">"message"</span>: "Student created successfully",
+  <span class="out-ok">"data"</span>: {
+    "id": 1,
+    "name": "Rahul Sharma",
+    "email": "rahul@gmail.com",
+    "phone": "9876543210",
+    "age": 22,
+    "status": "Active"
+  }
+}</code></pre>
+      </div>
+      <ul class="list-check">
+        <li>POST inserts a student record.</li>
+        <li>GET retrieves student information.</li>
+        <li>PUT updates student information.</li>
+        <li>DELETE removes a student record.</li>
+        <li>Sequelize executes the required SQL operations.</li>
+      </ul>
+    </section>
+    <section class="exercise" id="sec-9">
+      <div class="section-head">
+        <div class="sec-num">09</div>
+        <div class="sec-meta">
+          <div class="tag">Part 9 &bull; Final Integrated Project</div>
+          <h2>Lab 10: Build a Complete Student Management System</h2>
+        </div>
+      </div>
+      <p class="lead"><strong>Final Hands-on Project.</strong> <strong>Industry scenario:</strong> A training institute wants a complete Student Management System using React, Express, MySQL, and Sequelize. <strong>Objective:</strong> Integrate all the concepts learned in Day 12 into one application.</p>
+
+      <div class="brief-grid">
+        <div class="brief">
+          <h4>Student &amp; course management</h4>
+          <ul>
+            <li>Register, view, update, delete students.</li>
+            <li>Create, view, update, delete courses.</li>
+            <li>View individual student details.</li>
+          </ul>
+        </div>
+        <div class="brief">
+          <h4>Trainer &amp; enrollment management</h4>
+          <ul>
+            <li>Register trainers and assign trainers to courses.</li>
+            <li>Enroll students in courses.</li>
+            <li>Retrieve students with courses and courses with students.</li>
+            <li>Prevent duplicate enrollments.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">Final project structure</div><div class="code-lang">text</div></div>
+        <pre><code>student-management/
+|
++-- backend/
+|   +-- config/
+|   |   +-- database.js
+|   |
+|   +-- models/
+|   |   +-- Student.js
+|   |   +-- Course.js
+|   |   +-- Trainer.js
+|   |   +-- StudentProfile.js
+|   |   +-- Enrollment.js
+|   |   +-- associations.js
+|   |
+|   +-- controllers/
+|   |   +-- studentController.js
+|   |   +-- courseController.js
+|   |   +-- trainerController.js
+|   |   +-- enrollmentController.js
+|   |
+|   +-- routes/
+|   |   +-- studentRoutes.js
+|   |   +-- courseRoutes.js
+|   |   +-- trainerRoutes.js
+|   |   +-- enrollmentRoutes.js
+|   |
+|   +-- middleware/
+|   |   +-- errorHandler.js
+|   |
+|   +-- .env
+|   +-- server.js
+|
++-- frontend/
+    +-- React application</code></pre>
+      </div>
+
+      <h3 style="margin:18px 0 8px;font-size:18px;">Final API Endpoint Reference</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Method</th><th>Endpoint</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><span class="api-badge post">POST</span></td><td><code>/api/students</code></td><td>Create student</td></tr>
+            <tr><td><span class="api-badge get">GET</span></td><td><code>/api/students</code></td><td>Get students</td></tr>
+            <tr><td><span class="api-badge get">GET</span></td><td><code>/api/students/:id</code></td><td>Get student details</td></tr>
+            <tr><td><span class="api-badge put">PUT</span></td><td><code>/api/students/:id</code></td><td>Update student</td></tr>
+            <tr><td><span class="api-badge del">DEL</span></td><td><code>/api/students/:id</code></td><td>Delete student</td></tr>
+            <tr><td><span class="api-badge post">POST</span></td><td><code>/api/courses</code></td><td>Create course</td></tr>
+            <tr><td><span class="api-badge get">GET</span></td><td><code>/api/courses</code></td><td>Get courses</td></tr>
+            <tr><td><span class="api-badge post">POST</span></td><td><code>/api/trainers</code></td><td>Create trainer</td></tr>
+            <tr><td><span class="api-badge get">GET</span></td><td><code>/api/trainers/:id</code></td><td>Get trainer details</td></tr>
+            <tr><td><span class="api-badge post">POST</span></td><td><code>/api/enrollments</code></td><td>Enroll student</td></tr>
+            <tr><td><span class="api-badge get">GET</span></td><td><code>/api/students/with-courses</code></td><td>Get students with courses</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout success"><div class="ci">&#10003;</div><div><strong>Expected final output</strong>Student Management System with MySQL connected: sample student records, sample courses, student registration form data (name, email, phone, age, course selection), and full CRUD + enrollment operations.</div></div>
+    </section>
+
+    <section class="deliverables" id="deliverables" style="margin-top:30px;scroll-margin-top:78px;">
+      <h3>Day 12 Completion Checklist</h3>
+      <p>By the end of this lab, you should be able to explain and demonstrate each item below.</p>
+      <div class="check-grid">
+        <div class="check-item"><span class="box">&#10003;</span><span>Created MySQL database, tables, and sample records.</span></div>
+        <div class="check-item"><span class="box">&#10003;</span><span>Explained primary keys, foreign keys, and ER diagram components.</span></div>
+        <div class="check-item"><span class="box">&#10003;</span><span>Implemented 1:1, 1:N, and N:M table relationships.</span></div>
+        <div class="check-item"><span class="box">&#10003;</span><span>Configured Sequelize connection using <code>.env</code> and <code>config/database.js</code>.</span></div>
+        <div class="check-item"><span class="box">&#10003;</span><span>Created Sequelize models and synchronized them with MySQL.</span></div>
+        <div class="check-item"><span class="box">&#10003;</span><span>Performed CRUD operations using Sequelize methods.</span></div>
+        <div class="check-item"><span class="box">&#10003;</span><span>Queried data with conditions, sorting, limits, and joins/include.</span></div>
+        <div class="check-item"><span class="box">&#10003;</span><span>Implemented Sequelize associations and enrollment junction table.</span></div>
+        <div class="check-item"><span class="box">&#10003;</span><span>Built Express REST APIs backed by Sequelize and MySQL.</span></div>
+        <div class="check-item"><span class="box">&#10003;</span><span>Planned the final integrated Student Management System structure.</span></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+(() => {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  const menuBtn = document.getElementById('menuBtn');
+  const links = Array.from(document.querySelectorAll('.side-link[data-section]'));
+  const sections = Array.from(document.querySelectorAll('section[id^="sec-"]'));
+  const progressFill = document.getElementById('progressFill');
+  const progressPct = document.getElementById('progressPct');
+  const readProgress = document.getElementById('readProgress');
+
+  const closeMenu = () => {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('show');
+    menuBtn.setAttribute('aria-expanded', 'false');
+  };
+
+  menuBtn.addEventListener('click', () => {
+    const open = sidebar.classList.toggle('open');
+    overlay.classList.toggle('show', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+  });
+  overlay.addEventListener('click', closeMenu);
+  links.forEach((link) => link.addEventListener('click', () => {
+    if (window.innerWidth <= 860) closeMenu();
+  }));
+
+  const setActive = (id) => {
+    links.forEach((link) => {
+      const on = link.dataset.section === id;
+      link.classList.toggle('active', on);
+      if (on) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+  };
+
+  const onScroll = () => {
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - doc.clientHeight;
+    const pct = max > 0 ? Math.round((doc.scrollTop / max) * 100) : 0;
+    progressFill.style.width = pct + '%';
+    readProgress.style.width = pct + '%';
+    progressPct.textContent = pct + '%';
+
+    let current = sections[0]?.id;
+    const offset = 140;
+    sections.forEach((section) => {
+      const rect = section.getBoundingClientRect();
+      if (rect.top <= offset && rect.bottom > offset) current = section.id;
+    });
+    if (current) setActive(current);
+  };
+
+  document.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  document.getElementById('printBtn').addEventListener('click', () => window.print());
+})();
+</script>
+</body>
+</html>

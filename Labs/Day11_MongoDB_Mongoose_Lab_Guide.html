@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 11 Lab Guide | MongoDB &amp; Mongoose</title>
+<meta name="description" content="Hands-on Day 11 lab guide for the Student Management System: MongoDB, NoSQL, Compass, Atlas, Mongoose schemas, models, validation, hooks, embedding, referencing, and populate.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#182830;--ink-soft:#4d6069;--muted:#75868f;--paper:#f4f8fa;--surface:#ffffff;--surface-2:#eef5f8;
+  --teal:#0788b8;--teal-deep:#06688f;--teal-soft:#e6f6fb;--amber:#d99b22;--amber-soft:#fdf4dc;
+  --coral:#d87838;--coral-soft:#fdf0e5;--green:#2e8961;--green-soft:#e6f5ed;--red:#b64b43;--red-soft:#fbeae8;
+  --violet:#6a5bb5;--violet-soft:#efecfa;--line:#d9e4e8;--line-strong:#c8d8de;
+  --shadow-sm:0 1px 2px rgba(24,40,48,.03),0 8px 24px rgba(24,40,48,.05);
+  --shadow-lg:0 24px 60px rgba(24,40,48,.12);--radius:18px;--radius-sm:12px;--sidebar:292px;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'Space Grotesk',var(--font-body);--font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font-body);color:var(--ink);background:radial-gradient(900px 600px at 92% -10%,rgba(7,136,184,.09),transparent 62%),radial-gradient(700px 480px at 0% 100%,rgba(217,155,34,.05),transparent 64%),var(--paper);line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:rgba(7,136,184,.2)}
+a{color:var(--teal-deep)}a:hover{color:var(--teal)}button{font:inherit;cursor:pointer}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.16;letter-spacing:-.02em;margin:0}
+p{margin:0 0 12px}p:last-child{margin-bottom:0}
+code{font-family:var(--font-mono)}
+.skip-link{position:fixed;left:12px;top:-60px;z-index:999;background:var(--ink);color:#fff;padding:9px 14px;border-radius:8px;text-decoration:none;transition:top .2s}
+.skip-link:focus{top:12px}
+:focus-visible{outline:3px solid rgba(7,136,184,.5);outline-offset:2px}
+.sidebar{position:fixed;inset:0 auto 0 0;z-index:60;width:var(--sidebar);display:flex;flex-direction:column;overflow-y:auto;color:#d8e6eb;background:radial-gradient(500px 320px at 20% 0%,rgba(7,136,184,.2),transparent 70%),linear-gradient(180deg,#10232c 0%,#0d1c23 100%);border-right:1px solid rgba(255,255,255,.07);padding:22px 16px 18px;scrollbar-width:thin;scrollbar-color:#35515d transparent}
+.sidebar::-webkit-scrollbar{width:6px}.sidebar::-webkit-scrollbar-thumb{background:#35515d;border-radius:6px}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 20px;border-bottom:1px solid rgba(255,255,255,.09)}
+.brand-mark{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;font-family:var(--font-head);font-weight:700;font-size:14px;color:#fff;background:linear-gradient(135deg,var(--teal),#0b6f95);box-shadow:0 8px 20px rgba(7,136,184,.35)}
+.brand-name{font-family:var(--font-head);font-size:14px;font-weight:700;color:#fff;letter-spacing:-.01em;line-height:1.2}
+.brand p{margin:2px 0 0;font-size:10.5px;color:#8fa6b0;line-height:1.35}
+.side-label{margin:22px 10px 8px;font-size:9.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#6f8792}
+.side-nav{display:grid;gap:3px}
+.side-link{position:relative;display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;color:#a9bdc6;text-decoration:none;font-size:12.3px;font-weight:500;transition:background .16s,color .16s,transform .16s}
+.side-link .n{width:24px;height:24px;flex:none;border-radius:7px;display:grid;place-items:center;font-family:var(--font-head);font-size:10px;font-weight:700;background:rgba(255,255,255,.06);color:#8fa6b0;transition:.16s}
+.side-link:hover{background:rgba(255,255,255,.055);color:#fff;transform:translateX(2px)}
+.side-link.active{background:rgba(7,136,184,.17);color:#fff}
+.side-link.active .n{background:var(--teal);color:#fff;box-shadow:0 2px 8px rgba(7,136,184,.35)}
+.side-link.active::before{content:"";position:absolute;left:-16px;top:8px;bottom:8px;width:3px;border-radius:0 4px 4px 0;background:var(--teal)}
+.side-progress{margin-top:auto;padding:15px 13px;border:1px solid rgba(255,255,255,.1);border-radius:13px;background:rgba(255,255,255,.045)}
+.side-progress-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10.5px;color:#a9bdc6}
+.side-progress-top strong{font-family:var(--font-head);font-size:13px;color:#fff}
+.progress-track{height:5px;margin:9px 0 8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.progress-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--teal),#4fc3e8);transition:width .15s}
+.side-progress p{margin:0;font-size:9.8px;line-height:1.45;color:#7f97a2}
+.print-link{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:10px;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.055);color:#d8e6eb;font-size:10.5px;font-weight:600}
+.print-link:hover{background:rgba(7,136,184,.22);border-color:rgba(7,136,184,.45);color:#fff}
+.main-shell{margin-left:var(--sidebar);min-height:100vh}
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 34px;background:rgba(244,248,250,.88);border-bottom:1px solid rgba(217,228,232,.9);backdrop-filter:blur(12px)}
+.breadcrumb{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted);min-width:0}
+.breadcrumb strong{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.breadcrumb .sep{opacity:.45}
+.top-actions{display:flex;align-items:center;gap:8px}
+.top-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;border:1px solid var(--line-strong);background:#fff;color:var(--ink-soft);font-size:11px;font-weight:600;text-decoration:none;transition:.16s}
+.top-btn:hover{border-color:var(--teal);color:var(--teal-deep);background:var(--teal-soft)}
+.top-btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.top-btn.primary:hover{background:var(--teal-deep);border-color:var(--teal-deep);color:#fff}
+.menu-btn{display:none;width:36px;height:36px;border:1px solid var(--line-strong);background:#fff;border-radius:8px;color:var(--ink);font-size:17px}
+.read-progress{position:fixed;left:var(--sidebar);right:0;top:0;height:3px;z-index:70;background:transparent}
+.read-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--amber),var(--coral));transition:width .12s}
+.content{max-width:1120px;margin:0 auto;padding:30px 38px 84px}
+.hero{position:relative;overflow:hidden;padding:42px 40px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,#fff 0%,#f4fbfd 58%,#eef7fa 100%);box-shadow:var(--shadow-sm)}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(7,136,184,.13) 1px,transparent 1px);background-size:22px 22px;opacity:.35;mask-image:linear-gradient(90deg,transparent 40%,#000 100%)}
+.hero::after{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--teal) 0%,var(--teal) 72%,var(--amber) 72%,var(--coral) 100%)}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);gap:38px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border-radius:99px;background:var(--teal-soft);color:var(--teal-deep);font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin-bottom:15px}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(7,136,184,.12)}
+.hero h1{font-size:clamp(2.2rem,4.6vw,3.8rem);line-height:1;letter-spacing:-.045em}
+.hero h1 span{color:var(--teal)}
+.hero-lede{max-width:580px;margin:18px 0 0;color:var(--ink-soft);font-size:14.5px;line-height:1.7}
+.meta-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:20px}
+.meta-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.82);color:var(--ink-soft);font-size:10.5px;font-weight:600}
+.meta-chip strong{color:var(--ink);font-weight:700}
+.cta-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 16px;border-radius:9px;border:1px solid transparent;font-size:12px;font-weight:700;text-decoration:none;transition:transform .16s,box-shadow .16s,background .16s}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--ink);color:#fff;box-shadow:0 8px 20px rgba(24,40,48,.18)}
+.btn-primary:hover{background:var(--teal-deep);color:#fff;box-shadow:0 10px 24px rgba(7,136,184,.25)}
+.btn-ghost{background:#fff;border-color:var(--line-strong);color:var(--ink-soft)}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal-deep);background:var(--teal-soft)}
+.hero-note{display:flex;align-items:flex-start;gap:7px;margin-top:16px;font-size:10.5px;color:var(--muted)}
+.hero-note .tick{color:var(--green);font-weight:800}
+.section{margin-top:28px;scroll-margin-top:92px}
+.section-head{display:flex;align-items:flex-start;gap:15px;margin-bottom:18px}
+.section-num{width:47px;height:47px;flex:none;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--teal),var(--teal-deep));color:#fff;font-family:var(--font-head);font-size:15px;font-weight:700;box-shadow:0 8px 18px rgba(7,136,184,.22)}
+.section-head .kicker{display:block;margin:0 0 3px;font-size:9.5px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--teal-deep)}
+.section-head h2{font-size:clamp(1.4rem,2.2vw,1.85rem)}
+.section-head p{margin:4px 0 0;color:var(--ink-soft);font-size:12.5px}
+.exercise{padding:34px 36px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.brief-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-bottom:22px}
+.brief{padding:15px 16px;border:1px solid;border-radius:var(--radius-sm)}
+.brief.scenario{background:var(--amber-soft);border-color:#f0dcae}
+.brief.objective{background:var(--teal-soft);border-color:#c3e8f4}
+.brief h4{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.brief.scenario h4{color:#8a6514}.brief.objective h4{color:var(--teal-deep)}
+.brief p{margin:0;color:var(--ink-soft);font-size:12px;line-height:1.6}
+.step{margin-top:25px}
+.step-title{display:flex;align-items:center;gap:9px;margin:0 0 10px;font-family:var(--font-head);font-size:15px;font-weight:700;color:var(--ink)}
+.step-badge{flex:none;padding:4px 8px;border-radius:6px;background:var(--teal-soft);color:var(--teal-deep);font-family:var(--font-body);font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.step-body{padding-left:0}
+.step-body > p,.step-body > ul,.step-body > ol{color:var(--ink-soft);font-size:12.7px}
+.step-body > p{margin-bottom:10px}
+.step-body ul,.step-body ol{padding-left:20px}
+.step-body li{margin-bottom:4px}
+.callout{display:flex;gap:11px;padding:13px 15px;border-left:4px solid;border-radius:0 10px 10px 0;margin:14px 0;font-size:12px;line-height:1.6}
+.callout .ic{flex:none;font-weight:800;font-size:13px;line-height:1.4}
+.callout.info{background:var(--teal-soft);border-color:var(--teal);color:#145a76}
+.callout.success{background:var(--green-soft);border-color:var(--green);color:#1d5d43}
+.callout.warning{background:var(--amber-soft);border-color:var(--amber);color:#785613}
+.callout.danger{background:var(--red-soft);border-color:var(--red);color:#83322d}
+.callout p{margin:0}
+.table-wrap{margin:12px 0 16px;overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:#f2f8fa;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+tr:last-child td{border-bottom:none}
+.code-block{margin:12px 0 16px;border:1px solid #263845;border-radius:12px;overflow:hidden;background:#15232d;box-shadow:0 10px 24px rgba(10,20,26,.12)}
+.code-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:#1b2f3b;border-bottom:1px solid #2a4250}
+.code-head .dots{display:flex;gap:5px}.code-head .dots span{width:8px;height:8px;border-radius:50%;display:block}
+.code-head .dots span:nth-child(1){background:#ef6b5d}.code-head .dots span:nth-child(2){background:#efbf4d}.code-head .dots span:nth-child(3){background:#61c455}
+.code-head .label{margin-left:auto;font-family:var(--font-mono);font-size:9.5px;color:#8aa1ad}
+.code-head .lang{padding:3px 7px;border-radius:5px;background:rgba(7,136,184,.2);color:#8fd8f0;font-size:9px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+pre{margin:0;padding:16px 18px;overflow-x:auto;font-family:var(--font-mono);font-size:11.5px;line-height:1.75;color:#d8e8ef}
+pre code{font:inherit;color:inherit;white-space:pre}
+.inline-code{padding:2px 6px;border-radius:5px;background:#eef3f6;border:1px solid #dbe7eb;font-size:.92em;color:var(--teal-deep)}
+.output{margin:12px 0 16px;border:1px solid #cfe0d7;border-radius:12px;overflow:hidden;background:#fbfefd}
+.output-head{padding:8px 12px;background:#eaf6f0;border-bottom:1px solid #cfe0d7;font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#2d6f54}
+.output pre{background:transparent;color:#254338;padding:14px 16px;font-size:11.3px}
+.card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:12px 0 16px}
+.info-card{padding:15px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 2px 0 rgba(24,40,48,.02)}
+.info-card .mark{display:inline-grid;place-items:center;width:29px;height:29px;margin-bottom:8px;border-radius:8px;background:var(--teal-soft);color:var(--teal-deep);font-family:var(--font-head);font-size:10px;font-weight:700}
+.info-card h4{margin:0 0 3px;font-size:12.5px}
+.info-card p{margin:0;color:var(--ink-soft);font-size:11.2px;line-height:1.55}
+.pill-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.pill{padding:4px 9px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:10px;font-weight:600;color:var(--ink-soft)}
+.pill.teal{background:var(--teal-soft);border-color:#c3e8f4;color:var(--teal-deep)}
+.pill.amber{background:var(--amber-soft);border-color:#f0dcae;color:#8a6514}
+.pill.violet{background:var(--violet-soft);border-color:#d6d0f0;color:var(--violet)}
+.list-check{list-style:none;padding-left:0;margin:10px 0}
+.list-check li{position:relative;padding-left:20px;margin-bottom:6px;color:var(--ink-soft);font-size:12.5px}
+.list-check li::before{content:"✓";position:absolute;left:0;top:0;color:var(--green);font-weight:800}
+.deliverables{padding:28px 30px;border:1px solid #cde3d8;border-radius:var(--radius);background:linear-gradient(180deg,#f5fbf8,#fff);box-shadow:var(--shadow-sm)}
+.deliverables h3{margin:0 0 6px;font-size:18px}
+.deliverables > p{color:var(--ink-soft);font-size:12.5px;margin-bottom:14px}
+.check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.check-item{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--ink-soft)}
+.check-item .box{width:16px;height:16px;flex:none;margin-top:1px;border-radius:4px;border:1.5px solid #9dc3ae;background:#fff;display:grid;place-items:center;color:var(--green);font-size:10px;font-weight:800}
+.sidebar-overlay{display:none;position:fixed;inset:0;z-index:55;background:rgba(9,20,25,.55);opacity:0;transition:opacity .2s}
+.sidebar-overlay.show{display:block;opacity:1}
+@media (max-width:1180px){:root{--sidebar:260px}.content{padding:26px 24px 70px}.hero{padding:34px 28px}.hero-grid{grid-template-columns:1fr;gap:24px}.exercise{padding:28px 24px}.card-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:860px){.sidebar{transform:translateX(-100%);transition:transform .24s ease;box-shadow:var(--shadow-lg)}.sidebar.open{transform:translateX(0)}.main-shell{margin-left:0}.read-progress{left:0}.menu-btn{display:inline-grid;place-items:center}.topbar{padding:10px 16px}.content{padding:20px 16px 60px}.hero{padding:26px 20px}.exercise{padding:22px 16px}.brief-grid,.card-grid,.check-grid{grid-template-columns:1fr}.section-head{gap:11px}.top-btn.hide-sm{display:none}}
+@media print{.sidebar,.topbar,.read-progress,.menu-btn,.sidebar-overlay,.print-link,.cta-row,.hero-note{display:none!important}.main-shell{margin-left:0}.content{max-width:none;padding:0}.hero,.exercise,.deliverables{box-shadow:none;border-color:#ccc}.hero-grid{grid-template-columns:1fr}.exercise{margin-top:16px;padding:18px;break-before:page}.exercise:first-of-type{break-before:auto}.code-block,.output,.table-wrap,.callout{break-inside:avoid}pre{white-space:pre-wrap;word-break:break-word}a{color:inherit;text-decoration:none}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+
+<aside class="sidebar" id="sidebar" aria-label="Lab guide navigation">
+  <div class="brand">
+    <div class="brand-mark">D11</div>
+    <div>
+      <div class="brand-name">MongoDB + Mongoose</div>
+      <p>Student Management System<br>Day 11 Lab Guide</p>
+    </div>
+  </div>
+  <div class="side-label">Sections</div>
+  <nav class="side-nav" id="sideNav">
+    <a class="side-link" href="#sec-1" data-section="sec-1"><span class="n">01</span><span>MongoDB intro</span></a>
+    <a class="side-link" href="#sec-2" data-section="sec-2"><span class="n">02</span><span>CRUD with Compass</span></a>
+    <a class="side-link" href="#sec-3" data-section="sec-3"><span class="n">03</span><span>Mongoose setup</span></a>
+    <a class="side-link" href="#sec-4" data-section="sec-4"><span class="n">04</span><span>Schemas &amp; models</span></a>
+    <a class="side-link" href="#sec-5" data-section="sec-5"><span class="n">05</span><span>Mongoose CRUD APIs</span></a>
+    <a class="side-link" href="#sec-6" data-section="sec-6"><span class="n">06</span><span>Validation &amp; errors</span></a>
+    <a class="side-link" href="#sec-7" data-section="sec-7"><span class="n">07</span><span>Pre/post hooks</span></a>
+    <a class="side-link" href="#sec-8" data-section="sec-8"><span class="n">08</span><span>Relationships</span></a>
+    <a class="side-link" href="#sec-9" data-section="sec-9"><span class="n">09</span><span>Embedding</span></a>
+    <a class="side-link" href="#sec-10" data-section="sec-10"><span class="n">10</span><span>Referencing &amp; populate</span></a>
+  </nav>
+  <div class="side-progress">
+    <div class="side-progress-top"><span>Reading progress</span><strong id="progressPct">0%</strong></div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <p>Scroll through the guide. Your position is tracked automatically.</p>
+    <button class="print-link" type="button" id="printBtn" title="Print or save as PDF">Print / Save as PDF</button>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="main-shell">
+  <header class="topbar">
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">&#9776;</button>
+    <div class="breadcrumb">
+      <span>Training</span><span class="sep">/</span><span>MERN Stack</span><span class="sep">/</span><strong>Day 11 &mdash; MongoDB &amp; Mongoose</strong>
+    </div>
+    <div class="top-actions">
+      <span class="top-btn hide-sm">Beginner &rarr; Intermediate</span>
+      <a class="top-btn primary" href="#sec-1">Start &darr;</a>
+    </div>
+  </header>
+
+  <main class="content" id="main">
+    <section class="hero" id="overview">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow"><span class="dot"></span>Day 11 &bull; Student Management System</div>
+          <h1>MongoDB &amp; <span>Mongoose</span></h1>
+          <p class="hero-lede">Replace temporary JSON file storage with a real database. Learn MongoDB documents and collections, use Compass and Atlas, then integrate Mongoose schemas, models, validation, hooks, relationships, embedding, and populate into the Express REST API.</p>
+          <div class="meta-row">
+            <span class="meta-chip"><strong>Stack:</strong> MongoDB, Compass, Atlas, Node.js, Express, Mongoose</span>
+            <span class="meta-chip"><strong>Level:</strong> Beginner to Intermediate</span>
+            <span class="meta-chip"><strong>Project:</strong> student-management-backend</span>
+            <span class="meta-chip"><strong>Day:</strong> 11</span>
+          </div>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#sec-1">Begin Lab 1</a>
+            <a class="btn btn-ghost" href="#deliverables">What you'll build</a>
+          </div>
+          <p class="hero-note"><span class="tick">&#10003;</span> Builds directly on the Express API from Day 10.</p>
+        </div>
+        <div>
+          <div class="info-card" style="padding:20px 20px 16px;">
+            <div class="mark">GO</div>
+            <h4 style="font-size:14px;margin-bottom:8px;">Learning Objectives</h4>
+            <ul class="list-check" style="margin:0;">
+              <li>Understand MongoDB, NoSQL, databases, collections, and documents</li>
+              <li>Install/configure MongoDB and connect it to Node.js</li>
+              <li>Design schemas and create Mongoose models</li>
+              <li>Perform CRUD operations through Mongoose</li>
+              <li>Implement validation and meaningful error handling</li>
+              <li>Use pre and post hooks</li>
+              <li>Model relationships with embedding and referencing</li>
+              <li>Retrieve related data with <code class="inline-code">populate()</code></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="margin-top:22px;">
+      <div class="exercise" style="padding:26px 30px;">
+        <div class="section-head" style="margin-bottom:12px;">
+          <div class="section-num" style="width:42px;height:42px;font-size:14px;">i</div>
+          <div>
+            <span class="kicker">Industry Scenario</span>
+            <h2 style="font-size:1.35rem;">Why replace JSON file storage?</h2>
+          </div>
+        </div>
+        <p style="color:var(--ink-soft);font-size:12.8px;margin-bottom:10px;">Day 10 created a Student Management backend with Express, CRUD APIs, validation, logging, and error handling. But student data was stored in a JSON file. For thousands of students, efficient search, updates, and relationships need a real database.</p>
+        <div class="card-grid">
+          <div class="info-card"><div class="mark">UI</div><h4>React frontend</h4><p>Student Management UI sends API requests.</p></div>
+          <div class="info-card"><div class="mark">API</div><h4>Express REST API</h4><p>Routes, controllers, middleware, and error handling.</p></div>
+          <div class="info-card"><div class="mark">DB</div><h4>MongoDB database</h4><p>Students and courses stored as flexible documents.</p></div>
+        </div>
+        <div class="code-block" style="margin-top:10px;">
+          <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">application architecture</span><span class="lang">text</span></div>
+          <pre><code>React Frontend
+Student Management UI
+      |
+      v
+Express.js REST API
+Routes / Controllers / Middleware
+      |
+      v
+Mongoose
+Schema / Model / Validation / Queries
+      |
+      v
+MongoDB Database
+Students / Courses</code></pre>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="sec-1">
+      <div class="section-head">
+        <div class="section-num">01</div>
+        <div>
+          <span class="kicker">Part 1 &mdash; Introduction to MongoDB</span>
+          <h2>MongoDB Intro &amp; Database Setup</h2>
+          <p>Understand NoSQL, documents, collections, BSON, and create your first database in Compass or Atlas.</p>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Concept</span> What is MongoDB?</h3>
+          <div class="step-body">
+            <p>MongoDB is a NoSQL database that stores information in flexible, JSON-like documents. Instead of tables and rows, MongoDB uses collections containing documents.</p>
+            <p>Our Student Management System needs to store student name, email, phone, course information, enrollment date, and status. Each student can be stored as one document.</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">student document</span><span class="lang">json</span></div><pre><code>{
+  "name": "Rahul Sharma",
+  "email": "rahul@example.com",
+  "phone": "9876543210",
+  "course": "React",
+  "status": "Active"
+}</code></pre></div>
+            <div class="table-wrap"><table><thead><tr><th>SQL Database</th><th>MongoDB</th></tr></thead><tbody>
+              <tr><td>Relational database</td><td>NoSQL document database</td></tr>
+              <tr><td>Stores data in tables</td><td>Stores data in collections</td></tr>
+              <tr><td>Records are rows</td><td>Records are documents</td></tr>
+              <tr><td>Columns define fields</td><td>Documents contain fields</td></tr>
+              <tr><td>Uses SQL</td><td>Uses MongoDB Query Language</td></tr>
+              <tr><td>Relationships commonly use foreign keys</td><td>Relationships can use references or embedding</td></tr>
+            </tbody></table></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Concept</span> Database, Collection, Document</h3>
+          <div class="step-body">
+            <div class="table-wrap"><table><thead><tr><th>Concept</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
+              <tr><td>Database</td><td>Container for collections</td><td><code class="inline-code">student_management</code></td></tr>
+              <tr><td>Collection</td><td>Group of related documents</td><td><code class="inline-code">students</code>, <code class="inline-code">courses</code></td></tr>
+              <tr><td>Document</td><td>Individual record in a collection</td><td>One student record</td></tr>
+            </tbody></table></div>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">document</span><span class="lang">json</span></div><pre><code>{
+  "_id": "ObjectId",
+  "name": "Rahul Sharma",
+  "email": "rahul@example.com",
+  "course": "React"
+}</code></pre></div>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">structure</span><span class="lang">text</span></div><pre><code>Database: student_management
+  Collection: students
+    Document 1: Rahul Sharma
+    Document 2: Priya Singh
+    Document 3: Amit Kumar
+  Collection: courses
+    Document 1: React
+    Document 2: Angular</code></pre></div>
+            <div class="callout info"><span class="ic">i</span><p>MongoDB automatically generates a unique <code class="inline-code">_id</code> when one is not provided.</p></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Concept</span> What is BSON?</h3>
+          <div class="step-body">
+            <p>MongoDB stores documents internally using BSON (Binary JSON), a binary representation of JSON-like documents that supports extra data types such as Date and ObjectId.</p>
+            <p>Supported types include string, number, boolean, date, ObjectId, array, and embedded document.</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">BSON-like document</span><span class="lang">js</span></div><pre><code>{
+  name: "Rahul",
+  age: 25,
+  active: true,
+  enrollmentDate: new Date()
+}</code></pre></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Lab 1</span> Create Database and Collections</h3>
+          <div class="step-body">
+            <div class="brief-grid">
+              <div class="brief scenario"><h4>Scenario</h4><p>The organization wants a database for student and course information.</p></div>
+              <div class="brief objective"><h4>Objective</h4><p>Create a MongoDB database and collections.</p></div>
+            </div>
+            <p>Use either local MongoDB Community Server with MongoDB Compass or MongoDB Atlas cloud.</p>
+            <div class="table-wrap"><table><thead><tr><th>Tool</th><th>Purpose</th></tr></thead><tbody>
+              <tr><td>MongoDB Compass</td><td>Graphical interface to view and manage databases, collections, and documents</td></tr>
+              <tr><td>MongoDB Atlas</td><td>Cloud-hosted MongoDB database service</td></tr>
+            </tbody></table></div>
+            <p>Local connection string:</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">connection</span><span class="lang">text</span></div><pre><code>mongodb://127.0.0.1:27017</code></pre></div>
+            <p>Create database <code class="inline-code">student_management</code>, collection <code class="inline-code">students</code>, then insert these documents:</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">students</span><span class="lang">json</span></div><pre><code>{
+  "name": "Rahul Sharma",
+  "email": "rahul@example.com",
+  "course": "React",
+  "status": "Active"
+}
+
+{
+  "name": "Priya Singh",
+  "email": "priya@example.com",
+  "course": "Angular",
+  "status": "Active"
+}</code></pre></div>
+            <div class="callout success"><span class="ic">&#10003;</span><p><strong>Practice:</strong> Create a <code class="inline-code">courses</code> collection, insert three courses with name, duration, and fees, and view all documents in Compass.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="sec-2">
+      <div class="section-head">
+        <div class="section-num">02</div>
+        <div>
+          <span class="kicker">Part 2 &mdash; MongoDB Basic Operations</span>
+          <h2>CRUD with MongoDB Compass</h2>
+          <p>Insert, find, update, and delete student documents directly in Compass.</p>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Concept</span> MongoDB CRUD Methods</h3>
+          <div class="step-body">
+            <p>CRUD means Create, Read, Update, and Delete.</p>
+            <div class="table-wrap"><table><thead><tr><th>Operation</th><th>MongoDB Method</th></tr></thead><tbody>
+              <tr><td>Create</td><td><code class="inline-code">insertOne()</code></td></tr>
+              <tr><td>Create multiple</td><td><code class="inline-code">insertMany()</code></td></tr>
+              <tr><td>Read</td><td><code class="inline-code">find()</code></td></tr>
+              <tr><td>Read one</td><td><code class="inline-code">findOne()</code></td></tr>
+              <tr><td>Update</td><td><code class="inline-code">updateOne()</code></td></tr>
+              <tr><td>Update multiple</td><td><code class="inline-code">updateMany()</code></td></tr>
+              <tr><td>Delete</td><td><code class="inline-code">deleteOne()</code></td></tr>
+              <tr><td>Delete multiple</td><td><code class="inline-code">deleteMany()</code></td></tr>
+            </tbody></table></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Lab 2</span> Perform CRUD Using Compass</h3>
+          <div class="step-body">
+            <div class="brief-grid">
+              <div class="brief scenario"><h4>Scenario</h4><p>The administrator wants to manage student information directly in MongoDB.</p></div>
+              <div class="brief objective"><h4>Objective</h4><p>Perform basic database operations using MongoDB Compass.</p></div>
+            </div>
+            <p><strong>Task 1: Insert</strong></p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">insert student</span><span class="lang">json</span></div><pre><code>{
+  "name": "Amit Kumar",
+  "email": "amit@example.com",
+  "course": "Node.js",
+  "status": "Active"
+}</code></pre></div>
+            <p><strong>Task 2: Find React students</strong></p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">filter</span><span class="lang">json</span></div><pre><code>{ "course": "React" }</code></pre></div>
+            <p><strong>Task 3: Update Rahul's course</strong></p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">filter + update</span><span class="lang">json</span></div><pre><code>Filter:
+{ "email": "rahul@example.com" }
+
+Update:
+{
+  "$set": {
+    "course": "Node.js"
+  }
+}</code></pre></div>
+            <p><strong>Task 4: Delete Amit</strong></p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">filter</span><span class="lang">json</span></div><pre><code>{ "email": "amit@example.com" }</code></pre></div>
+            <div class="callout success"><span class="ic">&#10003;</span><p><strong>Practice:</strong> Insert two more students, retrieve Angular students, change a status to Inactive, delete one student, and verify remaining records.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="sec-3">
+      <div class="section-head">
+        <div class="section-num">03</div>
+        <div>
+          <span class="kicker">Part 3 &amp; 4 &mdash; Mongoose Setup</span>
+          <h2>Connect MongoDB with Express</h2>
+          <p>Install Mongoose, create a database connection module, and start the server after connecting.</p>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Concept</span> What is Mongoose?</h3>
+          <div class="step-body">
+            <p>Mongoose is an Object Data Modeling (ODM) library for MongoDB and Node.js. It gives MongoDB documents a structured JavaScript model with schemas, validation, CRUD methods, middleware hooks, and relationships.</p>
+            <div class="table-wrap"><table><thead><tr><th>MongoDB</th><th>Mongoose</th></tr></thead><tbody>
+              <tr><td>Database</td><td>ODM library</td></tr>
+              <tr><td>Stores documents</td><td>Helps interact with documents</td></tr>
+              <tr><td>Flexible document structure</td><td>Schema-based structure</td></tr>
+              <tr><td>Provides database operations</td><td>Provides models and query methods</td></tr>
+              <tr><td>Database validation is possible</td><td>Application-level validation is supported</td></tr>
+            </tbody></table></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Step 1</span> Install Mongoose &amp; Create Structure</h3>
+          <div class="step-body">
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">terminal</span><span class="lang">bash</span></div><pre><code>cd student-management-backend
+npm install mongoose</code></pre></div>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">project structure</span><span class="lang">text</span></div><pre><code>student-management-backend/
+|
++-- config/
+|   +-- database.js
+|
++-- models/
+|
++-- routes/
+|
++-- middleware/
+|
++-- server.js
++-- package.json</code></pre></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Step 2</span> Database Connection</h3>
+          <div class="step-body">
+            <p><strong>File:</strong> <code class="inline-code">config/database.js</code></p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">config/database.js</span><span class="lang">js</span></div><pre><code>const mongoose = require("mongoose");
+
+const connectDB = async () => {
+  try {
+    await mongoose.connect(
+      "mongodb://127.0.0.1:27017/student_management"
+    );
+
+    console.log("MongoDB Connected Successfully");
+  } catch (error) {
+    console.error("MongoDB Connection Failed:", error.message);
+    process.exit(1);
+  }
+};
+
+module.exports = connectDB;</code></pre></div>
+            <div class="callout warning"><span class="ic">!</span><p>For MongoDB Atlas, use the Atlas connection string. Store credentials in environment variables rather than hardcoding them.</p></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Step 3</span> Connect MongoDB with Express</h3>
+          <div class="step-body">
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">server.js</span><span class="lang">js</span></div><pre><code>const express = require("express");
+const connectDB = require("./config/database");
+
+const app = express();
+const PORT = 5000;
+
+app.use(express.json());
+
+connectDB();
+
+app.get("/", (req, res) => {
+  res.json({ message: "Student Management API is running" });
+});
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});</code></pre></div>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">terminal</span><span class="lang">bash</span></div><pre><code>npm run dev</code></pre></div>
+            <div class="output"><div class="output-head">Expected Terminal Output</div><pre><code>Server running on port 5000
+MongoDB Connected Successfully</code></pre></div>
+            <div class="callout info"><span class="ic">i</span><p>The order can vary because the DB connection is asynchronous. Later we start the server only after the DB connection succeeds.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="sec-4">
+      <div class="section-head">
+        <div class="section-num">04</div>
+        <div>
+          <span class="kicker">Part 5 &mdash; Schema Design &amp; Models</span>
+          <h2>Create Schemas &amp; Models</h2>
+          <p>Define document structure and create a reusable Student model.</p>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Concept</span> Schema vs Model</h3>
+          <div class="step-body">
+            <p>A schema defines the structure and rules of a document. A model is created from a schema and provides methods to interact with the matching MongoDB collection.</p>
+            <div class="table-wrap"><table><thead><tr><th>Schema</th><th>Model</th></tr></thead><tbody>
+              <tr><td>Defines document structure</td><td>Represents a collection</td></tr>
+              <tr><td>Defines field types</td><td>Performs database operations</td></tr>
+              <tr><td>Defines validation rules</td><td>Creates and retrieves documents</td></tr>
+              <tr><td>Acts as a blueprint</td><td>Uses the schema</td></tr>
+            </tbody></table></div>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">basic schema</span><span class="lang">js</span></div><pre><code>const studentSchema = new mongoose.Schema({
+  name: String,
+  email: String,
+  age: Number
+});
+
+const Student = mongoose.model("Student", studentSchema);</code></pre></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Lab 3</span> Create and Test a Mongoose Model</h3>
+          <div class="step-body">
+            <div class="brief-grid">
+              <div class="brief scenario"><h4>Scenario</h4><p>Every student record must follow a consistent structure.</p></div>
+              <div class="brief objective"><h4>Objective</h4><p>Create a Student schema/model and insert a document.</p></div>
+            </div>
+            <p><strong>File:</strong> <code class="inline-code">models/Student.js</code></p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">models/Student.js</span><span class="lang">js</span></div><pre><code>const mongoose = require("mongoose");
+
+const studentSchema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: true
+  },
+  email: {
+    type: String,
+    required: true,
+    unique: true
+  },
+  phone: {
+    type: String
+  },
+  age: {
+    type: Number,
+    min: 16,
+    max: 60
+  },
+  course: {
+    type: String,
+    required: true
+  },
+  status: {
+    type: String,
+    enum: ["Active", "Inactive"],
+    default: "Active"
+  }
+}, {
+  timestamps: true
+});
+
+const Student = mongoose.model("Student", studentSchema);
+
+module.exports = Student;</code></pre></div>
+            <div class="table-wrap"><table><thead><tr><th>Field</th><th>Rule</th></tr></thead><tbody>
+              <tr><td><code class="inline-code">name</code></td><td>Required string</td></tr>
+              <tr><td><code class="inline-code">email</code></td><td>Required and unique index</td></tr>
+              <tr><td><code class="inline-code">age</code></td><td>Number from 16 to 60</td></tr>
+              <tr><td><code class="inline-code">status</code></td><td>Active or Inactive, default Active</td></tr>
+              <tr><td><code class="inline-code">timestamps</code></td><td>Adds createdAt and updatedAt</td></tr>
+            </tbody></table></div>
+            <div class="callout info"><span class="ic">i</span><p>Mongoose derives the collection name <code class="inline-code">students</code> from the model name <code class="inline-code">Student</code>.</p></div>
+            <p><strong>Test file:</strong> <code class="inline-code">test-student.js</code></p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">test-student.js</span><span class="lang">js</span></div><pre><code>const mongoose = require("mongoose");
+const Student = require("./models/Student");
+
+const createStudent = async () => {
+  try {
+    await mongoose.connect(
+      "mongodb://127.0.0.1:27017/student_management"
+    );
+
+    const student = await Student.create({
+      name: "Rahul Sharma",
+      email: "rahul@example.com",
+      phone: "9876543210",
+      age: 25,
+      course: "React"
+    });
+
+    console.log("Student Created Successfully");
+    console.log(student);
+  } catch (error) {
+    console.log("Error:", error.message);
+  } finally {
+    await mongoose.disconnect();
+  }
+};
+
+createStudent();</code></pre></div>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">terminal</span><span class="lang">bash</span></div><pre><code>node test-student.js</code></pre></div>
+            <div class="callout success"><span class="ic">&#10003;</span><p><strong>Practice:</strong> Create three additional students with different courses. Try creating a student without a name and observe the validation error.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="sec-5">
+      <div class="section-head">
+        <div class="section-num">05</div>
+        <div>
+          <span class="kicker">Part 6 &amp; 7 &mdash; CRUD APIs</span>
+          <h2>Mongoose CRUD APIs</h2>
+          <p>Create a controller, implement POST/GET/PUT/DELETE, and organize Express routes.</p>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Concept</span> Mongoose CRUD Methods</h3>
+          <div class="step-body">
+            <div class="table-wrap"><table><thead><tr><th>Operation</th><th>Mongoose Method</th><th>Purpose</th></tr></thead><tbody>
+              <tr><td>Create</td><td><code class="inline-code">Student.create()</code></td><td>Insert a document</td></tr>
+              <tr><td>Read all</td><td><code class="inline-code">Student.find()</code></td><td>Retrieve documents</td></tr>
+              <tr><td>Read one</td><td><code class="inline-code">Student.findById()</code></td><td>Retrieve by ID</td></tr>
+              <tr><td>Read by condition</td><td><code class="inline-code">Student.findOne()</code></td><td>Retrieve matching document</td></tr>
+              <tr><td>Update</td><td><code class="inline-code">Student.findByIdAndUpdate()</code></td><td>Update by ID</td></tr>
+              <tr><td>Delete</td><td><code class="inline-code">Student.findByIdAndDelete()</code></td><td>Delete by ID</td></tr>
+            </tbody></table></div>
+            <p>Create <code class="inline-code">controllers/studentController.js</code> to separate business logic from routes.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Lab 4</span> POST &mdash; Create Student</h3>
+          <div class="step-body">
+            <div class="brief-grid">
+              <div class="brief scenario"><h4>Scenario</h4><p>A new student wants to register for a course.</p></div>
+              <div class="brief objective"><h4>Objective</h4><p>Create a student document using Mongoose.</p></div>
+            </div>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">controllers/studentController.js</span><span class="lang">js</span></div><pre><code>const Student = require("../models/Student");
+
+const createStudent = async (req, res, next) => {
+  try {
+    const student = await Student.create(req.body);
+
+    res.status(201).json({
+      success: true,
+      message: "Student registered successfully",
+      data: student
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = {
+  createStudent
+};</code></pre></div>
+            <p><strong>Test:</strong> POST <code class="inline-code">http://localhost:5000/students</code> with JSON:</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">request body</span><span class="lang">json</span></div><pre><code>{
+  "name": "Priya Singh",
+  "email": "priya@example.com",
+  "phone": "9876543211",
+  "age": 24,
+  "course": "Angular"
+}</code></pre></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Lab 5</span> GET &mdash; Retrieve All Students</h3>
+          <div class="step-body">
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">controller add</span><span class="lang">js</span></div><pre><code>const getAllStudents = async (req, res, next) => {
+  try {
+    const students = await Student.find();
+
+    res.status(200).json({
+      success: true,
+      count: students.length,
+      data: students
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = {
+  createStudent,
+  getAllStudents
+};</code></pre></div>
+            <div class="output"><div class="output-head">GET /students</div><pre><code>{
+  "success": true,
+  "count": 2,
+  "data": [ ...student documents... ]
+}</code></pre></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Lab 6</span> GET &mdash; Retrieve One Student by ID</h3>
+          <div class="step-body">
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">controller add</span><span class="lang">js</span></div><pre><code>const getStudentById = async (req, res, next) => {
+  try {
+    const student = await Student.findById(req.params.id);
+
+    if (!student) {
+      return res.status(404).json({
+        success: false,
+        message: "Student not found"
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      data: student
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = {
+  createStudent,
+  getAllStudents,
+  getStudentById
+};</code></pre></div>
+            <div class="callout warning"><span class="ic">!</span><p>A malformed ObjectId may produce a <code class="inline-code">CastError</code>. We handle that later in centralized error handling.</p></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Lab 7</span> PUT &mdash; Update Student</h3>
+          <div class="step-body">
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">controller add</span><span class="lang">js</span></div><pre><code>const updateStudent = async (req, res, next) => {
+  try {
+    const student = await Student.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      {
+        new: true,
+        runValidators: true
+      }
+    );
+
+    if (!student) {
+      return res.status(404).json({
+        success: false,
+        message: "Student not found"
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Student updated successfully",
+      data: student
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = {
+  createStudent,
+  getAllStudents,
+  getStudentById,
+  updateStudent
+};</code></pre></div>
+            <div class="callout info"><span class="ic">i</span><p><code class="inline-code">new: true</code> returns the updated document. <code class="inline-code">runValidators: true</code> applies schema validators during update operations.</p></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Lab 8</span> DELETE &mdash; Delete Student</h3>
+          <div class="step-body">
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">controller add</span><span class="lang">js</span></div><pre><code>const deleteStudent = async (req, res, next) => {
+  try {
+    const student = await Student.findByIdAndDelete(req.params.id);
+
+    if (!student) {
+      return res.status(404).json({
+        success: false,
+        message: "Student not found"
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Student deleted successfully",
+      data: student
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = {
+  createStudent,
+  getAllStudents,
+  getStudentById,
+  updateStudent,
+  deleteStudent
+};</code></pre></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Routes</span> Organize Express Routes</h3>
+          <div class="step-body">
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">routes/studentRoutes.js</span><span class="lang">js</span></div><pre><code>const express = require("express");
+const router = express.Router();
+
+const {
+  createStudent,
+  getAllStudents,
+  getStudentById,
+  updateStudent,
+  deleteStudent
+} = require("../controllers/studentController");
+
+router.get("/", getAllStudents);
+router.post("/", createStudent);
+router.get("/:id", getStudentById);
+router.put("/:id", updateStudent);
+router.delete("/:id", deleteStudent);
+
+module.exports = router;</code></pre></div>
+            <p><strong>Updated <code class="inline-code">server.js</code>:</strong></p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">server.js</span><span class="lang">js</span></div><pre><code>const express = require("express");
+const connectDB = require("./config/database");
+const studentRoutes = require("./routes/studentRoutes");
+
+const app = express();
+const PORT = 5000;
+
+app.use(express.json());
+
+app.get("/", (req, res) => {
+  res.json({ message: "Student Management API is running" });
+});
+
+app.use("/students", studentRoutes);
+
+const startServer = async () => {
+  try {
+    await connectDB();
+
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Unable to start application");
+    process.exit(1);
+  }
+};
+
+startServer();</code></pre></div>
+            <div class="callout warning"><span class="ic">!</span><p>Remove <code class="inline-code">process.exit(1)</code> from <code class="inline-code">connectDB()</code> so this startup function can catch the rejection. All student operations now use the Student model instead of the JSON file.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="sec-6">
+      <div class="section-head">
+        <div class="section-num">06</div>
+        <div>
+          <span class="kicker">Part 8 &mdash; Data Validation</span>
+          <h2>Validation &amp; Error Handling</h2>
+          <p>Apply business rules with Mongoose validation and return meaningful HTTP errors.</p>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Concept</span> Why validation matters</h3>
+          <div class="step-body">
+            <p>Validation checks incoming information before storing it. Without validation the database may contain missing information, invalid emails, invalid ages, duplicate emails, or unexpected status values.</p>
+            <div class="table-wrap"><table><thead><tr><th>Validation</th><th>Purpose</th></tr></thead><tbody>
+              <tr><td><code class="inline-code">required</code></td><td>Field must be provided</td></tr>
+              <tr><td><code class="inline-code">unique</code></td><td>Creates a unique index</td></tr>
+              <tr><td><code class="inline-code">min</code> / <code class="inline-code">max</code></td><td>Numeric range</td></tr>
+              <tr><td><code class="inline-code">minlength</code> / <code class="inline-code">maxlength</code></td><td>String length</td></tr>
+              <tr><td><code class="inline-code">enum</code></td><td>Predefined values</td></tr>
+              <tr><td><code class="inline-code">match</code></td><td>Regular expression validation</td></tr>
+              <tr><td><code class="inline-code">validate</code></td><td>Custom validation function</td></tr>
+            </tbody></table></div>
+            <div class="callout warning"><span class="ic">!</span><p><code class="inline-code">unique: true</code> is not a Mongoose validator. It creates a MongoDB unique index; MongoDB rejects duplicate values with a duplicate-key error.</p></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Lab 9</span> Add Validation Rules</h3>
+          <div class="step-body">
+            <p>Update <code class="inline-code">models/Student.js</code>:</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">models/Student.js (validated)</span><span class="lang">js</span></div><pre><code>const mongoose = require("mongoose");
+
+const studentSchema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: [true, "Student name is required"],
+    minlength: [3, "Name must contain at least 3 characters"],
+    maxlength: [50, "Name cannot exceed 50 characters"],
+    trim: true
+  },
+  email: {
+    type: String,
+    required: [true, "Email is required"],
+    lowercase: true,
+    trim: true,
+    match: [
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+      "Please provide a valid email"
+    ],
+    unique: true
+  },
+  phone: {
+    type: String,
+    match: [
+      /^\d{10}$/,
+      "Phone number must contain exactly 10 digits"
+    ]
+  },
+  age: {
+    type: Number,
+    required: [true, "Age is required"],
+    min: [16, "Minimum age is 16"],
+    max: [60, "Maximum age is 60"]
+  },
+  course: {
+    type: String,
+    required: [true, "Course is required"],
+    enum: {
+      values: ["React", "Angular", "Node.js", "Vue.js"],
+      message: "Invalid course selected"
+    }
+  },
+  status: {
+    type: String,
+    enum: ["Active", "Inactive"],
+    default: "Active"
+  }
+}, {
+  timestamps: true
+});
+
+const Student = mongoose.model("Student", studentSchema);
+
+module.exports = Student;</code></pre></div>
+            <p><strong>Test invalid data:</strong> POST <code class="inline-code">/students</code></p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">invalid body</span><span class="lang">json</span></div><pre><code>{
+  "name": "Al",
+  "email": "wrong-email",
+  "phone": "123",
+  "age": 12,
+  "course": "Java",
+  "status": "Unknown"
+}</code></pre></div>
+            <p><strong>Test valid data:</strong></p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">valid body</span><span class="lang">json</span></div><pre><code>{
+  "name": "Neha Verma",
+  "email": "NEHA@example.com",
+  "phone": "9876543212",
+  "age": 23,
+  "course": "Vue.js"
+}</code></pre></div>
+            <div class="callout success"><span class="ic">&#10003;</span><p>The stored email becomes lowercase because of <code class="inline-code">lowercase: true</code>.</p></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Lab 9b</span> Handle Validation Errors Properly</h3>
+          <div class="step-body">
+            <p><strong>File:</strong> <code class="inline-code">middleware/errorHandler.js</code></p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">middleware/errorHandler.js</span><span class="lang">js</span></div><pre><code>const errorHandler = (err, req, res, next) => {
+  console.error(err.message);
+
+  if (err.name === "ValidationError") {
+    return res.status(400).json({
+      success: false,
+      message: "Validation failed",
+      errors: Object.values(err.errors).map((error) => error.message)
+    });
+  }
+
+  if (err.name === "CastError") {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid ID format"
+    });
+  }
+
+  if (err.code === 11000) {
+    return res.status(409).json({
+      success: false,
+      message: "Email already exists"
+    });
+  }
+
+  res.status(500).json({
+    success: false,
+    message: "Internal Server Error"
+  });
+};
+
+module.exports = errorHandler;</code></pre></div>
+            <p>Register after routes in <code class="inline-code">server.js</code>:</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">server.js (add)</span><span class="lang">js</span></div><pre><code>const errorHandler = require("./middleware/errorHandler");
+
+app.use("/students", studentRoutes);
+
+app.use(errorHandler);</code></pre></div>
+            <div class="output"><div class="output-head">Validation Error Response</div><pre><code>{
+  "success": false,
+  "message": "Validation failed",
+  "errors": [
+    "Student name is required",
+    "Please provide a valid email"
+  ]
+}</code></pre></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="sec-7">
+      <div class="section-head">
+        <div class="section-num">07</div>
+        <div>
+          <span class="kicker">Part 9 &mdash; Mongoose Middleware</span>
+          <h2>Pre &amp; Post Hooks</h2>
+          <p>Run custom logic before and after document operations.</p>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Concept</span> Mongoose Middleware</h3>
+          <div class="step-body">
+            <p>Mongoose middleware functions, also called hooks, execute before or after database operations. A pre hook executes before an operation; a post hook executes after it completes.</p>
+            <div class="table-wrap"><table><thead><tr><th>Pre Hook</th><th>Post Hook</th></tr></thead><tbody>
+              <tr><td>Executes before an operation</td><td>Executes after an operation</td></tr>
+              <tr><td>Can modify document data before saving</td><td>Can inspect completed operation</td></tr>
+              <tr><td>Can perform checks before saving</td><td>Can perform follow-up actions</td></tr>
+              <tr><td>Example: normalize student name</td><td>Example: log successful registration</td></tr>
+            </tbody></table></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Lab 10</span> Implement Pre and Post Save Hooks</h3>
+          <div class="step-body">
+            <div class="brief-grid">
+              <div class="brief scenario"><h4>Scenario</h4><p>Names should be uppercase before saving and successful registrations should be recorded.</p></div>
+              <div class="brief objective"><h4>Objective</h4><p>Implement pre-save and post-save hooks.</p></div>
+            </div>
+            <p>Add before creating the model in <code class="inline-code">models/Student.js</code>:</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">models/Student.js (hooks)</span><span class="lang">js</span></div><pre><code>studentSchema.pre("save", function () {
+  console.log("Before saving student");
+
+  this.name = this.name.toUpperCase();
+});
+
+studentSchema.post("save", function (doc) {
+  console.log("Student saved successfully");
+
+  console.log("Student Name:", doc.name);
+});
+
+const Student = mongoose.model("Student", studentSchema);
+
+module.exports = Student;</code></pre></div>
+            <div class="output"><div class="output-head">Terminal after POST</div><pre><code>Before saving student
+Student saved successfully
+Student Name: RAHUL SHARMA</code></pre></div>
+            <div class="callout warning"><span class="ic">!</span><p>Register hooks before compiling the model. Save hooks run for <code class="inline-code">.save()</code> and <code class="inline-code">Model.create()</code>, but not automatically for <code class="inline-code">findByIdAndUpdate()</code>.</p></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Concept</span> Other Hooks</h3>
+          <div class="step-body">
+            <div class="table-wrap"><table><thead><tr><th>Hook</th><th>Purpose</th></tr></thead><tbody>
+              <tr><td><code class="inline-code">pre("save")</code></td><td>Before saving a document</td></tr>
+              <tr><td><code class="inline-code">post("save")</code></td><td>After saving a document</td></tr>
+              <tr><td><code class="inline-code">pre("validate")</code></td><td>Before validation</td></tr>
+              <tr><td><code class="inline-code">post("validate")</code></td><td>After validation</td></tr>
+              <tr><td><code class="inline-code">pre("find")</code></td><td>Before a find query</td></tr>
+              <tr><td><code class="inline-code">post("find")</code></td><td>After a find query</td></tr>
+              <tr><td><code class="inline-code">pre("findOneAndUpdate")</code></td><td>Before find-and-update query</td></tr>
+              <tr><td><code class="inline-code">post("findOneAndDelete")</code></td><td>After find-and-delete query</td></tr>
+            </tbody></table></div>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">query hook example</span><span class="lang">js</span></div><pre><code>studentSchema.pre("findOneAndUpdate", function () {
+  console.log("Student update operation started");
+});</code></pre></div>
+            <div class="callout success"><span class="ic">&#10003;</span><p><strong>Practice:</strong> Add a pre-save hook for lowercase email, a post-save hook for email logging, and a pre-find hook for student requests.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="sec-8">
+      <div class="section-head">
+        <div class="section-num">08</div>
+        <div>
+          <span class="kicker">Part 10 &mdash; Relationships</span>
+          <h2>MongoDB Relationships</h2>
+          <p>Choose between embedding and referencing based on access patterns and data ownership.</p>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Concept</span> Why relationships?</h3>
+          <div class="step-body">
+            <p>Real systems connect data: students enroll in courses, courses contain students, teachers teach courses. MongoDB supports two common relationship approaches: embedding and referencing.</p>
+            <div class="card-grid">
+              <div class="info-card"><div class="mark">E</div><h4>Embedding</h4><p>Store related information inside the same document.</p></div>
+              <div class="info-card"><div class="mark">R</div><h4>Referencing</h4><p>Store another document's ID.</p></div>
+              <div class="info-card"><div class="mark">?</div><h4>Choice</h4><p>Depends on data size, access patterns, and update frequency.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Concept</span> Embedding vs Referencing</h3>
+          <div class="step-body">
+            <div class="table-wrap"><table><thead><tr><th>Embedding</th><th>Referencing</th></tr></thead><tbody>
+              <tr><td>Stores related data inside one document</td><td>Stores another document's ID</td></tr>
+              <tr><td>Uses nested documents</td><td>Uses ObjectId references</td></tr>
+              <tr><td>Easier to retrieve related data together</td><td>May require additional queries</td></tr>
+              <tr><td>Can duplicate information</td><td>Reduces repeated data</td></tr>
+              <tr><td>Good for closely related data</td><td>Good for shared or independently managed data</td></tr>
+              <tr><td>Example: order with items</td><td>Example: students and courses</td></tr>
+            </tbody></table></div>
+            <div class="table-wrap"><table><thead><tr><th>Industry Scenario</th><th>Suitable Approach</th></tr></thead><tbody>
+              <tr><td>Customer address stored with customer</td><td>Embedding</td></tr>
+              <tr><td>Order with purchased item snapshots</td><td>Embedding</td></tr>
+              <tr><td>Students enrolled in shared courses</td><td>Referencing</td></tr>
+              <tr><td>Employees linked to departments</td><td>Referencing</td></tr>
+              <tr><td>Blog post with small metadata</td><td>Embedding</td></tr>
+              <tr><td>Blog post linked to many independent comments</td><td>Referencing can be suitable</td></tr>
+            </tbody></table></div>
+            <div class="callout info"><span class="ic">i</span><p>Neither approach is universally better. Decide from data size, access pattern, update frequency, and relationships.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="sec-9">
+      <div class="section-head">
+        <div class="section-num">09</div>
+        <div>
+          <span class="kicker">Part 11 &mdash; Embedding</span>
+          <h2>Embedded Course Structure</h2>
+          <p>Store course details directly inside the student document with a nested schema.</p>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Concept</span> What is embedding?</h3>
+          <div class="step-body">
+            <p>Embedding stores related information inside one MongoDB document. For example, a student document can contain course details directly, allowing the whole record to be retrieved in a single query.</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">embedded document</span><span class="lang">json</span></div><pre><code>{
+  "_id": "student_id_1",
+  "name": "Rahul Sharma",
+  "email": "rahul@example.com",
+
+  "course": {
+    "courseName": "React",
+    "duration": "30 Days",
+    "fees": 15000
+  }
+}</code></pre></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Lab 11</span> Create an Embedded Course Structure</h3>
+          <div class="step-body">
+            <div class="brief-grid">
+              <div class="brief scenario"><h4>Scenario</h4><p>Course details should be stored together with the student record.</p></div>
+              <div class="brief objective"><h4>Objective</h4><p>Create a nested schema using Mongoose.</p></div>
+            </div>
+            <p><strong>Step 1:</strong> Define a course schema in <code class="inline-code">models/Student.js</code>.</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">models/Student.js (nested schema)</span><span class="lang">js</span></div><pre><code>const courseSchema = new mongoose.Schema({
+  courseName: {
+    type: String,
+    required: true
+  },
+  duration: {
+    type: String,
+    required: true
+  },
+  fees: {
+    type: Number,
+    required: true
+  }
+});</code></pre></div>
+            <p><strong>Step 2:</strong> Use the course schema inside the student schema.</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">models/Student.js (course field)</span><span class="lang">js</span></div><pre><code>const studentSchema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: true
+  },
+  email: {
+    type: String,
+    required: true,
+    unique: true
+  },
+  age: {
+    type: Number,
+    min: 16,
+    max: 60
+  },
+  course: {
+    type: courseSchema,
+    required: true
+  }
+}, {
+  timestamps: true
+});</code></pre></div>
+            <p><strong>Step 3:</strong> Create a document using POST <code class="inline-code">/students</code>.</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">request body</span><span class="lang">json</span></div><pre><code>{
+  "name": "Rahul Sharma",
+  "email": "rahul@example.com",
+  "age": 25,
+
+  "course": {
+    "courseName": "React",
+    "duration": "30 Days",
+    "fees": 15000
+  }
+}</code></pre></div>
+            <div class="output"><div class="output-head">Expected MongoDB Document</div><pre><code>{
+  "_id": "student_object_id",
+  "name": "Rahul Sharma",
+  "email": "rahul@example.com",
+  "age": 25,
+  "course": {
+    "_id": "embedded_course_id",
+    "courseName": "React",
+    "duration": "30 Days",
+    "fees": 15000
+  }
+}</code></pre></div>
+            <div class="callout success"><span class="ic">&#10003;</span><p><strong>Practice:</strong> Add Angular with 45 Days duration and 20000 fees inside a student document. Observe the nested document in Compass.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="sec-10">
+      <div class="section-head">
+        <div class="section-num">10</div>
+        <div>
+          <span class="kicker">Part 12 &mdash; Referencing &amp; Populate</span>
+          <h2>Student &amp; Course Relationships</h2>
+          <p>Use ObjectId references, create test data, and retrieve related documents with populate.</p>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Concept</span> What is referencing?</h3>
+          <div class="step-body">
+            <p>Referencing stores the ID of another document instead of storing its complete information. Many students can share the same course, so course data lives in a separate <code class="inline-code">courses</code> collection.</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">student collection</span><span class="lang">json</span></div><pre><code>{
+  "_id": "student_id_1",
+  "name": "Rahul Sharma",
+  "email": "rahul@example.com",
+  "course": "course_id_1"
+}</code></pre></div>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">course collection</span><span class="lang">json</span></div><pre><code>{
+  "_id": "course_id_1",
+  "courseName": "React",
+  "duration": "30 Days",
+  "fees": 15000
+}</code></pre></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Lab 12</span> Create Course Model &amp; References</h3>
+          <div class="step-body">
+            <p><strong>Step 1:</strong> Create <code class="inline-code">models/Course.js</code>.</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">models/Course.js</span><span class="lang">js</span></div><pre><code>const mongoose = require("mongoose");
+
+const courseSchema = new mongoose.Schema({
+  courseName: {
+    type: String,
+    required: true
+  },
+  duration: {
+    type: String,
+    required: true
+  },
+  fees: {
+    type: Number,
+    required: true
+  }
+}, {
+  timestamps: true
+});
+
+const Course = mongoose.model("Course", courseSchema);
+
+module.exports = Course;</code></pre></div>
+            <p><strong>Step 2:</strong> Replace the simple course field in <code class="inline-code">models/Student.js</code>.</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">models/Student.js (reference)</span><span class="lang">js</span></div><pre><code>course: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "Course",
+  required: true
+}</code></pre></div>
+            <p><strong>Step 3:</strong> Create a course using <code class="inline-code">test-course.js</code>.</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">test-course.js</span><span class="lang">js</span></div><pre><code>const mongoose = require("mongoose");
+const Course = require("./models/Course");
+
+const createCourse = async () => {
+  try {
+    await mongoose.connect(
+      "mongodb://127.0.0.1:27017/student_management"
+    );
+
+    const course = await Course.create({
+      courseName: "React",
+      duration: "30 Days",
+      fees: 15000
+    });
+
+    console.log("Course Created Successfully");
+    console.log(course);
+  } catch (error) {
+    console.log(error.message);
+  } finally {
+    await mongoose.disconnect();
+  }
+};
+
+createCourse();</code></pre></div>
+            <p><strong>Step 4:</strong> Create a student with the course ObjectId using <code class="inline-code">test-reference.js</code>.</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">test-reference.js</span><span class="lang">js</span></div><pre><code>const mongoose = require("mongoose");
+const Student = require("./models/Student");
+
+const createStudent = async () => {
+  try {
+    await mongoose.connect(
+      "mongodb://127.0.0.1:27017/student_management"
+    );
+
+    const student = await Student.create({
+      name: "Rahul Sharma",
+      email: "rahul@example.com",
+      age: 25,
+
+      course: "PASTE_COURSE_OBJECT_ID_HERE"
+    });
+
+    console.log("Student Created Successfully");
+    console.log(student);
+  } catch (error) {
+    console.log(error.message);
+  } finally {
+    await mongoose.disconnect();
+  }
+};
+
+createStudent();</code></pre></div>
+            <div class="callout info"><span class="ic">i</span><p>The student document stores only the course ObjectId. Course details stay in the <code class="inline-code">courses</code> collection.</p></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Concept</span> What is populate?</h3>
+          <div class="step-body">
+            <p><code class="inline-code">populate()</code> replaces an ObjectId in the result with the referenced document. The original stored document still contains the ObjectId.</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">without populate</span><span class="lang">js</span></div><pre><code>const student = await Student.findOne({
+  email: "rahul@example.com"
+});
+
+console.log(student);</code></pre></div>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">with populate</span><span class="lang">js</span></div><pre><code>const student = await Student.findOne({
+  email: "rahul@example.com"
+}).populate("course");
+
+console.log(student);</code></pre></div>
+            <div class="output"><div class="output-head">Populated result</div><pre><code>{
+  "name": "Rahul Sharma",
+  "email": "rahul@example.com",
+  "course": {
+    "_id": "course_object_id",
+    "courseName": "React",
+    "duration": "30 Days",
+    "fees": 15000
+  }
+}</code></pre></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3 class="step-title"><span class="step-badge">Lab 13</span> Retrieve Student Details with Course Information</h3>
+          <div class="step-body">
+            <p>Add to <code class="inline-code">controllers/studentController.js</code>:</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">controller add</span><span class="lang">js</span></div><pre><code>const getStudentWithCourse = async (req, res, next) => {
+  try {
+    const student = await Student.findById(
+      req.params.id
+    ).populate("course");
+
+    if (!student) {
+      return res.status(404).json({
+        success: false,
+        message: "Student not found"
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      data: student
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = {
+  createStudent,
+  getAllStudents,
+  getStudentById,
+  updateStudent,
+  deleteStudent,
+  getStudentWithCourse
+};</code></pre></div>
+            <p>Add the route before the general <code class="inline-code">/:id</code> route in <code class="inline-code">routes/studentRoutes.js</code>:</p>
+            <div class="code-block"><div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">routes/studentRoutes.js</span><span class="lang">js</span></div><pre><code>router.get(
+  "/:id/details",
+  getStudentWithCourse
+);</code></pre></div>
+            <p>Test with GET <code class="inline-code">http://localhost:5000/students/REPLACE_WITH_OBJECT_ID/details</code>.</p>
+            <div class="callout success"><span class="ic">&#10003;</span><p><strong>Practice:</strong> Create two courses, register multiple students in the same course, retrieve each student with populate, and compare documents in Compass.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="deliverables">
+      <div class="section-head">
+        <div class="section-num">&#10003;</div>
+        <div>
+          <span class="kicker">Wrap Up</span>
+          <h2>Final Project Structure &amp; Checklist</h2>
+          <p>What your backend and database should contain after Day 11.</p>
+        </div>
+      </div>
+      <div class="exercise" style="padding-bottom:28px;">
+        <div class="code-block">
+          <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">backend structure (after Day 11)</span><span class="lang">text</span></div>
+          <pre><code>student-management-backend/
+|
++-- config/
+|   +-- database.js
+|
++-- controllers/
+|   +-- studentController.js
+|
++-- models/
+|   +-- Student.js
+|   +-- Course.js
+|
++-- routes/
+|   +-- studentRoutes.js
+|
++-- middleware/
+|   +-- logger.js
+|   +-- errorHandler.js
+|
++-- data/
+|   +-- students.json
+|
++-- logs/
+|   +-- access.log
+|
++-- server.js
+|
++-- test-student.js
++-- test-course.js
++-- test-reference.js
+|
++-- package.json
++-- package-lock.json</code></pre>
+        </div>
+        <div class="callout info"><span class="ic">i</span><p><code class="inline-code">students.json</code> is retained only for Day 10 reference. The new API uses MongoDB through Mongoose.</p></div>
+        <div class="code-block">
+          <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><span class="label">database structure</span><span class="lang">text</span></div>
+          <pre><code>Database: student_management
+
+Collection: students
+Document fields:
+  _id
+  name
+  email
+  age
+  course (ObjectId reference)
+  createdAt
+  updatedAt
+
+Collection: courses
+Document fields:
+  _id
+  courseName
+  duration
+  fees
+  createdAt
+  updatedAt
+
+Students reference courses using ObjectIds.</code></pre>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Method</th><th>Endpoint</th><th>Purpose</th></tr></thead><tbody>
+          <tr><td>POST</td><td><code class="inline-code">/students</code></td><td>Register a student</td></tr>
+          <tr><td>GET</td><td><code class="inline-code">/students</code></td><td>Get all students</td></tr>
+          <tr><td>GET</td><td><code class="inline-code">/students/:id</code></td><td>Get student by ID</td></tr>
+          <tr><td>GET</td><td><code class="inline-code">/students/:id/details</code></td><td>Get student with course</td></tr>
+          <tr><td>PUT</td><td><code class="inline-code">/students/:id</code></td><td>Update student</td></tr>
+          <tr><td>DELETE</td><td><code class="inline-code">/students/:id</code></td><td>Delete student</td></tr>
+        </tbody></table></div>
+        <div class="table-wrap"><table><thead><tr><th>Method</th><th>Endpoint</th><th>Extension Purpose</th></tr></thead><tbody>
+          <tr><td>POST</td><td><code class="inline-code">/courses</code></td><td>Create course</td></tr>
+          <tr><td>GET</td><td><code class="inline-code">/courses</code></td><td>Get all courses</td></tr>
+          <tr><td>GET</td><td><code class="inline-code">/courses/:id</code></td><td>Get course details</td></tr>
+          <tr><td>PUT</td><td><code class="inline-code">/courses/:id</code></td><td>Update course</td></tr>
+          <tr><td>DELETE</td><td><code class="inline-code">/courses/:id</code></td><td>Delete course</td></tr>
+        </tbody></table></div>
+      </div>
+
+      <div class="deliverables" style="margin-top:18px;">
+        <h3>Completion Checklist</h3>
+        <p>Confirm each item before wrapping up Day 11.</p>
+        <div class="check-grid">
+          <div class="check-item"><span class="box">&#10003;</span><span>MongoDB/Compass or Atlas is available and connected</span></div>
+          <div class="check-item"><span class="box">&#10003;</span><span>Created <code class="inline-code">student_management</code> database and <code class="inline-code">students</code> collection</span></div>
+          <div class="check-item"><span class="box">&#10003;</span><p>Performed insert, find, update, and delete operations in Compass</p></div>
+          <div class="check-item"><span class="box">&#10003;</span><span>Mongoose installed and <code class="inline-code">config/database.js</code> connects successfully</span></div>
+          <div class="check-item"><span class="box">&#10003;</span><span>Student schema and model created with required fields and timestamps</span></div>
+          <div class="check-item"><span class="box">&#10003;</span><span>POST, GET all, GET one, PUT, and DELETE APIs work through Mongoose</span></div>
+          <div class="check-item"><span class="box">&#10003;</span><span>Validation rules reject invalid name, email, phone, age, course, and duplicate email</span></div>
+          <div class="check-item"><span class="box">&#10003;</span><span>Centralized error handler returns clear responses for validation, CastError, duplicate key, and server errors</span></div>
+          <div class="check-item"><span class="box">&#10003;</span><span>Pre-save and post-save hooks demonstrated</span></div>
+          <div class="check-item"><span class="box">&#10003;</span><span>Embedded course structure created and verified in Compass</span></div>
+          <div class="check-item"><span class="box">&#10003;</span><span>Course model and ObjectId reference created</span></div>
+          <div class="check-item"><span class="box">&#10003;</span><span><code class="inline-code">populate()</code> returns student with full course details</span></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+(() => {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  const menuBtn = document.getElementById('menuBtn');
+  const links = Array.from(document.querySelectorAll('.side-link[data-section]'));
+  const sections = links.map((link) => document.getElementById(link.dataset.section)).filter(Boolean);
+  const progressFill = document.getElementById('progressFill');
+  const progressPct = document.getElementById('progressPct');
+  const readProgress = document.getElementById('readProgress');
+
+  const closeMenu = () => {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('show');
+    menuBtn.setAttribute('aria-expanded', 'false');
+  };
+
+  menuBtn.addEventListener('click', () => {
+    const open = sidebar.classList.toggle('open');
+    overlay.classList.toggle('show', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+  });
+  overlay.addEventListener('click', closeMenu);
+  links.forEach((link) => link.addEventListener('click', () => {
+    if (window.innerWidth <= 860) closeMenu();
+  }));
+
+  const setActive = (id) => {
+    links.forEach((link) => {
+      const on = link.dataset.section === id;
+      link.classList.toggle('active', on);
+      if (on) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+  };
+
+  const onScroll = () => {
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - doc.clientHeight;
+    const pct = max > 0 ? Math.round((doc.scrollTop / max) * 100) : 0;
+    progressFill.style.width = pct + '%';
+    readProgress.style.width = pct + '%';
+    progressPct.textContent = pct + '%';
+
+    let current = sections[0]?.id;
+    const offset = 140;
+    sections.forEach((section) => {
+      const rect = section.getBoundingClientRect();
+      if (rect.top <= offset && rect.bottom > offset) current = section.id;
+    });
+    if (current) setActive(current);
+  };
+
+  document.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  document.getElementById('printBtn').addEventListener('click', () => window.print());
+})();
+</script>
+</body>
+</html>

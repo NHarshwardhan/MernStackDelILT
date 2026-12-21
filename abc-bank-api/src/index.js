@@ -1,30 +1,70 @@
 const express = require("express");
-const {logger, validateAccount} = require("./middleware/logger");
+const app = express();
+app.use(express.json());
+require('dotenv').config();
 
-const app = express()
+let accounts = [{ id: 1, customerName: "Rahul Sharma", balance: 5000 }];
+let nextId = 2;
 
-// Middleware to parse incoming json data
-app.use(express.json())
+app.get("/api/accounts", (req, res) => res.json(accounts));
 
-// use middleware for all -> globally
-// app.use(logger)
-
-
-//localhost:3000/api/accounts
-app.get("/api/accounts", (req, res) => {
-  res.json({ message: "All bank accounts" });
+//api/accounts/2
+app.get("/api/accounts/:id", (req, res) => {
+  
+  //search by id  
+  const account = accounts.find(a => a.id === Number(req.params.id));
+  
+  if (!account) return res.status(404).json({ message: "Account not found" });
+  console.log(process.env.DB_URL)
+  res.json(account);
 });
 
-// http request-> localhost:3000/api/accounts/1 => 1 (Route parameter)
-app.get("/api/accounts/:id", logger, (req, res) => { 
-    const accountId = req.params.id;
-    res.json({ message: "Account details", accountId });
+// /api/account + body+ Post
+app.post("/api/accounts", (req, res) => {    
+  const { customerName, balance } = req.body;
+
+  if (!customerName || typeof balance !== "number" || balance < 0) {
+    return res.status(400).json({ message: "Invalid account data" });
+  }
+
+  const account = { id: nextId++, customerName, balance };
+
+  accounts.push(account);
+
+  res.status(201).json(account);
 });
 
-// POST: localhost:api/accounts + body {customerName, Balance} 
-app.post('/api/accounts', validateAccount, (req,res)=>{
-     res.json({ message: "Account created successfully"});
-})
+ // /api/account/1 + body+ PUT
+app.put("/api/accounts/:id", (req, res) => {
+
+  const account = accounts.find(a => a.id === Number(req.params.id));
+  if (!account) return res.status(404).json({ message: "Account not found" });
+
+  account.customerName = req.body.customerName ?? account.customerName;
 
 
-app.listen(3000,()=>{console.log(`Listening on port 3000`)})
+  account.balance = req.body.balance ?? account.balance;
+
+
+  res.json(account);
+
+
+});
+
+//  /api/accounts/1 + DELETE
+app.delete("/api/accounts/:id", (req, res) => {
+  const index = accounts.findIndex(a => a.id === Number(req.params.id));
+  if (index === -1) return res.status(404).json({ message: "Account not found" });
+
+
+  accounts.splice(index, 1); // splice(0,1)
+
+  // [20,30,40,50] // [30,40,50]
+
+  res.status(204).send();
+});
+
+
+
+
+app.listen(3000, () => console.log("ABC Bank API running on port 3000"));

@@ -1,0 +1,1294 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 13 Lab Guide | Authentication, Authorization &amp; Security</title>
+<meta name="description" content="Hands-on Day 13 lab guide for the Student Management System: bcrypt password hashing, JWT authentication, protected routes, RBAC, CORS, Helmet, and rate limiting with Node.js, Express, MySQL, and Sequelize.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#182830;--ink-soft:#4d6069;--muted:#75868f;--paper:#f4f8fa;--surface:#ffffff;--surface-2:#eef5f8;
+  --teal:#0788b8;--teal-deep:#06688f;--teal-soft:#e6f6fb;--amber:#d99b22;--amber-soft:#fdf4dc;
+  --coral:#d87838;--coral-soft:#fdf0e5;--green:#2e8961;--green-soft:#e6f5ed;--red:#b64b43;--red-soft:#fbeae8;
+  --violet:#6a5bb5;--violet-soft:#efecfa;--line:#d9e4e8;--line-strong:#c8d8de;
+  --shadow-sm:0 1px 2px rgba(24,40,48,.03),0 8px 24px rgba(24,40,48,.05);
+  --shadow-lg:0 24px 60px rgba(24,40,48,.12);--radius:18px;--radius-sm:12px;--sidebar:292px;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'Space Grotesk',var(--font-body);--font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font-body);color:var(--ink);background:radial-gradient(900px 600px at 92% -10%,rgba(7,136,184,.09),transparent 62%),radial-gradient(700px 480px at 0% 100%,rgba(217,155,34,.05),transparent 64%),var(--paper);line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:rgba(7,136,184,.2)}
+a{color:var(--teal-deep)}a:hover{color:var(--teal)}button{font:inherit;cursor:pointer}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.16;letter-spacing:-.02em;margin:0}
+p{margin:0 0 12px}p:last-child{margin-bottom:0}
+code{font-family:var(--font-mono)}
+.skip-link{position:fixed;left:12px;top:-60px;z-index:999;background:var(--ink);color:#fff;padding:9px 14px;border-radius:8px;text-decoration:none;transition:top .2s}
+.skip-link:focus{top:12px}
+:focus-visible{outline:3px solid rgba(7,136,184,.5);outline-offset:2px}
+.sidebar{position:fixed;inset:0 auto 0 0;z-index:60;width:var(--sidebar);display:flex;flex-direction:column;overflow-y:auto;color:#d8e6eb;background:radial-gradient(500px 320px at 20% 0%,rgba(7,136,184,.2),transparent 70%),linear-gradient(180deg,#10232c 0%,#0d1c23 100%);border-right:1px solid rgba(255,255,255,.07);padding:22px 16px 18px;scrollbar-width:thin;scrollbar-color:#35515d transparent}
+.sidebar::-webkit-scrollbar{width:6px}.sidebar::-webkit-scrollbar-thumb{background:#35515d;border-radius:6px}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 20px;border-bottom:1px solid rgba(255,255,255,.09)}
+.brand-mark{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;font-family:var(--font-head);font-weight:700;font-size:14px;color:#fff;background:linear-gradient(135deg,var(--teal),#0b6f95);box-shadow:0 8px 20px rgba(7,136,184,.35)}
+.brand-name{font-family:var(--font-head);font-size:14px;font-weight:700;color:#fff;letter-spacing:-.01em;line-height:1.2}
+.brand p{margin:2px 0 0;font-size:10.5px;color:#8fa6b0;line-height:1.35}
+.side-label{margin:22px 10px 8px;font-size:9.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#6f8792}
+.side-nav{display:grid;gap:3px}
+.side-link{position:relative;display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;color:#a9bdc6;text-decoration:none;font-size:12.3px;font-weight:500;transition:background .16s,color .16s,transform .16s}
+.side-link .n{width:24px;height:24px;flex:none;border-radius:7px;display:grid;place-items:center;font-family:var(--font-head);font-size:10px;font-weight:700;background:rgba(255,255,255,.06);color:#8fa6b0;transition:.16s}
+.side-link:hover{background:rgba(255,255,255,.055);color:#fff;transform:translateX(2px)}
+.side-link.active{background:rgba(7,136,184,.17);color:#fff}
+.side-link.active .n{background:var(--teal);color:#fff;box-shadow:0 2px 8px rgba(7,136,184,.35)}
+.side-link.active::before{content:"";position:absolute;left:-16px;top:8px;bottom:8px;width:3px;border-radius:0 4px 4px 0;background:var(--teal)}
+.side-progress{margin-top:auto;padding:15px 13px;border:1px solid rgba(255,255,255,.1);border-radius:13px;background:rgba(255,255,255,.045)}
+.side-progress-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10.5px;color:#a9bdc6}
+.side-progress-top strong{font-family:var(--font-head);font-size:13px;color:#fff}
+.progress-track{height:5px;margin:9px 0 8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.progress-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--teal),#4fc3e8);transition:width .15s}
+.side-progress p{margin:0;font-size:9.8px;line-height:1.45;color:#7f97a2}
+.print-link{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:10px;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.055);color:#d8e6eb;font-size:10.5px;font-weight:600}
+.print-link:hover{background:rgba(7,136,184,.22);border-color:rgba(7,136,184,.45);color:#fff}
+.main-shell{margin-left:var(--sidebar);min-height:100vh}
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 34px;background:rgba(244,248,250,.88);border-bottom:1px solid rgba(217,228,232,.9);backdrop-filter:blur(12px)}
+.breadcrumb{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted);min-width:0}
+.breadcrumb strong{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.breadcrumb .sep{opacity:.45}
+.top-actions{display:flex;align-items:center;gap:8px}
+.top-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;border:1px solid var(--line-strong);background:#fff;color:var(--ink-soft);font-size:11px;font-weight:600;text-decoration:none;transition:.16s}
+.top-btn:hover{border-color:var(--teal);color:var(--teal-deep);background:var(--teal-soft)}
+.top-btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.top-btn.primary:hover{background:var(--teal-deep);border-color:var(--teal-deep);color:#fff}
+.menu-btn{display:none;width:36px;height:36px;border:1px solid var(--line-strong);background:#fff;border-radius:8px;color:var(--ink);font-size:17px}
+.read-progress{position:fixed;left:var(--sidebar);right:0;top:0;height:3px;z-index:70;background:transparent}
+.read-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--amber),var(--coral));transition:width .12s}
+.content{max-width:1120px;margin:0 auto;padding:30px 38px 84px}
+.hero{position:relative;overflow:hidden;padding:42px 40px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,#fff 0%,#f4fbfd 58%,#eef7fa 100%);box-shadow:var(--shadow-sm)}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(7,136,184,.13) 1px,transparent 1px);background-size:22px 22px;opacity:.35;mask-image:linear-gradient(90deg,transparent 40%,#000 100%)}
+.hero::after{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--teal) 0%,var(--teal) 72%,var(--amber) 72%,var(--coral) 100%)}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);gap:38px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border-radius:99px;background:var(--teal-soft);color:var(--teal-deep);font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin-bottom:15px}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(7,136,184,.12)}
+.hero h1{font-size:clamp(2.2rem,4.6vw,3.8rem);line-height:1;letter-spacing:-.045em}
+.hero h1 span{color:var(--teal)}
+.hero-lede{max-width:580px;margin:18px 0 0;color:var(--ink-soft);font-size:14.5px;line-height:1.7}
+.meta-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:20px}
+.meta-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.82);color:var(--ink-soft);font-size:10.5px;font-weight:600}
+.meta-chip strong{color:var(--ink);font-weight:700}
+.hero-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 20px 16px;box-shadow:0 8px 24px rgba(24,40,48,.06)}
+.hero-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.hero-card h3{font-size:13px;color:var(--ink)}
+.live-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:99px;background:var(--green-soft);color:var(--green);font-size:9.5px;font-weight:700}
+.live-badge i{width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{padding:12px 10px;border-radius:11px;background:var(--surface-2);border:1px solid #e3ecef;text-align:center}
+.stat strong{display:block;font-family:var(--font-head);font-size:22px;color:var(--teal);line-height:1;margin-bottom:4px}
+.stat span{display:block;font-size:9.5px;font-weight:600;color:var(--muted);line-height:1.35;text-transform:uppercase;letter-spacing:.04em}
+.hero-note{margin-top:12px;padding:11px 12px;border-radius:10px;background:var(--amber-soft);border:1px solid #f0e2b8;font-size:11px;color:#7a5a10;line-height:1.55}
+.hero-note strong{color:#5f4508}
+section.exercise{margin-top:30px;padding:34px 34px 30px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow-sm);scroll-margin-top:78px}
+.section-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:18px}
+.sec-num{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;font-family:var(--font-head);font-size:15px;font-weight:700;color:var(--teal-deep);background:linear-gradient(180deg,#eef9fc,#e4f3f8);border:1px solid #cce6ee;box-shadow:0 2px 6px rgba(7,136,184,.08)}
+.sec-meta .tag{display:inline-block;margin-bottom:5px;font-size:9.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+.sec-meta h2{font-size:clamp(1.45rem,2.5vw,2rem);letter-spacing:-.03em}
+.lead{color:var(--ink-soft);font-size:13.5px;line-height:1.75;max-width:860px;margin-bottom:16px}
+.brief-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.brief{padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2)}
+.brief h4{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;font-family:var(--font-body)}
+.brief p,.brief li{font-size:12.5px;color:var(--ink-soft);line-height:1.6}
+.brief ul{margin:0;padding-left:18px}
+.card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.card{padding:16px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.card .icon{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:14px;margin-bottom:9px;font-weight:700}
+.card .icon.teal{background:var(--teal-soft);color:var(--teal)}
+.card .icon.amber{background:var(--amber-soft);color:#b07d14}
+.card .icon.coral{background:var(--coral-soft);color:var(--coral)}
+.card .icon.green{background:var(--green-soft);color:var(--green)}
+.card .icon.violet{background:var(--violet-soft);color:var(--violet)}
+.card .icon.red{background:var(--red-soft);color:var(--red)}
+.card h4{font-size:13px;margin-bottom:4px}
+.card p{font-size:11.5px;color:var(--ink-soft);line-height:1.6;margin:0}
+.callout{display:flex;gap:12px;padding:14px 16px;margin:16px 0;border-radius:12px;border:1px solid;font-size:12.5px;line-height:1.65}
+.callout .ci{flex:none;font-size:16px;line-height:1.2;font-weight:700}
+.callout strong{display:block;margin-bottom:2px;font-size:12px}
+.callout.note{background:var(--teal-soft);border-color:#c5e4ef;color:#245665}
+.callout.warn{background:var(--amber-soft);border-color:#f0dfaa;color:#6f5310}
+.callout.danger{background:var(--red-soft);border-color:#efcfcb;color:#7a302a}
+.callout.success{background:var(--green-soft);border-color:#c9e6d6;color:#245a42}
+.code-block{margin:16px 0;border:1px solid #d5e2e7;border-radius:14px;overflow:hidden;background:#f7fafb;box-shadow:0 1px 2px rgba(24,40,48,.03)}
+.code-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;background:linear-gradient(180deg,#f2f7f9,#ebf2f5);border-bottom:1px solid #d5e2e7}
+.code-head .dots{display:flex;gap:5px}
+.code-head .dots span{width:9px;height:9px;border-radius:50%;background:#c7d6dc}
+.code-head .dots span:nth-child(1){background:#e8b0aa}
+.code-head .dots span:nth-child(2){background:#ecd48f}
+.code-head .dots span:nth-child(3){background:#b7d9c7}
+.code-label{font-family:var(--font-mono);font-size:10.5px;color:#5a6e78;font-weight:500}
+.code-lang{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:#fff;border:1px solid var(--line);padding:3px 7px;border-radius:6px}
+pre{margin:0;padding:18px 18px;overflow-x:auto;font-family:var(--font-mono);font-size:12.2px;line-height:1.75;color:#24363f;background:#fbfdfe}
+pre code{font-family:inherit}
+.tok-kw{color:#8a3d7a}.tok-str{color:#2f7a5a}.tok-fn{color:#0b6e94}.tok-cm{color:#7a8a92;font-style:italic}.tok-num{color:#b06a2a}.tok-tag{color:#a1473f}.tok-attr{color:#7a5d12}.tok-prop{color:#3b6f8f}
+.output{margin:16px 0;border-radius:14px;overflow:hidden;border:1px solid #2a3f49;background:#16262d;box-shadow:0 4px 14px rgba(18,34,42,.1)}
+.output-head{padding:9px 14px;background:#1d313a;border-bottom:1px solid #2f4651;font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#8fb0bd}
+.output pre{background:transparent;color:#d7e6ec;padding:16px 18px;font-size:11.8px;line-height:1.7}
+.out-ok{color:#7dd3a8}.out-dim{color:#88a0aa}.out-warn{color:#f0d27a}.out-err{color:#f2a6a0}
+.table-wrap{margin:16px 0;overflow:auto;border:1px solid var(--line);border-radius:13px;background:#fff}
+table{width:100%;border-collapse:collapse;min-width:520px;font-size:12.3px}
+th,td{padding:11px 13px;text-align:left;vertical-align:top;border-bottom:1px solid #e3ecef}
+th{background:#f2f7f9;font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#f9fcfd}
+td code{font-size:11px;background:#eef4f7;padding:1px 5px;border-radius:4px;color:var(--teal-deep);word-break:break-word}
+.api-badge{display:inline-block;padding:2px 7px;border-radius:5px;font-family:var(--font-mono);font-size:9.5px;font-weight:700;color:#fff;min-width:44px;text-align:center}
+.api-badge.get{background:#2e8961}.api-badge.post{background:#0788b8}.api-badge.put{background:#c8891a}.api-badge.del{background:#c45a4a}
+.steps{margin:14px 0;display:grid;gap:10px}
+.step{display:flex;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fbfdfe}
+.step-n{width:26px;height:26px;flex:none;border-radius:8px;display:grid;place-items:center;background:var(--ink);color:#fff;font-family:var(--font-head);font-size:11px;font-weight:700}
+.step h4{font-size:12.5px;margin-bottom:2px;font-family:var(--font-body);font-weight:700}
+.step p{font-size:12px;color:var(--ink-soft);margin:0;line-height:1.6}
+.pill-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.pill{padding:4px 9px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:10px;font-weight:600;color:var(--ink-soft)}
+.pill.teal{background:var(--teal-soft);border-color:#c3e8f4;color:var(--teal-deep)}
+.pill.amber{background:var(--amber-soft);border-color:#f0dcae;color:#8a6514}
+.pill.violet{background:var(--violet-soft);border-color:#d6d0f0;color:var(--violet)}
+.pill.green{background:var(--green-soft);border-color:#c9e6d6;color:var(--green)}
+.pill.red{background:var(--red-soft);border-color:#efcfcb;color:var(--red)}
+.list-check{list-style:none;padding-left:0;margin:10px 0}
+.list-check li{position:relative;padding-left:20px;margin-bottom:6px;color:var(--ink-soft);font-size:12.5px}
+.list-check li::before{content:"\2713";position:absolute;left:0;top:0;color:var(--green);font-weight:800}
+.deliverables{padding:28px 30px;border:1px solid #cde3d8;border-radius:var(--radius);background:linear-gradient(180deg,#f5fbf8,#fff);box-shadow:var(--shadow-sm)}
+.deliverables h3{margin:0 0 6px;font-size:18px}
+.deliverables > p{color:var(--ink-soft);font-size:12.5px;margin-bottom:14px}
+.check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.check-item{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--ink-soft)}
+.check-item .box{width:16px;height:16px;flex:none;margin-top:1px;border-radius:4px;border:1.5px solid #9dc3ae;background:#fff;display:grid;place-items:center;color:var(--green);font-size:10px;font-weight:800}
+.sidebar-overlay{display:none;position:fixed;inset:0;z-index:55;background:rgba(9,20,25,.55);opacity:0;transition:opacity .2s}
+.sidebar-overlay.show{display:block;opacity:1}
+@media (max-width:1180px){:root{--sidebar:260px}.content{padding:26px 24px 70px}.hero{padding:34px 28px}.hero-grid{grid-template-columns:1fr;gap:24px}.exercise{padding:28px 24px}.card-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:860px){.sidebar{transform:translateX(-100%);transition:transform .24s ease;box-shadow:var(--shadow-lg)}.sidebar.open{transform:translateX(0)}.main-shell{margin-left:0}.read-progress{left:0}.menu-btn{display:inline-grid;place-items:center}.topbar{padding:10px 16px}.content{padding:20px 16px 60px}.hero{padding:26px 20px}.exercise{padding:22px 16px}.brief-grid,.card-grid,.check-grid{grid-template-columns:1fr}.section-head{gap:11px}.top-btn.hide-sm{display:none}}
+@media print{.sidebar,.topbar,.read-progress,.menu-btn,.sidebar-overlay,.print-link,.cta-row,.hero-note{display:none!important}.main-shell{margin-left:0}.content{max-width:none;padding:0}.hero,.exercise,.deliverables{box-shadow:none;border-color:#ccc}.hero-grid{grid-template-columns:1fr}.exercise{margin-top:16px;padding:18px;break-before:page}.exercise:first-of-type{break-before:auto}.code-block,.output,.table-wrap,.callout{break-inside:avoid}pre{white-space:pre-wrap;word-break:break-word}a{color:inherit;text-decoration:none}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+
+<aside class="sidebar" id="sidebar" aria-label="Lab guide navigation">
+  <div class="brand">
+    <div class="brand-mark">D13</div>
+    <div>
+      <div class="brand-name">Auth &amp; Security</div>
+      <p>Student Management System<br>Day 13 Lab Guide</p>
+    </div>
+  </div>
+  <div class="side-label">Sections</div>
+  <nav class="side-nav" id="sideNav">
+    <a class="side-link" href="#sec-1" data-section="sec-1"><span class="n">01</span><span>Authn vs Authz</span></a>
+    <a class="side-link" href="#sec-2" data-section="sec-2"><span class="n">02</span><span>bcrypt hashing</span></a>
+    <a class="side-link" href="#sec-3" data-section="sec-3"><span class="n">03</span><span>JWT flow</span></a>
+    <a class="side-link" href="#sec-4" data-section="sec-4"><span class="n">04</span><span>Register &amp; login</span></a>
+    <a class="side-link" href="#sec-5" data-section="sec-5"><span class="n">05</span><span>Protect routes</span></a>
+    <a class="side-link" href="#sec-6" data-section="sec-6"><span class="n">06</span><span>RBAC</span></a>
+    <a class="side-link" href="#sec-7" data-section="sec-7"><span class="n">07</span><span>CORS</span></a>
+    <a class="side-link" href="#sec-8" data-section="sec-8"><span class="n">08</span><span>Helmet</span></a>
+    <a class="side-link" href="#sec-9" data-section="sec-9"><span class="n">09</span><span>Rate limiting</span></a>
+    <a class="side-link" href="#sec-10" data-section="sec-10"><span class="n">10</span><span>Secure integration</span></a>
+  </nav>
+  <div class="side-progress">
+    <div class="side-progress-top"><span>Reading progress</span><strong id="progressPct">0%</strong></div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <p>Scroll through the guide. Your position is tracked automatically.</p>
+    <button class="print-link" type="button" id="printBtn" title="Print or save as PDF">Print / Save as PDF</button>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="main-shell">
+  <header class="topbar">
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">&#9776;</button>
+    <div class="breadcrumb">
+      <span>Training</span><span class="sep">/</span><span>MERN Stack</span><span class="sep">/</span><strong>Day 13 &mdash; Authentication, Authorization &amp; Security</strong>
+    </div>
+    <div class="top-actions">
+      <span class="top-btn hide-sm">Beginner &rarr; Intermediate</span>
+      <a class="top-btn primary" href="#sec-1">Start &darr;</a>
+    </div>
+  </header>
+
+  <main class="content" id="main">
+    <section class="hero" id="overview">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow"><span class="dot"></span>Day 13 &bull; Student Management System</div>
+          <h1>Authentication, <span>Authorization</span> &amp; Security</h1>
+          <p class="hero-lede">Secure the Student Management System with bcrypt password hashing, JWT authentication, protected routes, role-based access control, CORS, Helmet, and rate limiting using Node.js, Express.js, MySQL, and Sequelize.</p>
+          <div class="meta-row">
+            <span class="meta-chip"><strong>Stack:</strong> Node.js, Express, MySQL, Sequelize, JWT, bcrypt</span>
+            <span class="meta-chip"><strong>Security:</strong> CORS, Helmet, Rate Limiting</span>
+            <span class="meta-chip"><strong>Project:</strong> student-management</span>
+            <span class="meta-chip"><strong>Day:</strong> 13</span>
+          </div>
+        </div>
+        <div class="hero-card">
+          <div class="hero-card-head">
+            <h3>What you will build today</h3>
+            <span class="live-badge"><i></i>Hands-on</span>
+          </div>
+          <div class="stats">
+            <div class="stat"><strong>11</strong><span>Labs</span></div>
+            <div class="stat"><strong>3</strong><span>User Roles</span></div>
+            <div class="stat"><strong>1</strong><span>Secure API</span></div>
+          </div>
+          <div class="hero-note">
+            <strong>Security rule:</strong> Never store plain-text passwords, never commit secrets to Git, and always verify identity (authentication) before checking permissions (authorization).
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="exercise" id="sec-1">
+      <div class="section-head">
+        <div class="sec-num">01</div>
+        <div class="sec-meta">
+          <div class="tag">Part 1 &bull; Authentication and Authorization</div>
+          <h2>Who Are You? What Can You Do?</h2>
+        </div>
+      </div>
+      <p class="lead">A training institute has developed a Student Management System using React, Node.js, Express.js, and MySQL. The application has three types of users: <strong>Admin</strong> (manage students, trainers, courses), <strong>Trainer</strong> (view assigned courses and students), and <strong>Student</strong> (view own profile and enrolled courses).</p>
+
+      <div class="brief-grid">
+        <div class="brief">
+          <h4>Security goals</h4>
+          <ul>
+            <li>Users must log in before accessing protected pages.</li>
+            <li>Passwords must be stored securely.</li>
+            <li>Only authenticated users can access private APIs.</li>
+            <li>Admin users can access administrative APIs.</li>
+            <li>Trainers and students have restricted permissions.</li>
+            <li>Unauthorized requests should be rejected.</li>
+            <li>APIs should be protected against common web attacks and excessive requests.</li>
+          </ul>
+        </div>
+        <div class="brief">
+          <h4>Learning objectives</h4>
+          <ul>
+            <li>Understand authentication and authorization.</li>
+            <li>Hash and compare passwords using bcrypt.</li>
+            <li>Generate/verify JWT tokens and protect routes.</li>
+            <li>Implement RBAC, CORS, Helmet, and rate limiting.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card-grid">
+        <div class="card"><div class="icon teal">ID</div><h4>Authentication</h4><p>Verifies the identity of a user. Answers: <strong>Who are you?</strong> Example: login with email and password.</p></div>
+        <div class="card"><div class="icon amber">PR</div><h4>Authorization</h4><p>Determines what an authenticated user is allowed to access. Answers: <strong>What are you allowed to do?</strong></p></div>
+        <div class="card"><div class="icon green">RB</div><h4>Role-based permissions</h4><p>Admin manages system data; Trainer views assigned data; Student views own profile and courses.</p></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>User Role</th><th>Permission</th></tr></thead>
+          <tbody>
+            <tr><td>Admin</td><td>Manage students, courses, trainers</td></tr>
+            <tr><td>Trainer</td><td>View assigned courses and students</td></tr>
+            <tr><td>Student</td><td>View own profile and courses</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Authentication</th><th>Authorization</th></tr></thead>
+          <tbody>
+            <tr><td>Verifies user identity</td><td>Checks user permissions</td></tr>
+            <tr><td>Happens during login</td><td>Happens when accessing resources</td></tr>
+            <tr><td>Checks credentials</td><td>Checks roles and permissions</td></tr>
+            <tr><td>Example: Email/password</td><td>Example: Admin-only access</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="exercise" id="sec-2">
+      <div class="section-head">
+        <div class="sec-num">02</div>
+        <div class="sec-meta">
+          <div class="tag">Part 2 &bull; bcrypt Password Hashing</div>
+          <h2>Store Passwords Safely</h2>
+        </div>
+      </div>
+      <p class="lead">Password hashing converts a password into a one-way hash value. Applications should never store plain-text passwords in the database. If a database is compromised, hashed passwords are not directly exposed as readable originals.</p>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">Password hashing concept</div><div class="code-lang">text</div></div>
+        <pre><code>Original password:
+Rahul@123
+
+Hashed password (illustrative):
+$2b$12$examplehashedpasswordvalue...
+
+The hashed value cannot practically be converted back into the original password.</code></pre>
+      </div>
+
+      <div class="card-grid">
+        <div class="card"><div class="icon teal">#</div><h4>Hash</h4><p>One-way transformation of a password for secure storage.</p></div>
+        <div class="card"><div class="icon amber">S</div><h4>Salt</h4><p>Random value added during hashing so identical passwords produce different hashes.</p></div>
+        <div class="card"><div class="icon violet">12</div><h4>Salt rounds</h4><p>Controls computational cost. Higher cost makes brute-force attacks slower.</p></div>
+      </div>
+
+      <h3 style="margin:18px 0 8px;font-size:18px;">Lab 1: Install and Understand bcrypt</h3>
+      <p class="lead"><strong>Scenario:</strong> The institute wants to store student passwords securely during registration. <strong>Objective:</strong> Install bcrypt and understand how password hashing works.</p>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">Terminal</div><div class="code-lang">bash</div></div>
+        <pre><code>mkdir day13-security
+cd day13-security
+npm init -y
+npm install express sequelize mysql2 bcrypt jsonwebtoken dotenv cors helmet express-rate-limit</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">01_passwordHashing.js</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> bcrypt = <span class="tok-fn">require</span>(<span class="tok-str">"bcrypt"</span>);
+
+<span class="tok-kw">const</span> password = <span class="tok-str">"Rahul@123"</span>;
+
+<span class="tok-kw">const</span> <span class="tok-fn">hashPassword</span> = <span class="tok-kw">async</span> () =&gt; {
+    <span class="tok-kw">try</span> {
+        <span class="tok-cm">// Generate password hash</span>
+        <span class="tok-kw">const</span> hashedPassword = <span class="tok-kw">await</span> bcrypt.<span class="tok-fn">hash</span>(password, <span class="tok-num">12</span>);
+
+        console.<span class="tok-fn">log</span>(<span class="tok-str">"Original Password:"</span>, password);
+        console.<span class="tok-fn">log</span>(<span class="tok-str">"Hashed Password:"</span>, hashedPassword);
+    } <span class="tok-kw">catch</span> (error) {
+        console.<span class="tok-fn">log</span>(error.message);
+    }
+};
+
+<span class="tok-fn">hashPassword</span>();</code></pre>
+      </div>
+
+      <div class="output">
+        <div class="output-head">Expected Output</div>
+        <pre><code>Original Password: Rahul@123
+Hashed Password: <span class="out-ok">$2b$12$...</span>
+<span class="out-dim">(The actual hash will be different each time because bcrypt generates a new salt.)</span></code></pre>
+      </div>
+
+      <h3 style="margin:18px 0 8px;font-size:18px;">Lab 2: Verify Password Using bcrypt</h3>
+      <p class="lead"><strong>Scenario:</strong> Rahul registered previously. Now he wants to log in using his email and password. <strong>Objective:</strong> Compare the entered password with the stored password hash.</p>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">02_comparePassword.js</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> bcrypt = <span class="tok-fn">require</span>(<span class="tok-str">"bcrypt"</span>);
+
+<span class="tok-kw">const</span> password = <span class="tok-str">"Rahul@123"</span>;
+
+<span class="tok-kw">const</span> <span class="tok-fn">verifyPassword</span> = <span class="tok-kw">async</span> () =&gt; {
+    <span class="tok-cm">// Generate hash</span>
+    <span class="tok-kw">const</span> hashedPassword = <span class="tok-kw">await</span> bcrypt.<span class="tok-fn">hash</span>(password, <span class="tok-num">12</span>);
+
+    <span class="tok-cm">// Correct password</span>
+    <span class="tok-kw">const</span> result1 = <span class="tok-kw">await</span> bcrypt.<span class="tok-fn">compare</span>(<span class="tok-str">"Rahul@123"</span>, hashedPassword);
+
+    <span class="tok-cm">// Incorrect password</span>
+    <span class="tok-kw">const</span> result2 = <span class="tok-kw">await</span> bcrypt.<span class="tok-fn">compare</span>(<span class="tok-str">"WrongPassword"</span>, hashedPassword);
+
+    console.<span class="tok-fn">log</span>(<span class="tok-str">"Correct Password:"</span>, result1);
+    console.<span class="tok-fn">log</span>(<span class="tok-str">"Incorrect Password:"</span>, result2);
+};
+
+<span class="tok-fn">verifyPassword</span>();</code></pre>
+      </div>
+
+      <div class="output">
+        <div class="output-head">Expected Output</div>
+        <pre><code>Correct Password: <span class="out-ok">true</span>
+Incorrect Password: <span class="out-err">false</span></code></pre>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Method</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>bcrypt.hash()</code></td><td>Hash password</td></tr>
+            <tr><td><code>bcrypt.compare()</code></td><td>Verify password</td></tr>
+            <tr><td>Salt</td><td>Random value used during hashing</td></tr>
+            <tr><td>Salt rounds</td><td>Controls computational cost</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="list-check">
+        <li>Correct password returns <code>true</code>; incorrect password returns <code>false</code>.</li>
+        <li>bcrypt compares the password with the stored hash.</li>
+        <li>The original password does not need to be decrypted.</li>
+      </ul>
+    </section>
+    <section class="exercise" id="sec-3">
+      <div class="section-head">
+        <div class="sec-num">03</div>
+        <div class="sec-meta">
+          <div class="tag">Part 3 &bull; JWT Authentication</div>
+          <h2>Issue and Verify Access Tokens</h2>
+        </div>
+      </div>
+      <p class="lead">JWT (JSON Web Token) is a compact token format used to securely transmit claims between two parties. After successful login, the server generates a JWT and sends it to the client. The client sends this token with subsequent protected API requests.</p>
+
+      <div class="brief-grid">
+        <div class="brief">
+          <h4>JWT structure</h4>
+          <p><code>Header.Payload.Signature</code></p>
+          <ul>
+            <li><strong>Header:</strong> token type and signing algorithm.</li>
+            <li><strong>Payload:</strong> user claims.</li>
+            <li><strong>Signature:</strong> verifies token integrity and authenticity.</li>
+          </ul>
+        </div>
+        <div class="brief">
+          <h4>Example payload</h4>
+          <p><code>{ "id": 101, "email": "rahul@gmail.com", "role": "student" }</code></p>
+          <p><strong>Important:</strong> JWT payload is encoded, not encrypted by default. Do not store passwords or sensitive personal information in it.</p>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">JWT authentication flow</div><div class="code-lang">text</div></div>
+        <pre><code>1. User enters email and password
+2. React sends login request to Express
+3. Express retrieves user details from MySQL
+4. bcrypt verifies the password
+5. If credentials are correct, JWT is generated
+6. Server sends the token to the client
+7. Client stores the token according to the app's security strategy
+8. Client sends token with protected API requests
+9. Authentication middleware verifies the token
+10. Authorized request reaches the controller</code></pre>
+      </div>
+
+      <h3 style="margin:18px 0 8px;font-size:18px;">Lab 3: Generate JWT Token</h3>
+      <p class="lead"><strong>Scenario:</strong> After successful login, the institute wants to generate an authentication token for the student. <strong>Objective:</strong> Generate JWT tokens using Node.js.</p>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">.env</div><div class="code-lang">env</div></div>
+        <pre><code>JWT_SECRET=replace_with_a_long_random_secret
+JWT_EXPIRES_IN=15m</code></pre>
+      </div>
+      <div class="callout warn"><div class="ci">!</div><div><strong>Secret handling</strong>Use a strong, randomly generated secret and never commit <code>.env</code> to Git.</div></div>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">03_generateToken.js</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-fn">require</span>(<span class="tok-str">"dotenv"</span>).<span class="tok-fn">config</span>();
+<span class="tok-kw">const</span> jwt = <span class="tok-fn">require</span>(<span class="tok-str">"jsonwebtoken"</span>);
+
+<span class="tok-kw">const</span> user = { id: <span class="tok-num">101</span>, email: <span class="tok-str">"rahul@gmail.com"</span>, role: <span class="tok-str">"student"</span> };
+
+<span class="tok-kw">const</span> <span class="tok-fn">generateToken</span> = () =&gt; {
+    <span class="tok-kw">const</span> token = jwt.<span class="tok-fn">sign</span>(
+        { id: user.id, email: user.email, role: user.role },
+        process.env.JWT_SECRET,
+        { expiresIn: process.env.JWT_EXPIRES_IN }
+    );
+
+    console.<span class="tok-fn">log</span>(<span class="tok-str">"Generated JWT Token:"</span>);
+    console.<span class="tok-fn">log</span>(token);
+};
+
+<span class="tok-fn">generateToken</span>();</code></pre>
+      </div>
+
+      <div class="output">
+        <div class="output-head">Expected Output</div>
+        <pre><code>Generated JWT Token:
+<span class="out-ok">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...</span></code></pre>
+      </div>
+
+      <h3 style="margin:18px 0 8px;font-size:18px;">Lab 4: Verify JWT Token</h3>
+      <p class="lead"><strong>Objective:</strong> Verify a generated token and retrieve its payload.</p>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">04_verifyToken.js</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-fn">require</span>(<span class="tok-str">"dotenv"</span>).<span class="tok-fn">config</span>();
+<span class="tok-kw">const</span> jwt = <span class="tok-fn">require</span>(<span class="tok-str">"jsonwebtoken"</span>);
+
+<span class="tok-kw">const</span> user = { id: <span class="tok-num">101</span>, email: <span class="tok-str">"rahul@gmail.com"</span>, role: <span class="tok-str">"student"</span> };
+
+<span class="tok-cm">// Generate token</span>
+<span class="tok-kw">const</span> token = jwt.<span class="tok-fn">sign</span>(user, process.env.JWT_SECRET, { expiresIn: <span class="tok-str">"15m"</span> });
+
+<span class="tok-cm">// Verify token</span>
+<span class="tok-kw">try</span> {
+    <span class="tok-kw">const</span> decoded = jwt.<span class="tok-fn">verify</span>(token, process.env.JWT_SECRET);
+    console.<span class="tok-fn">log</span>(<span class="tok-str">"Token Verified Successfully"</span>);
+    console.<span class="tok-fn">log</span>(decoded);
+} <span class="tok-kw">catch</span> (error) {
+    console.<span class="tok-fn">log</span>(<span class="tok-str">"Invalid Token"</span>);
+}</code></pre>
+      </div>
+
+      <div class="output">
+        <div class="output-head">Expected Output</div>
+        <pre><code><span class="out-ok">Token Verified Successfully</span>
+{
+  id: 101,
+  email: 'rahul@gmail.com',
+  role: 'student',
+  iat: ...,
+  exp: ...
+}</code></pre>
+      </div>
+      <ul class="list-check">
+        <li>JWT token is generated and signed with a secret.</li>
+        <li>Token has an expiration time.</li>
+        <li>JWT is verified using the secret; invalid/expired tokens are rejected.</li>
+      </ul>
+    </section>
+    <section class="exercise" id="sec-4">
+      <div class="section-head">
+        <div class="sec-num">04</div>
+        <div class="sec-meta">
+          <div class="tag">Part 4 &bull; User Registration and Login</div>
+          <h2>Combine bcrypt and JWT with MySQL</h2>
+        </div>
+      </div>
+      <p class="lead">Now we combine password hashing and JWT generation to implement a real registration and login system. <strong>Scenario:</strong> Students need to register and log in to the Student Management System. <strong>Objective:</strong> Create registration and login APIs using Express, Sequelize, bcrypt, and JWT.</p>
+
+      <h3 style="margin:18px 0 8px;font-size:18px;">Lab 5: Create User Model</h3>
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">models/User.js</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> { DataTypes } = <span class="tok-fn">require</span>(<span class="tok-str">"sequelize"</span>);
+<span class="tok-kw">const</span> sequelize = <span class="tok-fn">require</span>(<span class="tok-str">"../config/database"</span>);
+
+<span class="tok-kw">const</span> User = sequelize.<span class="tok-fn">define</span>(<span class="tok-str">"User"</span>, {
+    id: { type: DataTypes.INTEGER, primaryKey: <span class="tok-kw">true</span>, autoIncrement: <span class="tok-kw">true</span> },
+    name: { type: DataTypes.STRING, allowNull: <span class="tok-kw">false</span> },
+    email: { type: DataTypes.STRING, allowNull: <span class="tok-kw">false</span>, unique: <span class="tok-kw">true</span> },
+    password: { type: DataTypes.STRING, allowNull: <span class="tok-kw">false</span> },
+    role: {
+        type: DataTypes.<span class="tok-fn">ENUM</span>(<span class="tok-str">"admin"</span>, <span class="tok-str">"trainer"</span>, <span class="tok-str">"student"</span>),
+        defaultValue: <span class="tok-str">"student"</span>
+    }
+}, { tableName: <span class="tok-str">"users"</span> });
+
+module.exports = User;</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">controllers/authController.js</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> bcrypt = <span class="tok-fn">require</span>(<span class="tok-str">"bcrypt"</span>);
+<span class="tok-kw">const</span> jwt = <span class="tok-fn">require</span>(<span class="tok-str">"jsonwebtoken"</span>);
+<span class="tok-kw">const</span> User = <span class="tok-fn">require</span>(<span class="tok-str">"../models/User"</span>);
+<span class="tok-fn">require</span>(<span class="tok-str">"dotenv"</span>).<span class="tok-fn">config</span>();
+
+<span class="tok-cm">// REGISTER USER</span>
+<span class="tok-kw">const</span> <span class="tok-fn">register</span> = <span class="tok-kw">async</span> (req, res, next) =&gt; {
+    <span class="tok-kw">try</span> {
+        <span class="tok-kw">const</span> { name, email, password } = req.body;
+
+        <span class="tok-cm">// Check existing user</span>
+        <span class="tok-kw">const</span> existingUser = <span class="tok-kw">await</span> User.<span class="tok-fn">findOne</span>({ where: { email } });
+        <span class="tok-kw">if</span> (existingUser) {
+            <span class="tok-kw">return</span> res.<span class="tok-fn">status</span>(<span class="tok-num">409</span>).<span class="tok-fn">json</span>({ message: <span class="tok-str">"Email already registered"</span> });
+        }
+
+        <span class="tok-cm">// Hash password</span>
+        <span class="tok-kw">const</span> hashedPassword = <span class="tok-kw">await</span> bcrypt.<span class="tok-fn">hash</span>(password, <span class="tok-num">12</span>);
+
+        <span class="tok-cm">// Create user</span>
+        <span class="tok-kw">const</span> user = <span class="tok-kw">await</span> User.<span class="tok-fn">create</span>({ name, email, password: hashedPassword, role: <span class="tok-str">"student"</span> });
+
+        res.<span class="tok-fn">status</span>(<span class="tok-num">201</span>).<span class="tok-fn">json</span>({
+            message: <span class="tok-str">"Registration successful"</span>,
+            user: { id: user.id, name: user.name, email: user.email, role: user.role }
+        });
+    } <span class="tok-kw">catch</span> (error) { <span class="tok-fn">next</span>(error); }
+};
+
+<span class="tok-cm">// LOGIN USER</span>
+<span class="tok-kw">const</span> <span class="tok-fn">login</span> = <span class="tok-kw">async</span> (req, res, next) =&gt; {
+    <span class="tok-kw">try</span> {
+        <span class="tok-kw">const</span> { email, password } = req.body;
+
+        <span class="tok-cm">// Find user</span>
+        <span class="tok-kw">const</span> user = <span class="tok-kw">await</span> User.<span class="tok-fn">findOne</span>({ where: { email } });
+        <span class="tok-kw">if</span> (!user) {
+            <span class="tok-kw">return</span> res.<span class="tok-fn">status</span>(<span class="tok-num">401</span>).<span class="tok-fn">json</span>({ message: <span class="tok-str">"Invalid email or password"</span> });
+        }
+
+        <span class="tok-cm">// Verify password</span>
+        <span class="tok-kw">const</span> isPasswordValid = <span class="tok-kw">await</span> bcrypt.<span class="tok-fn">compare</span>(password, user.password);
+        <span class="tok-kw">if</span> (!isPasswordValid) {
+            <span class="tok-kw">return</span> res.<span class="tok-fn">status</span>(<span class="tok-num">401</span>).<span class="tok-fn">json</span>({ message: <span class="tok-str">"Invalid email or password"</span> });
+        }
+
+        <span class="tok-cm">// Generate JWT</span>
+        <span class="tok-kw">const</span> token = jwt.<span class="tok-fn">sign</span>(
+            { id: user.id, email: user.email, role: user.role },
+            process.env.JWT_SECRET,
+            { expiresIn: <span class="tok-str">"15m"</span> }
+        );
+
+        res.<span class="tok-fn">status</span>(<span class="tok-num">200</span>).<span class="tok-fn">json</span>({
+            message: <span class="tok-str">"Login successful"</span>,
+            token,
+            user: { id: user.id, name: user.name, email: user.email, role: user.role }
+        });
+    } <span class="tok-kw">catch</span> (error) { <span class="tok-fn">next</span>(error); }
+};
+
+module.exports = { register, login };</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">routes/authRoutes.js</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> express = <span class="tok-fn">require</span>(<span class="tok-str">"express"</span>);
+<span class="tok-kw">const</span> { register, login } = <span class="tok-fn">require</span>(<span class="tok-str">"../controllers/authController"</span>);
+
+<span class="tok-kw">const</span> router = express.<span class="tok-fn">Router</span>();
+
+router.<span class="tok-fn">post</span>(<span class="tok-str">"/register"</span>, register);
+router.<span class="tok-fn">post</span>(<span class="tok-str">"/login"</span>, login);
+
+module.exports = router;</code></pre>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Test</th><th>Method / Endpoint</th><th>Expected</th></tr></thead>
+          <tbody>
+            <tr><td>Register</td><td><span class="api-badge post">POST</span> <code>/api/auth/register</code></td><td><code>201</code> Registration successful (hashed password stored)</td></tr>
+            <tr><td>Login</td><td><span class="api-badge post">POST</span> <code>/api/auth/login</code></td><td><code>200</code> Login successful + JWT token</td></tr>
+            <tr><td>Wrong password</td><td><span class="api-badge post">POST</span> <code>/api/auth/login</code></td><td><code>401</code> Invalid email or password</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">Register request body</div><div class="code-lang">JSON</div></div>
+        <pre><code>{
+    "name": "Rahul Sharma",
+    "email": "rahul@gmail.com",
+    "password": "Rahul@123"
+}</code></pre>
+      </div>
+
+      <div class="output">
+        <div class="output-head">Login Expected Response</div>
+        <pre><code>{
+  <span class="out-ok">"message"</span>: "Login successful",
+  <span class="out-ok">"token"</span>: "eyJhbGciOiJIUzI1NiIs...",
+  <span class="out-ok">"user"</span>: { "id": 1, "name": "Rahul Sharma", "email": "rahul@gmail.com", "role": "student" }
+}</code></pre>
+      </div>
+
+      <div class="callout danger"><div class="ci">!</div><div><strong>Security note</strong>The original password is not stored. Registration saves only the hashed password. Incorrect credentials return HTTP <code>401</code> with a generic message.</div></div>
+    </section>
+    <section class="exercise" id="sec-5">
+      <div class="section-head">
+        <div class="sec-num">05</div>
+        <div class="sec-meta">
+          <div class="tag">Part 5 &bull; Protecting Routes with Middleware</div>
+          <h2>Verify JWT Before Allowing Access</h2>
+        </div>
+      </div>
+      <p class="lead">Middleware is a function that executes during the request-response cycle in Express.js. It can read request information, verify authentication, check authorization, modify request objects, reject unauthorized requests, and pass control to the next middleware.</p>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">Middleware concept</div><div class="code-lang">JavaScript</div></div>
+        <pre><code>app.<span class="tok-fn">use</span>((req, res, next) =&gt; {
+    console.<span class="tok-fn">log</span>(<span class="tok-str">"Middleware executed"</span>);
+    <span class="tok-fn">next</span>(); <span class="tok-cm">// passes control to next middleware/route handler</span>
+});</code></pre>
+      </div>
+
+      <h3 style="margin:18px 0 8px;font-size:18px;">Lab 6: Protect Private Routes</h3>
+      <p class="lead"><strong>Scenario:</strong> Students should access their profile only after successful login. <strong>Objective:</strong> Verify JWT tokens before allowing access to protected APIs.</p>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">middleware/authMiddleware.js</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> jwt = <span class="tok-fn">require</span>(<span class="tok-str">"jsonwebtoken"</span>);
+<span class="tok-fn">require</span>(<span class="tok-str">"dotenv"</span>).<span class="tok-fn">config</span>();
+
+<span class="tok-kw">const</span> <span class="tok-fn">authenticateUser</span> = (req, res, next) =&gt; {
+    <span class="tok-kw">try</span> {
+        <span class="tok-cm">// Get Authorization header</span>
+        <span class="tok-kw">const</span> authHeader = req.headers.authorization;
+
+        <span class="tok-kw">if</span> (!authHeader || !authHeader.<span class="tok-fn">startsWith</span>(<span class="tok-str">"Bearer "</span>)) {
+            <span class="tok-kw">return</span> res.<span class="tok-fn">status</span>(<span class="tok-num">401</span>).<span class="tok-fn">json</span>({ message: <span class="tok-str">"Authentication required"</span> });
+        }
+
+        <span class="tok-cm">// Extract token</span>
+        <span class="tok-kw">const</span> token = authHeader.<span class="tok-fn">split</span>(<span class="tok-str">" "</span>)[<span class="tok-num">1</span>];
+
+        <span class="tok-cm">// Verify token</span>
+        <span class="tok-kw">const</span> decoded = jwt.<span class="tok-fn">verify</span>(token, process.env.JWT_SECRET);
+
+        <span class="tok-cm">// Attach user details</span>
+        req.user = decoded;
+
+        <span class="tok-fn">next</span>();
+    } <span class="tok-kw">catch</span> (error) {
+        <span class="tok-kw">return</span> res.<span class="tok-fn">status</span>(<span class="tok-num">401</span>).<span class="tok-fn">json</span>({ message: <span class="tok-str">"Invalid or expired token"</span> });
+    }
+};
+
+module.exports = authenticateUser;</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">routes/profileRoutes.js</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> express = <span class="tok-fn">require</span>(<span class="tok-str">"express"</span>);
+<span class="tok-kw">const</span> authenticateUser = <span class="tok-fn">require</span>(<span class="tok-str">"../middleware/authMiddleware"</span>);
+<span class="tok-kw">const</span> User = <span class="tok-fn">require</span>(<span class="tok-str">"../models/User"</span>);
+
+<span class="tok-kw">const</span> router = express.<span class="tok-fn">Router</span>();
+
+router.<span class="tok-fn">get</span>(<span class="tok-str">"/profile"</span>, authenticateUser, <span class="tok-kw">async</span> (req, res, next) =&gt; {
+    <span class="tok-kw">try</span> {
+        <span class="tok-kw">const</span> user = <span class="tok-kw">await</span> User.<span class="tok-fn">findByPk</span>(req.user.id, {
+            attributes: [<span class="tok-str">"id"</span>, <span class="tok-str">"name"</span>, <span class="tok-str">"email"</span>, <span class="tok-str">"role"</span>]
+        });
+
+        <span class="tok-kw">if</span> (!user) {
+            <span class="tok-kw">return</span> res.<span class="tok-fn">status</span>(<span class="tok-num">404</span>).<span class="tok-fn">json</span>({ message: <span class="tok-str">"User not found"</span> });
+        }
+
+        res.<span class="tok-fn">status</span>(<span class="tok-num">200</span>).<span class="tok-fn">json</span>({ message: <span class="tok-str">"Profile accessed successfully"</span>, user });
+    } <span class="tok-kw">catch</span> (error) {
+        <span class="tok-fn">next</span>(error);
+    }
+});
+
+module.exports = router;</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">server.js (register protected routes)</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> express = <span class="tok-fn">require</span>(<span class="tok-str">"express"</span>);
+<span class="tok-kw">const</span> sequelize = <span class="tok-fn">require</span>(<span class="tok-str">"./config/database"</span>);
+<span class="tok-kw">const</span> authRoutes = <span class="tok-fn">require</span>(<span class="tok-str">"./routes/authRoutes"</span>);
+<span class="tok-kw">const</span> profileRoutes = <span class="tok-fn">require</span>(<span class="tok-str">"./routes/profileRoutes"</span>);
+
+<span class="tok-kw">const</span> app = <span class="tok-fn">express</span>();
+app.<span class="tok-fn">use</span>(express.<span class="tok-fn">json</span>());
+
+app.<span class="tok-fn">use</span>(<span class="tok-str">"/api/auth"</span>, authRoutes);
+app.<span class="tok-fn">use</span>(<span class="tok-str">"/api"</span>, profileRoutes);
+
+<span class="tok-kw">const</span> <span class="tok-fn">startServer</span> = <span class="tok-kw">async</span> () =&gt; {
+    <span class="tok-kw">try</span> {
+        <span class="tok-kw">await</span> sequelize.<span class="tok-fn">authenticate</span>();
+        <span class="tok-kw">await</span> sequelize.<span class="tok-fn">sync</span>();
+        app.<span class="tok-fn">listen</span>(<span class="tok-num">5000</span>, () =&gt; console.<span class="tok-fn">log</span>(<span class="tok-str">"Server running on port 5000"</span>));
+    } <span class="tok-kw">catch</span> (error) {
+        console.<span class="tok-fn">log</span>(error.message);
+    }
+};
+
+<span class="tok-fn">startServer</span>();</code></pre>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Test (Postman)</th><th>Request</th><th>Expected</th></tr></thead>
+          <tbody>
+            <tr><td>With valid token</td><td><span class="api-badge get">GET</span> <code>/api/profile</code> + <code>Authorization: Bearer YOUR_JWT_TOKEN</code></td><td><code>200</code> Profile accessed successfully</td></tr>
+            <tr><td>Without token</td><td><span class="api-badge get">GET</span> <code>/api/profile</code></td><td><code>401</code> Authentication required</td></tr>
+            <tr><td>Invalid/expired token</td><td>Bad or expired Bearer token</td><td><code>401</code> Invalid or expired token</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul class="list-check">
+        <li>Valid JWT allows access.</li>
+        <li>Missing, invalid, or expired token is rejected.</li>
+        <li><code>req.user</code> contains verified token claims.</li>
+      </ul>
+    </section>
+    <section class="exercise" id="sec-6">
+      <div class="section-head">
+        <div class="sec-num">06</div>
+        <div class="sec-meta">
+          <div class="tag">Part 6 &bull; Role-Based Access Control (RBAC)</div>
+          <h2>Allow Actions Based on User Role</h2>
+        </div>
+      </div>
+      <p class="lead">Role-Based Access Control is a security mechanism where permissions are assigned based on the user's role. Instead of checking permissions individually for every user, the application checks the user's assigned role.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Feature</th><th>Admin</th><th>Trainer</th><th>Student</th></tr></thead>
+          <tbody>
+            <tr><td>Manage students</td><td>Yes</td><td>No</td><td>No</td></tr>
+            <tr><td>Manage courses</td><td>Yes</td><td>No</td><td>No</td></tr>
+            <tr><td>View assigned courses</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+            <tr><td>View own profile</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+            <tr><td>View enrolled courses</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="margin:18px 0 8px;font-size:18px;">Lab 7: Restrict Routes Based on User Role</h3>
+      <p class="lead"><strong>Scenario:</strong> Only administrators should be allowed to create and delete courses. <strong>Objective:</strong> Implement role-based authorization using Express middleware.</p>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">middleware/roleMiddleware.js</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> <span class="tok-fn">authorizeRoles</span> = (...allowedRoles) =&gt; {
+    <span class="tok-kw">return</span> (req, res, next) =&gt; {
+        <span class="tok-cm">// Check whether user is authenticated</span>
+        <span class="tok-kw">if</span> (!req.user) {
+            <span class="tok-kw">return</span> res.<span class="tok-fn">status</span>(<span class="tok-num">401</span>).<span class="tok-fn">json</span>({ message: <span class="tok-str">"Authentication required"</span> });
+        }
+
+        <span class="tok-cm">// Check user role</span>
+        <span class="tok-kw">if</span> (!allowedRoles.<span class="tok-fn">includes</span>(req.user.role)) {
+            <span class="tok-kw">return</span> res.<span class="tok-fn">status</span>(<span class="tok-num">403</span>).<span class="tok-fn">json</span>({ message: <span class="tok-str">"Access denied: Insufficient permissions"</span> });
+        }
+
+        <span class="tok-fn">next</span>();
+    };
+};
+
+module.exports = authorizeRoles;</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">routes/adminRoutes.js</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> express = <span class="tok-fn">require</span>(<span class="tok-str">"express"</span>);
+<span class="tok-kw">const</span> authenticateUser = <span class="tok-fn">require</span>(<span class="tok-str">"../middleware/authMiddleware"</span>);
+<span class="tok-kw">const</span> authorizeRoles = <span class="tok-fn">require</span>(<span class="tok-str">"../middleware/roleMiddleware"</span>);
+
+<span class="tok-kw">const</span> router = express.<span class="tok-fn">Router</span>();
+
+router.<span class="tok-fn">get</span>(
+    <span class="tok-str">"/dashboard"</span>,
+    authenticateUser,
+    <span class="tok-fn">authorizeRoles</span>(<span class="tok-str">"admin"</span>),
+    (req, res) =&gt; {
+        res.<span class="tok-fn">status</span>(<span class="tok-num">200</span>).<span class="tok-fn">json</span>({
+            message: <span class="tok-str">"Welcome to Admin Dashboard"</span>,
+            user: req.user
+        });
+    }
+);
+
+module.exports = router;</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">server.js (register admin route)</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> adminRoutes = <span class="tok-fn">require</span>(<span class="tok-str">"./routes/adminRoutes"</span>);
+app.<span class="tok-fn">use</span>(<span class="tok-str">"/api/admin"</span>, adminRoutes);</code></pre>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>User</th><th>Expected Result</th></tr></thead>
+          <tbody>
+            <tr><td>Admin</td><td>Access granted (<code>200</code>)</td></tr>
+            <tr><td>Trainer</td><td>Access denied (<code>403</code>)</td></tr>
+            <tr><td>Student</td><td>Access denied (<code>403</code>)</td></tr>
+            <tr><td>No token</td><td>Authentication required (<code>401</code>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="output">
+        <div class="output-head">Expected response for student</div>
+        <pre><code>{
+  <span class="out-err">"message"</span>: "Access denied: Insufficient permissions"
+}</code></pre>
+      </div>
+
+      <div class="callout warn"><div class="ci">!</div><div><strong>Important</strong>Do not allow users to select their own role during public registration. Assign roles through trusted administrative operations. For high-security systems, consider checking current user roles against the database rather than relying only on potentially outdated token claims.</div></div>
+    </section>
+    <section class="exercise" id="sec-7">
+      <div class="section-head">
+        <div class="sec-num">07</div>
+        <div class="sec-meta">
+          <div class="tag">Part 7 &bull; CORS Configuration</div>
+          <h2>Allow the Frontend to Call the API</h2>
+        </div>
+      </div>
+      <p class="lead">CORS (Cross-Origin Resource Sharing) is a browser security mechanism that controls whether a web application running on one origin can access resources from another origin.</p>
+
+      <div class="brief-grid">
+        <div class="brief">
+          <h4>Different origins</h4>
+          <p>React frontend: <code>http://localhost:5173</code></p>
+          <p>Express backend: <code>http://localhost:5000</code></p>
+          <p>Different ports mean different origins. The browser applies same-origin restrictions when React attempts to access the Express API.</p>
+        </div>
+        <div class="brief">
+          <h4>What CORS does</h4>
+          <p>CORS allows the backend to specify which origins are permitted. It is <strong>not</strong> an authentication mechanism.</p>
+        </div>
+      </div>
+
+      <h3 style="margin:18px 0 8px;font-size:18px;">Lab 8: Implement CORS</h3>
+      <p class="lead"><strong>Scenario:</strong> React frontend needs to communicate with the Express backend. <strong>Objective:</strong> Allow requests from the authorized frontend origin.</p>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">Install + configure CORS (server.js)</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-cm">// npm install cors</span>
+<span class="tok-kw">const</span> express = <span class="tok-fn">require</span>(<span class="tok-str">"express"</span>);
+<span class="tok-kw">const</span> cors = <span class="tok-fn">require</span>(<span class="tok-str">"cors"</span>);
+
+<span class="tok-kw">const</span> app = <span class="tok-fn">express</span>();
+
+app.<span class="tok-fn">use</span>(<span class="tok-fn">cors</span>({
+    origin: <span class="tok-str">"http://localhost:5173"</span>,
+    methods: [<span class="tok-str">"GET"</span>, <span class="tok-str">"POST"</span>, <span class="tok-str">"PUT"</span>, <span class="tok-str">"DELETE"</span>],
+    allowedHeaders: [<span class="tok-str">"Content-Type"</span>, <span class="tok-str">"Authorization"</span>]
+}));
+
+app.<span class="tok-fn">use</span>(express.<span class="tok-fn">json</span>());</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">Test from React</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> <span class="tok-fn">getStudents</span> = <span class="tok-kw">async</span> () =&gt; {
+    <span class="tok-kw">try</span> {
+        <span class="tok-kw">const</span> response = <span class="tok-kw">await</span> <span class="tok-fn">fetch</span>(<span class="tok-str">"http://localhost:5000/api/students"</span>);
+        <span class="tok-kw">const</span> data = <span class="tok-kw">await</span> response.<span class="tok-fn">json</span>();
+        console.<span class="tok-fn">log</span>(data);
+    } <span class="tok-kw">catch</span> (error) {
+        console.<span class="tok-fn">log</span>(error.message);
+    }
+};</code></pre>
+      </div>
+
+      <ul class="list-check">
+        <li>React can communicate with the Express backend.</li>
+        <li>The backend allows requests from the specified origin.</li>
+        <li>Requests from unauthorized origins are not made accessible to browser JavaScript through CORS.</li>
+      </ul>
+      <div class="callout note"><div class="ci">i</div><div><strong>Important</strong>CORS is not an authentication mechanism. Non-browser clients such as Postman are not restricted by browser CORS enforcement.</div></div>
+    </section>
+
+    <section class="exercise" id="sec-8">
+      <div class="section-head">
+        <div class="sec-num">08</div>
+        <div class="sec-meta">
+          <div class="tag">Part 8 &bull; Helmet Security Middleware</div>
+          <h2>Add Secure HTTP Response Headers</h2>
+        </div>
+      </div>
+      <p class="lead">Helmet is an Express middleware package that helps secure applications by setting various HTTP response headers. These headers help protect against certain common web vulnerabilities.</p>
+
+      <div class="card-grid">
+        <div class="card"><div class="icon teal">CSP</div><h4>Content Security Policy</h4><p>Helps control which resources the browser is allowed to load.</p></div>
+        <div class="card"><div class="icon amber">MIME</div><h4>MIME sniffing protection</h4><p>Reduces risk of content-type confusion attacks.</p></div>
+        <div class="card"><div class="icon red">XFO</div><h4>Clickjacking protection</h4><p>Controls whether pages can be embedded in frames.</p></div>
+      </div>
+
+      <h3 style="margin:18px 0 8px;font-size:18px;">Lab 9: Implement Helmet Security</h3>
+      <p class="lead"><strong>Scenario:</strong> The institute wants to improve the security of its Express APIs. <strong>Objective:</strong> Configure HTTP security headers using Helmet.</p>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">server.js (Helmet)</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-cm">// npm install helmet</span>
+<span class="tok-kw">const</span> express = <span class="tok-fn">require</span>(<span class="tok-str">"express"</span>);
+<span class="tok-kw">const</span> helmet = <span class="tok-fn">require</span>(<span class="tok-str">"helmet"</span>);
+
+<span class="tok-kw">const</span> app = <span class="tok-fn">express</span>();
+
+<span class="tok-cm">// Enable Helmet</span>
+app.<span class="tok-fn">use</span>(<span class="tok-fn">helmet</span>());
+
+app.<span class="tok-fn">use</span>(express.<span class="tok-fn">json</span>());
+
+app.<span class="tok-fn">get</span>(<span class="tok-str">"/"</span>, (req, res) =&gt; {
+    res.<span class="tok-fn">json</span>({ message: <span class="tok-str">"Secure API Server"</span> });
+});
+
+app.<span class="tok-fn">listen</span>(<span class="tok-num">5000</span>, () =&gt; {
+    console.<span class="tok-fn">log</span>(<span class="tok-str">"Server running on port 5000"</span>);
+});</code></pre>
+      </div>
+
+      <div class="output">
+        <div class="output-head">Inspect response headers in Postman</div>
+        <pre><code>X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Content-Security-Policy: ...
+<span class="out-dim">(The exact headers depend on Helmet configuration.)</span></code></pre>
+      </div>
+      <ul class="list-check">
+        <li>Helmet adds security-related HTTP headers.</li>
+        <li>Browser security behavior is improved.</li>
+        <li>Different headers help mitigate different attack categories.</li>
+      </ul>
+    </section>
+
+    <section class="exercise" id="sec-9">
+      <div class="section-head">
+        <div class="sec-num">09</div>
+        <div class="sec-meta">
+          <div class="tag">Part 9 &bull; Rate Limiting</div>
+          <h2>Limit Repeated Login Attempts</h2>
+        </div>
+      </div>
+      <p class="lead">Rate limiting controls how many requests a client can send to an API within a specified time period. Example: allow a maximum of 5 login attempts within 15 minutes from a particular IP address. If the limit is exceeded, the application temporarily rejects further requests.</p>
+
+      <div class="card-grid">
+        <div class="card"><div class="icon red">BF</div><h4>Brute-force protection</h4><p>Helps mitigate repeated password guessing attempts.</p></div>
+        <div class="card"><div class="icon amber">AB</div><h4>Abuse reduction</h4><p>Reduces excessive API requests and protects backend resources.</p></div>
+        <div class="card"><div class="icon green">UP</div><h4>Availability</h4><p>Improves application stability under noisy or abusive traffic.</p></div>
+      </div>
+
+      <h3 style="margin:18px 0 8px;font-size:18px;">Lab 10: Configure Express Rate Limiter</h3>
+      <p class="lead"><strong>Scenario:</strong> Attackers may repeatedly attempt to log in using different passwords. The institute wants to limit login attempts. <strong>Objective:</strong> Implement rate limiting for authentication APIs.</p>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">middleware/rateLimitMiddleware.js</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-cm">// npm install express-rate-limit</span>
+<span class="tok-kw">const</span> rateLimit = <span class="tok-fn">require</span>(<span class="tok-str">"express-rate-limit"</span>);
+
+<span class="tok-kw">const</span> loginLimiter = <span class="tok-fn">rateLimit</span>({
+    windowMs: <span class="tok-num">15</span> * <span class="tok-num">60</span> * <span class="tok-num">1000</span>,
+    max: <span class="tok-num">5</span>,
+    message: { message: <span class="tok-str">"Too many login attempts. Try again later."</span> },
+    standardHeaders: <span class="tok-str">"draft-8"</span>,
+    legacyHeaders: <span class="tok-kw">false</span>
+});
+
+module.exports = loginLimiter;</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">routes/authRoutes.js (apply limiter)</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-kw">const</span> express = <span class="tok-fn">require</span>(<span class="tok-str">"express"</span>);
+<span class="tok-kw">const</span> { register, login } = <span class="tok-fn">require</span>(<span class="tok-str">"../controllers/authController"</span>);
+<span class="tok-kw">const</span> loginLimiter = <span class="tok-fn">require</span>(<span class="tok-str">"../middleware/rateLimitMiddleware"</span>);
+
+<span class="tok-kw">const</span> router = express.<span class="tok-fn">Router</span>();
+
+router.<span class="tok-fn">post</span>(<span class="tok-str">"/register"</span>, register);
+router.<span class="tok-fn">post</span>(<span class="tok-str">"/login"</span>, loginLimiter, login);
+
+module.exports = router;</code></pre>
+      </div>
+
+      <div class="output">
+        <div class="output-head">Expected after exceeding limit</div>
+        <pre><code><span class="out-err">HTTP 429 Too Many Requests</span>
+{
+  "message": "Too many login attempts. Try again later."
+}</code></pre>
+      </div>
+
+      <div class="callout warn"><div class="ci">!</div><div><strong>Production note</strong>This is a demonstration configuration. In production, use a shared rate-limit store such as Redis when running multiple server instances, and configure Express proxy trust correctly when deployed behind a trusted reverse proxy.</div></div>
+    </section>
+    <section class="exercise" id="sec-10">
+      <div class="section-head">
+        <div class="sec-num">10</div>
+        <div class="sec-meta">
+          <div class="tag">Part 10 &bull; Complete Security Integration</div>
+          <h2>Lab 11: Build a Secure Authentication API</h2>
+        </div>
+      </div>
+      <p class="lead"><strong>Integrated Hands-on Project.</strong> The training institute wants to secure its existing Student Management System. The application should support student registration, student/admin login, password hashing, JWT authentication, protected APIs, role-based access control, CORS configuration, Helmet security headers, and login rate limiting.</p>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">Final project structure</div><div class="code-lang">text</div></div>
+        <pre><code>student-management/
+|
++-- config/
+|   +-- database.js
+|
++-- models/
+|   +-- User.js
+|   +-- Student.js
+|   +-- Course.js
+|
++-- controllers/
+|   +-- authController.js
+|   +-- studentController.js
+|   +-- adminController.js
+|
++-- middleware/
+|   +-- authMiddleware.js
+|   +-- roleMiddleware.js
+|   +-- rateLimitMiddleware.js
+|
++-- routes/
+|   +-- authRoutes.js
+|   +-- studentRoutes.js
+|   +-- adminRoutes.js
+|
++-- .env
++-- server.js
++-- package.json</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><div class="dots"><span></span><span></span><span></span></div><div class="code-label">server.js (complete security integration)</div><div class="code-lang">JavaScript</div></div>
+        <pre><code><span class="tok-fn">require</span>(<span class="tok-str">"dotenv"</span>).<span class="tok-fn">config</span>();
+<span class="tok-kw">const</span> express = <span class="tok-fn">require</span>(<span class="tok-str">"express"</span>);
+<span class="tok-kw">const</span> cors = <span class="tok-fn">require</span>(<span class="tok-str">"cors"</span>);
+<span class="tok-kw">const</span> helmet = <span class="tok-fn">require</span>(<span class="tok-str">"helmet"</span>);
+<span class="tok-kw">const</span> sequelize = <span class="tok-fn">require</span>(<span class="tok-str">"./config/database"</span>);
+
+<span class="tok-kw">const</span> authRoutes = <span class="tok-fn">require</span>(<span class="tok-str">"./routes/authRoutes"</span>);
+<span class="tok-kw">const</span> studentRoutes = <span class="tok-fn">require</span>(<span class="tok-str">"./routes/studentRoutes"</span>);
+<span class="tok-kw">const</span> adminRoutes = <span class="tok-fn">require</span>(<span class="tok-str">"./routes/adminRoutes"</span>);
+
+<span class="tok-kw">const</span> app = <span class="tok-fn">express</span>();
+
+<span class="tok-cm">// Security middleware</span>
+app.<span class="tok-fn">use</span>(<span class="tok-fn">helmet</span>());
+app.<span class="tok-fn">use</span>(<span class="tok-fn">cors</span>({ origin: <span class="tok-str">"http://localhost:5173"</span> }));
+
+<span class="tok-cm">// Body parser</span>
+app.<span class="tok-fn">use</span>(express.<span class="tok-fn">json</span>());
+
+<span class="tok-cm">// Routes</span>
+app.<span class="tok-fn">use</span>(<span class="tok-str">"/api/auth"</span>, authRoutes);
+app.<span class="tok-fn">use</span>(<span class="tok-str">"/api/students"</span>, studentRoutes);
+app.<span class="tok-fn">use</span>(<span class="tok-str">"/api/admin"</span>, adminRoutes);
+
+<span class="tok-cm">// Error handling middleware</span>
+app.<span class="tok-fn">use</span>((error, req, res, next) =&gt; {
+    console.<span class="tok-fn">error</span>(error);
+    res.<span class="tok-fn">status</span>(<span class="tok-num">500</span>).<span class="tok-fn">json</span>({ message: <span class="tok-str">"Internal Server Error"</span> });
+});
+
+<span class="tok-cm">// Start server</span>
+<span class="tok-kw">const</span> <span class="tok-fn">startServer</span> = <span class="tok-kw">async</span> () =&gt; {
+    <span class="tok-kw">try</span> {
+        <span class="tok-kw">await</span> sequelize.<span class="tok-fn">authenticate</span>();
+        <span class="tok-kw">await</span> sequelize.<span class="tok-fn">sync</span>();
+        console.<span class="tok-fn">log</span>(<span class="tok-str">"MySQL connected successfully"</span>);
+        app.<span class="tok-fn">listen</span>(<span class="tok-num">5000</span>, () =&gt; {
+            console.<span class="tok-fn">log</span>(<span class="tok-str">"Secure API running on port 5000"</span>);
+        });
+    } <span class="tok-kw">catch</span> (error) {
+        console.<span class="tok-fn">error</span>(<span class="tok-str">"Server startup failed:"</span>, error.message);
+    }
+};
+
+<span class="tok-fn">startServer</span>();</code></pre>
+      </div>
+
+      <h3 style="margin:18px 0 8px;font-size:18px;">Final API Testing</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Method</th><th>Endpoint</th><th>Access</th></tr></thead>
+          <tbody>
+            <tr><td><span class="api-badge post">POST</span></td><td><code>/api/auth/register</code></td><td>Public</td></tr>
+            <tr><td><span class="api-badge post">POST</span></td><td><code>/api/auth/login</code></td><td>Public + Rate Limited</td></tr>
+            <tr><td><span class="api-badge get">GET</span></td><td><code>/api/students/profile</code></td><td>Authenticated</td></tr>
+            <tr><td><span class="api-badge get">GET</span></td><td><code>/api/admin/dashboard</code></td><td>Admin Only</td></tr>
+            <tr><td><span class="api-badge post">POST</span></td><td><code>/api/admin/students</code></td><td>Admin Only</td></tr>
+            <tr><td><span class="api-badge del">DEL</span></td><td><code>/api/admin/students/:id</code></td><td>Admin Only</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="margin:18px 0 8px;font-size:18px;">Test Security Scenarios</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Test Case</th><th>Expected Result</th></tr></thead>
+          <tbody>
+            <tr><td>Register with valid details</td><td>201 Created</td></tr>
+            <tr><td>Register duplicate email</td><td>409 Conflict</td></tr>
+            <tr><td>Login with correct password</td><td>200 OK</td></tr>
+            <tr><td>Login with incorrect password</td><td>401 Unauthorized</td></tr>
+            <tr><td>Access protected route without token</td><td>401 Unauthorized</td></tr>
+            <tr><td>Access protected route with invalid token</td><td>401 Unauthorized</td></tr>
+            <tr><td>Student accesses admin route</td><td>403 Forbidden</td></tr>
+            <tr><td>Admin accesses admin route</td><td>200 OK</td></tr>
+            <tr><td>Exceed login rate limit</td><td>429 Too Many Requests</td></tr>
+            <tr><td>Access API from allowed frontend</td><td>CORS allowed</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout success"><div class="ci">&#10003;</div><div><strong>Outcome</strong>You now have a secure backend foundation: hashed passwords, token-based authentication, middleware-protected routes, role checks, browser-origin control, secure headers, and login throttling.</div></div>
+    </section>
+
+    <section class="deliverables" id="deliverables" style="margin-top:30px;scroll-margin-top:78px;">
+      <h3>Day 13 Completion Checklist</h3>
+      <p>By the end of this lab, you should be able to explain and demonstrate each item below.</p>
+      <div class="check-grid">
+        <div class="check-item"><span class="box">&#10003;</span><span>Explain authentication vs authorization with examples.</span></div>
+        <div class="check-item"><span class="box">&#10003;</span><span>Hash and verify passwords using bcrypt.</span></div>
+        <div class="check-item"><span class="box">&#10003;</span><span>Generate and verify JWT tokens with expiration.</span></div>
+        <div class="check-item"><span class="box">&#10003;</span><span>Build registration and login APIs with Sequelize + MySQL.</span></div>
+        <div class="check-item"><span class="box">&#10003;</span><span>Protect routes using JWT authentication middleware.</span></div>
+        <div class="check-item"><span class="box">&#10003;</span><span>Restrict admin routes using role-based access control.</span></div>
+        <div class="check-item"><span class="box">&#10003;</span><span>Configure CORS for the React frontend origin.</span></div>
+        <div class="check-item"><span class="box">&#10003;</span><span>Enable Helmet security headers.</span></div>
+        <div class="check-item"><span class="box">&#10003;</span><span>Apply rate limiting to the login endpoint.</span></div>
+        <div class="check-item"><span class="box">&#10003;</span><span>Test key security scenarios (401/403/409/429/200).</span></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+(() => {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  const menuBtn = document.getElementById('menuBtn');
+  const links = Array.from(document.querySelectorAll('.side-link[data-section]'));
+  const sections = Array.from(document.querySelectorAll('section[id^="sec-"]'));
+  const progressFill = document.getElementById('progressFill');
+  const progressPct = document.getElementById('progressPct');
+  const readProgress = document.getElementById('readProgress');
+
+  const closeMenu = () => {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('show');
+    menuBtn.setAttribute('aria-expanded', 'false');
+  };
+
+  menuBtn.addEventListener('click', () => {
+    const open = sidebar.classList.toggle('open');
+    overlay.classList.toggle('show', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+  });
+  overlay.addEventListener('click', closeMenu);
+  links.forEach((link) => link.addEventListener('click', () => {
+    if (window.innerWidth <= 860) closeMenu();
+  }));
+
+  const setActive = (id) => {
+    links.forEach((link) => {
+      const on = link.dataset.section === id;
+      link.classList.toggle('active', on);
+      if (on) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+  };
+
+  const onScroll = () => {
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - doc.clientHeight;
+    const pct = max > 0 ? Math.round((doc.scrollTop / max) * 100) : 0;
+    progressFill.style.width = pct + '%';
+    readProgress.style.width = pct + '%';
+    progressPct.textContent = pct + '%';
+
+    let current = sections[0]?.id;
+    const offset = 140;
+    sections.forEach((section) => {
+      const rect = section.getBoundingClientRect();
+      if (rect.top <= offset && rect.bottom > offset) current = section.id;
+    });
+    if (current) setActive(current);
+  };
+
+  document.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  document.getElementById('printBtn').addEventListener('click', () => window.print());
+})();
+</script>
+</body>
+</html>
