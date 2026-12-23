@@ -1,224 +1,86 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DAY 13 – Authentication, Authorization &amp; Security | MERN Stack</title>
-<meta name="description" content="MERN Stack – Day 13: Authentication, Authorization &amp; Security. bcrypt, JWT, middleware, RBAC, CORS, Helmet, rate limiting for ABC Bank." />
+<title>DAY 13 - Authentication, Authorization &amp; Security | MERN Stack</title>
+<meta name="description" content="MERN Stack Day 13: Authentication, Authorization & Security with MongoDB and Mongoose. bcrypt, JWT, middleware, RBAC, CORS, Helmet, rate limiting." />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-/* ============================================================
-   DESIGN SYSTEM
-   ============================================================ */
 :root{
-  --ink:#26343b;
-  --ink-soft:#53636c;
-  --paper:#fafbfc;
-  --paper-2:#eef3f6;
-  --surface:#ffffff;
-  --stage:#1d272e;
-  --stage-2:#2b3942;
-  --teal:#0694d1;
-  --teal-d:#05709d;
-  --teal-l:#e7f5fb;
-  --coral:#df8438;
-  --coral-l:#fdf0e3;
-  --amber:#dca128;
-  --amber-l:#fcf3d9;
-  --green:#2e8a60;
-  --green-l:#e4f3eb;
-  --red:#bd463f;
-  --red-l:#f9e6e4;
-  --blue:#3d6db2;
-  --blue-l:#e7eefb;
-  --line:#dce4e9;
-  --muted:#7a8790;
+  --ink:#26343b; --ink-soft:#53636c; --paper:#fafbfc; --paper-2:#eef3f6; --surface:#ffffff;
+  --stage:#1d272e; --stage-2:#2b3942;
+  --teal:#0694d1; --teal-d:#05709d; --teal-l:#e7f5fb;
+  --coral:#df8438; --coral-l:#fdf0e3;
+  --amber:#dca128; --amber-l:#fcf3d9;
+  --green:#2e8a60; --green-l:#e4f3eb;
+  --red:#bd463f; --red-l:#f9e6e4;
+  --blue:#3d6db2; --blue-l:#e7eefb;
+  --line:#dce4e9; --muted:#7a8790;
   --shadow:0 26px 70px rgba(0,0,0,.46),0 5px 16px rgba(0,0,0,.18);
   --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
   --font-head:'Space Grotesk',var(--font-body);
   --font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
-  --font-hand:'Caveat',cursive;
 }
 *,*::before,*::after{box-sizing:border-box}
-html,body{margin:0;padding:0}
-html,body{font-size:16px}
-body{
-  font-family:var(--font-body);
-  background:var(--stage);
-  background-image:radial-gradient(1200px 650px at 52% -12%,#2a3b46 0%,transparent 62%),radial-gradient(900px 600px at 100% 100%,rgba(6,148,209,.12),transparent 65%);
-  color:var(--ink);
-  overflow:hidden;
-  height:100vh;
-  -webkit-font-smoothing:antialiased;
-  text-rendering:optimizeLegibility;
-}
+html,body{margin:0;padding:0;font-size:16px}
+body{font-family:var(--font-body);background:var(--stage);background-image:radial-gradient(1200px 650px at 52% -12%,#2a3b46 0%,transparent 62%),radial-gradient(900px 600px at 100% 100%,rgba(6,148,209,.12),transparent 65%);color:var(--ink);overflow:hidden;height:100vh;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 button{font-family:inherit;cursor:pointer}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible,.opt:focus-visible{
-  outline:3px solid rgba(6,148,209,.55);
-  outline-offset:2px;
-}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible,.opt:focus-visible{outline:3px solid rgba(6,148,209,.55);outline-offset:2px}
 ::selection{background:rgba(6,148,209,.2)}
-
 #deck{position:relative;height:100vh;width:100vw;overflow:hidden}
 .slide{position:absolute;inset:0;display:none;padding:16px 20px 64px;align-items:flex-start;justify-content:center}
 .slide.active{display:flex;animation:slideIn .42s cubic-bezier(.2,.8,.25,1)}
 @keyframes slideIn{from{opacity:0;transform:translateY(14px) scale(.994)}to{opacity:1;transform:none}}
 @keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-
-.sheet{
-  position:relative;width:min(1680px,100%);height:100%;
-  background:#fff;
-  background-image:
-    radial-gradient(rgba(6,148,209,.095) 1px,transparent 1px),
-    radial-gradient(780px 460px at 92% 0%,rgba(6,148,209,.065),transparent 70%),
-    linear-gradient(180deg,#fff 0%,var(--paper) 100%);
-  background-size:22px 22px,100% 100%,100% 100%;
-  border-radius:22px;box-shadow:var(--shadow);overflow:hidden;
-  display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.62);
-}
+.sheet{position:relative;width:min(1680px,100%);height:100%;background:#fff;background-image:radial-gradient(rgba(6,148,209,.095) 1px,transparent 1px),radial-gradient(780px 460px at 92% 0%,rgba(6,148,209,.065),transparent 70%),linear-gradient(180deg,#fff 0%,var(--paper) 100%);background-size:22px 22px,100% 100%,100% 100%;border-radius:22px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.62)}
 .sheet::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;z-index:2;background:linear-gradient(90deg,var(--teal) 0%,var(--teal) 78%,var(--amber) 78%,var(--coral) 100%)}
-.sheet-inner{
-  flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;
-  padding:25px 38px 20px;font-size:15px;line-height:1.6;
-  scrollbar-width:thin;scrollbar-color:#b9c8d2 transparent;
-  scrollbar-gutter:stable;
-}
+.sheet-inner{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:25px 38px 20px;font-size:15px;line-height:1.6;scrollbar-width:thin;scrollbar-color:#b9c8d2 transparent;scrollbar-gutter:stable}
 .sheet-inner::-webkit-scrollbar{width:8px}
 .sheet-inner::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b9c8d2,#9fb2be);border-radius:8px}
-.sheet-foot{
-  position:relative;flex:0 0 42px;width:100%;height:42px;display:flex;align-items:center;justify-content:space-between;
-  padding:0 30px;border-top:1px solid var(--line);background:rgba(250,251,252,.92);
-  backdrop-filter:blur(5px);font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.035em;z-index:3;
-}
+.sheet-foot{position:relative;flex:0 0 42px;width:100%;height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;border-top:1px solid var(--line);background:rgba(250,251,252,.92);backdrop-filter:blur(5px);font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.035em;z-index:3}
 .sheet-foot .brand{display:flex;align-items:center;gap:9px}
-.brand-mark{
-  width:20px;height:20px;border-radius:6px;display:grid;place-items:center;
-  background:var(--ink);color:#fff;font-family:var(--font-head);font-size:11px;font-weight:700;
-  box-shadow:0 2px 5px rgba(24,36,48,.18)
-}
+.brand-mark{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;background:var(--ink);color:#fff;font-family:var(--font-head);font-size:11px;font-weight:700;box-shadow:0 2px 5px rgba(24,36,48,.18)}
 .page-num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .sheet-foot .foot-right{display:flex;align-items:center;gap:14px}
 .foot-logo{display:block;height:16px;width:auto;opacity:.92}
 .slide.title .sheet-foot .foot-logo,.slide.divider .sheet-foot .foot-logo{background:#fff;border-radius:4px;padding:3px 5px;height:22px;opacity:1}
-
-/* Koenig logo on dark cover / closing slides */
-.partner-logo{
-  position:absolute;top:28px;right:36px;z-index:6;display:flex;align-items:center;
-  background:#fff;border-radius:12px;padding:9px 14px;box-shadow:0 10px 26px rgba(0,0,0,.3)
-}
+.partner-logo{position:absolute;top:28px;right:36px;z-index:6;display:flex;align-items:center;background:#fff;border-radius:12px;padding:9px 14px;box-shadow:0 10px 26px rgba(0,0,0,.3)}
 .partner-logo img{display:block;height:30px;width:auto}
-
-/* ============================================================
-   TYPE & HEADERS
-   ============================================================ */
 h1,h2,h3,h4{font-family:var(--font-head);line-height:1.13;margin:0;letter-spacing:-.015em}
 h1{font-size:clamp(38px,5.2vw,66px);letter-spacing:-.03em}
 h2{font-size:clamp(24px,2.65vw,34px)}
 h3{font-size:17px}
-h4{font-size:14.5px}
-p{line-height:1.6}
-strong{color:var(--ink);font-weight:700}
-.kicker{
-  display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;
-  letter-spacing:.15em;text-transform:uppercase;color:var(--teal);
-  background:var(--teal-l);padding:6px 12px;border-radius:100px;margin-bottom:11px
-}
+p{line-height:1.6} strong{color:var(--ink);font-weight:700}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--teal);background:var(--teal-l);padding:6px 12px;border-radius:100px;margin-bottom:11px}
 .kicker .dot{width:6px;height:6px;border-radius:50%;background:var(--teal)}
 .head-row{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:16px;flex-wrap:wrap}
 .head-row h2{position:relative;padding-bottom:10px;font-size:clamp(24px,2.55vw,33px)}
 .head-row h2::after{content:"";position:absolute;left:0;bottom:0;width:48px;height:3px;border-radius:100px;background:linear-gradient(90deg,var(--teal),var(--amber))}
 .subtitle{font-size:14.5px;color:var(--ink-soft);margin:7px 0 0;max-width:940px;line-height:1.5}
 .lead{font-size:15.5px;line-height:1.65;color:var(--ink-soft)}
-.num{
-  font-family:var(--font-head);font-size:11.5px;font-weight:700;color:var(--muted);
-  border:1px solid var(--line);border-radius:100px;padding:5px 11px;background:linear-gradient(180deg,#fff,var(--paper-2));
-  box-shadow:0 2px 6px rgba(24,36,48,.05);white-space:nowrap
-}
-.hl{background:linear-gradient(transparent 62%,rgba(220,161,40,.32) 62%);font-weight:700}
+.num{font-family:var(--font-head);font-size:11.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:100px;padding:5px 11px;background:linear-gradient(180deg,#fff,var(--paper-2));box-shadow:0 2px 6px rgba(24,36,48,.05);white-space:nowrap}
 .hl-teal{background:linear-gradient(transparent 62%,rgba(6,148,209,.18) 62%);font-weight:700}
-code.inline{
-  font-family:var(--font-mono);font-size:.88em;background:var(--paper-2);border:1px solid var(--line);
-  padding:1px 6px;border-radius:6px;color:var(--teal-d);white-space:nowrap
-}
-.mono{font-family:var(--font-mono)}
-.muted{color:var(--muted)}
-.center{text-align:center}
+code.inline{font-family:var(--font-mono);font-size:.88em;background:var(--paper-2);border:1px solid var(--line);padding:1px 6px;border-radius:6px;color:var(--teal-d);white-space:nowrap}
 .spacer{height:14px}
-
-/* ============================================================
-   LAYOUT
-   ============================================================ */
-.grid{display:grid;gap:14px}
-.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
-.split-wide{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(300px,.78fr);gap:18px;align-items:start}
 .split-code{display:grid;grid-template-columns:minmax(0,1.34fr) minmax(280px,.66fr);gap:18px;align-items:start}
-.span2{grid-column:1 / -1}
-
-/* ============================================================
-   COMPONENTS
-   ============================================================ */
-.card{
-  background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;
-  box-shadow:0 2px 0 rgba(24,36,48,.03),0 7px 18px rgba(24,36,48,.04);
-  transition:transform .2s,box-shadow .2s,border-color .2s;
-  position:relative;overflow:hidden
-}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 2px 0 rgba(24,36,48,.03),0 7px 18px rgba(24,36,48,.04);position:relative;overflow:hidden}
 .card::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,var(--teal),#8ad4f0,var(--amber));opacity:.72}
-.card.hoverable{cursor:pointer}
-.card.hoverable:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(24,36,48,.11);border-color:#c9d8d5}
-.card .ico{
-  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
-  font-size:15px;font-weight:800;margin-bottom:10px;background:var(--teal-l);color:var(--teal-d);
-  font-family:var(--font-head)
-}
 .card h3{font-size:16.5px;margin-bottom:5px}
 .card p{font-size:13.5px;color:var(--ink-soft);margin:0;line-height:1.55}
-
 .bullets{list-style:none;padding:0;margin:8px 0;display:grid;gap:7px}
 .bullets li{position:relative;padding:5px 9px 5px 28px;font-size:14px;color:var(--ink-soft);line-height:1.52;border-radius:8px}
 .bullets li::before{content:"";position:absolute;left:10px;top:12px;width:8px;height:8px;border-radius:3px;background:var(--teal);transform:rotate(45deg)}
-.bullets.coral li::before{background:var(--coral)}
-.bullets.amber li::before{background:var(--amber)}
-.bullets.green li::before{background:var(--green)}
-.bullets.two-col{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
-.bullets li.done{color:var(--muted);text-decoration:line-through;opacity:.72}
-.bullets li.done::before{background:var(--green);transform:rotate(45deg) scale(1.15)}
-
-.callout{
-  border-left:4px solid var(--teal);background:var(--teal-l);border-radius:0 11px 11px 0;
-  padding:11px 15px;font-size:14px;color:#175c7c;line-height:1.55
-}
+.callout{border-left:4px solid var(--teal);background:var(--teal-l);border-radius:0 11px 11px 0;padding:11px 15px;font-size:14px;color:#175c7c;line-height:1.55}
 .callout.coral{border-color:var(--coral);background:var(--coral-l);color:#874028}
 .callout.amber{border-color:var(--amber);background:var(--amber-l);color:#795615}
 .callout.green{border-color:var(--green);background:var(--green-l);color:#1d5f43}
+.callout.teal{border-color:var(--teal);background:var(--teal-l);color:#175c7c}
 .callout strong{color:inherit}
-.section-band{
-  display:inline-flex;align-items:center;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
-  color:var(--teal-d);background:var(--teal-l);border-left:4px solid var(--teal);border-radius:7px;
-  padding:7px 11px;margin-bottom:10px;line-height:1.4
-}
-.subhead{
-  font-size:13px;font-weight:750;color:var(--teal-d);border-left:3px solid var(--teal);
-  background:linear-gradient(90deg,rgba(231,245,251,.85),transparent);
-  border-radius:0 8px 8px 0;padding:5px 0 5px 11px;margin:13px 0 7px;line-height:1.35
-}
-.mini-head{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
-.chips{display:flex;gap:7px;flex-wrap:wrap}
-.chip{background:var(--paper-2);border:1px solid var(--line);border-radius:100px;padding:5px 10px;font-size:11.5px;font-weight:650;color:var(--ink-soft)}
-.chip.teal{background:var(--teal-l);border-color:#bfe3f1;color:var(--teal-d)}
-.chip.coral{background:var(--coral-l);border-color:#f0cbb4;color:#984823}
-.chip.amber{background:var(--amber-l);border-color:#ecd39a;color:#7e5a13}
-.chip.green{background:var(--green-l);border-color:#bfe0cf;color:var(--green)}
-.bignum{font-family:var(--font-head);font-size:38px;font-weight:800;color:var(--teal);line-height:1}
-
-/* ============================================================
-   TABLES
-   ============================================================ */
 table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;border:1px solid var(--line);border-radius:11px;overflow:hidden;box-shadow:0 5px 16px rgba(24,36,48,.04)}
 table.tbl th{background:linear-gradient(90deg,var(--ink),#3a4a55);color:#fff;text-align:left;padding:9px 11px;font-weight:650;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
 table.tbl td{border-bottom:1px solid var(--line);padding:8px 11px;vertical-align:top;line-height:1.48}
@@ -228,290 +90,78 @@ table.tbl td:first-child{font-weight:650;color:var(--ink)}
 table.tbl code{font-family:var(--font-mono);font-size:11.5px;color:var(--teal-d)}
 table.tbl.compact td{padding:7px 10px;font-size:12.5px}
 table.tbl.compact th{padding:8px 10px}
-
-/* ============================================================
-   CODE
-   ============================================================ */
 .code-wrap{position:relative;margin:8px 0 0;border-radius:9px;box-shadow:0 9px 20px rgba(0,0,0,.14)}
-.code-head{
-  display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#2b3a45,var(--stage-2));
-  color:#a9b6c2;padding:7px 11px;border-radius:9px 9px 0 0;font-size:11.5px;font-family:var(--font-mono)
-}
+.code-head{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#2b3a45,var(--stage-2));color:#a9b6c2;padding:7px 11px;border-radius:9px 9px 0 0;font-size:11.5px;font-family:var(--font-mono)}
 .code-head .file{color:#79cdf5}
 .copy-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#cfd8e0;border-radius:6px;padding:3px 9px;font-size:10.5px;transition:.2s}
 .copy-btn:hover{background:var(--teal);border-color:var(--teal);color:#fff}
-pre{
-  margin:0;background:#0f1720;color:#dbe4ec;border-radius:0 0 9px 9px;padding:12px 14px;
-  overflow:auto;font-family:var(--font-mono);font-size:12px;line-height:1.62;white-space:pre-wrap;word-break:break-word;
-  border-top:1px solid #1b2833;scrollbar-width:thin;scrollbar-color:#465662 transparent
-}
+pre{margin:0;background:#0f1720;color:#dbe4ec;border-radius:0 0 9px 9px;padding:12px 14px;overflow:auto;font-family:var(--font-mono);font-size:12px;line-height:1.62;white-space:pre-wrap;word-break:break-word;border-top:1px solid #1b2833;scrollbar-width:thin;scrollbar-color:#465662 transparent}
 pre.small{font-size:10.8px;line-height:1.52;max-height:548px}
-pre.tiny{font-size:10.1px;line-height:1.45;max-height:552px}
-pre .c{color:#6f8193;font-style:italic}
-pre .k{color:#c792ea}
-pre .s{color:#c3e88d}
-pre .f{color:#82aaff}
-pre .n{color:#f78c6c}
-pre .muted-code{color:#8a9bab}
-.code-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
-.panel{border-radius:12px;padding:12px 14px;border:1px solid}
-.panel.bad{background:var(--red-l);border-color:#f0c4c0}
-.panel.good{background:var(--green-l);border-color:#bfe0cf}
-.panel .tag{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;display:inline-flex;gap:6px;align-items:center;margin-bottom:7px}
-.panel.bad .tag{color:var(--red)}
-.panel.good .tag{color:var(--green)}
-.panel .note{font-size:12.5px;color:var(--ink-soft);margin-top:7px;line-height:1.5}
-
-/* ============================================================
-   IMAGES
-   ============================================================ */
-.illus-frame{
-  background:linear-gradient(180deg,#fff,var(--paper-2));border:1px solid var(--line);
-  border-radius:13px;padding:9px;box-shadow:0 8px 22px rgba(24,36,48,.07);text-align:center
-}
-.illus{display:block;width:100%;max-height:255px;margin:0 auto;border:1px solid var(--line);border-radius:10px;background:#fff;object-fit:contain;cursor:zoom-in;transition:transform .2s,box-shadow .2s}
-.illus:hover{transform:scale(1.012);box-shadow:0 12px 26px rgba(24,36,48,.16)}
-.illus-cap{font-size:11px;color:var(--ink-soft);text-align:center;margin-top:5px;line-height:1.4;font-weight:600}
-.illus-tall{max-height:355px}
-.illus-wide{max-height:295px}
-
-/* ============================================================
-   TITLE & DIVIDERS
-   ============================================================ */
+.t-prompt{color:#79cdf5}
+/* title / divider */
 .slide.title .sheet,.slide.divider .sheet{background:var(--ink);border-color:#2a3947;background-image:none}
 .slide.title .sheet::before{background:linear-gradient(90deg,var(--teal),#8ad4f0 52%,var(--amber) 78%,var(--coral))}
 .slide.divider .sheet::before{background:linear-gradient(90deg,var(--teal),#8ad4f0)}
-.slide.title .sheet-inner{
-  display:flex;align-items:center;overflow:hidden;
-  background-image:radial-gradient(760px 540px at 84% 30%,rgba(6,148,209,.31),transparent 70%),radial-gradient(560px 430px at 6% 100%,rgba(224,132,56,.15),transparent 70%);
-  padding:44px 52px 38px
-}
+.slide.title .sheet-inner{display:flex;align-items:center;overflow:hidden;background-image:radial-gradient(760px 540px at 84% 30%,rgba(6,148,209,.31),transparent 70%),radial-gradient(560px 430px at 6% 100%,rgba(224,132,56,.15),transparent 70%);padding:44px 52px 38px}
 .title-grid{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(350px,.86fr);gap:48px;align-items:center;width:100%}
 .title-badge{display:inline-flex;gap:10px;align-items:center;color:#8fd4f5;font-weight:700;letter-spacing:.17em;font-size:12px;text-transform:uppercase;margin-bottom:18px}
 .title-badge .ln{width:34px;height:2px;background:var(--amber)}
 .slide.title h1{color:#fff;max-width:900px;font-size:clamp(40px,5.4vw,72px)}
 .slide.title h1 .em{color:#69c6f2}
-.slide.title .sub{color:#b7c4cf;font-size:17px;margin-top:18px;max-width:680px;line-height:1.6}
+.slide.title .sub{color:#b7c4cf;font-size:17px;margin-top:18px;max-width:700px;line-height:1.6}
 .slide.title .meta{display:flex;gap:9px;margin-top:24px;flex-wrap:wrap}
-.slide.title .meta .m{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:100px;padding:7px 13px;color:#d6e0e7;font-size:12.5px;font-weight:600}
+.meta-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:100px;padding:7px 13px;color:#d6e0e7;font-size:12.5px;font-weight:600}
+.meta-dot{width:7px;height:7px;border-radius:50%;background:#8fd4f5}
+.meta-dot.amber{background:#f0c86a}.meta-dot.coral{background:#f2a06b}.meta-dot.teal{background:#69c6f2}
 .slide.title .sheet-foot,.slide.divider .sheet-foot{background:transparent;border-color:#2a3947;color:#7d8b98}
 .slide.title .brand-mark,.slide.divider .brand-mark{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.14)}
-
-.hero-stack{display:grid;gap:12px;perspective:1100px;width:min(415px,100%);margin-left:auto}
-.hero-layer{
-  display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:15px;
-  background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.06));
-  border:1px solid rgba(255,255,255,.18);box-shadow:0 18px 38px rgba(0,0,0,.25);
-  transform:rotateY(-7deg) rotateX(2deg);backdrop-filter:blur(6px)
-}
-.hero-layer:nth-child(2){margin-left:24px}
-.hero-layer:nth-child(3){margin-left:48px}
-.hero-layer .hl-ico{
-  width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;
-  font-family:var(--font-head);font-size:17px;font-weight:800;color:#fff;background:rgba(6,148,209,.9)
-}
-.hero-layer:nth-child(2) .hl-ico{background:rgba(220,161,40,.92);color:#2b2b1b}
-.hero-layer:nth-child(3) .hl-ico{background:rgba(46,138,96,.94)}
-.hero-layer .hl-k{font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#8fd4f5;margin-bottom:2px}
-.hero-layer .hl-t{font-family:var(--font-head);font-size:17px;font-weight:700;color:#fff;line-height:1.2}
-.hero-layer .hl-s{font-size:11.5px;color:#a8b8c4;margin-top:2px}
-.hero-stack-note{margin:12px 4px 0 auto;max-width:365px;color:#8fa2b0;font-size:11.5px;line-height:1.5;text-align:right}
-.hero-stack-wrap{width:100%}
-
-.slide.divider .sheet-inner{
-  position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
-  background-image:radial-gradient(650px 430px at 84% 42%,rgba(6,148,209,.3),transparent 70%);
-  padding:54px 58px;overflow:hidden
-}
+/* title visual */
+.title-visual{position:relative;min-height:280px;display:grid;place-items:center}
+.ring{border:1px solid rgba(143,212,245,.28);border-radius:50%;display:grid;place-items:center;position:relative}
+.r1{width:min(340px,70vw);height:min(340px,70vw);animation:spin 28s linear infinite}
+.r2{width:72%;height:72%;animation:spin 18s linear infinite reverse}
+.r3{width:62%;height:62%;animation:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ring-core{width:120px;height:120px;border-radius:28px;background:linear-gradient(160deg,rgba(6,148,209,.95),rgba(5,112,157,.95));display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;box-shadow:0 18px 40px rgba(6,148,209,.35);transform:rotate(0)}
+.ring-core .big{font-family:var(--font-head);font-size:42px;font-weight:800;line-height:1}
+.ring-core .lbl{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-top:6px;color:#d7f2ff}
+.orbit-dot{position:absolute;width:12px;height:12px;border-radius:50%;background:#69c6f2;box-shadow:0 0 0 6px rgba(105,198,242,.12)}
+.od1{top:10%;right:18%}.od2{bottom:14%;left:14%;background:#f0c86a;box-shadow:0 0 0 6px rgba(240,200,106,.12)}.od3{top:52%;right:6%;background:#f2a06b;box-shadow:0 0 0 6px rgba(242,160,107,.12)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px;max-width:760px}
+.stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 10px;text-align:center;backdrop-filter:blur(4px)}
+.stat .n{font-family:var(--font-head);font-size:22px;font-weight:800;color:#fff;line-height:1}
+.stat .l{font-size:10.5px;color:#aebdca;margin-top:5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+/* agenda */
+.agenda{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.agenda-item{display:flex;gap:14px;align-items:flex-start;background:linear-gradient(180deg,#fff,var(--paper-2));border:1px solid var(--line);border-radius:14px;padding:14px 15px;box-shadow:0 4px 12px rgba(24,36,48,.04);transition:.18s}
+.agenda-item.hoverable{cursor:pointer}
+.agenda-item.hoverable:hover{transform:translateY(-2px);border-color:#b9d8e5;box-shadow:0 10px 22px rgba(24,36,48,.09)}
+.agenda-n{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--teal-l);color:var(--teal-d);font-family:var(--font-head);font-size:12px;font-weight:800;border:1px solid #cde8f3}
+.agenda-item h3{font-size:15px;margin-bottom:3px}
+.agenda-item p{font-size:12.5px;color:var(--ink-soft);margin:0;line-height:1.45}
+/* divider */
+.slide.divider .sheet-inner{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background-image:radial-gradient(650px 430px at 84% 42%,rgba(6,148,209,.3),transparent 70%);padding:54px 58px;overflow:hidden}
 .slide.divider h2{color:#fff;font-size:clamp(38px,5.8vw,70px);letter-spacing:-.035em;max-width:900px}
 .slide.divider .kicker{background:rgba(255,255,255,.1);color:#8fd4f5}
 .slide.divider .subtitle{color:#9fb0bd;font-size:16.5px;max-width:720px;margin-top:12px}
 .slide.divider .big-index{position:absolute;right:46px;top:45px;font-family:var(--font-head);font-size:190px;font-weight:700;color:rgba(255,255,255,.05);line-height:1;pointer-events:none}
 .divider-topics{display:flex;gap:7px;flex-wrap:wrap;margin-top:22px}
 .divider-topics span{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#c5d2dc;border-radius:100px;padding:7px 12px;font-size:12px;font-weight:600}
-
-/* ============================================================
-   SPECIAL LAYOUTS
-   ============================================================ */
-.flow-rail{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
-.flow-node{
-  flex:1 0 122px;background:linear-gradient(180deg,#fff,var(--paper-2));border:1px solid var(--line);
-  border-radius:11px;padding:10px 10px 9px;text-align:left;transition:.18s;border-top:3px solid var(--teal);
-  color:var(--ink);box-shadow:0 2px 6px rgba(24,36,48,.04)
-}
-.flow-node:hover{border-color:#b9d8e5;transform:translateY(-2px)}
-.flow-node .fn-num{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:7px;background:var(--teal-l);color:var(--teal-d);font-family:var(--font-head);font-size:10.5px;font-weight:800;margin-bottom:6px}
-.flow-node .fn-t{display:block;font-family:var(--font-head);font-size:11.5px;font-weight:700;line-height:1.28}
-.flow-node.active-step{background:var(--teal-l);border-color:var(--teal);box-shadow:0 0 0 3px rgba(6,148,209,.13)}
-.flow-node.active-step .fn-num{background:var(--teal);color:#fff}
-.flow-detail{
-  background:linear-gradient(135deg,#fff,#f2f8fb);border:1px solid var(--line);border-radius:14px;
-  padding:17px 18px;margin-top:10px;box-shadow:0 7px 18px rgba(24,36,48,.05)
-}
-.flow-detail .fd-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
-.flow-detail .fd-k{font-size:10.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--teal-d)}
-.flow-detail h3{font-size:18px;color:var(--ink);margin-bottom:5px}
-.flow-detail p{font-size:13.5px;color:var(--ink-soft);margin:0;line-height:1.5}
-.flow-detail code{font-family:var(--font-mono);font-size:11.5px;color:var(--teal-d);background:#fff;border:1px solid var(--line);border-radius:6px;padding:3px 7px;display:inline-block;margin-top:8px}
-.flow-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:8px 13px;font-size:12.5px;font-weight:700;transition:.18s}
-.btn:hover{border-color:var(--teal);background:var(--teal-l);transform:translateY(-1px)}
-.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
-.btn.primary:hover{background:var(--teal-d);border-color:var(--teal-d)}
-
-.role-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
-.role-card{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:14px;min-height:140px}
-.role-card .rk{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
-.role-card h3{font-size:16px;margin-bottom:5px}
-.role-card p{margin:0;font-size:12.5px;color:var(--ink-soft);line-height:1.5}
-.role-card.front{border-top:3px solid var(--teal)}
-.role-card.back{border-top:3px solid var(--amber)}
-.role-card.db{border-top:3px solid var(--green)}
-.role-card .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
-.role-card .tags span{font-size:10.5px;font-weight:650;padding:3px 7px;border-radius:100px;background:var(--paper-2);color:var(--ink-soft);border:1px solid var(--line)}
-.request-path{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:10px}
-.path-node{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;text-align:center;font-size:11.5px;font-weight:700;box-shadow:0 2px 6px rgba(24,36,48,.04)}
-.path-node .pn-s{display:block;font-size:9.5px;color:var(--muted);font-weight:600;margin-top:2px}
-.path-arr{color:var(--coral);font-weight:800;font-size:16px}
-
-.tech-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.tech-card{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:13px;display:flex;gap:12px;align-items:flex-start}
-.tech-mark{
-  width:40px;height:40px;border-radius:11px;flex:none;display:grid;place-items:center;
-  font-family:var(--font-head);font-size:19px;font-weight:800;color:#fff;
-  background:#2e8a60;box-shadow:0 5px 12px rgba(24,36,48,.13)
-}
-.tech-card.express .tech-mark{background:#4a5963}
-.tech-card.react .tech-mark{background:var(--teal)}
-.tech-card.node .tech-mark{background:#4b8b3b}
-.tech-card h3{font-size:15.5px;margin-bottom:3px}
-.tech-card p{font-size:12.5px;color:var(--ink-soft);margin:0;line-height:1.45}
-.tech-card .tech-role{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-d);background:var(--teal-l);border-radius:100px;padding:2px 7px;margin-bottom:4px}
-
-.scenario-card{background:linear-gradient(160deg,#fff,#f1f8fb);border:1px solid var(--line);border-radius:14px;padding:16px}
-.scenario-card .sc-title{display:flex;align-items:center;gap:8px;font-family:var(--font-head);font-weight:800;font-size:16px;margin-bottom:9px}
-.scenario-card .sc-title .badge-s{width:25px;height:25px;border-radius:8px;background:var(--amber-l);color:#7e5a13;display:grid;place-items:center;font-size:11px}
-.scenario-row{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:12.5px;line-height:1.45}
-.scenario-row:last-child{border-bottom:none}
-.scenario-row b{min-width:74px;color:var(--teal-d);font-family:var(--font-head);font-size:12px}
-.scenario-row span{color:var(--ink-soft)}
-
-.terminal{border-radius:10px;overflow:hidden;background:#0f1720;box-shadow:0 9px 20px rgba(0,0,0,.15)}
-.terminal-bar{display:flex;align-items:center;gap:6px;background:#26333d;padding:8px 12px}
-.terminal-bar .t-dot{width:8px;height:8px;border-radius:50%;background:#ff6b6b;opacity:.8}
-.terminal-bar .t-dot:nth-child(2){background:#f6c14f}
-.terminal-bar .t-dot:nth-child(3){background:#48c78e}
-.terminal-bar .t-title{margin-left:8px;font-family:var(--font-mono);font-size:10.5px;color:#9fb0bd}
-.terminal-body{padding:13px 15px;font-family:var(--font-mono);font-size:12px;line-height:1.75;color:#dbe4ec}
-.terminal-line{display:block;white-space:pre-wrap}
-.t-prompt{color:#79cdf5}
-.t-out{color:#c3e88d}
-.t-dim{color:#7d8b98}
-.t-coral{color:#f2a06b}
-
-.tool-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:8px}
-.tool-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;position:relative}
-.tool-card .tool-ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;margin:0 auto 7px;background:var(--teal-l);color:var(--teal-d);font-family:var(--font-head);font-weight:800;font-size:14px}
-.tool-card:nth-child(2) .tool-ico{background:var(--amber-l);color:#7e5a13}
-.tool-card:nth-child(3) .tool-ico{background:var(--coral-l);color:#984823}
-.tool-card:nth-child(4) .tool-ico{background:var(--green-l);color:var(--green)}
-.tool-card .tool-name{font-family:var(--font-head);font-size:13.5px;font-weight:700}
-.tool-card .tool-role{font-size:10.5px;color:var(--muted);margin-top:2px}
-.tool-chain{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:11px;font-size:12px;color:var(--ink-soft)}
-.tool-chain span{padding:6px 10px;border-radius:100px;background:var(--paper-2);border:1px solid var(--line);font-weight:650}
-.tool-chain i{font-style:normal;color:var(--coral);font-weight:800}
-
-.wireframe{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 8px 20px rgba(24,36,48,.06)}
-.wf-bar{display:flex;align-items:center;gap:5px;padding:4px 3px 9px}
-.wf-bar span{width:7px;height:7px;border-radius:50%;background:#dbe4e9}
-.wf-bar span:first-child{background:#efb5ae}
-.wf-bar span:nth-child(2){background:#ecd39a}
-.wf-bar span:nth-child(3){background:#bfe0cf}
-.wf-page{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fbfcfd}
-.wf-header{background:var(--ink);color:#fff;padding:10px 13px;font-family:var(--font-head);font-size:12px;display:flex;justify-content:space-between;align-items:center}
-.wf-header .wf-logo{font-size:11px;font-weight:800;letter-spacing:.1em;color:#8fd4f5}
-.wf-nav{display:flex;gap:6px;font-size:9px;color:#c2ced7}
-.wf-nav span{padding:3px 6px;border:1px solid rgba(255,255,255,.16);border-radius:4px}
-.wf-main{display:grid;grid-template-columns:1.3fr .7fr;gap:7px;padding:7px}
-.wf-hero{background:linear-gradient(135deg,var(--teal-l),#fff);border:1px solid #d6eaf3;border-radius:6px;padding:11px}
-.wf-hero .wf-line{height:5px;border-radius:5px;background:#c8dce6;margin:6px 0;width:90%}
-.wf-hero .wf-line.short{width:60%}
-.wf-hero .wf-line.title{height:9px;background:var(--teal);width:75%;margin-bottom:9px}
-.wf-side{background:var(--paper-2);border:1px solid var(--line);border-radius:6px;padding:8px;display:grid;gap:5px}
-.wf-side div{height:20px;border-radius:4px;background:#fff;border:1px solid #e3eaee}
-.wf-footer{background:var(--paper-2);border-top:1px solid var(--line);padding:7px 11px;font-size:8.5px;color:var(--muted);display:flex;justify-content:space-between}
-.wf-label{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
-.layer-cards{display:grid;gap:7px}
-.layer-card{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
-.layer-card .lc-n{width:25px;height:25px;border-radius:7px;display:grid;place-items:center;font-family:var(--font-head);font-size:11px;font-weight:800;background:var(--teal-l);color:var(--teal-d)}
-.layer-card:nth-child(2) .lc-n{background:var(--amber-l);color:#7e5a13}
-.layer-card:nth-child(3) .lc-n{background:var(--coral-l);color:#984823}
-.layer-card b{font-size:12.5px;display:block;line-height:1.2}
-.layer-card span{font-size:11px;color:var(--muted);line-height:1.35}
-
-.cmd-table td:first-child{text-align:center;width:48px}
-.checkbox{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;position:relative}
-.checkbox input{appearance:none;width:18px;height:18px;border:2px solid #c5d2da;border-radius:5px;background:#fff;cursor:pointer;margin:0;transition:.15s}
-.checkbox input:checked{background:var(--green);border-color:var(--green)}
-.checkbox input:checked::after{content:"âœ“";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800}
-.env-progress{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800;color:var(--teal-d);background:var(--teal-l);border:1px solid #bfe3f1;border-radius:100px;padding:5px 11px}
-.env-progress .pulse-dot{width:6px;height:6px;border-radius:50%;background:var(--teal)}
-.cmd-table tr.row-done td{background:var(--green-l)!important;color:var(--green)}
-.cmd-table tr.row-done td:first-child{color:var(--green)}
-
-.serp{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px 18px;box-shadow:0 8px 22px rgba(24,36,48,.06)}
-.serp .serp-url{font-size:11.5px;color:#4f7a4a;margin-bottom:3px;word-break:break-all}
-.serp .serp-title{font-size:18px;line-height:1.25;color:#1a4f9c;margin-bottom:3px;font-weight:600}
-.serp .serp-desc{font-size:12.5px;line-height:1.5;color:#4e5e67}
-.serp .serp-query{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--ink);border:1px solid var(--line);background:var(--paper);border-radius:100px;padding:5px 10px;margin-bottom:12px}
-.serp .serp-query .q-ico{width:16px;height:16px;border:2px solid var(--teal);border-radius:50%;position:relative;display:inline-block}
-.serp .serp-query .q-ico::after{content:"";position:absolute;width:2px;height:6px;background:var(--teal);right:-3px;bottom:-3px;transform:rotate(-45deg);border-radius:2px}
-
-.seo-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 13px}
-.seo-card .seo-k{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--teal-d);margin-bottom:5px}
-.seo-card h3{font-size:14.5px;margin-bottom:4px}
-.seo-card p{font-size:12px;color:var(--ink-soft);margin:0 0 7px;line-height:1.45}
-.seo-card code{display:block;background:var(--paper-2);border:1px solid var(--line);border-radius:6px;padding:5px 7px;font-family:var(--font-mono);font-size:10.5px;color:var(--teal-d);white-space:pre-wrap;word-break:break-word}
-
-.a11y-card{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:15px;border-top:3px solid var(--teal)}
-.a11y-card:nth-child(2){border-top-color:var(--amber)}
-.a11y-card:nth-child(3){border-top-color:var(--coral)}
-.a11y-card h3{font-size:16px;margin-bottom:5px}
-.a11y-card p{font-size:13px;color:var(--ink-soft);margin:0;line-height:1.5}
-.a11y-card .ico{background:var(--paper-2);color:var(--ink);font-family:var(--font-head);font-size:12px;font-weight:800}
-
-.example-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.example-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px}
-.example-card h3{font-size:14px;margin-bottom:5px}
-.example-card p{font-size:12px;color:var(--ink-soft);margin:0 0 7px;line-height:1.45}
-.mini-code{background:#0f1720;color:#dbe4ec;border-radius:7px;padding:8px 9px;font-family:var(--font-mono);font-size:10px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
-.mini-code .tag{color:#82aaff}
-.mini-code .attr{color:#f78c6c}
-.mini-code .str{color:#c3e88d}
-
-.aria-demo{background:linear-gradient(150deg,#fff,#eff8fc);border:1px solid var(--line);border-radius:13px;padding:14px;margin-top:10px}
-.aria-demo .demo-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.demo-btn{border:1px solid var(--teal);background:var(--teal);color:#fff;border-radius:9px;padding:8px 12px;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:7px}
-.demo-btn:hover{background:var(--teal-d)}
-.demo-btn .burger{font-size:14px}
-.demo-menu{list-style:none;margin:9px 0 0;padding:7px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 7px 16px rgba(24,36,48,.07);display:grid;gap:3px}
-.demo-menu[hidden]{display:none}
-.demo-menu li{padding:7px 9px;border-radius:6px;font-size:12px;color:var(--ink-soft)}
-.demo-menu li:hover{background:var(--teal-l);color:var(--teal-d)}
-.demo-state{font-family:var(--font-mono);font-size:11px;color:var(--teal-d);background:#fff;border:1px solid var(--line);border-radius:7px;padding:5px 8px;white-space:nowrap}
-.demo-note{font-size:11.5px;color:var(--ink-soft);margin:8px 0 0;line-height:1.45}
-
-.practice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.practice-item{display:flex;align-items:flex-start;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 11px;font-size:12.5px;line-height:1.45;color:var(--ink-soft);transition:.18s;cursor:pointer}
-.practice-item:hover{border-color:var(--teal);background:var(--teal-l)}
-.practice-item .p-n{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--teal-l);color:var(--teal-d);font-family:var(--font-head);font-size:10px;font-weight:800}
-.practice-item.done{background:var(--green-l);border-color:#bfe0cf;color:var(--green)}
-.practice-item.done .p-n{background:var(--green);color:#fff}
-.practice-item .p-txt b{color:var(--ink);font-weight:700}
-.why-card{background:linear-gradient(160deg,#fff,#f1f8fb);border:1px solid var(--line);border-radius:12px;padding:13px}
-.why-card h3{font-size:14px;margin-bottom:4px}
-.why-card p{font-size:12.5px;color:var(--ink-soft);margin:0;line-height:1.45}
-
+/* flow */
+.flow{display:grid;gap:8px}
+.flow-step{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 11px;box-shadow:0 2px 6px rgba(24,36,48,.03)}
+.flow-dot{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none;background:var(--teal-l);color:var(--teal-d);font-family:var(--font-head);font-size:11px;font-weight:800}
+.flow-dot.ok{background:var(--green-l);color:var(--green)}
+.flow-step b{display:block;font-size:13px;color:var(--ink);line-height:1.25}
+.flow-step span{display:block;font-size:12px;color:var(--ink-soft);margin-top:2px;line-height:1.45}
+/* mini cards */
+.grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mini-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.mini-card .ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-family:var(--font-head);font-size:11px;font-weight:800;margin-bottom:8px}
+.ic.teal{background:var(--teal-l);color:var(--teal-d)} .ic.amber{background:var(--amber-l);color:#8a5d00} .ic.green{background:var(--green-l);color:var(--green)} .ic.coral{background:var(--coral-l);color:#984823}
+.mini-card h4{font-size:13px;margin-bottom:4px}
+.mini-card p{font-size:11.5px;color:var(--ink-soft);margin:0;line-height:1.45}
+/* quiz */
 .quiz-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .quiz-q{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:11px 12px}
 .quiz-q .q{font-size:12.2px;font-weight:750;line-height:1.4;margin-bottom:7px;display:flex;gap:6px;align-items:flex-start}
@@ -522,20 +172,12 @@ pre .muted-code{color:#8a9bab}
 .opt.correct{background:var(--green-l);border-color:var(--green);color:var(--green);font-weight:700}
 .opt.wrong{background:var(--red-l);border-color:var(--red);color:var(--red)}
 .opt.locked{cursor:default}
-.opt.locked:hover{border-color:var(--line);background:var(--paper)}
 .expl{display:none;margin-top:7px;font-size:11px;color:var(--ink-soft);border-left:3px solid var(--amber);padding-left:8px;line-height:1.4}
 .expl.show{display:block;animation:fadeIn .25s}
 .quiz-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;flex-wrap:wrap}
 .quiz-score{font-family:var(--font-head);font-size:13px;font-weight:800;color:var(--teal-d);background:var(--teal-l);border:1px solid #bfe3f1;border-radius:100px;padding:7px 13px;font-variant-numeric:tabular-nums}
 .quiz-hint{font-size:11.5px;color:var(--muted)}
-
-.recap-table td:first-child{width:30%}
-.recap-table td:last-child{color:var(--ink-soft)}
-.action-card{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 11px}
-.action-card .a-n{width:25px;height:25px;border-radius:8px;display:grid;place-items:center;background:var(--teal-l);color:var(--teal-d);font-family:var(--font-head);font-size:11px;font-weight:800;flex:none}
-.action-card b{display:block;font-size:12.5px;line-height:1.3;margin-bottom:2px}
-.action-card span{font-size:11.5px;color:var(--ink-soft);line-height:1.4}
-
+/* closing */
 .closing-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:48px;align-items:center;width:100%}
 .closing-check{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:rgba(6,148,209,.14);border:1px solid rgba(138,212,240,.4);margin:0 auto;box-shadow:0 0 0 18px rgba(6,148,209,.06)}
 .closing-check span{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:var(--teal);color:#fff;font-size:34px;box-shadow:0 12px 28px rgba(6,148,209,.35)}
@@ -545,15 +187,8 @@ pre .muted-code{color:#8a9bab}
 .closing-item b{color:#fff;display:block;font-size:13.5px;margin-bottom:2px}
 .closing-item span{color:#aabac6;font-size:12.5px}
 .slide.title .closing-sub{color:#b7c4cf;font-size:16px;margin-top:14px;max-width:600px;line-height:1.6}
-
-/* ============================================================
-   NAVIGATION DOCK
-   ============================================================ */
-.dock{
-  position:fixed;bottom:13px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;z-index:50;
-  background:rgba(17,24,31,.9);border:1px solid rgba(255,255,255,.12);padding:7px 11px;border-radius:100px;
-  backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.38);max-width:calc(100vw - 20px)
-}
+/* dock */
+.dock{position:fixed;bottom:13px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;z-index:50;background:rgba(17,24,31,.9);border:1px solid rgba(255,255,255,.12);padding:7px 11px;border-radius:100px;backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.38);max-width:calc(100vw - 20px)}
 .nav-btn{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-size:16px;display:grid;place-items:center;transition:.2s;flex:none}
 .nav-btn:hover{background:var(--teal);border-color:var(--teal);transform:translateY(-1px)}
 .nav-btn:disabled{opacity:.3;cursor:not-allowed;transform:none}
@@ -566,1003 +201,628 @@ pre .muted-code{color:#8a9bab}
 .dot-btn.active{background:var(--amber);width:18px;border-radius:100px}
 .hint-key{color:#7d8b98;font-size:10.5px;padding:0 3px;white-space:nowrap}
 .kbd{font-family:var(--font-mono);font-size:9.5px;border:1px solid rgba(255,255,255,.25);border-bottom-width:2px;border-radius:4px;padding:1px 4px;color:#cfd8e0}
-@media(max-width:980px){.hint-key{display:none}.dots{display:none}}
-@media(max-width:600px){.progress-track{width:110px}.dock-count{min-width:50px;font-size:11px}}
-
-/* ============================================================
-   ANIMATION
-   ============================================================ */
 .reveal{opacity:0;transform:translateY(13px);transition:opacity .48s ease,transform .48s cubic-bezier(.2,.8,.25,1)}
 .slide.active .reveal{opacity:1;transform:none}
-.slide.active .reveal:nth-child(1){transition-delay:.03s}
-.slide.active .reveal:nth-child(2){transition-delay:.08s}
-.slide.active .reveal:nth-child(3){transition-delay:.13s}
-.slide.active .reveal:nth-child(4){transition-delay:.18s}
-.slide.active .reveal:nth-child(5){transition-delay:.23s}
-.slide.active .reveal:nth-child(6){transition-delay:.28s}
-.slide.active .card,.slide.active .tech-card,.slide.active .role-card,.slide.active .a11y-card,.slide.active .illus-frame,.slide.active .scenario-card,.slide.active .serp,.slide.active .terminal,.slide.active .code-wrap,.slide.active .flow-detail,.slide.active .quiz-q,.slide.active .seo-card,.slide.active .example-card{
-  animation:cardRise .45s cubic-bezier(.2,.8,.25,1) both
-}
-@keyframes cardRise{from{opacity:0;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
-  .reveal{opacity:1;transform:none}
-}
-
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
-@media(max-width:1180px){
-  .title-grid{grid-template-columns:1fr;gap:26px}
-  .hero-stack{display:none}
-  .slide.title .sheet-inner{padding:34px 40px}
-  .slide.divider .sheet-inner{padding:44px 46px}
-  .split-wide,.split-code{grid-template-columns:1fr}
-  .code-pair{grid-template-columns:1fr}
-  .quiz-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .example-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:900px){
-  .slide{padding:10px 10px 60px}
-  .sheet{border-radius:15px}
-  .sheet-inner{padding:20px 22px 16px}
-  .sheet-foot{padding:0 18px;font-size:10.5px}
-  .g3,.g4,.role-grid,.example-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .tech-grid{grid-template-columns:1fr}
-  .bullets.two-col{grid-template-columns:1fr}
-  .practice-grid{grid-template-columns:1fr}
-  .two-col{grid-template-columns:1fr}
-  .closing-hero{grid-template-columns:1fr;gap:24px}
-  .slide.title h1{font-size:clamp(36px,8vw,60px)}
-  .partner-logo{top:16px;right:18px;padding:6px 10px;border-radius:9px}
-  .partner-logo img{height:22px}
-  .foot-logo{height:14px}
-}
-@media(max-width:640px){
-  .slide{padding:7px 7px 58px}
-  .sheet-inner{padding:17px 15px 12px;font-size:14px}
-  .g2,.g3,.g4,.role-grid,.tech-grid,.quiz-grid,.example-grid{grid-template-columns:1fr}
-  .head-row{display:block}
-  .head-row .num{margin-top:7px;display:inline-block}
-  .sheet-foot{padding:0 13px;height:36px;flex-basis:36px}
-  .slide.divider .big-index{font-size:105px;right:16px;top:20px}
-  .slide.divider .sheet-inner,.slide.title .sheet-inner{padding:28px 22px}
-  .partner-logo{display:none}
-  .partner-logo img{height:18px}
-  .sheet-foot .foot-right{gap:10px}
-  .foot-logo{height:12px}
-  .tool-row{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .serp .serp-title{font-size:16px}
-  .hint-key{display:none}
-  pre.small,pre.tiny{max-height:360px}
-  .illus{max-height:215px}
-}
-
-/* ============================================================
-   PRINT
-   ============================================================ */
-@media print{
-  body{overflow:visible;background:#fff;height:auto}
-  #deck{height:auto}
-  .slide{display:flex!important;position:relative;page-break-after:always;height:100vh;padding:0}
-  .dock{display:none}
-  .sheet{box-shadow:none;border-radius:0;width:100%}
-  .sheet-inner{overflow:visible}
-}
-
-/* ============================================================
-   DAY 4 Â· SHARED MICRO-COMPONENTS
-   ============================================================ */
-/* console output window */
-.console-out{background:#0f1720;border:1px solid #223140;border-radius:10px;overflow:hidden;box-shadow:0 8px 20px rgba(15,23,32,.16)}
-.console-head{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#151f29;border-bottom:1px solid #223140;color:#8fa2b0;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase}
-.dotrow{display:flex;gap:4px}
-.dotrow i{width:7px;height:7px;border-radius:50%;background:#3a4a55}
-.dotrow i:nth-child(1){background:#e0605a}
-.dotrow i:nth-child(2){background:#e0b050}
-.dotrow i:nth-child(3){background:#4fae6e}
-.console-out pre{margin:0;padding:8px 11px;background:transparent;border:none;border-radius:0;color:#c3e88d;font-family:var(--font-mono);font-size:11.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word;max-height:none}
-.console-out.err pre{color:#ff9b9b}
-.console-out .win{color:#8fa2b0}
-
-/* generic dark log used by demos */
-.demo-line{font-family:var(--font-mono);font-size:10.5px;background:#0f1720;color:#c3e88d;border-radius:8px;padding:8px 10px;line-height:1.55;white-space:pre-wrap;word-break:break-word;min-height:56px}
-.demo-note{font-size:10.5px;color:var(--ink-soft);line-height:1.4;margin-top:5px}
-.demo-note b{color:var(--ink)}
-
-/* numbered step list */
-.steps-list{display:grid;gap:5px}
-.steps-list>div{display:flex;gap:9px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 9px}
-.steps-list b{width:18px;height:18px;border-radius:6px;background:var(--teal-l);color:var(--teal-d);display:grid;place-items:center;font-size:9.5px;font-family:var(--font-head);flex:none;margin-top:1px}
-.steps-list span{font-size:11px;line-height:1.38;color:var(--ink-soft)}
-.steps-list span b{display:inline;width:auto;height:auto;background:none;color:var(--ink);font-family:var(--font-body);font-size:inherit;margin:0}
-
-/* file tree */
-.tree-box{background:#0f1720;border:1px solid #223140;border-radius:10px;padding:10px 12px;font-family:var(--font-mono);font-size:10.5px;line-height:1.6;color:#c9d6df;white-space:pre;overflow-x:auto}
-.tree-box .t-dir{color:#7fc7ea}
-.tree-box .t-file{color:#c3e88d}
-.tree-box .t-note{color:#8fa2b0}
-
-/* before / after compare */
-.compare-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
-.compare-cell{background:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 9px}
-.compare-cell .cc-k{display:block;font-family:var(--font-head);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
-.compare-cell.old{border-color:#ecd39a;background:var(--amber-l)}
-.compare-cell.new{border-color:#bfe0cf;background:var(--green-l)}
-.compare-cell code{font-family:var(--font-mono);font-size:10px;color:var(--ink);line-height:1.5;white-space:pre-wrap;display:block}
-
-/* ============================================================
-   DAY 4 Â· PROMISES
-   ============================================================ */
-.state-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
-.state-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 10px;position:relative;overflow:hidden}
-.state-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line)}
-.state-card.pending::before{background:var(--amber)}
-.state-card.fulfilled::before{background:var(--green)}
-.state-card.rejected::before{background:var(--red)}
-.state-card b{display:block;font-family:var(--font-head);font-size:12.5px;color:var(--ink);margin-bottom:2px}
-.state-card span{font-size:10.5px;line-height:1.38;color:var(--ink-soft);display:block}
-
-.promise-lab{background:linear-gradient(150deg,#f7fbfd,#eef8fc);border:1px solid var(--line);border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:9px;align-self:start}
-.promise-state-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.state-badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;font-family:var(--font-head);font-weight:700;font-size:10.5px;letter-spacing:.04em;border:1px solid}
-.state-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
-.state-badge.pending{background:var(--amber-l);border-color:#ecd39a;color:#8a5d00}
-.state-badge.fulfilled{background:var(--green-l);border-color:#bfe0cf;color:#1d5f43}
-.state-badge.rejected{background:var(--red-l);border-color:#f0c4c0;color:var(--red)}
-.promise-btns{display:flex;gap:6px;flex-wrap:wrap}
-.promise-btns .btn{padding:5px 10px;font-size:10.5px}
-.promise-btns .btn.reject{background:var(--red-l);border-color:#f0c4c0;color:var(--red)}
-.promise-btns .btn.reject:hover{background:var(--red);border-color:var(--red);color:#fff}
-
-/* async timeline */
-.timeline{display:grid;gap:6px;margin-top:7px}
-.timeline-row{display:grid;grid-template-columns:auto 1fr;gap:9px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:9px;padding:6px 10px}
-.timeline-row .t-time{font-family:var(--font-mono);font-size:9.5px;font-weight:700;color:var(--teal-d);background:var(--teal-l);border-radius:6px;padding:2px 7px;white-space:nowrap}
-.timeline-row .t-text{font-size:11.5px;color:var(--ink-soft);line-height:1.35}
-.timeline-row .t-text b{color:var(--ink)}
-.timeline-row.late{border-color:#bfe0cf;background:var(--green-l)}
-.timeline-row.late .t-time{background:#d6efe2;color:#1d5f43}
-
-.async-demo{background:linear-gradient(150deg,#f7fbfd,#eef8fc);border:1px solid var(--line);border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:8px;align-self:start}
-.async-demo .btn{align-self:flex-start;padding:6px 11px;font-size:11px}
-
-/* ============================================================
-   DAY 4 Â· ARRAY METHODS
-   ============================================================ */
-.method-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.method-card{background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 11px;position:relative;overflow:hidden}
-.method-card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--teal)}
-.method-card.map::before{background:var(--teal)}
-.method-card.filter::before{background:var(--amber)}
-.method-card.reduce::before{background:var(--green)}
-.method-card h3{font-family:var(--font-head);font-size:13px;margin:2px 0 3px;color:var(--ink)}
-.method-card p{font-size:11px;line-height:1.4;color:var(--ink-soft);margin:0 0 5px}
-.method-card .mc-out{font-family:var(--font-mono);font-size:9.5px;line-height:1.5;color:var(--teal-d);background:var(--teal-l);border-radius:7px;padding:6px 8px;white-space:pre-wrap;word-break:break-word}
-.method-card.filter .mc-out{background:var(--amber-l);color:#8a5d00}
-.method-card.reduce .mc-out{background:var(--green-l);color:#1d5f43}
-
-.method-lab{background:linear-gradient(150deg,#f7fbfd,#eef8fc);border:1px solid var(--line);border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:9px;align-self:start}
-.method-tabs{display:flex;gap:6px;flex-wrap:wrap}
-.method-tabs .btn{padding:5px 10px;font-size:10.5px}
-.method-tabs .btn.active{background:var(--teal);border-color:var(--teal);color:#fff}
-.method-source{font-family:var(--font-mono);font-size:9.5px;color:var(--ink-soft);background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 9px;white-space:pre-wrap}
-.method-lab .demo-line{min-height:74px}
-
-/* ============================================================
-   DAY 4 Â· DASHBOARD DEMO
-   ============================================================ */
-.dash-demo{background:linear-gradient(160deg,#fff,#eef8fc);border:1px solid var(--line);border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:8px;align-self:start}
-.dash-toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.dash-toolbar .btn{padding:5px 10px;font-size:10.5px}
-.dash-toolbar select{flex:1 1 120px;min-width:0;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:10.5px;background:#fff;color:var(--ink)}
-.dash-mode{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--ink-soft);white-space:nowrap}
-.dash-mode input{accent-color:var(--red)}
-.dash-list{list-style:none;margin:0;display:grid;gap:4px;min-height:88px}
-.dash-list li{display:flex;justify-content:space-between;gap:8px;background:#fff;border:1px solid var(--line);border-radius:7px;padding:4px 8px;font-size:10.5px;line-height:1.35}
-.dash-list li b{font-weight:700;color:var(--ink)}
-.dash-list li .d-dept{color:var(--teal-d);font-weight:700;font-size:9.5px;letter-spacing:.04em;text-transform:uppercase}
-.dash-list li .d-sal{font-family:var(--font-mono);font-size:9.5px;color:var(--ink-soft);white-space:nowrap}
-.dash-total{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed var(--line);padding-top:6px;font-size:11px;color:var(--ink-soft)}
-.dash-total b{font-family:var(--font-head);font-size:13px;color:var(--teal-d)}
-.dash-msg{font-size:10px;color:var(--muted);min-height:13px;line-height:1.3}
-.dash-msg.err{color:var(--red);font-weight:600}
-
-/* checklist */
-.check-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-.check-item{display:flex;gap:7px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:7px;padding:5px 8px}
-.check-item b{width:16px;height:16px;border-radius:50%;background:var(--teal-l);color:var(--teal-d);display:grid;place-items:center;font-size:8.5px;flex:none;margin-top:1px;font-family:var(--font-head)}
-.check-item span{font-size:10.5px;line-height:1.35;color:var(--ink-soft)}
-
-/* ============================================================
-   COMPACT HEIGHT Â· keep every slide on a single screen
-   ============================================================ */
-@media (max-height: 880px){
-  .sheet-inner{padding:16px 30px 12px;font-size:13.5px;line-height:1.5}
-  .kicker{font-size:9.5px;padding:4px 9px;margin-bottom:6px;letter-spacing:.13em}
-  .kicker .dot{width:5px;height:5px}
-  .head-row{margin-bottom:10px;gap:12px}
-  .head-row h2{font-size:24px;padding-bottom:7px}
-  .head-row h2::after{width:38px;height:2px}
-  .subtitle{font-size:12.5px;margin-top:4px;line-height:1.4}
-  .num{font-size:9.5px;padding:3px 8px}
-  .lead{font-size:13px;line-height:1.5}
-  h3{font-size:15px}
-  h4{font-size:13px}
-  p{line-height:1.45}
-  .subhead{font-size:11.5px;padding:3px 8px;margin:7px 0 5px}
-  .bullets{gap:3px;margin:5px 0}
-  .bullets li{font-size:12.5px;padding:3px 7px 3px 24px;line-height:1.42}
-  .bullets li::before{top:9px;left:8px;width:7px;height:7px}
-  .callout{padding:7px 11px;font-size:12px;line-height:1.45;margin-top:7px}
-  .grid{gap:9px}
-  .two-col{gap:11px}
-  .split-wide{gap:13px}
-  .split-code{gap:13px}
-  .code-pair{gap:11px}
-  .example-grid{gap:7px}
-  .example-card{padding:9px;border-radius:10px}
-  .example-card h3{font-size:12.5px;margin-bottom:3px}
-  .example-card p{font-size:11px;margin-bottom:5px;line-height:1.35}
-  .mini-code{font-size:8.6px;line-height:1.42;padding:6px 7px;border-radius:6px}
-  .why-card{padding:9px;border-radius:10px}
-  .why-card h3{font-size:12.5px;margin-bottom:3px}
-  .why-card p{font-size:11.5px;line-height:1.38}
-  .card{padding:11px;border-radius:11px}
-  .card h3{font-size:13.5px}
-  .card p{font-size:11.5px;line-height:1.4}
-  .card .ico{width:26px;height:26px;font-size:10.5px;margin-bottom:6px}
-  .scenario-card{padding:11px;border-radius:11px}
-  .scenario-card .sc-title{font-size:13.5px;margin-bottom:6px}
-  .scenario-row{padding:5px 0;font-size:11.5px;line-height:1.38}
-  .scenario-row b{font-size:11px;min-width:64px}
-  .panel{padding:9px 11px;border-radius:10px}
-  .panel .tag{font-size:9.5px;margin-bottom:5px}
-  table.tbl{font-size:11.5px}
-  table.tbl th{padding:5px 8px;font-size:9.5px}
-  table.tbl td{padding:5px 8px;line-height:1.38}
-  table.tbl.compact td{padding:3.5px 8px;font-size:11px}
-  table.tbl.compact th{padding:5px 8px}
-  .chips{gap:5px}
-  .chip{padding:3px 8px;font-size:10.5px}
-  .bignum{font-size:28px}
-  .demo-note{font-size:10.5px;margin-top:5px;line-height:1.38}
-  .practice-grid{gap:6px}
-  .practice-item{padding:7px 8px;font-size:11px;line-height:1.38;border-radius:8px}
-  .practice-item .p-n{width:19px;height:19px;font-size:9px}
-  .illus{max-height:230px}
-  .illus-wide{max-height:228px}
-  .illus-frame{padding:7px;border-radius:11px}
-  .illus-cap{font-size:10px;margin-top:4px}
-  .code-head{padding:5px 9px;font-size:10.5px}
-  .copy-btn{padding:2px 8px;font-size:9.5px}
-  pre{padding:9px 11px}
-  pre.small{font-size:9.4px;line-height:1.38;max-height:calc(100vh - 318px)}
-  pre.tiny{font-size:9.1px;line-height:1.36;max-height:calc(100vh - 318px)}
-  .slide.title h1{font-size:clamp(32px,4.2vw,52px)}
-  .slide.title .sub{font-size:14.5px;margin-top:12px;line-height:1.5}
-  .slide.title .meta{margin-top:16px;gap:7px}
-  .slide.title .meta .m{padding:5px 10px;font-size:11.5px}
-  .title-badge{font-size:10.5px;margin-bottom:12px}
-  .title-badge .ln{width:26px}
-  .hero-stack{gap:9px;width:min(360px,100%)}
-  .hero-layer{padding:11px 13px;border-radius:12px;gap:11px}
-  .hero-layer .hl-ico{width:36px;height:36px;border-radius:10px}
-  .hero-layer .hl-t{font-size:15px}
-  .hero-layer .hl-s{font-size:10.5px}
-  .hero-stack-note{font-size:10.5px;margin-top:9px}
-  .slide.title .closing-sub{font-size:13.5px;margin-top:10px;line-height:1.5}
-  .closing-hero{gap:28px}
-  .closing-check{width:92px;height:92px;box-shadow:0 0 0 13px rgba(6,148,209,.06)}
-  .closing-check span{width:58px;height:58px;font-size:25px}
-  .closing-list{gap:6px;margin-top:12px}
-  .closing-item{padding:7px 10px;font-size:11.5px;border-radius:9px}
-  .closing-item b{font-size:12px;margin-bottom:1px}
-  .closing-item span{font-size:11px}
-  .slide.title .sheet-inner{padding:30px 40px 20px}
-  /* day 4 micro-components */
-  .console-out pre{font-size:10.5px;padding:7px 9px;line-height:1.5}
-  .console-head{padding:5px 9px;font-size:9px}
-  .demo-line{font-size:10px;padding:6px 8px;min-height:48px}
-  .steps-list span{font-size:10.5px}
-  .steps-list b{width:16px;height:16px;font-size:8.5px}
-  .tree-box{font-size:9.6px;line-height:1.52;padding:8px 10px}
-  .compare-cell{padding:6px 8px}
-  .compare-cell code{font-size:9.3px}
-  .state-card{padding:8px 9px}
-  .state-card b{font-size:11.5px}
-  .state-card span{font-size:10px}
-  .promise-lab{padding:10px;gap:7px}
-  .promise-btns .btn{font-size:10px;padding:5px 8px}
-  .timeline-row{padding:5px 9px}
-  .timeline-row .t-text{font-size:10.5px}
-  .async-demo{padding:10px;gap:6px}
-  .method-card{padding:8px 9px}
-  .method-card h3{font-size:12px}
-  .method-card p{font-size:10.5px}
-  .method-card .mc-out{font-size:9px;padding:5px 7px}
-  .method-lab{padding:10px;gap:7px}
-  .method-lab .demo-line{min-height:64px}
-  .dash-demo{padding:10px;gap:6px}
-  .dash-list li{padding:3px 7px;font-size:10px}
-  .dash-list{min-height:78px}
-  .check-item{padding:4px 7px}
-  .check-item span{font-size:10px}
-}
-
-/* 720p projectors: one extra notch of density */
-@media (max-height: 760px){
-  .head-row h2{font-size:22px}
-  .subtitle{font-size:12px}
-  .mini-code{font-size:8.1px;line-height:1.36;padding:5px 6px}
-  .example-card{padding:8px}
-  .example-card h3{font-size:12px}
-  .example-card p{font-size:10.5px;margin-bottom:4px}
-  .example-grid{gap:6px}
-  table.tbl.compact td{padding:3px 8px}
-  table.tbl td{padding:4px 8px}
-  .recap-table td{font-size:10px;padding:2.5px 8px}
-  .recap-table th{padding:4px 8px}
-  pre.small,pre.tiny{max-height:calc(100vh - 300px)}
-  .callout{padding:6px 10px;font-size:11.5px}
-  .bullets li{font-size:12px;padding:2.5px 7px 2.5px 23px}
-  .scenario-row{padding:4px 0}
-  .illus{max-height:200px}
-  .illus-wide{max-height:200px}
-  .illus-bubble{max-height:150px}
-  .closing-item{padding:6px 9px}
-  .closing-list{gap:5px;margin-top:9px}
-  .console-out pre{font-size:10px;padding:6px 8px}
-  .steps-list{gap:4px}
-  .steps-list>div{padding:4px 8px}
-  .tree-box{font-size:9.1px;padding:7px 9px}
-  .state-grid{gap:6px}
-  .state-card{padding:7px 8px}
-  .state-card b{font-size:11px}
-  .state-card span{font-size:9.5px}
-  .promise-lab{padding:9px;gap:6px}
-  .promise-state-row{gap:6px}
-  .timeline{gap:4px}
-  .timeline-row{padding:4px 8px}
-  .method-grid{gap:6px}
-  .method-card{padding:7px 8px}
-  .method-card p{font-size:10px}
-  .method-lab{padding:9px;gap:6px}
-  .dash-demo{padding:9px;gap:5px}
-  .dash-list{gap:3px;min-height:72px}
-  .dash-list li{font-size:9.7px;padding:3px 6px}
-  .check-grid{gap:4px}
-  .check-item{padding:3.5px 6px}
-  .check-item span{font-size:9.7px}
-}
-
+.slide.active .reveal:nth-child(1){transition-delay:.03s}.slide.active .reveal:nth-child(2){transition-delay:.08s}.slide.active .reveal:nth-child(3){transition-delay:.13s}.slide.active .reveal:nth-child(4){transition-delay:.18s}.slide.active .reveal:nth-child(5){transition-delay:.23s}.slide.active .reveal:nth-child(6){transition-delay:.28s}
+@media(max-width:1180px){.title-grid{grid-template-columns:1fr;gap:26px}.title-visual{display:none}.split-code{grid-template-columns:1fr}.quiz-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.slide{padding:10px 10px 60px}.sheet{border-radius:15px}.sheet-inner{padding:20px 22px 16px}.g3,.g4,.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}.two-col,.agenda,.closing-hero{grid-template-columns:1fr}.partner-logo{top:16px;right:18px;padding:6px 10px;border-radius:9px}.partner-logo img{height:22px}}
+@media(max-width:640px){.sheet-inner{padding:17px 15px 12px;font-size:14px}.g2,.g3,.g4,.grid-4,.quiz-grid,.agenda{grid-template-columns:1fr}.head-row{display:block}.head-row .num{margin-top:7px;display:inline-block}.slide.divider .big-index{font-size:105px;right:16px;top:20px}.slide.divider .sheet-inner,.slide.title .sheet-inner{padding:28px 22px}.partner-logo{display:none}.dots,.hint-key{display:none}.progress-track{width:110px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+@media print{body{overflow:visible;background:#fff;height:auto}#deck{height:auto}.slide{display:flex!important;position:relative;page-break-after:always;height:100vh;padding:0}.dock{display:none}.sheet{box-shadow:none;border-radius:0;width:100%}.sheet-inner{overflow:visible}}
 </style>
 </head>
 <body>
-<div id="deck"><section class="slide title" aria-hidden="true" data-slide="1">
-  <div class="sheet">
-    <div class="sheet-inner">
-
-      <div class="partner-logo"><img src="assets/koenig-logo.svg" alt="Koenig Solutions"></div>
-      <div class="title-grid">
-        <div>
-          <div class="reveal"><div class="title-badge"><span class="ln"></span> MERN STACK &middot; DAY 13</div></div>
-          <div class="reveal"><h1>Authentication,<br>Authorization &amp;<br><span class="em">Security</span></h1></div>
-          <div class="reveal"><p class="subtitle">Secure the ABC Bank application with bcrypt, JWT, protected routes, RBAC, CORS, Helmet, and rate limiting.</p></div>
-          <div class="reveal meta">
-            <span class="meta-pill"><span class="meta-dot teal"></span>Day 13 of 15</span>
-            <span class="meta-pill"><span class="meta-dot amber"></span>ABC Bank Security</span>
-            <span class="meta-pill"><span class="meta-dot coral"></span>Full-Stack &middot; Backend</span>
-          </div>
-        </div>
-        <div class="title-visual reveal">
-          <div class="ring r1"><div class="ring r2"><div class="ring r3">
-            <div class="ring-core">
-              <div class="big">A</div>
-              <div class="lbl">Auth</div>
-            </div>
-          </div></div></div>
-          <div class="orbit-dot od1"></div>
-          <div class="orbit-dot od2"></div>
-          <div class="orbit-dot od3"></div>
+<div id="deck">
+<section class="slide title active" aria-hidden="false" data-slide="1">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="partner-logo"><img src="assets/koenig-logo.svg" alt="Koenig Solutions"></div>
+    <div class="title-grid">
+      <div>
+        <div class="reveal"><div class="title-badge"><span class="ln"></span> MERN STACK &middot; DAY 13</div></div>
+        <div class="reveal"><h1>Authentication,<br>Authorization &amp;<br><span class="em">Security</span></h1></div>
+        <div class="reveal"><p class="sub">Secure the Student Management System with MongoDB, Mongoose, bcrypt, JWT, protected routes, RBAC, CORS, Helmet, and rate limiting.</p></div>
+        <div class="reveal meta">
+          <span class="meta-pill"><span class="meta-dot teal"></span>Day 13 of 15</span>
+          <span class="meta-pill"><span class="meta-dot amber"></span>MongoDB + Mongoose</span>
+          <span class="meta-pill"><span class="meta-dot coral"></span>Security &amp; Auth</span>
         </div>
       </div>
-      <div class="reveal stats">
-        <div class="stat"><div class="n">8</div><div class="l">Topics</div></div>
-        <div class="stat"><div class="n">JWT</div><div class="l">Auth Flow</div></div>
-        <div class="stat"><div class="n">RBAC</div><div class="l">Permissions</div></div>
-        <div class="stat"><div class="n">401/403</div><div class="l">Access Control</div></div>
+      <div class="title-visual reveal">
+        <div class="ring r1"><div class="ring r2"><div class="ring r3"><div class="ring-core"><div class="big">A</div><div class="lbl">Auth</div></div></div></div></div>
+        <div class="orbit-dot od1"></div><div class="orbit-dot od2"></div><div class="orbit-dot od3"></div>
       </div>
     </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+    <div class="reveal stats">
+      <div class="stat"><div class="n">7</div><div class="l">Core Topics</div></div>
+      <div class="stat"><div class="n">11</div><div class="l">Labs</div></div>
+      <div class="stat"><div class="n">JWT</div><div class="l">Token Auth</div></div>
+      <div class="stat"><div class="n">RBAC</div><div class="l">Access Control</div></div>
+    </div>
   </div>
+  <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
 </section>
-<section class="slide " aria-hidden="true" data-slide="2">
-  <div class="sheet">
-    <div class="sheet-inner">
 
-      <div class="head-row"><div><span class="kicker"><span class="dot"></span>Agenda</span><h2>Today's Roadmap</h2><p class="subtitle">From secure login to protected, hardened ABC Bank APIs.</p></div><span class="num">01</span></div>
-      <div class="agenda">
-        <div class="agenda-item hoverable" data-goto="3"><div class="agenda-n">01</div><div><h3>Authentication vs Authorization</h3><p>Who you are vs what you can do.</p></div></div>
-        <div class="agenda-item hoverable" data-goto="5"><div class="agenda-n">02</div><div><h3>Password Hashing (bcrypt)</h3><p>Hash, salt, compare safely.</p></div></div>
-        <div class="agenda-item hoverable" data-goto="9"><div class="agenda-n">03</div><div><h3>JWT Authentication Flow</h3><p>Sign, send, verify tokens.</p></div></div>
-        <div class="agenda-item hoverable" data-goto="14"><div class="agenda-n">04</div><div><h3>Protecting Routes</h3><p>Auth middleware and Bearer tokens.</p></div></div>
-        <div class="agenda-item hoverable" data-goto="17"><div class="agenda-n">05</div><div><h3>Role-Based Access Control</h3><p>Customer, employee, admin permissions.</p></div></div>
-        <div class="agenda-item hoverable" data-goto="21"><div class="agenda-n">06</div><div><h3>CORS, Helmet &amp; Rate Limiting</h3><p>Harden the API surface.</p></div></div>
-      </div>
+<section class="slide" aria-hidden="true" data-slide="2">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row"><div><span class="kicker"><span class="dot"></span>Agenda</span><h2>Today's Roadmap</h2><p class="subtitle">From secure login to protected, hardened Student Management APIs.</p></div><span class="num">01</span></div>
+    <div class="agenda">
+      <div class="agenda-item hoverable" data-goto="3"><div class="agenda-n">01</div><div><h3>Setup &amp; MongoDB Atlas</h3><p>Project setup, .env, and Mongoose connection.</p></div></div>
+      <div class="agenda-item hoverable" data-goto="7"><div class="agenda-n">02</div><div><h3>bcrypt Password Hashing</h3><p>Hash and verify passwords safely.</p></div></div>
+      <div class="agenda-item hoverable" data-goto="10"><div class="agenda-n">03</div><div><h3>User Schema &amp; JWT</h3><p>Mongoose User model, sign and verify tokens.</p></div></div>
+      <div class="agenda-item hoverable" data-goto="14"><div class="agenda-n">04</div><div><h3>Register &amp; Login APIs</h3><p>Auth controller, routes, Postman testing.</p></div></div>
+      <div class="agenda-item hoverable" data-goto="17"><div class="agenda-n">05</div><div><h3>Protecting Routes &amp; RBAC</h3><p>JWT middleware and role-based authorization.</p></div></div>
+      <div class="agenda-item hoverable" data-goto="21"><div class="agenda-n">06</div><div><h3>CORS, Helmet &amp; Rate Limiting</h3><p>Harden the API and complete integration.</p></div></div>
     </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
   </div>
+  <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
 </section>
+
 <section class="slide divider" aria-hidden="true" data-slide="3">
-  <div class="sheet">
-    <div class="sheet-inner">
-
-      <div class="big-index">01</div>
-      <span class="kicker"><span class="dot"></span>Section 01</span>
-      <h2>Authentication vs Authorization</h2>
-      <p class="subtitle">Verify identity first, then check permission.</p>
-      <div class="divider-topics"><span>Identity</span><span>Permissions</span><span>401 vs 403</span></div>
-    </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  <div class="sheet"><div class="sheet-inner">
+    <div class="big-index">01</div>
+    <span class="kicker"><span class="dot"></span>Section 01</span>
+    <h2>Project Setup &amp; MongoDB</h2>
+    <p class="subtitle">Build a secure Student Management System with Express, MongoDB Atlas, and Mongoose.</p>
+    <div class="divider-topics"><span>Scenario</span><span>Setup</span><span>Atlas Connection</span></div>
   </div>
+  <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
 </section>
-<section class="slide " aria-hidden="true" data-slide="4">
-  <div class="sheet">
-    <div class="sheet-inner">
 
-      <div class="head-row"><div><span class="kicker"><span class="dot"></span>Auth basics</span><h2>Authentication vs Authorization</h2><p class="subtitle">Two related but different security checks.</p></div><span class="num">02</span></div>
-      <div class="two-col">
-        <div class="card">
-          <h3>Authentication</h3>
-          <p style="font-size:13px;color:var(--muted);margin-bottom:10px">Verifying the identity of a user. <strong>"Who are you?"</strong></p>
-          <div class="flow">
-            <div class="flow-step"><div class="flow-dot">1</div><div><b>Customer logs in</b><span><code class="inline">rahul@gmail.com</code> + password</span></div></div>
-            <div class="flow-step"><div class="flow-dot">2</div><div><b>Backend verifies</b><span>Checks credentials against stored hash</span></div></div>
-            <div class="flow-step"><div class="flow-dot">3</div><div><b>Result</b><span>Authenticated or rejected</span></div></div>
-          </div>
-        </div>
-        <div class="card">
-          <h3>Authorization</h3>
-          <p style="font-size:13px;color:var(--muted);margin-bottom:10px">Deciding what an authenticated user can access. <strong>"What are you allowed to do?"</strong></p>
-          <ul class="bullets">
-            <li>Customer can view their own account.</li>
-            <li>Employee can view permitted customer records.</li>
-            <li>Admin can manage users/employee accounts.</li>
-            <li>Unauthorized users are blocked from protected APIs.</li>
-          </ul>
-          <div class="callout" style="margin-top:10px"><strong>Order:</strong> authenticate first &rarr; then authorize.</div>
-        </div>
+<section class="slide" aria-hidden="true" data-slide="4">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row"><div><span class="kicker"><span class="dot"></span>Industry scenario</span><h2>Student Management System Security</h2><p class="subtitle">A training institute needs a secure login system for Admin, Trainer, and Student roles.</p></div><span class="num">02</span></div>
+    <div class="two-col">
+      <div>
+        <p class="lead">The application stack: <strong>React.js</strong> frontend, <strong>Node.js + Express.js</strong> backend, <strong>MongoDB Atlas</strong> database, <strong>Mongoose</strong> ODM.</p>
+        <div class="spacer"></div>
+        <table class="tbl compact"><thead><tr><th>User Role</th><th>Permissions</th></tr></thead><tbody>
+          <tr><td>Admin</td><td>Manage students, trainers, and courses</td></tr>
+          <tr><td>Trainer</td><td>View assigned courses and students</td></tr>
+          <tr><td>Student</td><td>View own profile and enrolled courses</td></tr>
+        </tbody></table>
       </div>
-      <div class="spacer"></div>
-      <table class="tbl compact"><thead><tr><th>Authentication</th><th>Authorization</th></tr></thead><tbody>
-        <tr><td>Verifies user identity</td><td>Checks user permissions</td></tr>
-        <tr><td>Happens before authorization</td><td>Happens after authentication</td></tr>
-        <tr><td>Uses login credentials</td><td>Uses roles and permissions</td></tr>
-        <tr><td>Example: Login</td><td>Example: Access admin dashboard</td></tr>
-      </tbody></table>
-    </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
-  </div>
-</section>
-<section class="slide divider" aria-hidden="true" data-slide="5">
-  <div class="sheet">
-    <div class="sheet-inner">
-
-      <div class="big-index">02</div>
-      <span class="kicker"><span class="dot"></span>Section 02</span>
-      <h2>Password Hashing with bcrypt</h2>
-      <p class="subtitle">Never store plain passwords. Store a one-way hash.</p>
-      <div class="divider-topics"><span>Hashing</span><span>Salt Rounds</span><span>Register</span><span>Compare</span></div>
-    </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
-  </div>
-</section>
-<section class="slide " aria-hidden="true" data-slide="6">
-  <div class="sheet">
-    <div class="sheet-inner">
-
-      <div class="head-row"><div><span class="kicker"><span class="dot"></span>bcrypt</span><h2>Why Hash Passwords?</h2><p class="subtitle">Protect customer credentials even if the database is exposed.</p></div><span class="num">03</span></div>
-      <div class="two-col">
-        <div>
-          <p class="lead">Password hashing converts a password into a <span class="hl-teal">one-way representation</span> before storing it.</p>
-          <div class="spacer"></div>
-          <div class="code-wrap"><div class="code-head"><span class="file">example</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">Original Password:
-Rahul@123
-
-Stored Hash:
-$2b$12$....</pre></div>
-          <div class="callout coral" style="margin-top:10px"><strong>Never store plain passwords.</strong> A DB leak would expose every customer's login.</div>
-        </div>
-        <div class="card">
-          <h3>Hashing vs Encryption</h3>
-          <table class="tbl compact"><thead><tr><th>Hashing</th><th>Encryption</th></tr></thead><tbody>
-            <tr><td>One-way process</td><td>Reversible with the correct key</td></tr>
-            <tr><td>Original cannot be recovered</td><td>Original can be decrypted</td></tr>
-            <tr><td>Used for password storage</td><td>Used for data that must be recovered</td></tr>
-            <tr><td>Example: bcrypt</td><td>Example: AES</td></tr>
-          </tbody></table>
-          <div class="callout" style="margin-top:10px"><strong>bcrypt provides:</strong> hashing, automatic salt generation, configurable cost, and safe comparison.</div>
-        </div>
+      <div class="card">
+        <h3>Security requirements</h3>
+        <ul class="bullets">
+          <li>Users must register before logging in.</li>
+          <li>Passwords must be stored as bcrypt hashes.</li>
+          <li>JWT tokens generated after successful login.</li>
+          <li>Protected APIs require valid JWT tokens.</li>
+          <li>Admin-only APIs accessible only to administrators.</li>
+          <li>APIs protected with CORS, Helmet, and rate limiting.</li>
+        </ul>
+        <div class="callout" style="margin-top:10px"><strong>Objective:</strong> Build a complete authentication and authorization system using MongoDB, Mongoose, Express.js, bcrypt, and JWT.</div>
       </div>
     </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
   </div>
+  <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
 </section>
-<section class="slide " aria-hidden="true" data-slide="7">
-  <div class="sheet">
-    <div class="sheet-inner">
 
-      <div class="head-row"><div><span class="kicker"><span class="dot"></span>bcrypt</span><h2>Hash &amp; Compare Passwords</h2><p class="subtitle">Hash on registration, compare on login.</p></div><span class="num">04</span></div>
-      <div class="split-code">
-        <div>
-          <div class="code-wrap"><div class="code-head"><span class="file">install + hash (utils/password.js)</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small"><span class="t-prompt">$</span> npm install bcrypt
-
-const bcrypt = require("bcrypt");
-
-const hashPassword = async (password) => {
-  const saltRounds = 12;
-  const hashedPassword = await bcrypt.hash(password, saltRounds);
-  return hashedPassword;
-};
-
-module.exports = hashPassword;</pre></div>
-          <table class="tbl compact" style="margin-top:10px"><thead><tr><th>Code</th><th>Purpose</th></tr></thead><tbody>
-            <tr><td><code>bcrypt.hash()</code></td><td>Generates password hash</td></tr>
-            <tr><td><code>saltRounds</code></td><td>Controls hashing cost</td></tr>
-          </tbody></table>
-        </div>
-        <div>
-          <div class="code-wrap"><div class="code-head"><span class="file">compare during login</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">const isPasswordValid = await bcrypt.compare(
-  "Rahul@123",
-  storedHashedPassword
-);
-
-console.log(isPasswordValid); // true | false</pre></div>
-          <div class="callout amber" style="margin-top:10px"><strong>Important:</strong> Do not hash the entered password again and compare hashes directly. bcrypt uses a salt &mdash; use <code class="inline">bcrypt.compare()</code>.</div>
-          <div class="callout green" style="margin-top:10px">Higher <code class="inline">saltRounds</code> = more secure but slower. <code class="inline">12</code> is a common baseline.</div>
-        </div>
-      </div>
+<section class="slide" aria-hidden="true" data-slide="5">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row"><div><span class="kicker"><span class="dot"></span>Objectives</span><h2>Learning Objectives</h2><p class="subtitle">What you will build and verify by the end of Day 13.</p></div><span class="num">03</span></div>
+    <div class="grid g2">
+      <div class="card"><h3>Backend &amp; Data</h3><ul class="bullets">
+        <li>Connect Node.js with MongoDB Atlas.</li>
+        <li>Create a User schema using Mongoose.</li>
+        <li>Register users with hashed passwords.</li>
+        <li>Verify passwords using bcrypt.</li>
+        <li>Test authentication APIs using Postman.</li>
+      </ul></div>
+      <div class="card"><h3>Security Controls</h3><ul class="bullets">
+        <li>Generate and verify JWT tokens.</li>
+        <li>Create authentication middleware.</li>
+        <li>Protect Express routes.</li>
+        <li>Implement role-based access control (RBAC).</li>
+        <li>Configure CORS, Helmet, and rate limiting.</li>
+      </ul></div>
     </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
   </div>
+  <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
 </section>
-<section class="slide " aria-hidden="true" data-slide="8">
-  <div class="sheet">
-    <div class="sheet-inner">
 
-      <div class="head-row"><div><span class="kicker"><span class="dot"></span>bcrypt</span><h2>Registering a Customer (Hashed Password)</h2><p class="subtitle">Hash before saving to MySQL.</p></div><span class="num">05</span></div>
-      <div class="code-wrap"><div class="code-head"><span class="file">controllers/authController.js (register)</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">const bcrypt = require("bcrypt");
-const { User } = require("../models");
+<section class="slide" aria-hidden="true" data-slide="6">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row"><div><span class="kicker"><span class="dot"></span>Setup</span><h2>Create Project &amp; Connect MongoDB Atlas</h2><p class="subtitle">Initialize the Node.js project, install dependencies, and connect to Atlas.</p></div><span class="num">04</span></div>
+    <div class="split-code">
+      <div>
+        <div class="code-wrap"><div class="code-head"><span class="file">Terminal + package.json</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small"><span class="t-prompt">$</span> mkdir day13-security
+<span class="t-prompt">$</span> cd day13-security
+<span class="t-prompt">$</span> npm init -y
+<span class="t-prompt">$</span> npm install express mongoose bcrypt jsonwebtoken dotenv cors helmet express-rate-limit
+<span class="t-prompt">$</span> npm install --save-dev nodemon
 
-const register = async (req, res) => {
+// package.json scripts
+"scripts": {
+  "start": "node server.js",
+  "dev": "nodemon server.js"
+}</pre></div>
+        <div class="spacer"></div>
+        <div class="code-wrap"><div class="code-head"><span class="file">.env</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">PORT=5000
+MONGO_URI=mongodb+srv://username:password@cluster.mongodb.net/student_management
+JWT_SECRET=replace_with_a_long_random_secret
+JWT_EXPIRES_IN=15m</pre></div>
+      </div>
+      <div>
+        <div class="code-wrap"><div class="code-head"><span class="file">config/db.js</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">const mongoose = require("mongoose");
+
+const connectDB = async () =&gt; {
   try {
-    const { name, email, password } = req.body;
-
-    const existingUser = await User.findOne({ where: { email } });
-    if (existingUser) {
-      return res.status(409).json({ message: "Email already registered" });
-    }
-
-    const hashedPassword = await bcrypt.hash(password, 12);
-
-    const user = await User.create({
-      name,
-      email,
-      password: hashedPassword,
-      role: "customer"
-    });
-
-    res.status(201).json({
-      message: "Registration successful",
-      user: { id: user.id, name: user.name, email: user.email }
-    });
+    await mongoose.connect(process.env.MONGO_URI);
+    console.log("MongoDB Connected Successfully");
   } catch (error) {
-    res.status(500).json({ message: "Registration failed" });
+    console.log("MongoDB Connection Error:", error.message);
+    process.exit(1);
   }
 };
 
-module.exports = { register };</pre></div>
-      <div class="callout coral" style="margin-top:8px"><strong>Never</strong> return the password or password hash in API responses. Do not allow public registration to set <code class="inline">role: "admin"</code>.</div>
-    </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
-  </div>
-</section>
-<section class="slide divider" aria-hidden="true" data-slide="9">
-  <div class="sheet">
-    <div class="sheet-inner">
-
-      <div class="big-index">03</div>
-      <span class="kicker"><span class="dot"></span>Section 03</span>
-      <h2>JWT Authentication</h2>
-      <p class="subtitle">Issue a signed token after login; verify it on every protected request.</p>
-      <div class="divider-topics"><span>Token</span><span>Sign</span><span>Verify</span><span>Login API</span></div>
-    </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
-  </div>
-</section>
-<section class="slide " aria-hidden="true" data-slide="10">
-  <div class="sheet">
-    <div class="sheet-inner">
-
-      <div class="head-row"><div><span class="kicker"><span class="dot"></span>JWT</span><h2>JWT Flow &amp; Structure</h2><p class="subtitle">Stateless authentication for ABC Bank APIs.</p></div><span class="num">06</span></div>
-      <div class="two-col">
-        <div>
-          <div class="flow">
-            <div class="flow-step"><div class="flow-dot">1</div><div><b>User login</b><span>Email + password</span></div></div>
-            <div class="flow-step"><div class="flow-dot">2</div><div><b>Backend verifies</b><span>Find user, compare bcrypt hash</span></div></div>
-            <div class="flow-step"><div class="flow-dot">3</div><div><b>Generate JWT</b><span>Sign token with secret key</span></div></div>
-            <div class="flow-step"><div class="flow-dot">4</div><div><b>Client sends token</b><span><code class="inline">Authorization: Bearer TOKEN</code></span></div></div>
-            <div class="flow-step"><div class="flow-dot">5</div><div><b>Backend verifies JWT</b><span>Signature + expiration &rarr; allow/deny</span></div></div>
-          </div>
-        </div>
-        <div>
-          <div class="card">
-            <h3>JWT structure</h3>
-            <div class="code-wrap"><div class="code-head"><span class="file">token</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">HEADER.PAYLOAD.SIGNATURE</pre></div>
-            <ul class="bullets" style="margin-top:10px">
-              <li><strong>Header:</strong> token type and signing algorithm.</li>
-              <li><strong>Payload:</strong> claims like <code class="inline">id</code>, <code class="inline">role</code>, <code class="inline">iat</code>, <code class="inline">exp</code>.</li>
-              <li><strong>Signature:</strong> proves token was signed with the expected secret/key.</li>
-            </ul>
-          </div>
-          <div class="callout coral" style="margin-top:10px"><strong>Important:</strong> JWT payload is encoded, not encrypted by default. Never store passwords, OTPs, or secrets in it.</div>
-        </div>
+module.exports = connectDB;</pre></div>
+        <div class="callout amber" style="margin-top:10px"><strong>Important:</strong> Do not commit <code class="inline">.env</code> to Git. Replace credentials with your actual Atlas values.</div>
       </div>
     </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
   </div>
+  <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
 </section>
-<section class="slide " aria-hidden="true" data-slide="11">
-  <div class="sheet">
-    <div class="sheet-inner">
 
-      <div class="head-row"><div><span class="kicker"><span class="dot"></span>JWT</span><h2>Sign &amp; Verify a Token</h2><p class="subtitle">Use a secret from .env and a short expiry.</p></div><span class="num">07</span></div>
-      <div class="split-code">
-        <div>
-          <div class="code-wrap"><div class="code-head"><span class="file">.env</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">JWT_SECRET=your_long_random_secret_key
-JWT_EXPIRES_IN=15m</pre></div>
-          <div class="spacer"></div>
-          <div class="code-wrap"><div class="code-head"><span class="file">generate token</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small"><span class="t-prompt">$</span> npm install jsonwebtoken
+<section class="slide divider" aria-hidden="true" data-slide="7">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="big-index">02</div>
+    <span class="kicker"><span class="dot"></span>Section 02</span>
+    <h2>Password Hashing with bcrypt</h2>
+    <p class="subtitle">Never store plain passwords. Hash on registration, compare on login.</p>
+    <div class="divider-topics"><span>Hashing</span><span>Salt</span><span>Compare</span></div>
+  </div>
+  <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
+</section>
 
+<section class="slide" aria-hidden="true" data-slide="8">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row"><div><span class="kicker"><span class="dot"></span>bcrypt</span><h2>What is Password Hashing?</h2><p class="subtitle">Convert a plain-text password into a one-way hash value before storing it.</p></div><span class="num">04</span></div>
+    <div class="two-col">
+      <div>
+        <div class="code-wrap"><div class="code-head"><span class="file">example</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">Original password:
+Rahul@123
+
+Hashed password (illustrative):
+$2b$12$examplehashedpassword...</pre></div>
+        <div class="callout coral" style="margin-top:10px"><strong>Never store plain-text passwords.</strong> A database leak would expose every user's login.</div>
+      </div>
+      <div class="card">
+        <h3>Why bcrypt?</h3>
+        <ul class="bullets">
+          <li><strong>Hashing</strong> &mdash; one-way conversion (not reversible).</li>
+          <li><strong>Automatic salt</strong> &mdash; same password produces different hashes.</li>
+          <li><strong>Configurable cost</strong> &mdash; salt rounds control work factor.</li>
+          <li><strong>Safe compare</strong> &mdash; <code class="inline">bcrypt.compare()</code> verifies correctly.</li>
+        </ul>
+        <div class="callout green" style="margin-top:10px">Higher salt rounds = more secure but slower. <code class="inline">12</code> is a common baseline.</div>
+      </div>
+    </div>
+  </div>
+  <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
+</section>
+
+<section class="slide" aria-hidden="true" data-slide="9">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row"><div><span class="kicker"><span class="dot"></span>bcrypt</span><h2>Lab 1 &amp; 2: Hash and Verify Passwords</h2><p class="subtitle">Hash on registration, compare on login.</p></div><span class="num">05</span></div>
+    <div class="split-code">
+      <div>
+        <div class="code-wrap"><div class="code-head"><span class="file">01_passwordHashing.js</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">const bcrypt = require("bcrypt");
+const password = "Rahul@123";
+
+const hashPassword = async () =&gt; {
+  try {
+    const hashedPassword = await bcrypt.hash(password, 12);
+    console.log("Original Password:", password);
+    console.log("Hashed Password:", hashedPassword);
+  } catch (error) {
+    console.log(error.message);
+  }
+};
+
+hashPassword();
+// node 01_passwordHashing.js</pre></div>
+      </div>
+      <div>
+        <div class="code-wrap"><div class="code-head"><span class="file">02_comparePassword.js</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">const bcrypt = require("bcrypt");
+
+const verifyPassword = async () =&gt; {
+  const password = "Rahul@123";
+  const hashedPassword = await bcrypt.hash(password, 12);
+
+  const correctPassword = await bcrypt.compare("Rahul@123", hashedPassword);
+  const wrongPassword = await bcrypt.compare("WrongPassword", hashedPassword);
+
+  console.log("Correct Password:", correctPassword);
+  console.log("Wrong Password:", wrongPassword);
+};
+
+verifyPassword();
+// Correct Password: true
+// Wrong Password: false</pre></div>
+        <div class="callout amber" style="margin-top:10px"><strong>Important:</strong> Do not hash the entered password again and compare hashes directly. Use <code class="inline">bcrypt.compare()</code>.</div>
+      </div>
+    </div>
+  </div>
+  <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
+</section>
+<section class="slide divider" aria-hidden="true" data-slide="10">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="big-index">03</div>
+    <span class="kicker"><span class="dot"></span>Section 03</span>
+    <h2>User Schema &amp; JWT Authentication</h2>
+    <p class="subtitle">Define the User model in Mongoose, then generate and verify JSON Web Tokens.</p>
+    <div class="divider-topics"><span>Mongoose Schema</span><span>JWT</span><span>Sign</span><span>Verify</span></div>
+  </div>
+  <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
+</section>
+
+<section class="slide" aria-hidden="true" data-slide="11">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row"><div><span class="kicker"><span class="dot"></span>Mongoose</span><h2>Lab 3: Create User Schema</h2><p class="subtitle">Store registered admins, trainers, and students in a MongoDB <code class="inline">users</code> collection.</p></div><span class="num">06</span></div>
+    <div class="split-code">
+      <div>
+        <div class="code-wrap"><div class="code-head"><span class="file">models/User.js</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">const mongoose = require("mongoose");
+
+const userSchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true },
+  email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+  password: { type: String, required: true, select: false },
+  role: {
+    type: String,
+    enum: ["admin", "trainer", "student"],
+    default: "student"
+  }
+}, { timestamps: true });
+
+const User = mongoose.model("User", userSchema);
+module.exports = User;</pre></div>
+      </div>
+      <div>
+        <table class="tbl compact"><thead><tr><th>Field</th><th>Purpose</th></tr></thead><tbody>
+          <tr><td><code>name</code></td><td>Stores user name</td></tr>
+          <tr><td><code>email</code></td><td>Unique email (lowercased/trimmed)</td></tr>
+          <tr><td><code>password</code></td><td>Stores hashed password (<code>select:false</code>)</td></tr>
+          <tr><td><code>role</code></td><td>admin | trainer | student</td></tr>
+          <tr><td><code>timestamps</code></td><td>Auto <code>createdAt</code> / <code>updatedAt</code></td></tr>
+        </tbody></table>
+        <div class="callout amber" style="margin-top:10px"><strong>Note:</strong> <code class="inline">unique: true</code> creates a unique index; it is not a Mongoose validator. Handle MongoDB duplicate-key errors (E11000) too.</div>
+      </div>
+    </div>
+  </div>
+  <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
+</section>
+
+<section class="slide" aria-hidden="true" data-slide="12">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row"><div><span class="kicker"><span class="dot"></span>JWT</span><h2>JWT Flow &amp; Structure</h2><p class="subtitle">Stateless authentication for Student Management APIs.</p></div><span class="num">07</span></div>
+    <div class="two-col">
+      <div>
+        <div class="flow">
+          <div class="flow-step"><div class="flow-dot">1</div><div><b>User logs in</b><span>Email + password</span></div></div>
+          <div class="flow-step"><div class="flow-dot">2</div><div><b>Backend verifies</b><span>Find user, compare bcrypt hash</span></div></div>
+          <div class="flow-step"><div class="flow-dot">3</div><div><b>Generate JWT</b><span>Sign token with secret key</span></div></div>
+          <div class="flow-step"><div class="flow-dot">4</div><div><b>Client sends token</b><span><code class="inline">Authorization: Bearer TOKEN</code></span></div></div>
+          <div class="flow-step"><div class="flow-dot">5</div><div><b>Backend verifies JWT</b><span>Signature + expiry &rarr; allow/deny</span></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <h3>JWT structure</h3>
+          <div class="code-wrap"><div class="code-head"><span class="file">token</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">HEADER.PAYLOAD.SIGNATURE</pre></div>
+          <ul class="bullets" style="margin-top:10px">
+            <li><strong>Header:</strong> token type and signing algorithm.</li>
+            <li><strong>Payload:</strong> claims like <code class="inline">id</code>, <code class="inline">role</code>, <code class="inline">iat</code>, <code class="inline">exp</code>.</li>
+            <li><strong>Signature:</strong> proves token was signed with the expected secret.</li>
+          </ul>
+        </div>
+        <div class="callout coral" style="margin-top:10px"><strong>Important:</strong> JWT payload is encoded, not encrypted by default. Never store passwords or sensitive personal information in it.</div>
+      </div>
+    </div>
+  </div>
+  <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
+</section>
+
+<section class="slide" aria-hidden="true" data-slide="13">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row"><div><span class="kicker"><span class="dot"></span>JWT</span><h2>Lab 4 &amp; 5: Generate and Verify JWT</h2><p class="subtitle">Sign with <code class="inline">JWT_SECRET</code> and verify before trusting claims.</p></div><span class="num">08</span></div>
+    <div class="split-code">
+      <div>
+        <div class="code-wrap"><div class="code-head"><span class="file">04_generateToken.js</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">require("dotenv").config();
+const jwt = require("jsonwebtoken");
+
+const user = { id: "675abc123456789012345678", email: "rahul@gmail.com", role: "student" };
+
+const token = jwt.sign(
+  { id: user.id, email: user.email, role: user.role },
+  process.env.JWT_SECRET,
+  { expiresIn: process.env.JWT_EXPIRES_IN }
+);
+
+console.log("Generated JWT Token:");
+console.log(token);</pre></div>
+      </div>
+      <div>
+        <div class="code-wrap"><div class="code-head"><span class="file">05_verifyToken.js</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">require("dotenv").config();
 const jwt = require("jsonwebtoken");
 
 const token = jwt.sign(
-  { id: 101, role: "customer" },
+  { id: "675abc123456789012345678", email: "rahul@gmail.com", role: "student" },
   process.env.JWT_SECRET,
   { expiresIn: "15m" }
-);</pre></div>
-        </div>
-        <div>
-          <div class="code-wrap"><div class="code-head"><span class="file">verify token</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">const decoded = jwt.verify(token, process.env.JWT_SECRET);
-console.log(decoded);
+);
 
-// {
-//   "id": 101,
-//   "role": "customer",
-//   "iat": 1797770000,
-//   "exp": 1797770900
-// }</pre></div>
-          <div class="callout amber" style="margin-top:10px">Use a cryptographically random secret in real apps. Never commit it to GitHub. Keep access tokens short-lived.</div>
-        </div>
+try {
+  const decoded = jwt.verify(token, process.env.JWT_SECRET);
+  console.log("Token Verified Successfully");
+  console.log(decoded);
+} catch (error) {
+  console.log("Invalid Token");
+}</pre></div>
+        <div class="callout amber" style="margin-top:10px">Use a cryptographically random secret. Never commit it to GitHub. Keep access tokens short-lived.</div>
       </div>
     </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
   </div>
+  <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
 </section>
-<section class="slide " aria-hidden="true" data-slide="12">
-  <div class="sheet">
-    <div class="sheet-inner">
+<section class="slide divider" aria-hidden="true" data-slide="14">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="big-index">04</div>
+    <span class="kicker"><span class="dot"></span>Section 04</span>
+    <h2>User Registration &amp; Login API</h2>
+    <p class="subtitle">Save users in MongoDB with hashed passwords and issue JWTs on login.</p>
+    <div class="divider-topics"><span>Register</span><span>Login</span><span>Postman</span><span>Atlas</span></div>
+  </div>
+  <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
+</section>
 
-      <div class="head-row"><div><span class="kicker"><span class="dot"></span>JWT</span><h2>Complete Login API (bcrypt + JWT)</h2><p class="subtitle">Verify credentials, then issue a token.</p></div><span class="num">08</span></div>
-      <div class="code-wrap"><div class="code-head"><span class="file">controllers/authController.js (login)</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">const bcrypt = require("bcrypt");
+<section class="slide" aria-hidden="true" data-slide="15">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row"><div><span class="kicker"><span class="dot"></span>Auth API</span><h2>Registration &amp; Login Controller</h2><p class="subtitle">Hash password on register, verify and issue JWT on login.</p></div><span class="num">09</span></div>
+    <div class="code-wrap"><div class="code-head"><span class="file">controllers/authController.js</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">const User = require("../models/User");
+const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
-const { User } = require("../models");
 
-const login = async (req, res) => {
+const register = async (req, res, next) =&gt; {
+  try {
+    const { name, email, password } = req.body;
+    const existingUser = await User.findOne({ email });
+    if (existingUser) return res.status(409).json({ message: "Email already registered" });
+
+    const hashedPassword = await bcrypt.hash(password, 12);
+    const user = await User.create({ name, email, password: hashedPassword, role: "student" });
+
+    res.status(201).json({
+      message: "Registration successful",
+      user: { id: user._id, name: user.name, email: user.email, role: user.role }
+    });
+  } catch (error) { next(error); }
+};
+
+const login = async (req, res, next) =&gt; {
   try {
     const { email, password } = req.body;
-    const user = await User.findOne({ where: { email } });
+    const user = await User.findOne({ email }).select("+password");
     if (!user) return res.status(401).json({ message: "Invalid email or password" });
 
-    const isValid = await bcrypt.compare(password, user.password);
-    if (!isValid) return res.status(401).json({ message: "Invalid email or password" });
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+    if (!isPasswordValid) return res.status(401).json({ message: "Invalid email or password" });
 
     const token = jwt.sign(
-      { id: user.id, role: user.role },
+      { id: user._id, email: user.email, role: user.role },
       process.env.JWT_SECRET,
-      { expiresIn: "15m" }
+      { expiresIn: process.env.JWT_EXPIRES_IN || "15m" }
     );
 
     res.status(200).json({
-      message: "Login successful",
-      token,
-      user: { id: user.id, name: user.name, email: user.email, role: user.role }
+      message: "Login successful", token,
+      user: { id: user._id, name: user.name, email: user.email, role: user.role }
     });
-  } catch (error) {
-    res.status(500).json({ message: "Login failed" });
-  }
+  } catch (error) { next(error); }
 };
 
-module.exports = { login };</pre></div>
-      <div class="callout" style="margin-top:8px"><strong>Security note:</strong> use generic "Invalid email or password" (don't reveal which field failed). For browser apps, prefer memory + HttpOnly/SameSite refresh-cookie patterns over long-lived localStorage tokens.</div>
-    </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+module.exports = { register, login };</pre></div>
+    <div class="callout" style="margin-top:8px"><strong>Notes:</strong> password is stored as hash; <code class="inline">select("+password")</code> is needed because schema hides it; generic 401 message avoids leaking which field failed.</div>
   </div>
+  <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
 </section>
-<section class="slide " aria-hidden="true" data-slide="13">
-  <div class="sheet">
-    <div class="sheet-inner">
 
-      <div class="head-row"><div><span class="kicker"><span class="dot"></span>JWT</span><h2>Login Response</h2><p class="subtitle">Frontend stores/sends the token for protected requests.</p></div><span class="num">09</span></div>
-      <div class="split-code">
-        <div>
-          <div class="code-wrap"><div class="code-head"><span class="file">response (200)</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">{
+<section class="slide" aria-hidden="true" data-slide="16">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row"><div><span class="kicker"><span class="dot"></span>Auth API</span><h2>Routes &amp; Postman Testing</h2><p class="subtitle">Register, verify in Atlas, then login to receive a JWT.</p></div><span class="num">10</span></div>
+    <div class="split-code">
+      <div>
+        <div class="code-wrap"><div class="code-head"><span class="file">routes/authRoutes.js</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">const express = require("express");
+const { register, login } = require("../controllers/authController");
+
+const router = express.Router();
+router.post("/register", register);
+router.post("/login", login);
+
+module.exports = router;</pre></div>
+        <div class="spacer"></div>
+        <div class="code-wrap"><div class="code-head"><span class="file">POST /api/auth/register (body)</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">{
+  "name": "Rahul Sharma",
+  "email": "rahul@gmail.com",
+  "password": "Rahul@123"
+}</pre></div>
+      </div>
+      <div>
+        <div class="code-wrap"><div class="code-head"><span class="file">Expected login response</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">{
   "message": "Login successful",
   "token": "eyJhbGciOiJIUzI1NiIs...",
   "user": {
-    "id": 101,
+    "id": "675abc123456789012345678",
     "name": "Rahul Sharma",
     "email": "rahul@gmail.com",
-    "role": "customer"
+    "role": "student"
   }
 }</pre></div>
-        </div>
-        <div>
-          <div class="card"><h3>Modern production notes</h3>
-            <ul class="bullets">
-              <li>Keep access tokens short-lived.</li>
-              <li>Consider HttpOnly, SameSite cookies for refresh-token management.</li>
-              <li>Avoid long-lived tokens in <code class="inline">localStorage</code> (XSS risk).</li>
-              <li>Plan for expiry, refresh-token rotation, logout/revocation.</li>
-              <li>Add CSRF protection when using cookies.</li>
-            </ul>
-          </div>
-        </div>
+        <div class="callout green" style="margin-top:10px"><strong>Verify in Atlas:</strong> open <code class="inline">student_management.users</code>. You should see <code class="inline">_id</code>, hashed <code class="inline">password</code>, <code class="inline">role: "student"</code>, and timestamps.</div>
       </div>
     </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
   </div>
+  <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
 </section>
-<section class="slide divider" aria-hidden="true" data-slide="14">
-  <div class="sheet">
-    <div class="sheet-inner">
 
-      <div class="big-index">04</div>
-      <span class="kicker"><span class="dot"></span>Section 04</span>
-      <h2>Protecting Routes with Middleware</h2>
-      <p class="subtitle">Allow only authenticated users to reach protected endpoints.</p>
-      <div class="divider-topics"><span>Bearer Token</span><span>authMiddleware</span><span>401</span></div>
-    </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+<section class="slide divider" aria-hidden="true" data-slide="17">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="big-index">05</div>
+    <span class="kicker"><span class="dot"></span>Section 05</span>
+    <h2>Protecting Routes &amp; RBAC</h2>
+    <p class="subtitle">Verify JWTs with middleware and restrict actions by role.</p>
+    <div class="divider-topics"><span>authMiddleware</span><span>Bearer Token</span><span>RBAC</span><span>403</span></div>
   </div>
+  <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
 </section>
-<section class="slide " aria-hidden="true" data-slide="15">
-  <div class="sheet">
-    <div class="sheet-inner">
 
-      <div class="head-row"><div><span class="kicker"><span class="dot"></span>Middleware</span><h2>Authentication Middleware</h2><p class="subtitle">Verify the JWT before the route handler runs.</p></div><span class="num">10</span></div>
-      <div class="code-wrap"><div class="code-head"><span class="file">middleware/authMiddleware.js</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">const jwt = require("jsonwebtoken");
+<section class="slide" aria-hidden="true" data-slide="18">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row"><div><span class="kicker"><span class="dot"></span>Middleware</span><h2>JWT Authentication Middleware &amp; Profile Route</h2><p class="subtitle">Only logged-in users with a valid token can access protected APIs.</p></div><span class="num">11</span></div>
+    <div class="split-code">
+      <div>
+        <div class="code-wrap"><div class="code-head"><span class="file">middleware/authMiddleware.js</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">const jwt = require("jsonwebtoken");
 
-const protect = (req, res, next) => {
+const authenticateUser = (req, res, next) =&gt; {
   try {
     const authHeader = req.headers.authorization;
-
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
       return res.status(401).json({ message: "Authentication required" });
     }
 
     const token = authHeader.split(" ")[1];
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    req.user = decoded;   // attach verified user info
+    req.user = decoded;
     next();
   } catch (error) {
     return res.status(401).json({ message: "Invalid or expired token" });
   }
 };
 
-module.exports = protect;</pre></div>
-      <div class="grid-4" style="margin-top:10px">
-        <div class="mini-card"><div class="ic teal">H</div><h4>Read header</h4><p><code class="inline">Authorization: Bearer &lt;token&gt;</code></p></div>
-        <div class="mini-card"><div class="ic amber">V</div><h4>Verify</h4><p><code class="inline">jwt.verify()</code> checks signature &amp; expiry.</p></div>
-        <div class="mini-card"><div class="ic green">U</div><h4>Attach user</h4><p><code class="inline">req.user = decoded</code></p></div>
-        <div class="mini-card"><div class="ic coral">N</div><h4>Continue</h4><p><code class="inline">next()</code> or return 401.</p></div>
+module.exports = authenticateUser;</pre></div>
       </div>
-    </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
-  </div>
-</section>
-<section class="slide " aria-hidden="true" data-slide="16">
-  <div class="sheet">
-    <div class="sheet-inner">
-
-      <div class="head-row"><div><span class="kicker"><span class="dot"></span>Middleware</span><h2>Apply Protection &amp; Test</h2><p class="subtitle">Protect <code class="inline">/api/accounts</code> and verify with Postman.</p></div><span class="num">11</span></div>
-      <div class="split-code">
-        <div>
-          <div class="code-wrap"><div class="code-head"><span class="file">protected route</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">const express = require("express");
-const protect = require("./middleware/authMiddleware");
-
+      <div>
+        <div class="code-wrap"><div class="code-head"><span class="file">routes/profileRoutes.js</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">const express = require("express");
+const User = require("../models/User");
+const authenticateUser = require("../middleware/authMiddleware");
 const router = express.Router();
 
-router.get("/accounts", protect, (req, res) => {
-  res.json({
-    message: "Welcome to your bank account",
-    userId: req.user.id
-  });
+router.get("/profile", authenticateUser, async (req, res, next) =&gt; {
+  try {
+    const user = await User.findById(req.user.id);
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    res.status(200).json({
+      message: "Profile accessed successfully",
+      user: { id: user._id, name: user.name, email: user.email, role: user.role }
+    });
+  } catch (error) { next(error); }
 });
 
 module.exports = router;</pre></div>
-        </div>
-        <div>
-          <div class="code-wrap"><div class="code-head"><span class="file">Postman: without token</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">GET http://localhost:5000/api/accounts
-
-// 401 Unauthorized
-{ "message": "Authentication required" }</pre></div>
-          <div class="spacer"></div>
-          <div class="code-wrap"><div class="code-head"><span class="file">Postman: with token</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">Authorization: Bearer <JWT>
-
-// 200 OK
-{
-  "message": "Welcome to your bank account",
-  "userId": 101
-}</pre></div>
-        </div>
+        <div class="callout" style="margin-top:10px">Postman: <code class="inline">GET /api/profile</code> with <code class="inline">Authorization: Bearer &lt;JWT&gt;</code>. Missing/invalid/expired token &rarr; 401.</div>
       </div>
     </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
   </div>
+  <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
 </section>
-<section class="slide divider" aria-hidden="true" data-slide="17">
-  <div class="sheet">
-    <div class="sheet-inner">
 
-      <div class="big-index">05</div>
-      <span class="kicker"><span class="dot"></span>Section 05</span>
-      <h2>Role-Based Access Control (RBAC)</h2>
-      <p class="subtitle">Give each ABC Bank user only the permissions they need.</p>
-      <div class="divider-topics"><span>Roles</span><span>authorizeRoles</span><span>403</span><span>Ownership</span></div>
-    </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
-  </div>
-</section>
-<section class="slide " aria-hidden="true" data-slide="18">
-  <div class="sheet">
-    <div class="sheet-inner">
-
-      <div class="head-row"><div><span class="kicker"><span class="dot"></span>RBAC</span><h2>Roles &amp; Permissions</h2><p class="subtitle">Customer, Employee, Admin &mdash; different responsibilities.</p></div><span class="num">12</span></div>
-      <div class="two-col">
-        <div>
-          <table class="tbl"><thead><tr><th>Feature</th><th>Customer</th><th>Employee</th><th>Admin</th></tr></thead><tbody>
-            <tr><td>View own account</td><td style="color:var(--green);font-weight:700">Yes</td><td style="color:var(--green);font-weight:700">Yes</td><td style="color:var(--green);font-weight:700">Yes</td></tr>
-            <tr><td>View permitted customer records</td><td style="color:var(--coral)">No</td><td style="color:var(--green);font-weight:700">Yes</td><td style="color:var(--green);font-weight:700">Yes</td></tr>
-            <tr><td>Manage employees</td><td style="color:var(--coral)">No</td><td style="color:var(--coral)">No</td><td style="color:var(--green);font-weight:700">Yes</td></tr>
-            <tr><td>Manage bank settings</td><td style="color:var(--coral)">No</td><td style="color:var(--coral)">No</td><td style="color:var(--green);font-weight:700">Yes</td></tr>
-          </tbody></table>
-          <div class="callout" style="margin-top:10px">Actual permissions depend on the bank's security policies.</div>
-        </div>
-        <div>
-          <div class="code-wrap"><div class="code-head"><span class="file">models/User.js (role field)</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">const User = sequelize.define("User", {
-  name:     { type: DataTypes.STRING, allowNull: false },
-  email:    { type: DataTypes.STRING, unique: true, allowNull: false },
-  password: { type: DataTypes.STRING, allowNull: false },
-  role: {
-    type: DataTypes.ENUM("customer", "employee", "admin"),
-    defaultValue: "customer"
-  }
-});</pre></div>
-          <div class="callout coral" style="margin-top:10px"><strong>Important:</strong> users must not self-assign <code class="inline">admin</code> via public registration. Assign admin roles through a trusted, authorized process.</div>
-        </div>
+<section class="slide" aria-hidden="true" data-slide="19">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row"><div><span class="kicker"><span class="dot"></span>RBAC</span><h2>Role-Based Access Control</h2><p class="subtitle">Allow actions based on the user's assigned role.</p></div><span class="num">12</span></div>
+    <div class="two-col">
+      <div>
+        <table class="tbl compact"><thead><tr><th>Feature</th><th>Admin</th><th>Trainer</th><th>Student</th></tr></thead><tbody>
+          <tr><td>Manage students</td><td style="color:var(--green);font-weight:700">Yes</td><td>No</td><td>No</td></tr>
+          <tr><td>Manage courses</td><td style="color:var(--green);font-weight:700">Yes</td><td>No</td><td>No</td></tr>
+          <tr><td>View assigned courses</td><td style="color:var(--green);font-weight:700">Yes</td><td style="color:var(--green);font-weight:700">Yes</td><td>No</td></tr>
+          <tr><td>View own profile</td><td style="color:var(--green);font-weight:700">Yes</td><td style="color:var(--green);font-weight:700">Yes</td><td style="color:var(--green);font-weight:700">Yes</td></tr>
+        </tbody></table>
+        <div class="callout coral" style="margin-top:10px"><strong>Important:</strong> Do not allow public registration to set <code class="inline">role: "admin"</code>. Assign admin roles through a trusted, authorized process. For immediate role revocation, check current role in MongoDB or use token revocation.</div>
       </div>
-    </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
-  </div>
-</section>
-<section class="slide " aria-hidden="true" data-slide="19">
-  <div class="sheet">
-    <div class="sheet-inner">
-
-      <div class="head-row"><div><span class="kicker"><span class="dot"></span>RBAC</span><h2>Role Middleware &amp; Protected Routes</h2><p class="subtitle">Check the verified role before allowing access.</p></div><span class="num">13</span></div>
-      <div class="split-code">
-        <div>
-          <div class="code-wrap"><div class="code-head"><span class="file">middleware/roleMiddleware.js</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">const authorizeRoles = (...allowedRoles) => {
-  return (req, res, next) => {
+      <div>
+        <div class="code-wrap"><div class="code-head"><span class="file">middleware/roleMiddleware.js</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">const authorizeRoles = (...allowedRoles) =&gt; {
+  return (req, res, next) =&gt; {
     if (!req.user) {
       return res.status(401).json({ message: "Authentication required" });
     }
     if (!allowedRoles.includes(req.user.role)) {
-      return res.status(403).json({ message: "Access denied" });
+      return res.status(403).json({ message: "Access denied: Insufficient permissions" });
     }
     next();
   };
 };
 
 module.exports = authorizeRoles;</pre></div>
-        </div>
-        <div>
-          <div class="code-wrap"><div class="code-head"><span class="file">apply by role</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">// Customer only
-router.get("/customer-dashboard", protect,
-  authorizeRoles("customer"), handler);
-
-// Employee or Admin
-router.get("/employee-dashboard", protect,
-  authorizeRoles("employee", "admin"), handler);
-
-// Admin only
-router.delete("/users/:id", protect,
-  authorizeRoles("admin"), handler);</pre></div>
-          <table class="tbl compact" style="margin-top:10px"><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody>
-            <tr><td><code>401</code></td><td>Not authenticated / invalid token</td></tr>
-            <tr><td><code>403</code></td><td>Authenticated but lacks permission</td></tr>
-          </tbody></table>
-        </div>
       </div>
     </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
   </div>
+  <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
 </section>
-<section class="slide " aria-hidden="true" data-slide="20">
-  <div class="sheet">
-    <div class="sheet-inner">
 
-      <div class="head-row"><div><span class="kicker"><span class="dot"></span>RBAC</span><h2>RBAC + Ownership Check</h2><p class="subtitle">Role alone is not enough &mdash; also verify the resource belongs to the user.</p></div><span class="num">14</span></div>
-      <div class="two-col">
-        <div>
-          <div class="callout amber"><strong>Key point:</strong> RBAC does not guarantee Rahul can only view Rahul's account. The API must also check resource ownership / specific permissions.</div>
-          <div class="spacer"></div>
-          <div class="code-wrap"><div class="code-head"><span class="file">ownership check</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">const account = await Account.findOne({
-  where: {
-    id: req.params.id,
-    UserId: req.user.id
+<section class="slide" aria-hidden="true" data-slide="20">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row"><div><span class="kicker"><span class="dot"></span>RBAC</span><h2>Admin Route &amp; Role Test</h2><p class="subtitle">Protect admin dashboard with both authentication and role checks.</p></div><span class="num">13</span></div>
+    <div class="split-code">
+      <div>
+        <div class="code-wrap"><div class="code-head"><span class="file">routes/adminRoutes.js</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">const express = require("express");
+const authenticateUser = require("../middleware/authMiddleware");
+const authorizeRoles = require("../middleware/roleMiddleware");
+
+const router = express.Router();
+
+router.get(
+  "/dashboard",
+  authenticateUser,
+  authorizeRoles("admin"),
+  (req, res) =&gt; {
+    res.status(200).json({
+      message: "Welcome to Admin Dashboard",
+      user: req.user
+    });
   }
-});
+);
 
-if (!account) {
-  return res.status(404).json({ message: "Account not found" });
-}</pre></div>
-        </div>
-        <div class="card">
-          <h3>Defense in depth</h3>
-          <div class="flow" style="margin-top:8px">
-            <div class="flow-step"><div class="flow-dot">1</div><div><b>Authenticated?</b><span>Valid JWT (401 if not)</span></div></div>
-            <div class="flow-step"><div class="flow-dot">2</div><div><b>Right role?</b><span>RBAC allows action (403 if not)</span></div></div>
-            <div class="flow-step"><div class="flow-dot">3</div><div><b>Owns resource?</b><span>Record belongs to this user (404/403)</span></div></div>
-            <div class="flow-step"><div class="flow-dot ok">&#10003;</div><div><b>Allow</b><span>Return only permitted data</span></div></div>
-          </div>
-        </div>
+module.exports = router;</pre></div>
+      </div>
+      <div>
+        <table class="tbl compact"><thead><tr><th>User</th><th>Expected Result</th></tr></thead><tbody>
+          <tr><td>Admin</td><td style="color:var(--green);font-weight:700">200 OK</td></tr>
+          <tr><td>Trainer</td><td style="color:var(--coral);font-weight:700">403 Forbidden</td></tr>
+          <tr><td>Student</td><td style="color:var(--coral);font-weight:700">403 Forbidden</td></tr>
+          <tr><td>No token</td><td style="color:var(--coral);font-weight:700">401 Unauthorized</td></tr>
+        </tbody></table>
+        <div class="spacer"></div>
+        <div class="code-wrap"><div class="code-head"><span class="file">403 response (student)</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">{ "message": "Access denied: Insufficient permissions" }</pre></div>
+        <div class="callout" style="margin-top:10px"><strong>401</strong> = not authenticated. <strong>403</strong> = authenticated but not permitted.</div>
       </div>
     </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
   </div>
+  <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
 </section>
 <section class="slide divider" aria-hidden="true" data-slide="21">
-  <div class="sheet">
-    <div class="sheet-inner">
-
-      <div class="big-index">06</div>
-      <span class="kicker"><span class="dot"></span>Section 06</span>
-      <h2>CORS, Helmet &amp; Rate Limiting</h2>
-      <p class="subtitle">Harden the API against browser-origin abuse, bad headers, and brute force.</p>
-      <div class="divider-topics"><span>CORS</span><span>Helmet</span><span>Rate Limit</span></div>
-    </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  <div class="sheet"><div class="sheet-inner">
+    <div class="big-index">06</div>
+    <span class="kicker"><span class="dot"></span>Section 06</span>
+    <h2>CORS, Helmet &amp; Rate Limiting</h2>
+    <p class="subtitle">Harden the API against browser-origin misuse, unsafe headers, and brute-force login attempts.</p>
+    <div class="divider-topics"><span>CORS</span><span>Helmet</span><span>Rate Limit</span><span>Integration</span></div>
   </div>
+  <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
 </section>
-<section class="slide " aria-hidden="true" data-slide="22">
-  <div class="sheet">
-    <div class="sheet-inner">
 
-      <div class="head-row"><div><span class="kicker"><span class="dot"></span>CORS</span><h2>Cross-Origin Resource Sharing</h2><p class="subtitle">Control which browser origins can call the ABC Bank API.</p></div><span class="num">15</span></div>
-      <div class="split-code">
-        <div>
-          <div class="code-wrap"><div class="code-head"><span class="file">why CORS?</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">React frontend:  http://localhost:5173
+<section class="slide" aria-hidden="true" data-slide="22">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row"><div><span class="kicker"><span class="dot"></span>CORS</span><h2>CORS Configuration</h2><p class="subtitle">Allow the React frontend origin to call the Express API.</p></div><span class="num">14</span></div>
+    <div class="split-code">
+      <div>
+        <div class="code-wrap"><div class="code-head"><span class="file">why CORS?</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">React frontend:  http://localhost:5173
 Express backend: http://localhost:5000
 
 Different ports = different origins.
-The browser blocks the response unless the backend allows it.</pre></div>
-          <div class="spacer"></div>
-          <div class="code-wrap"><div class="code-head"><span class="file">server.js</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small"><span class="t-prompt">$</span> npm install cors
-
+The browser restricts cross-origin responses unless the backend allows them.</pre></div>
+        <div class="spacer"></div>
+        <div class="code-wrap"><div class="code-head"><span class="file">server.js</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small"><span class="t-prompt">$</span> npm install cors
 const cors = require("cors");
 
 app.use(cors({
@@ -1570,261 +830,198 @@ app.use(cors({
   methods: ["GET", "POST", "PUT", "DELETE"],
   allowedHeaders: ["Content-Type", "Authorization"]
 }));</pre></div>
+      </div>
+      <div>
+        <div class="card"><h3>Key points</h3>
+          <ul class="bullets">
+            <li>CORS is a <strong>browser</strong> security mechanism.</li>
+            <li>It controls which origins can read responses in the browser.</li>
+            <li>Allow only trusted origins in production.</li>
+            <li>Include <code class="inline">Authorization</code> when sending JWTs.</li>
+          </ul>
         </div>
-        <div>
-          <div class="card"><h3>Key terms</h3>
-            <table class="tbl compact"><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody>
-              <tr><td>Origin</td><td>Protocol + domain + port</td></tr>
-              <tr><td>Preflight</td><td>Browser checks permissions (OPTIONS)</td></tr>
-              <tr><td>Allow-Origin</td><td>Which origin is permitted</td></tr>
-              <tr><td>Credentials</td><td>Allows cookies/credentials cross-origin</td></tr>
-            </tbody></table>
-          </div>
-          <div class="callout coral" style="margin-top:10px"><strong>CORS is not authentication.</strong> It doesn't block Postman/curl. For cookie auth use <code class="inline">credentials: true</code> and an explicit origin (never <code class="inline">*</code> with credentials).</div>
-        </div>
+        <div class="callout coral" style="margin-top:10px"><strong>CORS is not authentication.</strong> It does not block Postman or other non-browser clients. It does not replace JWT or RBAC.</div>
       </div>
     </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
   </div>
+  <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
 </section>
-<section class="slide " aria-hidden="true" data-slide="23">
-  <div class="sheet">
-    <div class="sheet-inner">
 
-      <div class="head-row"><div><span class="kicker"><span class="dot"></span>Helmet</span><h2>Helmet Security Headers</h2><p class="subtitle">Set safer HTTP response headers by default.</p></div><span class="num">16</span></div>
-      <div class="split-code">
-        <div>
-          <div class="code-wrap"><div class="code-head"><span class="file">server.js</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small"><span class="t-prompt">$</span> npm install helmet
-
-const express = require("express");
+<section class="slide" aria-hidden="true" data-slide="23">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row"><div><span class="kicker"><span class="dot"></span>Helmet &amp; Rate Limit</span><h2>Helmet Security Headers + Login Rate Limiting</h2><p class="subtitle">Add safer HTTP headers and slow down repeated login attempts.</p></div><span class="num">15</span></div>
+    <div class="split-code">
+      <div>
+        <div class="code-wrap"><div class="code-head"><span class="file">Helmet (server.js)</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small"><span class="t-prompt">$</span> npm install helmet
 const helmet = require("helmet");
-
-const app = express();
 app.use(helmet());
 
-app.get("/", (req, res) => {
-  res.send("ABC Bank API is running");
+app.get("/", (req, res) =&gt; {
+  res.json({ message: "Secure Student Management API" });
 });</pre></div>
-          <div class="callout" style="margin-top:10px">Helmet configures browser-facing security policies to reduce risk from common web attacks.</div>
-        </div>
-        <div>
-          <div class="card"><h3>Headers Helmet helps set</h3>
-            <table class="tbl compact"><thead><tr><th>Header</th><th>Purpose</th></tr></thead><tbody>
-              <tr><td><code>Content-Security-Policy</code></td><td>Controls permitted content sources</td></tr>
-              <tr><td><code>X-Content-Type-Options</code></td><td>Prevents MIME-type sniffing</td></tr>
-              <tr><td><code>Strict-Transport-Security</code></td><td>Encourages HTTPS</td></tr>
-              <tr><td><code>Referrer-Policy</code></td><td>Controls referrer info</td></tr>
-              <tr><td><code>X-Frame-Options</code></td><td>Controls framing/clickjacking</td></tr>
-            </tbody></table>
-          </div>
-          <div class="callout amber" style="margin-top:10px">Helmet is not a complete security fix. Configure CSP for your app's real needs.</div>
-        </div>
+        <div class="callout" style="margin-top:8px">Helmet sets headers like <code class="inline">X-Content-Type-Options</code>, <code class="inline">X-Frame-Options</code>, and CSP defaults to reduce common browser risks.</div>
       </div>
-    </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
-  </div>
-</section>
-<section class="slide " aria-hidden="true" data-slide="24">
-  <div class="sheet">
-    <div class="sheet-inner">
-
-      <div class="head-row"><div><span class="kicker"><span class="dot"></span>Rate limiting</span><h2>Limit Login Attempts</h2><p class="subtitle">Slow down brute-force attacks on ABC Bank login.</p></div><span class="num">17</span></div>
-      <div class="split-code">
-        <div>
-          <div class="code-wrap"><div class="code-head"><span class="file">middleware/rateLimiter.js</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small"><span class="t-prompt">$</span> npm install express-rate-limit
-
+      <div>
+        <div class="code-wrap"><div class="code-head"><span class="file">middleware/rateLimitMiddleware.js</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small"><span class="t-prompt">$</span> npm install express-rate-limit
 const rateLimit = require("express-rate-limit");
 
 const loginLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  limit: 5,
+  windowMs: 15 * 60 * 1000,
+  max: 5,
   message: { message: "Too many login attempts. Try again later." },
   standardHeaders: "draft-8",
   legacyHeaders: false
 });
 
 module.exports = loginLimiter;</pre></div>
-          <div class="spacer"></div>
-          <div class="code-wrap"><div class="code-head"><span class="file">apply to login</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">const loginLimiter = require("./middleware/rateLimiter");
-router.post("/login", loginLimiter, login);</pre></div>
-        </div>
-        <div>
-          <div class="card"><h3>What it does</h3>
-            <ul class="bullets">
-              <li>Max <strong>5 requests</strong> per client per 15-minute window.</li>
-              <li>Extra requests get a rate-limit response.</li>
-              <li>Reduces brute-force and automated abuse.</li>
-              <li>Protects backend resources.</li>
-            </ul>
-          </div>
-          <div class="callout amber" style="margin-top:10px"><strong>Production:</strong> use a shared store (Redis) for multi-server apps; also consider account-based limits and trusted proxy config.</div>
-        </div>
+        <div class="code-wrap" style="margin-top:8px"><div class="code-head"><span class="file">routes/authRoutes.js</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">router.post("/login", loginLimiter, login);</pre></div>
+        <div class="callout amber" style="margin-top:8px">After limit: <code class="inline">429 Too Many Requests</code>. In production use a shared store (Redis) and configure trusted proxy settings.</div>
       </div>
     </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
   </div>
+  <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
 </section>
-<section class="slide divider" aria-hidden="true" data-slide="25">
-  <div class="sheet">
-    <div class="sheet-inner">
 
-      <div class="big-index">07</div>
-      <span class="kicker"><span class="dot"></span>Section 07</span>
-      <h2>Full Project Structure &amp; Testing</h2>
-      <p class="subtitle">Put it together and verify with Postman.</p>
-      <div class="divider-topics"><span>Structure</span><span>Routes</span><span>Server</span><span>Postman</span></div>
-    </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
-  </div>
-</section>
-<section class="slide " aria-hidden="true" data-slide="26">
-  <div class="sheet">
-    <div class="sheet-inner">
-
-      <div class="head-row"><div><span class="kicker"><span class="dot"></span>Project</span><h2>Structure, Routes &amp; Server</h2><p class="subtitle">All auth/security pieces wired together.</p></div><span class="num">18</span></div>
-      <div class="split-code">
-        <div>
-          <div class="code-wrap"><div class="code-head"><span class="file">project structure</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">abc-bank-api/
-├── config/database.js
-├── models/User.js
-├── controllers/authController.js
-├── middleware/
-│   ├── authMiddleware.js
-│   ├── roleMiddleware.js
-│   └── rateLimiter.js
-├── routes/authRoutes.js
-├── .env  .gitignore
-├── server.js  package.json</pre></div>
-          <div class="spacer"></div>
-          <div class="code-wrap"><div class="code-head"><span class="file">routes/authRoutes.js</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">router.post("/register", register);
-router.post("/login", loginLimiter, login);
-router.get("/profile", protect, (req, res) => {
-  res.json({ message: "Profile accessed successfully", user: req.user });
-});
-router.get("/admin", protect, authorizeRoles("admin"), (req, res) => {
-  res.json({ message: "Welcome to Admin Dashboard" });
-});</pre></div>
-        </div>
-        <div>
-          <div class="code-wrap"><div class="code-head"><span class="file">server.js</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">require("dotenv").config();
+<section class="slide" aria-hidden="true" data-slide="24">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row"><div><span class="kicker"><span class="dot"></span>Integration</span><h2>Complete Secure Project Structure &amp; Server</h2><p class="subtitle">Wire MongoDB, bcrypt, JWT, middleware, RBAC, CORS, Helmet, and rate limiting together.</p></div><span class="num">16</span></div>
+    <div class="split-code">
+      <div>
+        <div class="code-wrap"><div class="code-head"><span class="file">project structure</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">day13-security/
+|-- config/db.js
+|-- models/User.js
+|-- controllers/authController.js
+|-- middleware/
+|   |-- authMiddleware.js
+|   |-- roleMiddleware.js
+|   `-- rateLimitMiddleware.js
+|-- routes/
+|   |-- authRoutes.js
+|   |-- profileRoutes.js
+|   `-- adminRoutes.js
+|-- .env  .gitignore
+|-- server.js  package.json</pre></div>
+      </div>
+      <div>
+        <div class="code-wrap"><div class="code-head"><span class="file">server.js</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
+const connectDB = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
+const profileRoutes = require("./routes/profileRoutes");
+const adminRoutes = require("./routes/adminRoutes");
 
 const app = express();
 app.use(helmet());
 app.use(cors({ origin: "http://localhost:5173" }));
 app.use(express.json());
 app.use("/api/auth", authRoutes);
+app.use("/api", profileRoutes);
+app.use("/api/admin", adminRoutes);
 
-app.get("/", (req, res) => res.send("ABC Bank API is running"));
-app.listen(5000, () => console.log("ABC Bank server running on port 5000"));</pre></div>
-          <div class="callout green" style="margin-top:10px">Helmet + CORS + JSON parsing + rate-limited login + JWT protection + RBAC.</div>
-        </div>
+app.use((error, req, res, next) =&gt; {
+  console.error(error);
+  if (error.code === 11000) return res.status(409).json({ message: "Email already registered" });
+  res.status(500).json({ message: "Internal Server Error" });
+});
+
+const startServer = async () =&gt; {
+  await connectDB();
+  app.listen(process.env.PORT || 5000, () =&gt; console.log(`Server running on port ${process.env.PORT || 5000}`));
+};
+startServer();</pre></div>
       </div>
     </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
   </div>
+  <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
 </section>
-<section class="slide " aria-hidden="true" data-slide="27">
-  <div class="sheet">
-    <div class="sheet-inner">
 
-      <div class="head-row"><div><span class="kicker"><span class="dot"></span>Testing</span><h2>Postman API Test Checklist</h2><p class="subtitle">Confirm the full auth flow works.</p></div><span class="num">19</span></div>
-      <div class="two-col">
-        <div>
-          <table class="tbl compact"><thead><tr><th>Operation</th><th>Method</th><th>Endpoint</th><th>Access</th></tr></thead><tbody>
-            <tr><td>Register</td><td>POST</td><td><code>/api/auth/register</code></td><td>Public</td></tr>
-            <tr><td>Login</td><td>POST</td><td><code>/api/auth/login</code></td><td>Public + rate limited</td></tr>
-            <tr><td>Profile</td><td>GET</td><td><code>/api/auth/profile</code></td><td>Authenticated</td></tr>
-            <tr><td>Admin</td><td>GET</td><td><code>/api/auth/admin</code></td><td>Admin only</td></tr>
-          </tbody></table>
-          <div class="spacer"></div>
-          <div class="code-wrap"><div class="code-head"><span class="file">Register body</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">POST /api/auth/register
-{ "name": "Rahul Sharma",
-  "email": "rahul@gmail.com",
-  "password": "Rahul@123" }</pre></div>
-        </div>
-        <div>
-          <div class="code-wrap"><div class="code-head"><span class="file">Login &amp;rarr; get token</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">POST /api/auth/login
-{ "email": "rahul@gmail.com", "password": "Rahul@123" }
-// => { token: "eyJ..." }</pre></div>
-          <div class="spacer"></div>
-          <div class="code-wrap"><div class="code-head"><span class="file">Protected / admin</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre class="small">GET /api/auth/profile
-Authorization: Bearer <JWT>  => 200 profile
-
-GET /api/auth/admin  (customer token)
-=> 403 { "message": "Access denied" }</pre></div>
-        </div>
+<section class="slide" aria-hidden="true" data-slide="25">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row"><div><span class="kicker"><span class="dot"></span>Testing</span><h2>Final API Testing &amp; Security Scenarios</h2><p class="subtitle">Confirm the full auth flow and expected status codes.</p></div><span class="num">17</span></div>
+    <div class="two-col">
+      <div>
+        <table class="tbl compact"><thead><tr><th>Method</th><th>Endpoint</th><th>Access</th></tr></thead><tbody>
+          <tr><td>POST</td><td><code>/api/auth/register</code></td><td>Public</td></tr>
+          <tr><td>POST</td><td><code>/api/auth/login</code></td><td>Public + Rate Limited</td></tr>
+          <tr><td>GET</td><td><code>/api/profile</code></td><td>Authenticated</td></tr>
+          <tr><td>GET</td><td><code>/api/admin/dashboard</code></td><td>Admin Only</td></tr>
+        </tbody></table>
+      </div>
+      <div>
+        <table class="tbl compact"><thead><tr><th>Test Case</th><th>Expected</th></tr></thead><tbody>
+          <tr><td>Register valid user</td><td>201 Created</td></tr>
+          <tr><td>Duplicate email</td><td>409 Conflict</td></tr>
+          <tr><td>Correct login</td><td>200 OK + token</td></tr>
+          <tr><td>Wrong password</td><td>401 Unauthorized</td></tr>
+          <tr><td>Profile without token</td><td>401 Unauthorized</td></tr>
+          <tr><td>Student &rarr; admin route</td><td>403 Forbidden</td></tr>
+          <tr><td>Admin &rarr; admin route</td><td>200 OK</td></tr>
+          <tr><td>Exceed login limit</td><td>429 Too Many Requests</td></tr>
+        </tbody></table>
       </div>
     </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+    <div class="callout green" style="margin-top:10px"><strong>Outcome:</strong> hashed passwords, token auth, protected routes, RBAC, CORS, Helmet, and login throttling &mdash; all working together.</div>
   </div>
+  <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
 </section>
-<section class="slide " aria-hidden="true" data-slide="28">
-  <div class="sheet">
-    <div class="sheet-inner">
 
-      <div class="head-row"><div><span class="kicker"><span class="dot"></span>Wrap-up</span><h2>Recap</h2><p class="subtitle">The ABC Bank security baseline.</p></div><span class="num">20</span></div>
-      <table class="tbl recap-table"><thead><tr><th>Topic</th><th>Key takeaway</th></tr></thead><tbody>
-        <tr><td>AuthN vs AuthZ</td><td>Authenticate identity first; authorize permissions after.</td></tr>
-        <tr><td>bcrypt</td><td>Hash passwords with salt; compare with <code>bcrypt.compare()</code>.</td></tr>
-        <tr><td>JWT</td><td>Signed, expiring token sent as <code>Authorization: Bearer</code>.</td></tr>
-        <tr><td>Middleware</td><td><code>protect</code> verifies token and attaches <code>req.user</code>.</td></tr>
-        <tr><td>RBAC</td><td>Role checks (401 vs 403) + resource ownership checks.</td></tr>
-        <tr><td>CORS</td><td>Allow only approved browser origins (not a substitute for auth).</td></tr>
-        <tr><td>Helmet</td><td>Sets safer HTTP security headers.</td></tr>
-        <tr><td>Rate limiting</td><td>Limits repeated login attempts to reduce brute force.</td></tr>
-      </tbody></table>
-      <div class="callout green" style="margin-top:10px"><strong>Production next steps:</strong> HTTPS, refresh-token rotation/revocation, input validation, audit logging, and secrets management.</div>
+<section class="slide" aria-hidden="true" data-slide="26">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row"><div><span class="kicker"><span class="dot"></span>Wrap-up</span><h2>Recap</h2><p class="subtitle">The secure API baseline for the Student Management System.</p></div><span class="num">18</span></div>
+    <table class="tbl"><thead><tr><th>Topic</th><th>Key takeaway</th></tr></thead><tbody>
+      <tr><td>MongoDB + Mongoose</td><td>Connect with <code>mongoose.connect()</code>; model users with schema + timestamps.</td></tr>
+      <tr><td>bcrypt</td><td>Hash with <code>bcrypt.hash()</code>; verify with <code>bcrypt.compare()</code> (never store plain passwords).</td></tr>
+      <tr><td>JWT</td><td>Signed, expiring token sent as <code>Authorization: Bearer &lt;token&gt;</code>.</td></tr>
+      <tr><td>Auth middleware</td><td>Verify token, attach <code>req.user</code>, reject missing/invalid/expired tokens (401).</td></tr>
+      <tr><td>RBAC</td><td>Check roles after auth; return 403 for insufficient permissions.</td></tr>
+      <tr><td>CORS</td><td>Allow trusted browser origins; not a substitute for auth.</td></tr>
+      <tr><td>Helmet</td><td>Sets safer HTTP response headers.</td></tr>
+      <tr><td>Rate limiting</td><td>Throttle login attempts (429) to reduce brute-force abuse.</td></tr>
+    </tbody></table>
+  </div>
+  <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
+</section>
+
+<section class="slide" aria-hidden="true" data-slide="27">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row"><div><span class="kicker"><span class="dot"></span>Wrap-up</span><h2>Quick Check</h2><p class="subtitle">Test your understanding.</p></div><span class="num">19</span></div>
+    <div class="quiz-grid">
+      <div class="quiz-q"><div class="q"><span class="qnum">1</span>Where should passwords be stored?</div><div class="opts"><div class="opt">Plain text</div><div class="opt" data-correct="true">As a bcrypt hash</div><div class="opt">Inside the JWT</div></div><div class="expl">Store only a one-way bcrypt hash, never plain text.</div></div>
+      <div class="quiz-q"><div class="q"><span class="qnum">2</span>What does <code class="inline">bcrypt.compare()</code> do?</div><div class="opts"><div class="opt">Encrypts a password</div><div class="opt" data-correct="true">Safely verifies against a salted hash</div><div class="opt">Creates a JWT</div></div><div class="expl">It compares the input with the stored salted hash.</div></div>
+      <div class="quiz-q"><div class="q"><span class="qnum">3</span>Where does the client send a JWT?</div><div class="opts"><div class="opt">In .env</div><div class="opt" data-correct="true">Authorization: Bearer &lt;token&gt;</div><div class="opt">In MongoDB</div></div><div class="expl">Send it in the Authorization header as a Bearer token.</div></div>
+      <div class="quiz-q"><div class="q"><span class="qnum">4</span>Authenticated student hits admin route. Status?</div><div class="opts"><div class="opt">200</div><div class="opt">401</div><div class="opt" data-correct="true">403</div></div><div class="expl">401 = not authenticated; 403 = authenticated but not permitted.</div></div>
+      <div class="quiz-q"><div class="q"><span class="qnum">5</span>CORS is mainly a...</div><div class="opts"><div class="opt" data-correct="true">Browser security mechanism</div><div class="opt">Database feature</div><div class="opt">Password hasher</div></div><div class="expl">CORS controls browser cross-origin access; it is not auth.</div></div>
+      <div class="quiz-q"><div class="q"><span class="qnum">6</span>Login rate limiting returns which status when exceeded?</div><div class="opts"><div class="opt">401</div><div class="opt">403</div><div class="opt" data-correct="true">429</div></div><div class="expl">429 Too Many Requests indicates the rate limit was exceeded.</div></div>
     </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+    <div class="quiz-summary"><span class="quiz-score" id="quizScore">Score: 0 / 6</span><span class="quiz-hint">Click an option to check your answer.</span></div>
   </div>
+  <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
 </section>
-<section class="slide " aria-hidden="true" data-slide="29">
-  <div class="sheet">
-    <div class="sheet-inner">
 
-      <div class="head-row"><div><span class="kicker"><span class="dot"></span>Wrap-up</span><h2>Quick Check</h2><p class="subtitle">Test your understanding.</p></div><span class="num">21</span></div>
-      <div class="quiz-grid">
-        <div class="quiz-q"><div class="q"><span class="qnum">1</span>Authentication answers which question?</div><div class="opts"><div class="opt" data-correct="true">Who are you?</div><div class="opt">What can you do?</div><div class="opt">Where is the DB?</div></div><div class="expl">Authentication verifies identity; authorization checks permissions.</div></div>
-        <div class="quiz-q"><div class="q"><span class="qnum">2</span>Why use bcrypt.compare()?</div><div class="opts"><div class="opt">It encrypts passwords</div><div class="opt" data-correct="true">It safely compares against a salted hash</div><div class="opt">It generates JWTs</div></div><div class="expl">bcrypt hashes include a salt, so compare with bcrypt.compare().</div></div>
-        <div class="quiz-q"><div class="q"><span class="qnum">3</span>Where does the client send a JWT?</div><div class="opts"><div class="opt">In the URL only</div><div class="opt" data-correct="true">Authorization: Bearer &lt;token&gt;</div><div class="opt">In a CSS file</div></div><div class="expl">Bearer token in the Authorization header is the standard pattern.</div></div>
-        <div class="quiz-q"><div class="q"><span class="qnum">4</span>An authenticated customer hits an admin route. Status?</div><div class="opts"><div class="opt">200</div><div class="opt">401</div><div class="opt" data-correct="true">403</div></div><div class="expl">401 = not authenticated; 403 = authenticated but not permitted.</div></div>
-        <div class="quiz-q"><div class="q"><span class="qnum">5</span>CORS mainly protects...</div><div class="opts"><div class="opt" data-correct="true">Browser cross-origin access</div><div class="opt">Postman requests</div><div class="opt">Password hashing</div></div><div class="expl">CORS is a browser mechanism; it is not authentication.</div></div>
-        <div class="quiz-q"><div class="q"><span class="qnum">6</span>Rate limiting on login helps reduce...</div><div class="opts"><div class="opt">SQL joins</div><div class="opt" data-correct="true">Brute-force attempts</div><div class="opt">CSS bugs</div></div><div class="expl">Limiting attempts slows automated password guessing.</div></div>
-      </div>
-      <div class="quiz-summary"><span class="quiz-score" id="quizScore">Score: 0 / 6</span><span class="quiz-hint">Click an option to check your answer.</span></div>
-    </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
-  </div>
-</section>
-<section class="slide title" aria-hidden="true" data-slide="30">
-  <div class="sheet">
-    <div class="sheet-inner">
-
-      <div class="partner-logo"><img src="assets/koenig-logo.svg" alt="Koenig Solutions"></div>
-      <div class="closing-hero">
-        <div>
-          <div class="reveal"><div class="title-badge"><span class="ln"></span> DAY 13 COMPLETE</div></div>
-          <div class="reveal"><h1>ABC Bank APIs,<br><span class="em">secured.</span></h1></div>
-          <div class="reveal"><p class="closing-sub">You can authenticate users, authorize access, and harden the backend with modern security middleware.</p></div>
-          <div class="reveal closing-list">
-            <div class="closing-item"><span class="ci-n">01</span><div><b>Safe credentials</b><span>bcrypt hashing and secure login checks.</span></div></div>
-            <div class="closing-item"><span class="ci-n">02</span><div><b>JWT auth</b><span>Signed tokens, protected routes, and middleware.</span></div></div>
-            <div class="closing-item"><span class="ci-n">03</span><div><b>RBAC</b><span>Roles, 401/403 handling, and ownership checks.</span></div></div>
-            <div class="closing-item"><span class="ci-n">04</span><div><b>Hardening</b><span>CORS, Helmet headers, and rate limiting.</span></div></div>
-          </div>
-        </div>
-        <div class="reveal">
-          <div class="closing-check"><span>&#10003;</span></div>
-          <div class="callout teal" style="margin-top:18px;background:rgba(255,255,255,.08);border-left-color:#69c6f2;color:#d6e8f2"><strong style="color:#fff">Next:</strong> connect the secured API to the React frontend and handle auth state end-to-end.</div>
+<section class="slide title" aria-hidden="true" data-slide="28">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="partner-logo"><img src="assets/koenig-logo.svg" alt="Koenig Solutions"></div>
+    <div class="closing-hero">
+      <div>
+        <div class="reveal"><div class="title-badge"><span class="ln"></span> DAY 13 COMPLETE</div></div>
+        <div class="reveal"><h1>Secure APIs,<br><span class="em">ready.</span></h1></div>
+        <div class="reveal"><p class="closing-sub">You can authenticate users, authorize access, and harden the Student Management backend with practical security controls.</p></div>
+        <div class="reveal closing-list">
+          <div class="closing-item"><span class="ci-n">01</span><div><b>Safe credentials</b><span>bcrypt hashing and secure login checks.</span></div></div>
+          <div class="closing-item"><span class="ci-n">02</span><div><b>JWT + middleware</b><span>Signed tokens and protected routes.</span></div></div>
+          <div class="closing-item"><span class="ci-n">03</span><div><b>RBAC</b><span>Role checks with correct 401/403 handling.</span></div></div>
+          <div class="closing-item"><span class="ci-n">04</span><div><b>Hardening</b><span>CORS, Helmet headers, and rate limiting.</span></div></div>
         </div>
       </div>
+      <div class="reveal">
+        <div class="closing-check"><span>&#10003;</span></div>
+        <div class="callout teal" style="margin-top:18px;background:rgba(255,255,255,.08);border-left-color:#69c6f2;color:#d6e8f2"><strong style="color:#fff">Next:</strong> connect the secured API to the React frontend and handle auth state end-to-end.</div>
+      </div>
     </div>
-    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
   </div>
+  <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK &middot; DAY 13</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
 </section>
 
 </div>
@@ -1847,86 +1044,50 @@ GET /api/auth/admin  (customer token)
   const next = document.getElementById('next');
   const dotsWrap = document.getElementById('dots');
   let i = 0;
-
   slides.forEach((_, k) => {
     const b = document.createElement('button');
-    b.className = 'dot-btn';
-    b.type = 'button';
-    b.title = 'Slide ' + (k + 1);
+    b.className = 'dot-btn'; b.type = 'button'; b.title = 'Slide ' + (k + 1);
     b.setAttribute('aria-label', 'Go to slide ' + (k + 1));
-    b.addEventListener('click', () => go(k));
-    dotsWrap.appendChild(b);
+    b.addEventListener('click', () => go(k)); dotsWrap.appendChild(b);
   });
   const dots = Array.from(dotsWrap.children);
-
   function go(n) {
     i = Math.max(0, Math.min(slides.length - 1, n));
-    slides.forEach((s, k) => {
-      s.classList.toggle('active', k === i);
-      s.setAttribute('aria-hidden', k === i ? 'false' : 'true');
-    });
-    dots.forEach((d, k) => {
-      d.classList.toggle('active', k === i);
-      d.setAttribute('aria-current', k === i ? 'true' : 'false');
-    });
+    slides.forEach((s, k) => { s.classList.toggle('active', k === i); s.setAttribute('aria-hidden', k === i ? 'false' : 'true'); });
+    dots.forEach((d, k) => { d.classList.toggle('active', k === i); d.setAttribute('aria-current', k === i ? 'true' : 'false'); });
     countEl.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
     fill.style.width = ((i + 1) / slides.length * 100) + '%';
-    slides.forEach((s, k) => {
-      const p = s.querySelector('.page-num');
-      if (p) p.textContent = String(k + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
-    });
-    prev.disabled = i === 0;
-    next.disabled = i === slides.length - 1;
-    const inner = slides[i].querySelector('.sheet-inner');
-    if (inner) inner.scrollTop = 0;
+    slides.forEach((s, k) => { const p = s.querySelector('.page-num'); if (p) p.textContent = String(k + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0'); });
+    prev.disabled = i === 0; next.disabled = i === slides.length - 1;
+    const inner = slides[i].querySelector('.sheet-inner'); if (inner) inner.scrollTop = 0;
   }
-
   prev.addEventListener('click', () => go(i - 1));
   next.addEventListener('click', () => go(i + 1));
-
   document.addEventListener('keydown', e => {
     const tag = ((e.target && e.target.tagName) || '').toLowerCase();
-    if (['input', 'textarea', 'button', 'select', 'a'].indexOf(tag) !== -1) return;
+    if (['input','textarea','button','select','a'].indexOf(tag) !== -1) return;
     if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); go(i + 1); }
     else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(i - 1); }
     else if (e.key === 'Home') { e.preventDefault(); go(0); }
     else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
   });
-
   document.querySelectorAll('[data-goto]').forEach(el => {
     el.addEventListener('click', () => go(parseInt(el.dataset.goto, 10) - 1));
-    el.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(parseInt(el.dataset.goto, 10) - 1); }
-    });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(parseInt(el.dataset.goto, 10) - 1); } });
     if (el.classList.contains('hoverable')) { el.tabIndex = 0; el.setAttribute('role', 'button'); }
   });
-
   window.copyCode = function (btn) {
-    const pre = btn.closest('.code-wrap').querySelector('pre');
-    if (!pre) return;
-    if (!navigator.clipboard || !navigator.clipboard.writeText) {
-      btn.textContent = 'Select text';
-      setTimeout(() => btn.textContent = 'Copy', 1400);
-      return;
-    }
-    navigator.clipboard.writeText(pre.innerText).then(() => {
-      const old = btn.textContent;
-      btn.textContent = 'Copied!';
-      setTimeout(() => btn.textContent = old, 1400);
-    }).catch(() => {
-      btn.textContent = 'Select text';
-      setTimeout(() => btn.textContent = 'Copy', 1400);
-    });
+    const pre = btn.closest('.code-wrap').querySelector('pre'); if (!pre) return;
+    if (!navigator.clipboard || !navigator.clipboard.writeText) { btn.textContent = 'Select text'; setTimeout(() => btn.textContent = 'Copy', 1400); return; }
+    navigator.clipboard.writeText(pre.innerText).then(() => { const old = btn.textContent; btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = old, 1400); }).catch(() => { btn.textContent = 'Select text'; setTimeout(() => btn.textContent = 'Copy', 1400); });
   };
-
   let score = 0; const total = document.querySelectorAll('.quiz-q').length; const answered = new Set();
   const scoreEl = document.getElementById('quizScore');
   const updateScore = () => { if (scoreEl) scoreEl.textContent = 'Score: ' + score + ' / ' + total; };
   document.querySelectorAll('.quiz-q').forEach((q, qi) => {
     q.querySelectorAll('.opt').forEach(opt => {
       opt.addEventListener('click', () => {
-        if (answered.has(qi)) return;
-        answered.add(qi);
+        if (answered.has(qi)) return; answered.add(qi);
         const correct = opt.dataset.correct === 'true';
         if (correct) { opt.classList.add('correct'); score++; }
         else { opt.classList.add('wrong'); q.querySelectorAll('.opt').forEach(o => { if (o.dataset.correct === 'true') o.classList.add('correct'); }); }
@@ -1936,9 +1097,11 @@ GET /api/auth/admin  (customer token)
       });
     });
   });
-  updateScore();
-  go(0);
+  updateScore(); go(0);
 })();
 </script>
 </body>
 </html>
+
+
+
