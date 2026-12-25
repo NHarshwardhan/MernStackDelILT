@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DAY 14 ? Full Stack Integration &amp; Deployment | MERN Stack</title>
-<meta name="description" content="MERN Stack ? Day 14: Full Stack Integration &amp; Deployment. React + Express + MongoDB Atlas with Axios, Vite proxy, env vars, CORS, Error Boundaries, Mongoose." />
+<title>DAY 14 - Full Stack Integration &amp; Deployment | MERN Stack</title>
+<meta name="description" content="MERN Stack - Day 14: Full Stack Integration &amp; Deployment. React + Express + MongoDB Atlas with Axios, Vite proxy, env vars, CORS, Error Boundaries, Mongoose." />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -99,7 +99,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   box-shadow:0 2px 5px rgba(24,36,48,.18)
 }
 .page-num{font-variant-numeric:tabular-nums;white-space:nowrap}
-.sheet-foot .foot-right{display:flex;align-items:center;gap:14px;min-width:0}
+.sheet-foot .foot-right{display:flex;align-items:center;gap:14px}
 .foot-logo{display:block;height:18px;width:auto;max-width:140px;object-fit:contain;opacity:.92;flex:0 0 auto}
 .slide.title .sheet-foot .foot-logo,.slide.divider .sheet-foot .foot-logo{background:#fff;border-radius:4px;padding:3px 6px;height:24px;opacity:1}
 
@@ -946,7 +946,6 @@ pre .muted-code{color:#8a9bab}
 .h2::after{content:"";position:absolute;left:0;bottom:0;width:54px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--teal),var(--amber))}
 .subtitle{font-size:14px;color:#b7c4cf;line-height:1.6}
 .slide:not(.title):not(.divider) .subtitle{color:var(--ink-soft)}
-/* override Day8 .subhead component style for paragraph usage */
 p.subhead,.subhead,.slide p.subhead,.slide .subhead{font-size:13.5px !important;color:var(--ink-soft) !important;line-height:1.6 !important;margin:6px 0 0 !important;max-width:980px;border-left:none !important;background:none !important;padding:0 !important;border-radius:0 !important;font-weight:400 !important;display:block}
 .title-meta{display:flex;gap:9px;margin-top:20px;flex-wrap:wrap}
 .meta-chip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:100px;padding:7px 13px;color:#d6e0e7;font-size:12.5px;font-weight:600}
@@ -977,11 +976,10 @@ p.subhead,.subhead,.slide p.subhead,.slide .subhead{font-size:13.5px !important;
 .callout.blue{border-color:var(--teal);background:var(--teal-l);color:#24586a}
 .callout.red{border-color:var(--red);background:var(--red-l);color:#8e2b2a}
 .callout.gold{border-color:var(--amber);background:var(--amber-l);color:#795615}
-/* title illustration container (Day8 .illus is image-only) */
 div.illus{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px;box-shadow:0 14px 30px rgba(0,0,0,.2);max-height:none !important;cursor:default !important;transform:none !important;width:auto}
 .illus-inner{width:100%}
 .illus-inner svg{display:block;width:100%;height:auto;max-height:260px}
-/* footer: keep Day8 M badge + logo layout */
+.sheet-foot .brand-mark{flex:0 0 auto}
 .slide.title .eyebrow,.divider .eyebrow{color:#8fd4f5}
 .slide.title .eyebrow::before,.divider .eyebrow::before{background:var(--amber);box-shadow:none}
 .slide.title p.subhead,.slide.title .subhead,.divider p.subhead,.divider .subhead{color:#b7c4cf !important}
@@ -990,53 +988,9 @@ div.illus{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,25
 .divider .h2 .hl{color:#69c6f2}
 .divider .title-badge{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#fff;display:inline-flex;align-items:center;justify-content:center;border-radius:16px;font-family:var(--font-head);font-weight:800}
 @media(max-width:900px){.grid2,.grid3,.agenda{grid-template-columns:1fr}.h2{font-size:26px}.h1{font-size:42px}}
-/* ---- Day14 compact patch ---- */
-@media (max-height: 880px){
-  p.subhead,.subhead{font-size:12.5px !important;padding:0 !important;margin-top:6px !important;border-left:none !important;background:none !important}
-  .h2{font-size:24px}
-  .agenda-item{padding:10px 12px}
-  .card-head{font-size:13px}
-  .card-body,.num-list li{font-size:12px}
-}
-@media (max-height: 760px){
-  p.subhead,.subhead{font-size:11.5px !important}
-  .h2{font-size:22px}
-  .grid2,.agenda{gap:8px}
-}
 </style>
 </head>
 <body>
-<style>
-/* DAY 8 · INTERACTIVE DEMOS */
-.bank-demo{background:linear-gradient(160deg,#fff,#eef8fc);border:1px solid var(--line);border-radius:13px;padding:14px;box-shadow:0 8px 20px rgba(24,36,48,.06)}
-.bank-demo .bd-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
-.bank-demo .bd-title{font-family:var(--font-head);font-weight:800;font-size:15px;color:var(--ink)}
-.bank-demo .bd-badge{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-d);background:var(--teal-l);border-radius:100px;padding:3px 9px}
-.bank-demo .bd-balance{font-family:var(--font-head);font-size:34px;font-weight:800;color:var(--teal);line-height:1;margin:7px 0 3px;font-variant-numeric:tabular-nums}
-.bank-demo .bd-note{font-size:11px;color:var(--muted);margin-bottom:10px}
-.bank-demo .bd-actions{display:flex;gap:7px;flex-wrap:wrap}
-.bank-demo .bd-actions .btn{padding:7px 11px;font-size:11.5px}
-.bank-demo .bd-actions .btn.wd{background:var(--coral-l);border-color:#f0cbb4;color:#984823}
-.bank-demo .bd-actions .btn.reset{background:var(--paper-2)}
-.bank-demo .bd-log{margin-top:10px;font-family:var(--font-mono);font-size:11px;background:#0f1720;color:#c3e88d;border-radius:8px;padding:8px 10px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
-.bank-demo .bd-log .logk{color:#79cdf5}
-.bank-demo .bd-log .logn{color:#f78c6c}
-
-.theme-demo{border:1px solid var(--line);border-radius:13px;padding:16px;transition:background .3s,color .3s;background:#fff;color:var(--ink)}
-.theme-demo h3{font-family:var(--font-head);font-size:16px;margin-bottom:6px}
-.theme-demo p{font-size:12.5px;margin:0 0 10px}
-.theme-demo .btn{padding:7px 12px;font-size:11.5px}
-
-.lang-demo{background:linear-gradient(160deg,#fff,#eef8fc);border:1px solid var(--line);border-radius:13px;padding:14px}
-.lang-demo h3{font-family:var(--font-head);font-size:16px;margin-bottom:8px}
-.lang-demo select{border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:13px;background:#fff;color:var(--ink);font-family:inherit;margin-bottom:8px;width:100%;max-width:220px}
-.lang-demo .lang-out{font-size:12.5px;color:var(--ink-soft)}
-.lang-demo .lang-out b{color:var(--teal-d);font-family:var(--font-head)}
-
-.flow-rail.static .flow-node{cursor:default}
-.flow-rail.static .flow-node:hover{transform:none;border-color:var(--line)}
-.new-badge{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#7e5a13;background:var(--amber-l);border:1px solid #ecd39a;border-radius:100px;padding:3px 9px}
-</style>
 <div id="deck">
 <section class="slide title active" aria-hidden="false" data-slide="1">
   <div class="sheet"><div class="sheet-inner">
@@ -1751,13 +1705,13 @@ Content-Type: application/json
 </section>
 </div>
 
-<div class="dock" role="navigation" aria-label="Slide navigation">
-  <button class="nav-btn" id="prev" type="button" aria-label="Previous slide">&#8249;</button>
-  <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress"></div></div>
-  <span class="dock-count" id="count">01 / 01</span>
+<div class="dock" role="group" aria-label="Presentation controls">
+  <button class="nav-btn" id="prev" type="button" title="Previous slide (Left arrow)" aria-label="Previous slide">←</button>
   <div class="dots" id="dots" aria-hidden="true"></div>
-  <button class="nav-btn" id="next" type="button" aria-label="Next slide">&#8250;</button>
-  <span class="hint-key"><span class="kbd">←</span> <span class="kbd">→</span></span>
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress"></div></div>
+  <span class="dock-count" id="count">01 / 68</span>
+  <button class="nav-btn" id="next" type="button" title="Next slide (Right arrow)" aria-label="Next slide">→</button>
+  <span class="hint-key"><span class="kbd">←</span> <span class="kbd">→</span> navigate</span>
 </div>
 
 <script>
@@ -1845,6 +1799,7 @@ Content-Type: application/json
     });
   };
 
+  /* Checklist items */
   document.querySelectorAll('.bullets li').forEach(li => {
     li.tabIndex = 0;
     li.setAttribute('role', 'checkbox');
@@ -1859,7 +1814,150 @@ Content-Type: application/json
     });
   });
 
-  go(0);
+  document.querySelectorAll('.practice-item').forEach(item => {
+    item.tabIndex = 0;
+    item.setAttribute('role', 'checkbox');
+    item.setAttribute('aria-checked', 'false');
+    const toggle = () => {
+      const on = item.classList.toggle('done');
+      item.setAttribute('aria-checked', on ? 'true' : 'false');
+    };
+    item.addEventListener('click', toggle);
+    item.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); toggle(); }
+    });
+  });
+
+  /* MERN flow demo */
+  const flowRail = document.getElementById('mernFlowRail');
+  if (flowRail) {
+    const steps = [
+      { t: 'User opens the React application', d: 'The browser loads the React application. React renders the interface — product page, login screen or dashboard.', c: 'React DOM → UI', k: 'Frontend' },
+      { t: 'User clicks the Login button', d: 'React listens for the click event and calls the handler that prepares the login request.', c: 'onClick → handleLogin()', k: 'Frontend' },
+      { t: 'React sends a request to Express', d: 'The frontend sends an HTTP request to the backend API. It does not talk to MongoDB directly.', c: 'POST /api/login', k: 'Network' },
+      { t: 'Express processes the request', d: 'Express runs on Node.js, reads the request, validates input and applies the business logic.', c: 'app.post("/api/login", ...)', k: 'Backend' },
+      { t: 'The backend checks MongoDB', d: 'Express asks MongoDB to verify the user information and retrieve the matching record.', c: 'db.users.findOne({ email })', k: 'Database' },
+      { t: 'The backend returns a response', d: 'Express sends a structured response back to React — success, an error, or the requested data.', c: '200 OK · { token, user }', k: 'Network' },
+      { t: 'React displays the result', d: 'React updates the UI with the returned data: a welcome message, dashboard or validation error.', c: 'setUser(data) → Dashboard', k: 'Frontend' }
+    ];
+    const nodes = Array.from(flowRail.querySelectorAll('.flow-node'));
+    const title = document.getElementById('flowTitle');
+    const desc = document.getElementById('flowDesc');
+    const code = document.getElementById('flowCode');
+    const kind = document.getElementById('flowKind');
+    let current = 0;
+    let timer = null;
+    function select(n) {
+      current = (n + steps.length) % steps.length;
+      nodes.forEach((node, k) => node.classList.toggle('active-step', k === current));
+      title.textContent = (current + 1) + '. ' + steps[current].t;
+      desc.textContent = steps[current].d;
+      code.textContent = steps[current].c;
+      kind.textContent = steps[current].k;
+      const hint = document.getElementById('flowStepHint');
+      if (hint) hint.textContent = String(current + 1) + ' of ' + steps.length;
+    }
+    nodes.forEach((node, k) => {
+      node.type = 'button';
+      node.addEventListener('click', () => { stop(); select(k); });
+    });
+    function stop() { if (timer) { clearInterval(timer); timer = null; } }
+    const playBtn = document.getElementById('flowPlay');
+    if (playBtn) playBtn.addEventListener('click', () => {
+      stop();
+      select(0);
+      timer = setInterval(() => {
+        if (current === steps.length - 1) { stop(); return; }
+        select(current + 1);
+      }, 1200);
+    });
+    const resetBtn = document.getElementById('flowReset');
+    if (resetBtn) resetBtn.addEventListener('click', () => { stop(); select(0); });
+    select(0);
+  }
+
+  /* Environment checklist */
+  const envChecks = Array.from(document.querySelectorAll('[data-env-check]'));
+  if (envChecks.length) {
+    const progress = document.getElementById('envProgress');
+    const paintProgress = () => {
+      const done = envChecks.filter(c => c.checked).length;
+      if (progress) progress.textContent = done + ' / ' + envChecks.length + ' verified';
+      envChecks.forEach(c => {
+        const row = c.closest('tr');
+        if (row) row.classList.toggle('row-done', c.checked);
+      });
+    };
+    envChecks.forEach(c => c.addEventListener('change', paintProgress));
+    paintProgress();
+  }
+
+  /* ARIA expanded demo */
+  const ariaBtn = document.getElementById('ariaMenuBtn');
+  if (ariaBtn) {
+    const menu = document.getElementById('ariaMenu');
+    const state = document.getElementById('ariaExpandedValue');
+    ariaBtn.addEventListener('click', () => {
+      const open = ariaBtn.getAttribute('aria-expanded') === 'true';
+      ariaBtn.setAttribute('aria-expanded', String(!open));
+      menu.hidden = open;
+      if (state) state.textContent = String(!open);
+      const label = ariaBtn.querySelector('.menu-label');
+      if (label) label.textContent = open ? 'Open Menu' : 'Close Menu';
+    });
+  }
+
+  /* Quiz */
+  const quizQuestions = Array.from(document.querySelectorAll('.quiz-q'));
+  const quizScoreEl = document.getElementById('quizScore');
+  let quizScore = 0;
+  function updateQuizScore() {
+    if (quizScoreEl) quizScoreEl.textContent = 'Score ' + quizScore + ' / ' + quizQuestions.length;
+  }
+  quizQuestions.forEach(q => {
+    const opts = Array.from(q.querySelectorAll('.opt'));
+    opts.forEach(opt => {
+      opt.tabIndex = 0;
+      opt.setAttribute('role', 'button');
+      const answer = () => {
+        if (q.dataset.answered === '1') return;
+        q.dataset.answered = '1';
+        if (opt.dataset.correct === 'true') quizScore += 1;
+        opts.forEach(o => {
+          o.classList.add('locked');
+          if (o.dataset.correct === 'true') o.classList.add('correct');
+          else if (o === opt) o.classList.add('wrong');
+          o.setAttribute('aria-disabled', 'true');
+        });
+        const expl = q.querySelector('.expl');
+        if (expl) expl.classList.add('show');
+        updateQuizScore();
+      };
+      opt.addEventListener('click', answer);
+      opt.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); answer(); }
+      });
+    });
+  });
+  const resetQuiz = document.getElementById('resetQuiz');
+  if (resetQuiz) resetQuiz.addEventListener('click', () => {
+    quizScore = 0;
+    quizQuestions.forEach(q => {
+      delete q.dataset.answered;
+      const expl = q.querySelector('.expl');
+      if (expl) expl.classList.remove('show');
+      q.querySelectorAll('.opt').forEach(o => {
+        o.classList.remove('correct', 'wrong', 'locked');
+        o.setAttribute('aria-disabled', 'false');
+      });
+    });
+    updateQuizScore();
+  });
+  updateQuizScore();
+
+  /* Initial render. Add ?slide=N to open a specific slide. */
+  const requestedSlide = parseInt(new URLSearchParams(window.location.search).get('slide'), 10);
+  go(Number.isFinite(requestedSlide) ? requestedSlide - 1 : 0);
 })();
 </script>
 </body>

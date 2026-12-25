@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAY 15 &#8211; Final Capstone Project (Theoretical Explanation) | MERN Stack ILT</title>
+<meta name="description" content="Day 15 of the MERN Stack ILT: theoretical explanation of the Final Capstone Project - Shopping Management System using React, Redux Toolkit, React Query, RxJS, Express, JWT, RBAC, MongoDB and MySQL.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN SYSTEM (based on DAY 8)
+   ============================================================ */
+:root{
+  --ink:#26343b;
+  --ink-soft:#53636c;
+  --paper:#fafbfc;
+  --paper-2:#eef3f6;
+  --surface:#ffffff;
+  --stage:#1d272e;
+  --stage-2:#2b3942;
+  --teal:#0694d1;
+  --teal-d:#05709d;
+  --teal-l:#e7f5fb;
+  --coral:#df8438;
+  --coral-l:#fdf0e3;
+  --amber:#dca128;
+  --amber-l:#fcf3d9;
+  --green:#2e8a60;
+  --green-l:#e4f3eb;
+  --red:#bd463f;
+  --red-l:#f9e6e4;
+  --blue:#3d6db2;
+  --blue-l:#e7eefb;
+  --line:#dce4e9;
+  --muted:#7a8790;
+  --shadow:0 26px 70px rgba(0,0,0,.46),0 5px 16px rgba(0,0,0,.18);
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'Space Grotesk',var(--font-body);
+  --font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;font-size:16px}
+body{
+  font-family:var(--font-body);
+  background:var(--stage);
+  background-image:radial-gradient(1200px 650px at 52% -12%,#2a3b46 0%,transparent 62%),radial-gradient(900px 600px at 100% 100%,rgba(6,148,209,.12),transparent 65%);
+  color:var(--ink);
+  overflow:hidden;
+  height:100vh;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible,.opt:focus-visible{
+  outline:3px solid rgba(6,148,209,.55);outline-offset:2px;
+}
+::selection{background:rgba(6,148,209,.2)}
+
+#deck{position:relative;height:100vh;width:100vw;overflow:hidden}
+.slide{position:absolute;inset:0;display:none;padding:16px 20px 64px;align-items:flex-start;justify-content:center}
+.slide.active{display:flex;animation:slideIn .42s cubic-bezier(.2,.8,.25,1)}
+@keyframes slideIn{from{opacity:0;transform:translateY(14px) scale(.994)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+.sheet{
+  position:relative;width:min(1680px,100%);height:100%;
+  background:#fff;
+  background-image:
+    radial-gradient(rgba(6,148,209,.095) 1px,transparent 1px),
+    radial-gradient(780px 460px at 92% 0%,rgba(6,148,209,.065),transparent 70%),
+    linear-gradient(180deg,#fff 0%,var(--paper) 100%);
+  background-size:22px 22px,100% 100%,100% 100%;
+  border-radius:22px;box-shadow:var(--shadow);overflow:hidden;
+  display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.62);
+}
+.sheet::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;z-index:2;background:linear-gradient(90deg,var(--teal) 0%,var(--teal) 78%,var(--amber) 78%,var(--coral) 100%)}
+.sheet-inner{
+  flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;
+  padding:25px 38px 20px;font-size:15px;line-height:1.6;
+  scrollbar-width:thin;scrollbar-color:#b9c8d2 transparent;scrollbar-gutter:stable;
+}
+.sheet-inner::-webkit-scrollbar{width:8px}
+.sheet-inner::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b9c8d2,#9fb2be);border-radius:8px}
+.sheet-foot{
+  position:relative;flex:0 0 42px;width:100%;height:42px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 30px;border-top:1px solid var(--line);background:rgba(250,251,252,.92);
+  backdrop-filter:blur(5px);font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.035em;z-index:3;
+}
+.sheet-foot .brand{display:flex;align-items:center;gap:9px}
+.brand-mark{
+  width:20px;height:20px;border-radius:6px;display:grid;place-items:center;
+  background:var(--ink);color:#fff;font-family:var(--font-head);font-size:11px;font-weight:700;
+  box-shadow:0 2px 5px rgba(24,36,48,.18)
+}
+.page-num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sheet-foot .foot-right{display:flex;align-items:center;gap:14px}
+.foot-logo{display:block;height:16px;width:auto;opacity:.92}
+.slide.title .sheet-foot .foot-logo{background:#fff;border-radius:4px;padding:3px 5px;height:22px;opacity:1}
+.partner-logo{
+  position:absolute;top:28px;right:36px;z-index:6;display:flex;align-items:center;
+  background:#fff;border-radius:12px;padding:9px 14px;box-shadow:0 10px 26px rgba(0,0,0,.3)
+}
+.partner-logo img{display:block;height:30px;width:auto}
+
+/* ============================================================
+   TYPE & HEADERS
+   ============================================================ */
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.13;margin:0;letter-spacing:-.015em}
+h1{font-size:clamp(38px,5.2vw,66px);letter-spacing:-.03em}
+h2{font-size:clamp(24px,2.65vw,34px)}
+h3{font-size:17px}
+h4{font-size:14.5px}
+p{line-height:1.6}
+strong{color:var(--ink);font-weight:700}
+.kicker{
+  display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;
+  letter-spacing:.15em;text-transform:uppercase;color:var(--teal);
+  background:var(--teal-l);padding:6px 12px;border-radius:100px;margin-bottom:11px
+}
+.kicker .dot{width:6px;height:6px;border-radius:50%;background:var(--teal)}
+.head-row{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:16px;flex-wrap:wrap}
+.head-row h2{position:relative;padding-bottom:10px;font-size:clamp(24px,2.55vw,33px)}
+.head-row h2::after{content:"";position:absolute;left:0;bottom:0;width:48px;height:3px;border-radius:100px;background:linear-gradient(90deg,var(--teal),var(--amber))}
+.subtitle{font-size:14.5px;color:var(--ink-soft);margin:7px 0 0;max-width:940px;line-height:1.5}
+.lead{font-size:15.5px;line-height:1.65;color:var(--ink-soft)}
+.num{
+  font-family:var(--font-head);font-size:11.5px;font-weight:700;color:var(--muted);
+  border:1px solid var(--line);border-radius:100px;padding:5px 11px;background:linear-gradient(180deg,#fff,var(--paper-2));
+  box-shadow:0 2px 6px rgba(24,36,48,.05);white-space:nowrap
+}
+.hl{background:linear-gradient(transparent 62%,rgba(220,161,40,.32) 62%);font-weight:700}
+.hl-teal{background:linear-gradient(transparent 62%,rgba(6,148,209,.18) 62%);font-weight:700}
+code.inline{
+  font-family:var(--font-mono);font-size:.88em;background:var(--paper-2);border:1px solid var(--line);
+  padding:1px 6px;border-radius:6px;color:var(--teal-d);white-space:nowrap
+}
+.mono{font-family:var(--font-mono)}
+.muted{color:var(--muted)}
+.center{text-align:center}
+.spacer{height:14px}
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.split-wide{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(300px,.78fr);gap:18px;align-items:start}
+.split-code{display:grid;grid-template-columns:minmax(0,1.34fr) minmax(280px,.66fr);gap:18px;align-items:start}
+.span2{grid-column:1 / -1}
+
+/* ============================================================
+   COMPONENTS
+   ============================================================ */
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;
+  box-shadow:0 2px 0 rgba(24,36,48,.03),0 7px 18px rgba(24,36,48,.04);
+  transition:transform .2s,box-shadow .2s,border-color .2s;
+  position:relative;overflow:hidden
+}
+.card::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,var(--teal),#8ad4f0,var(--amber));opacity:.72}
+.card.hoverable{cursor:pointer}
+.card.hoverable:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(24,36,48,.11);border-color:#c9d8d5}
+.card .ico{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  font-size:15px;font-weight:800;margin-bottom:10px;background:var(--teal-l);color:var(--teal-d);
+  font-family:var(--font-head)
+}
+.card h3{font-size:16.5px;margin-bottom:5px}
+.card p{font-size:13.5px;color:var(--ink-soft);margin:0;line-height:1.55}
+.card.teal-top::before{background:linear-gradient(90deg,var(--teal),#8ad4f0)}
+.card.amber-top::before{background:linear-gradient(90deg,var(--amber),#f4d68f)}
+.card.coral-top::before{background:linear-gradient(90deg,var(--coral),#f3bc8e)}
+.card.green-top::before{background:linear-gradient(90deg,var(--green),#9fd8bb)}
+.card.blue-top::before{background:linear-gradient(90deg,var(--blue),#9fbce8)}
+
+.bullets{list-style:none;padding:0;margin:8px 0;display:grid;gap:7px}
+.bullets li{position:relative;padding:5px 9px 5px 28px;font-size:14px;color:var(--ink-soft);line-height:1.52;border-radius:8px}
+.bullets li::before{content:"";position:absolute;left:10px;top:12px;width:8px;height:8px;border-radius:3px;background:var(--teal);transform:rotate(45deg)}
+.bullets.coral li::before{background:var(--coral)}
+.bullets.amber li::before{background:var(--amber)}
+.bullets.green li::before{background:var(--green)}
+.bullets.two-col{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
+.num-list{margin:8px 0;padding-left:20px;display:grid;gap:5px}
+.num-list li{font-size:13.5px;color:var(--ink-soft);line-height:1.5}
+.num-list li::marker{color:var(--teal-d);font-weight:700}
+
+.callout{
+  border-left:4px solid var(--teal);background:var(--teal-l);border-radius:0 11px 11px 0;
+  padding:11px 15px;font-size:14px;color:#175c7c;line-height:1.55
+}
+.callout.coral{border-color:var(--coral);background:var(--coral-l);color:#874028}
+.callout.amber{border-color:var(--amber);background:var(--amber-l);color:#795615}
+.callout.green{border-color:var(--green);background:var(--green-l);color:#1d5f43}
+.callout strong{color:inherit}
+.section-band{
+  display:inline-flex;align-items:center;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--teal-d);background:var(--teal-l);border-left:4px solid var(--teal);border-radius:7px;
+  padding:7px 11px;margin-bottom:10px;line-height:1.4
+}
+.subhead{
+  font-size:13px;font-weight:750;color:var(--teal-d);border-left:3px solid var(--teal);
+  background:linear-gradient(90deg,rgba(231,245,251,.85),transparent);
+  border-radius:0 8px 8px 0;padding:5px 0 5px 11px;margin:13px 0 7px;line-height:1.35
+}
+.mini-head{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{background:var(--paper-2);border:1px solid var(--line);border-radius:100px;padding:5px 10px;font-size:11.5px;font-weight:650;color:var(--ink-soft)}
+.chip.teal{background:var(--teal-l);border-color:#bfe3f1;color:var(--teal-d)}
+.chip.coral{background:var(--coral-l);border-color:#f0cbb4;color:#984823}
+.chip.amber{background:var(--amber-l);border-color:#ecd39a;color:#7e5a13}
+.chip.green{background:var(--green-l);border-color:#bfe0cf;color:var(--green)}
+.bignum{font-family:var(--font-head);font-size:38px;font-weight:800;color:var(--teal);line-height:1}
+
+/* ============================================================
+   TABLES
+   ============================================================ */
+table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;border:1px solid var(--line);border-radius:11px;overflow:hidden;box-shadow:0 5px 16px rgba(24,36,48,.04)}
+table.tbl th{background:linear-gradient(90deg,var(--ink),#3a4a55);color:#fff;text-align:left;padding:9px 11px;font-weight:650;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
+table.tbl td{border-bottom:1px solid var(--line);padding:8px 11px;vertical-align:top;line-height:1.48}
+table.tbl tbody tr:last-child td{border-bottom:none}
+table.tbl tbody tr:nth-child(even) td{background:rgba(238,243,246,.62)}
+table.tbl td:first-child{font-weight:650;color:var(--ink)}
+table.tbl code{font-family:var(--font-mono);font-size:11.5px;color:var(--teal-d)}
+table.tbl.compact td{padding:7px 10px;font-size:12.5px}
+table.tbl.compact th{padding:8px 10px}
+
+/* ============================================================
+   CODE
+   ============================================================ */
+.code-wrap{position:relative;margin:8px 0 0;border-radius:9px;box-shadow:0 9px 20px rgba(0,0,0,.14)}
+.code-head{
+  display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#2b3a45,var(--stage-2));
+  color:#a9b6c2;padding:7px 11px;border-radius:9px 9px 0 0;font-size:11.5px;font-family:var(--font-mono)
+}
+.code-head .file{color:#79cdf5}
+.copy-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#cfd8e0;border-radius:6px;padding:3px 9px;font-size:10.5px;transition:.2s}
+.copy-btn:hover{background:var(--teal);border-color:var(--teal);color:#fff}
+pre{
+  margin:0;background:#0f1720;color:#dbe4ec;border-radius:0 0 9px 9px;padding:12px 14px;
+  overflow:auto;font-family:var(--font-mono);font-size:12px;line-height:1.62;white-space:pre-wrap;word-break:break-word;
+  border-top:1px solid #1b2833;scrollbar-width:thin;scrollbar-color:#465662 transparent
+}
+pre.small{font-size:11.2px;line-height:1.55;max-height:340px}
+pre .c{color:#6f8193;font-style:italic}
+pre .k{color:#c792ea}
+pre .s{color:#c3e88d}
+pre .f{color:#82aaff}
+pre .n{color:#f78c6c}
+.code-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.panel{border-radius:12px;padding:12px 14px;border:1px solid}
+.panel.bad{background:var(--red-l);border-color:#f0c4c0}
+.panel.good{background:var(--green-l);border-color:#bfe0cf}
+.panel .tag{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;display:inline-flex;gap:6px;align-items:center;margin-bottom:7px}
+.panel.bad .tag{color:var(--red)}
+.panel.good .tag{color:var(--green)}
+.panel .note{font-size:12.5px;color:var(--ink-soft);margin-top:7px;line-height:1.5}
+
+/* ============================================================
+   IMAGES
+   ============================================================ */
+.illus-frame{
+  background:linear-gradient(180deg,#fff,var(--paper-2));border:1px solid var(--line);
+  border-radius:13px;padding:9px;box-shadow:0 8px 22px rgba(24,36,48,.07);text-align:center
+}
+.illus{display:block;width:100%;max-height:255px;margin:0 auto;border:1px solid var(--line);border-radius:10px;background:#fff;object-fit:contain;cursor:zoom-in;transition:transform .2s,box-shadow .2s}
+.illus:hover{transform:scale(1.012);box-shadow:0 12px 26px rgba(24,36,48,.16)}
+.illus-cap{font-size:11px;color:var(--ink-soft);text-align:center;margin-top:5px;line-height:1.4;font-weight:600}
+.illus-tall{max-height:345px}
+.illus-wide{max-height:280px}
+.illus-fallback{display:none;font-size:12px;color:var(--muted);padding:16px 10px;border:1px dashed var(--line);border-radius:10px;background:var(--paper)}
+.illus-frame.img-missing .illus{display:none}
+.illus-frame.img-missing .illus-fallback{display:block}
+
+/* ============================================================
+   TITLE & DIVIDERS
+   ============================================================ */
+.slide.title .sheet{background:var(--ink);border-color:#2a3947;background-image:none}
+.slide.title .sheet::before{background:linear-gradient(90deg,var(--teal),#8ad4f0 52%,var(--amber) 78%,var(--coral))}
+.slide.title .sheet-inner{
+  display:flex;align-items:center;overflow:hidden;
+  background-image:radial-gradient(760px 540px at 84% 30%,rgba(6,148,209,.31),transparent 70%),radial-gradient(560px 430px at 6% 100%,rgba(224,132,56,.15),transparent 70%);
+  padding:44px 52px 38px
+}
+.title-grid{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(350px,.86fr);gap:48px;align-items:center;width:100%}
+.title-badge{display:inline-flex;gap:10px;align-items:center;color:#8fd4f5;font-weight:700;letter-spacing:.17em;font-size:12px;text-transform:uppercase;margin-bottom:18px}
+.title-badge .ln{width:34px;height:2px;background:var(--amber)}
+.slide.title h1{color:#fff;max-width:900px;font-size:clamp(40px,5.4vw,72px)}
+.slide.title h1 .em{color:#69c6f2}
+.slide.title .sub{color:#b7c4cf;font-size:17px;margin-top:18px;max-width:680px;line-height:1.6}
+.slide.title .meta{display:flex;gap:9px;margin-top:24px;flex-wrap:wrap}
+.slide.title .meta .m{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:100px;padding:7px 13px;color:#d6e0e7;font-size:12.5px;font-weight:600}
+.slide.title .sheet-foot{background:transparent;border-color:#2a3947;color:#7d8b98}
+.slide.title .brand-mark{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.14)}
+.hero-stack{display:grid;gap:12px;perspective:1100px;width:min(415px,100%);margin-left:auto}
+.hero-layer{
+  display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:15px;
+  background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.06));
+  border:1px solid rgba(255,255,255,.18);box-shadow:0 18px 38px rgba(0,0,0,.25);
+  transform:rotateY(-7deg) rotateX(2deg);backdrop-filter:blur(6px)
+}
+.hero-layer:nth-child(2){margin-left:24px}
+.hero-layer:nth-child(3){margin-left:48px}
+.hero-layer:nth-child(4){margin-left:12px}
+.hero-layer .hl-ico{
+  width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;
+  font-family:var(--font-head);font-size:17px;font-weight:800;color:#fff;background:rgba(6,148,209,.9)
+}
+.hero-layer:nth-child(2) .hl-ico{background:rgba(220,161,40,.92);color:#2b2b1b}
+.hero-layer:nth-child(3) .hl-ico{background:rgba(46,138,96,.94)}
+.hero-layer:nth-child(4) .hl-ico{background:rgba(223,132,56,.94)}
+.hero-layer .hl-k{font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#8fd4f5;margin-bottom:2px}
+.hero-layer .hl-t{font-family:var(--font-head);font-size:17px;font-weight:700;color:#fff;line-height:1.2}
+.hero-layer .hl-s{font-size:11.5px;color:#a8b8c4;margin-top:2px}
+.hero-stack-note{margin:12px 4px 0 auto;max-width:365px;color:#8fa2b0;font-size:11.5px;line-height:1.5;text-align:right}
+.hero-stack-wrap{width:100%}
+
+/* ============================================================
+   FLOW & STEPS
+   ============================================================ */
+.flow-rail{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
+.flow-node{
+  flex:1 0 122px;background:linear-gradient(180deg,#fff,var(--paper-2));border:1px solid var(--line);
+  border-radius:11px;padding:10px 10px 9px;text-align:left;transition:.18s;border-top:3px solid var(--teal);
+  color:var(--ink);box-shadow:0 2px 6px rgba(24,36,48,.04)
+}
+.flow-node:hover{border-color:#b9d8e5;transform:translateY(-2px)}
+.flow-node .fn-num{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:7px;background:var(--teal-l);color:var(--teal-d);font-family:var(--font-head);font-size:10.5px;font-weight:800;margin-bottom:6px}
+.flow-node .fn-t{display:block;font-family:var(--font-head);font-size:11.5px;font-weight:700;line-height:1.28}
+.flow-node.amber{border-top-color:var(--amber)}
+.flow-node.amber .fn-num{background:var(--amber-l);color:#7e5a13}
+.flow-node.coral{border-top-color:var(--coral)}
+.flow-node.coral .fn-num{background:var(--coral-l);color:#984823}
+.flow-node.green{border-top-color:var(--green)}
+.flow-node.green .fn-num{background:var(--green-l);color:var(--green)}
+
+.steps-list{display:grid;gap:6px}
+.steps-list>div{display:flex;gap:9px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:9px;padding:6px 10px}
+.steps-list b{width:20px;height:20px;border-radius:6px;background:var(--teal-l);color:var(--teal-d);display:grid;place-items:center;font-size:10px;font-family:var(--font-head);flex:none;margin-top:1px}
+.steps-list span{font-size:12.5px;line-height:1.42;color:var(--ink-soft)}
+.steps-list span strong{color:var(--ink)}
+.steps-list.two-col{grid-template-columns:1fr 1fr}
+.request-path{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:10px}
+.path-node{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;text-align:center;font-size:11.5px;font-weight:700;box-shadow:0 2px 6px rgba(24,36,48,.04)}
+.path-node .pn-s{display:block;font-size:9.5px;color:var(--muted);font-weight:600;margin-top:2px}
+.path-arr{color:var(--coral);font-weight:800;font-size:16px}
+
+.role-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.role-card{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:14px;min-height:120px}
+.role-card .rk{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.role-card h3{font-size:16px;margin-bottom:5px}
+.role-card p{margin:0;font-size:12.5px;color:var(--ink-soft);line-height:1.5}
+.role-card.front{border-top:3px solid var(--teal)}
+.role-card.back{border-top:3px solid var(--amber)}
+.role-card.db{border-top:3px solid var(--green)}
+.role-card .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+.role-card .tags span{font-size:10.5px;font-weight:650;padding:3px 7px;border-radius:100px;background:var(--paper-2);color:var(--ink-soft);border:1px solid var(--line)}
+
+.layer-cards{display:grid;gap:7px}
+.layer-card{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+.layer-card .lc-n{width:25px;height:25px;border-radius:7px;display:grid;place-items:center;font-family:var(--font-head);font-size:11px;font-weight:800;background:var(--teal-l);color:var(--teal-d);flex:none}
+.layer-card:nth-child(3n+2) .lc-n{background:var(--amber-l);color:#7e5a13}
+.layer-card:nth-child(3n) .lc-n{background:var(--coral-l);color:#984823}
+.layer-card b{font-size:12.5px;display:block;line-height:1.2}
+.layer-card span{font-size:11px;color:var(--muted);line-height:1.35}
+
+/* ============================================================
+   CLOSING
+   ============================================================ */
+.closing-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:48px;align-items:center;width:100%}
+.closing-check{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:rgba(6,148,209,.14);border:1px solid rgba(138,212,240,.4);margin:0 auto;box-shadow:0 0 0 18px rgba(6,148,209,.06)}
+.closing-check span{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:var(--teal);color:#fff;font-size:34px;box-shadow:0 12px 28px rgba(6,148,209,.35)}
+.closing-list{display:grid;gap:9px;margin-top:18px}
+.closing-item{display:flex;align-items:flex-start;gap:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);border-radius:11px;padding:11px 13px;color:#c9d6df;font-size:13px;line-height:1.45}
+.closing-item .ci-n{color:#8fd4f5;font-family:var(--font-head);font-weight:800;font-size:11px;margin-top:2px}
+.closing-item b{color:#fff;display:block;font-size:13.5px;margin-bottom:2px}
+.closing-item span{color:#aabac6;font-size:12.5px}
+.slide.title .closing-sub{color:#b7c4cf;font-size:16px;margin-top:14px;max-width:600px;line-height:1.6}
+
+/* ============================================================
+   NAVIGATION DOCK
+   ============================================================ */
+.dock{
+  position:fixed;bottom:13px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;z-index:50;
+  background:rgba(17,24,31,.9);border:1px solid rgba(255,255,255,.12);padding:7px 11px;border-radius:100px;
+  backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.38);max-width:calc(100vw - 20px)
+}
+.nav-btn{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-size:16px;display:grid;place-items:center;transition:.2s;flex:none}
+.nav-btn:hover{background:var(--teal);border-color:var(--teal);transform:translateY(-1px)}
+.nav-btn:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.progress-track{width:min(29vw,250px);height:5px;background:rgba(255,255,255,.15);border-radius:100px;overflow:hidden;flex:none}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),#8ad4f0);border-radius:100px;transition:width .35s ease}
+.dock-count{color:#cfd8e0;font-size:12px;font-variant-numeric:tabular-nums;min-width:58px;text-align:center;font-weight:650}
+.dots{display:flex;gap:4px;align-items:center;max-width:min(25vw,220px);overflow:hidden;flex:none}
+.dot-btn{width:6px;height:6px;border-radius:50%;border:none;background:rgba(255,255,255,.25);padding:0;transition:.2s;flex:0 0 auto}
+.dot-btn:hover{background:#fff;transform:scale(1.3)}
+.dot-btn.active{background:var(--amber);width:18px;border-radius:100px}
+.hint-key{color:#7d8b98;font-size:10.5px;padding:0 3px;white-space:nowrap}
+.kbd{font-family:var(--font-mono);font-size:9.5px;border:1px solid rgba(255,255,255,.25);border-bottom-width:2px;border-radius:4px;padding:1px 4px;color:#cfd8e0}
+@media(max-width:980px){.hint-key{display:none}.dots{display:none}}
+@media(max-width:600px){.progress-track{width:110px}.dock-count{min-width:50px;font-size:11px}}
+
+/* ============================================================
+   ANIMATION
+   ============================================================ */
+.reveal{opacity:0;transform:translateY(13px);transition:opacity .48s ease,transform .48s cubic-bezier(.2,.8,.25,1)}
+.slide.active .reveal{opacity:1;transform:none}
+.slide.active .reveal:nth-child(1){transition-delay:.03s}
+.slide.active .reveal:nth-child(2){transition-delay:.08s}
+.slide.active .reveal:nth-child(3){transition-delay:.13s}
+.slide.active .reveal:nth-child(4){transition-delay:.18s}
+.slide.active .reveal:nth-child(5){transition-delay:.23s}
+.slide.active .reveal:nth-child(6){transition-delay:.28s}
+.slide.active .card,.slide.active .illus-frame,.slide.active .scenario-card,.slide.active .code-wrap,.slide.active .layer-card{
+  animation:cardRise .45s cubic-bezier(.2,.8,.25,1) both
+}
+@keyframes cardRise{from{opacity:0;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none}
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:1180px){
+  .title-grid{grid-template-columns:1fr;gap:26px}
+  .hero-stack{display:none}
+  .slide.title .sheet-inner{padding:34px 40px}
+  .split-wide,.split-code{grid-template-columns:1fr}
+  .code-pair{grid-template-columns:1fr}
+}
+@media(max-width:900px){
+  .slide{padding:10px 10px 60px}
+  .sheet{border-radius:15px}
+  .sheet-inner{padding:20px 22px 16px}
+  .sheet-foot{padding:0 18px;font-size:10.5px}
+  .g3,.g4,.g5,.role-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bullets.two-col,.steps-list.two-col,.two-col{grid-template-columns:1fr}
+  .closing-hero{grid-template-columns:1fr;gap:24px}
+  .slide.title h1{font-size:clamp(36px,8vw,60px)}
+  .partner-logo{top:16px;right:18px;padding:6px 10px;border-radius:9px}
+  .partner-logo img{height:22px}
+}
+@media(max-width:640px){
+  .slide{padding:7px 7px 58px}
+  .sheet-inner{padding:17px 15px 12px;font-size:14px}
+  .g2,.g3,.g4,.g5,.role-grid,.closing-hero{grid-template-columns:1fr}
+  .head-row{display:block}
+  .head-row .num{margin-top:7px;display:inline-block}
+  .sheet-foot{padding:0 13px;height:36px;flex-basis:36px}
+  .slide.title .sheet-inner{padding:28px 22px}
+  .partner-logo{display:none}
+  .illus{max-height:215px}
+  .hint-key{display:none}
+}
+
+/* ============================================================
+   COMPACT HEIGHT · keep every slide on a single screen
+   ============================================================ */
+@media (max-height: 880px){
+  .sheet-inner{padding:16px 30px 12px;font-size:13.5px;line-height:1.5}
+  .kicker{font-size:9.5px;padding:4px 9px;margin-bottom:6px;letter-spacing:.13em}
+  .kicker .dot{width:5px;height:5px}
+  .head-row{margin-bottom:10px;gap:12px}
+  .head-row h2{font-size:24px;padding-bottom:7px}
+  .head-row h2::after{width:38px;height:2px}
+  .subtitle{font-size:12.5px;margin-top:4px;line-height:1.4}
+  .num{font-size:9.5px;padding:3px 8px}
+  .lead{font-size:13px;line-height:1.5}
+  h3{font-size:15px}
+  h4{font-size:13px}
+  p{line-height:1.45}
+  .subhead{font-size:11.5px;padding:3px 8px;margin:7px 0 5px}
+  .bullets{gap:3px;margin:5px 0}
+  .bullets li{font-size:12.5px;padding:3px 7px 3px 24px;line-height:1.42}
+  .bullets li::before{top:9px;left:8px;width:7px;height:7px}
+  .num-list{gap:3px;margin:5px 0}
+  .num-list li{font-size:12.5px;line-height:1.4}
+  .callout{padding:7px 11px;font-size:12px;line-height:1.45;margin-top:7px}
+  .grid{gap:9px}
+  .two-col{gap:11px}
+  .split-wide,.split-code{gap:13px}
+  .card{padding:11px;border-radius:11px}
+  .card h3{font-size:13.5px;margin-bottom:4px}
+  .card p{font-size:11.5px;line-height:1.4}
+  .card .ico{width:26px;height:26px;font-size:10.5px;margin-bottom:6px}
+  table.tbl{font-size:11.5px}
+  table.tbl th{padding:5px 8px;font-size:9.5px}
+  table.tbl td{padding:5px 8px;line-height:1.38}
+  table.tbl.compact td{padding:3.5px 8px;font-size:11px}
+  table.tbl.compact th{padding:5px 8px}
+  .chips{gap:5px}
+  .chip{padding:3px 8px;font-size:10.5px}
+  .steps-list{gap:4px}
+  .steps-list>div{padding:4px 8px}
+  .steps-list b{width:17px;height:17px;font-size:9px}
+  .steps-list span{font-size:11.5px;line-height:1.38}
+  .flow-node{padding:7px 8px;flex-basis:105px}
+  .flow-node .fn-t{font-size:10.5px}
+  .role-card{padding:10px;min-height:96px}
+  .role-card h3{font-size:14px}
+  .role-card p{font-size:11.5px}
+  .layer-card{padding:6px 9px}
+  .layer-card b{font-size:11.5px}
+  .layer-card span{font-size:10px}
+  .illus{max-height:230px}
+  .illus-tall{max-height:295px}
+  .illus-wide{max-height:225px}
+  .illus-frame{padding:7px;border-radius:11px}
+  .illus-cap{font-size:10px;margin-top:4px}
+  .code-head{padding:5px 9px;font-size:10.5px}
+  .copy-btn{padding:2px 8px;font-size:9.5px}
+  pre{padding:9px 11px}
+  pre.small{font-size:10px;line-height:1.42;max-height:calc(100vh - 340px)}
+  .panel{padding:9px 11px;border-radius:10px}
+  .panel .tag{font-size:9.5px;margin-bottom:5px}
+  .panel .note{font-size:11.5px;margin-top:5px}
+  .request-path{margin-top:6px}
+  .path-node{padding:5px 9px;font-size:10.5px}
+  .slide.title h1{font-size:clamp(32px,4.2vw,52px)}
+  .slide.title .sub{font-size:14.5px;margin-top:12px;line-height:1.5}
+  .slide.title .meta{margin-top:16px;gap:7px}
+  .slide.title .meta .m{padding:5px 10px;font-size:11.5px}
+  .title-badge{font-size:10.5px;margin-bottom:12px}
+  .hero-stack{gap:9px;width:min(360px,100%)}
+  .hero-layer{padding:11px 13px;border-radius:12px;gap:11px}
+  .hero-layer .hl-ico{width:36px;height:36px;border-radius:10px}
+  .hero-layer .hl-t{font-size:15px}
+  .hero-layer .hl-s{font-size:10.5px}
+  .hero-stack-note{font-size:10.5px;margin-top:9px}
+  .slide.title .closing-sub{font-size:13.5px;margin-top:10px;line-height:1.5}
+  .closing-hero{gap:28px}
+  .closing-check{width:92px;height:92px;box-shadow:0 0 0 13px rgba(6,148,209,.06)}
+  .closing-check span{width:58px;height:58px;font-size:25px}
+  .closing-list{gap:6px;margin-top:12px}
+  .closing-item{padding:7px 10px;font-size:11.5px;border-radius:9px}
+  .closing-item b{font-size:12px;margin-bottom:1px}
+  .closing-item span{font-size:11px}
+  .slide.title .sheet-inner{padding:30px 40px 20px}
+}
+@media (max-height: 760px){
+  .head-row h2{font-size:22px}
+  .subtitle{font-size:12px}
+  table.tbl.compact td{padding:3px 8px}
+  table.tbl td{padding:4px 8px}
+  .callout{padding:6px 10px;font-size:11.5px}
+  .bullets li{font-size:12px;padding:2.5px 7px 2.5px 23px}
+  .illus,.illus-wide{max-height:200px}
+  .illus-tall{max-height:245px}
+  .closing-item{padding:6px 9px}
+  .closing-list{gap:5px;margin-top:9px}
+  .steps-list{gap:3px}
+  .steps-list>div{padding:3px 7px}
+  .steps-list span{font-size:10.8px}
+}
+
+/* ============================================================
+   PRINT
+   ============================================================ */
+@media print{
+  body{overflow:visible;background:#fff;height:auto}
+  #deck{height:auto}
+  .slide{display:flex!important;position:relative;page-break-after:always;height:100vh;padding:0}
+  .dock{display:none}
+  .sheet{box-shadow:none;border-radius:0;width:100%}
+  .sheet-inner{overflow:visible}
+}
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- 1 · TITLE -->
+<section class="slide title active" aria-label="Day 15 title">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="partner-logo"><img src="assets/koenig-logo.svg" alt="Koenig Solutions"></div>
+      <div class="title-grid">
+        <div>
+          <div class="reveal"><div class="title-badge"><span class="ln"></span> MERN STACK · DAY 15</div></div>
+          <div class="reveal"><h1>Final Capstone Project<br><span class="em">Theoretical Explanation</span></h1></div>
+          <div class="reveal"><p class="sub">A complete <strong>Shopping Management System</strong> that brings together React, Redux Toolkit, React Query, RxJS, Express, JWT, RBAC, MongoDB, and MySQL into one real-world application.</p></div>
+          <div class="reveal">
+            <div class="meta">
+              <span class="m">Authentication &amp; JWT</span>
+              <span class="m">Role-Based Access</span>
+              <span class="m">Products &amp; Orders</span>
+              <span class="m">Dual Dashboards</span>
+              <span class="m">Full Architecture</span>
+            </div>
+          </div>
+        </div>
+        <div class="reveal">
+          <div class="hero-stack-wrap">
+            <div class="hero-stack" aria-hidden="true">
+              <div class="hero-layer">
+                <div class="hl-ico">R</div>
+                <div><div class="hl-k">Layer 01 · Interface</div><div class="hl-t">React Dashboards</div><div class="hl-s">Redux Toolkit · React Query · RxJS</div></div>
+              </div>
+              <div class="hero-layer">
+                <div class="hl-ico">E</div>
+                <div><div class="hl-k">Layer 02 · Backend</div><div class="hl-t">Express + JWT + RBAC</div><div class="hl-s">Secure APIs &amp; business logic</div></div>
+              </div>
+              <div class="hero-layer">
+                <div class="hl-ico">D</div>
+                <div><div class="hl-k">Layer 03 · Data</div><div class="hl-t">MongoDB &amp; MySQL</div><div class="hl-s">Users &amp; products · Orders</div></div>
+              </div>
+              <div class="hero-layer">
+                <div class="hl-ico">S</div>
+                <div><div class="hl-k">Layer 04 · Outcome</div><div class="hl-t">Shopping Management System</div><div class="hl-s">Customers + Administrators</div></div>
+              </div>
+            </div>
+            <div class="hero-stack-note">Every concept from the course converges into one production-style capstone.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 15</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+<!-- 2 · ROADMAP -->
+<section class="slide" aria-label="Day 15 roadmap">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row reveal">
+      <div><span class="kicker"><span class="dot"></span> Roadmap</span><h2>What we will cover today</h2><p class="subtitle">Ten building blocks of the Final Capstone Project, from the industry scenario to the complete system architecture.</p></div>
+      <span class="num">00 · AGENDA</span>
+    </div>
+    <div class="grid g5 reveal">
+      <div class="card hoverable" data-goto="3"><div class="ico">01</div><h3>Introduction</h3><p>Shopping Management System &amp; industry scenario.</p></div>
+      <div class="card hoverable" data-goto="4"><div class="ico" style="background:var(--amber-l);color:#7e5a13">02</div><h3>Registration &amp; JWT</h3><p>Secure signup, bcrypt hashing, and tokens.</p></div>
+      <div class="card hoverable" data-goto="6"><div class="ico" style="background:var(--coral-l);color:#984823">03</div><h3>RBAC</h3><p>Admin and User permissions via middleware.</p></div>
+      <div class="card hoverable" data-goto="8"><div class="ico" style="background:var(--green-l);color:var(--green)">04</div><h3>Product CRUD</h3><p>Create, read, update, delete with MongoDB.</p></div>
+      <div class="card hoverable" data-goto="9"><div class="ico" style="background:var(--blue-l);color:var(--blue)">05</div><h3>Order Management</h3><p>Order records and status in MySQL.</p></div>
+      <div class="card hoverable" data-goto="10"><div class="ico">06</div><h3>React Dashboards</h3><p>Separate Admin and User experiences.</p></div>
+      <div class="card hoverable" data-goto="12"><div class="ico" style="background:var(--amber-l);color:#7e5a13">07</div><h3>Redux Toolkit</h3><p>Central client-side application state.</p></div>
+      <div class="card hoverable" data-goto="13"><div class="ico" style="background:var(--coral-l);color:#984823">08</div><h3>React Query</h3><p>Fetching, caching, and server state.</p></div>
+      <div class="card hoverable" data-goto="15"><div class="ico" style="background:var(--green-l);color:var(--green)">09</div><h3>RxJS Streams</h3><p>Autocomplete and live notifications.</p></div>
+      <div class="card hoverable" data-goto="17"><div class="ico" style="background:var(--blue-l);color:var(--blue)">10</div><h3>Architecture</h3><p>How all nine components work together.</p></div>
+    </div>
+    <div class="callout reveal" style="margin-top:12px"><strong>The through-line:</strong> one application that combines authentication, authorization, two databases, role-based dashboards, client state, server state, and reactive events.</div>
+    <div class="chips reveal" style="margin-top:10px">
+      <span class="chip teal">React + Express</span><span class="chip amber">JWT + bcrypt</span><span class="chip coral">RBAC</span><span class="chip green">MongoDB + MySQL</span><span class="chip">Redux Toolkit</span><span class="chip">React Query</span><span class="chip">RxJS</span>
+    </div>
+  </div><div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 15</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
+</section>
+
+<!-- 3 · 1 INTRODUCTION -->
+<section class="slide" aria-label="1 Introduction to the Final Capstone Project">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row reveal">
+      <div><span class="kicker"><span class="dot"></span> 01 · Introduction</span><h2>Introduction to the Final Capstone Project</h2><p class="subtitle">A Shopping Management System built with the MERN stack, combining every concept learned throughout the course into one real-world application.</p></div>
+      <span class="num">01 · CAPSTONE</span>
+    </div>
+    <div class="split-wide">
+      <div class="reveal">
+        <div class="card teal-top">
+          <h3>Project overview</h3>
+          <p>Students will develop a <strong>Shopping Management System</strong> using the MERN stack. The application allows users to register, log in, browse products, and place orders. Administrators manage products and monitor customer orders through an admin dashboard.</p>
+          <p style="margin-top:8px">This project combines the concepts learned throughout the course into one real-world application.</p>
+        </div>
+        <div class="callout amber" style="margin-top:10px"><strong>Architecture choice:</strong> MongoDB stores users and products with Mongoose, while MySQL stores structured order records.</div>
+        <div class="chips" style="margin-top:10px">
+          <span class="chip teal">React</span><span class="chip">Express.js</span><span class="chip amber">MongoDB</span><span class="chip green">MySQL</span><span class="chip coral">JWT</span><span class="chip">Redux Toolkit</span><span class="chip">React Query</span><span class="chip">RxJS</span>
+        </div>
+      </div>
+      <div class="card scenario-card reveal">
+        <div class="sc-title"><span class="badge-s">!</span> Industry scenario</div>
+        <p style="font-size:12.5px;color:var(--ink-soft);margin:0 0 6px">An online shopping company wants to develop an application where:</p>
+        <ul class="bullets">
+          <li>Customers can create accounts and log in.</li>
+          <li>Customers can browse products and place orders.</li>
+          <li>Administrators can add, update, and delete products.</li>
+          <li>Administrators can view and manage customer orders.</li>
+          <li>The application should securely manage users and their activities.</li>
+        </ul>
+      </div>
+    </div>
+  </div><div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 15</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
+</section>
+
+<!-- 4 · 2 JWT MEANING / WHY -->
+<section class="slide" aria-label="2 User Registration and Login using JWT">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row reveal">
+      <div><span class="kicker"><span class="dot"></span> 02 · Authentication</span><h2>User Registration and Login using JWT</h2><p class="subtitle">Creating accounts, verifying credentials, and identifying authenticated users across protected API requests.</p></div>
+      <span class="num">02 · JWT</span>
+    </div>
+    <div class="split-wide">
+      <div class="reveal">
+        <div class="card teal-top">
+          <h3>Meaning</h3>
+          <p><strong>User registration</strong> is the process of creating a new account in an application. <strong>Login</strong> verifies the user's identity using their credentials.</p>
+          <p style="margin-top:6px"><strong>JWT</strong> stands for <strong>JSON Web Token</strong>. It is used to securely identify authenticated users when they access protected APIs.</p>
+        </div>
+        <div class="callout coral" style="margin-top:9px"><strong>Why is it needed?</strong> Without authentication, anyone could access private application features. Authentication ensures that only registered and verified users can access protected resources.</div>
+        <div class="callout green" style="margin-top:9px"><strong>Industry example:</strong> An Amazon customer logs in using an email and password. After successful login, the application recognizes the customer when they browse products or place an order.</div>
+      </div>
+      <div class="illus-frame reveal">
+        <img class="illus illus-tall" src="https://images.openai.com/static-rsc-4/-8eSfNqrwHEgXzzPhMmYk3VxqvzVk9GutlSpr_g9rSTc_BHsY7E1nop-eGh-x9vTjqSJ5XrVYFIiojIPiD0fAq9jna9v36YLxG0rFTb5KV8fo3Y5sUf8_1pgOXoc_fDMegthMzOFRmusA1MnXXPZ41fFLznYGxzmHGdup1WAIzh0OJTzj9gEEAs2qgICaKGg?purpose=fullsize" alt="User registration and login using JWT flow">
+        <div class="illus-fallback">Registration &amp; JWT authentication diagram</div>
+        <div class="illus-cap">Registration, bcrypt hashing, JWT issuance, and protected API access</div>
+      </div>
+    </div>
+  </div><div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 15</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
+</section>
+
+<!-- 5 · 2 JWT HOW IT WORKS -->
+<section class="slide" aria-label="2 How registration and JWT login works">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row reveal">
+      <div><span class="kicker"><span class="dot"></span> 02 · How it works</span><h2>Registration &amp; JWT Authentication Flow</h2><p class="subtitle">Seven steps from entering credentials to sending the token with every protected request.</p></div>
+      <span class="num">02 · FLOW</span>
+    </div>
+    <div class="two-col reveal">
+      <div class="card teal-top">
+        <div class="mini-head">Step-by-step process</div>
+        <div class="steps-list">
+          <div><b>1</b><span>A user enters their <strong>name, email, and password</strong>.</span></div>
+          <div><b>2</b><span><strong>React</strong> sends the registration request to <strong>Express</strong>.</span></div>
+          <div><b>3</b><span>Express <strong>hashes the password using bcrypt</strong>.</span></div>
+          <div><b>4</b><span>User information is <strong>stored in MongoDB</strong>.</span></div>
+          <div><b>5</b><span>During login, Express <strong>verifies the email and password</strong>.</span></div>
+          <div><b>6</b><span>If credentials are valid, the server <strong>generates a JWT</strong>.</span></div>
+          <div><b>7</b><span>React <strong>stores the token</strong> and sends it with future protected API requests.</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="card amber-top">
+          <div class="mini-head">Request path</div>
+          <div class="request-path">
+            <span class="path-node">React<span class="pn-s">UI + token storage</span></span>
+            <span class="path-arr">&rarr;</span>
+            <span class="path-node">Express<span class="pn-s">bcrypt + JWT</span></span>
+            <span class="path-arr">&rarr;</span>
+            <span class="path-node">MongoDB<span class="pn-s">User documents</span></span>
+          </div>
+          <div class="callout teal" style="margin-top:12px"><strong>Security note:</strong> passwords are never stored in plain text; bcrypt hashes are saved, and JWTs identify the user on subsequent protected calls.</div>
+        </div>
+        <div class="panel good" style="margin-top:10px">
+          <span class="tag">&#10003; Valid credentials</span>
+          <div class="note">Server issues a signed JWT &rarr; React attaches it to the Authorization header &rarr; protected API returns data.</div>
+        </div>
+        <div class="panel bad" style="margin-top:8px">
+          <span class="tag">&#10007; Invalid credentials</span>
+          <div class="note">No token is issued and access to protected resources is denied.</div>
+        </div>
+      </div>
+    </div>
+  </div><div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 15</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
+</section>
+
+<!-- 6 · 3 RBAC MEANING -->
+<section class="slide" aria-label="3 Role-Based Access Control">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row reveal">
+      <div><span class="kicker"><span class="dot"></span> 03 · Authorization</span><h2>Role-Based Access Control (Admin/User)</h2><p class="subtitle">Granting application features according to the role assigned to each authenticated user.</p></div>
+      <span class="num">03 · RBAC</span>
+    </div>
+    <div class="split-wide">
+      <div class="reveal">
+        <div class="card coral-top">
+          <h3>Meaning</h3>
+          <p><strong>Role-Based Access Control (RBAC)</strong> is a security mechanism that provides access to application features based on a user's assigned role.</p>
+          <p style="margin-top:6px">In this project, we have two roles:</p>
+        </div>
+        <table class="tbl compact" style="margin-top:9px"><thead><tr><th>Role</th><th>Permissions</th></tr></thead><tbody>
+          <tr><td>Admin</td><td>Add, update, delete products and manage orders</td></tr>
+          <tr><td>User</td><td>View products, place orders, and view their own orders</td></tr>
+        </tbody></table>
+        <div class="callout amber" style="margin-top:9px"><strong>Why is it needed?</strong> Not every user should have permission to perform every operation. For example, a normal customer should not be allowed to delete products.</div>
+        <div class="callout green" style="margin-top:9px"><strong>Industry example:</strong> In an online shopping application, an administrator can manage product inventory, but a customer can only browse products and place orders.</div>
+      </div>
+      <div class="illus-frame reveal">
+        <img class="illus illus-tall" src="https://images.openai.com/static-rsc-4/llxagcXzB0bDKPI8hl55aC-p9XA5_ZzT5azaBeFTdcUSFTJNJx6qdwPN-3Cl-J3INv3u4MQ45qqpVvrgU-qYpscFzP7lL27U4mpzsOx8jTVa8mMRtuvSI8O8UHTIvd51XWCl8luwK--xMglH-kzFFeleJsNJhTkg2JfD1P6ezKk7D0XqPMFo6vUjd-uxPCbd?purpose=fullsize" alt="Role-Based Access Control Admin and User">
+        <div class="illus-fallback">Role-Based Access Control diagram</div>
+        <div class="illus-cap">Admin and User roles with distinct permissions</div>
+      </div>
+    </div>
+  </div><div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 15</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
+</section>
+
+<!-- 7 · 3 RBAC HOW IT WORKS -->
+<section class="slide" aria-label="3 How RBAC works">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row reveal">
+      <div><span class="kicker"><span class="dot"></span> 03 · How it works</span><h2>Role Check at the API Boundary</h2><p class="subtitle">Express middleware verifies the user's role before allowing a protected operation to proceed.</p></div>
+      <span class="num">03 · FLOW</span>
+    </div>
+    <div class="flow-rail reveal">
+      <div class="flow-node"><span class="fn-num">1</span><span class="fn-t">The user logs in</span></div>
+      <div class="flow-node amber"><span class="fn-num">2</span><span class="fn-t">The server identifies the user's role</span></div>
+      <div class="flow-node coral"><span class="fn-num">3</span><span class="fn-t">The user accesses an application feature</span></div>
+      <div class="flow-node green"><span class="fn-num">4</span><span class="fn-t">Express middleware checks the user's role</span></div>
+      <div class="flow-node"><span class="fn-num">5</span><span class="fn-t">Permission granted or access denied</span></div>
+    </div>
+    <div class="two-col reveal" style="margin-top:12px">
+      <div class="panel good">
+        <span class="tag">&#10003; If permission is granted</span>
+        <div class="note">The request proceeds to the controller: an Admin may add, update, or delete products and update order status; a User may browse products, place orders, and view their own orders.</div>
+      </div>
+      <div class="panel bad">
+        <span class="tag">&#10007; Otherwise</span>
+        <div class="note">Access is denied. A normal customer attempting to delete a product or view all customer orders is blocked by the role middleware.</div>
+      </div>
+    </div>
+    <div class="callout teal reveal" style="margin-top:12px"><strong>Defence in depth:</strong> the React dashboard hides unauthorized features, and protected backend APIs independently verify permissions.</div>
+    <div class="chips reveal" style="margin-top:10px">
+      <span class="chip teal">JWT payload includes role</span><span class="chip amber">authMiddleware</span><span class="chip coral">roleMiddleware('Admin')</span><span class="chip green">403 Forbidden</span>
+    </div>
+  </div><div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 15</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
+</section>
+
+<!-- 8 · 4 CRUD PRODUCTS -->
+<section class="slide" aria-label="4 CRUD Operations for Products using MongoDB">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row reveal">
+      <div><span class="kicker"><span class="dot"></span> 04 · Data Management</span><h2>CRUD Operations for Products using MongoDB</h2><p class="subtitle">Maintaining the product catalogue through validated Express APIs and Mongoose models.</p></div>
+      <span class="num">04 · CRUD</span>
+    </div>
+    <div class="split-code">
+      <div class="reveal">
+        <div class="card teal-top">
+          <h3>Meaning</h3>
+          <p><strong>CRUD</strong> represents the four basic operations used to manage application data:</p>
+          <ul class="bullets two-col">
+            <li><strong>Create:</strong> Add a new product.</li>
+            <li><strong>Read:</strong> Display available products.</li>
+            <li><strong>Update:</strong> Modify product details.</li>
+            <li><strong>Delete:</strong> Remove a product.</li>
+          </ul>
+        </div>
+        <div class="callout amber" style="margin-top:8px"><strong>Why is it needed?</strong> An online shopping application needs a way to maintain its product catalogue. Administrators should be able to manage product information without directly modifying the database.</div>
+        <div class="mini-head" style="margin-top:10px">How it works</div>
+        <div class="steps-list two-col">
+          <div><b>1</b><span>Admin enters product details in the React dashboard.</span></div>
+          <div><b>2</b><span>React sends the request to the Express API.</span></div>
+          <div><b>3</b><span>Express validates the request.</span></div>
+          <div><b>4</b><span>Mongoose communicates with MongoDB.</span></div>
+          <div><b>5</b><span>MongoDB stores or updates the product.</span></div>
+          <div><b>6</b><span>React displays the updated product list.</span></div>
+        </div>
+        <div class="callout green" style="margin-top:9px"><strong>Industry example:</strong> An electronics store administrator adds a new laptop, updates its price, changes its stock quantity, or removes a discontinued product.</div>
+      </div>
+      <div class="reveal">
+        <div class="code-wrap">
+          <div class="code-head"><span class="file">Example product information (MongoDB document)</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+<pre class="small">{
+  <span class="k">"name"</span>: <span class="s">"Laptop"</span>,
+  <span class="k">"price"</span>: <span class="n">55000</span>,
+  <span class="k">"category"</span>: <span class="s">"Electronics"</span>,
+  <span class="k">"stock"</span>: <span class="n">10</span>
+}</pre>
+        </div>
+        <table class="tbl compact" style="margin-top:10px"><thead><tr><th>CRUD</th><th>HTTP</th><th>Action</th></tr></thead><tbody>
+          <tr><td>Create</td><td><code>POST</code></td><td>Add a new product</td></tr>
+          <tr><td>Read</td><td><code>GET</code></td><td>Display available products</td></tr>
+          <tr><td>Update</td><td><code>PUT</code></td><td>Modify product details</td></tr>
+          <tr><td>Delete</td><td><code>DELETE</code></td><td>Remove a product</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div><div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 15</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
+</section>
+
+<!-- 9 · 5 ORDER MANAGEMENT -->
+<section class="slide" aria-label="5 Order Management using MySQL">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row reveal">
+      <div><span class="kicker"><span class="dot"></span> 05 · Orders</span><h2>Order Management using MySQL</h2><p class="subtitle">Creating, tracking, and updating customer orders in a structured relational table.</p></div>
+      <span class="num">05 · MySQL</span>
+    </div>
+    <div class="split-code">
+      <div class="reveal">
+        <div class="card blue-top">
+          <h3>Meaning &amp; why it is needed</h3>
+          <p><strong>Order management</strong> is the process of creating, tracking, and updating customer orders. In this project, <strong>MySQL</strong> is used to store order-related information, while <strong>MongoDB</strong> manages users and products.</p>
+          <p style="margin-top:6px">When customers purchase products, the application needs to maintain <strong>order records, customer details, product quantities, prices, and order status</strong>.</p>
+        </div>
+        <div class="mini-head" style="margin-top:10px">How it works</div>
+        <div class="steps-list">
+          <div><b>1</b><span>A customer selects products.</span></div>
+          <div><b>2</b><span>React sends the order request to Express.</span></div>
+          <div><b>3</b><span>Express validates the order and product information.</span></div>
+          <div><b>4</b><span>The backend <strong>stores the order in MySQL</strong>.</span></div>
+          <div><b>5</b><span>The customer can view their order history.</span></div>
+          <div><b>6</b><span>Admin can view all orders and update their status.</span></div>
+        </div>
+        <div class="callout green" style="margin-top:9px"><strong>Industry example:</strong> When a customer purchases a laptop, the company creates an order record. The administrator can later update its status from Pending to Shipped and then Delivered.</div>
+      </div>
+      <div class="reveal">
+        <div class="mini-head">Example order information</div>
+        <table class="tbl compact"><thead><tr><th>Order ID</th><th>Customer</th><th>Product</th><th>Quantity</th><th>Status</th></tr></thead><tbody>
+          <tr><td>101</td><td>Rahul</td><td>Laptop</td><td>1</td><td>Pending</td></tr>
+          <tr><td>102</td><td>Amit</td><td>Keyboard</td><td>2</td><td>Shipped</td></tr>
+        </tbody></table>
+        <div class="mini-head" style="margin-top:14px">Common order statuses</div>
+        <div class="chips">
+          <span class="chip amber">Pending</span>
+          <span class="chip teal">Confirmed</span>
+          <span class="chip coral">Shipped</span>
+          <span class="chip green">Delivered</span>
+          <span class="chip" style="background:var(--red-l);border-color:#f0c4c0;color:var(--red)">Cancelled</span>
+        </div>
+        <div class="callout amber" style="margin-top:12px"><strong>Data split:</strong> relational order rows in <strong>MySQL</strong> &harr; user accounts and product catalogue in <strong>MongoDB</strong>.</div>
+      </div>
+    </div>
+  </div><div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 15</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
+</section>
+
+<!-- 10 · 6 REACT DASHBOARDS -->
+<section class="slide" aria-label="6 React Dashboard Admin and User">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row reveal">
+      <div><span class="kicker"><span class="dot"></span> 06 · User Interface</span><h2>React Dashboard (Admin and User)</h2><p class="subtitle">A dashboard is a user interface that displays important information and provides access to application features. The project has two dashboards based on user roles.</p></div>
+      <span class="num">06 · UI</span>
+    </div>
+    <div class="two-col">
+      <div class="reveal">
+        <div class="card amber-top" style="margin-bottom:9px">
+          <h3>Admin Dashboard</h3>
+          <ul class="bullets amber">
+            <li>Manage products</li>
+            <li>View all orders</li>
+            <li>Update order status</li>
+            <li>Monitor inventory</li>
+          </ul>
+        </div>
+        <div class="illus-frame">
+          <img class="illus illus-wide" src="https://images.openai.com/static-rsc-4/FiIdbDuIYlz_acQNAFQJxg2qvkbBkrkljFEbsmU0Vjdwlhlwp16qAZuaEvyxt5SH9acvMM5yMC8IbIUgcd08TnfqSwpRCTY1Fekz56wJyaNIK-P5qOxtAW-b9rJ4_hsjjisp7D73FtFIcpyD-iluQj1vI1HtxmZF7bE0aq3GKEtDRzAmXhN1hk7_VrJjYBGu?purpose=fullsize" alt="Admin Dashboard interface">
+          <div class="illus-fallback">Admin Dashboard illustration</div>
+          <div class="illus-cap">Product, order, and inventory controls for administrators</div>
+        </div>
+      </div>
+      <div class="reveal">
+        <div class="card teal-top" style="margin-bottom:9px">
+          <h3>User Dashboard</h3>
+          <ul class="bullets">
+            <li>Browse products</li>
+            <li>Place orders</li>
+            <li>View order history</li>
+            <li>Track order status</li>
+          </ul>
+        </div>
+        <div class="illus-frame">
+          <img class="illus illus-wide" src="https://images.openai.com/static-rsc-4/0Ad-n8iVQTmV2lsTL0Qy3cWlMNjvNB2FRXDce3l1r9euqcBBjw5O-Fd0ZTeIOIpN9c98iKsvCz-Ls3qRnwOpaqnmqs6q5MJFUI-dpCAk0R0zpBgvNuvzNy4subQAUT_EIqY7v6Uegb9nPMD3hxk1GkPrnr1DgTPZMzE-j3bOIIskD7F2_x9wzfT5rJrZjiUA?purpose=fullsize" alt="User Dashboard interface">
+          <div class="illus-fallback">User Dashboard illustration</div>
+          <div class="illus-cap">Shopping, ordering, and order tracking for customers</div>
+        </div>
+      </div>
+    </div>
+  </div><div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 15</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
+</section>
+
+<!-- 11 · 6 WHY & HOW IT WORKS -->
+<section class="slide" aria-label="6 How role-based dashboards work">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row reveal">
+      <div><span class="kicker"><span class="dot"></span> 06 · Why &amp; How</span><h2>Role-Based Dashboard Selection</h2><p class="subtitle">Different users need different features; React renders the permitted dashboard while the backend verifies permissions independently.</p></div>
+      <span class="num">06 · FLOW</span>
+    </div>
+    <div class="two-col reveal">
+      <div class="card green-top">
+        <h3>Why is it needed?</h3>
+        <p>Different users need different features. A dashboard provides a simple interface to access the features permitted by their roles.</p>
+        <div class="spacer"></div>
+        <div class="mini-head">How it works</div>
+        <div class="steps-list">
+          <div><b>1</b><span>User logs in.</span></div>
+          <div><b>2</b><span>React receives the authenticated user's information.</span></div>
+          <div><b>3</b><span>React checks the user's role.</span></div>
+          <div><b>4</b><span>Based on the role, the application displays the appropriate dashboard.</span></div>
+          <div><b>5</b><span>Protected backend APIs independently verify permissions.</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="role-grid" style="grid-template-columns:1fr;gap:10px">
+          <div class="role-card front">
+            <div class="rk">Admin login &rarr; Admin Dashboard</div>
+            <h3>Manage the store</h3>
+            <p>The product and order management dashboard appears with inventory controls and all customer orders.</p>
+            <div class="tags"><span>Manage products</span><span>View all orders</span><span>Update status</span><span>Monitor inventory</span></div>
+          </div>
+          <div class="role-card back">
+            <div class="rk">Customer login &rarr; User Dashboard</div>
+            <h3>Shop and track</h3>
+            <p>The shopping dashboard appears with the catalogue, ordering, and personal order history.</p>
+            <div class="tags"><span>Browse products</span><span>Place orders</span><span>Order history</span><span>Track status</span></div>
+          </div>
+        </div>
+        <div class="callout green" style="margin-top:10px"><strong>Industry example:</strong> When an administrator logs in, the product and order management dashboard appears. When a customer logs in, the shopping dashboard appears.</div>
+      </div>
+    </div>
+  </div><div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 15</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
+</section>
+
+<!-- 12 · 7 REDUX TOOLKIT -->
+<section class="slide" aria-label="7 State Management using Redux Toolkit">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row reveal">
+      <div><span class="kicker"><span class="dot"></span> 07 · Client State</span><h2>State Management using Redux Toolkit</h2><p class="subtitle">A centralized store for data shared across components in the shopping application.</p></div>
+      <span class="num">07 · REDUX</span>
+    </div>
+    <div class="split-wide">
+      <div class="reveal">
+        <div class="card teal-top">
+          <h3>Meaning</h3>
+          <p><strong>Redux Toolkit</strong> is a library used to manage and maintain <strong>shared application state</strong> in React.</p>
+          <p style="margin-top:6px"><strong>State</strong> means the data that an application needs to maintain while users interact with it.</p>
+        </div>
+        <div class="callout coral" style="margin-top:9px"><strong>Why is it needed?</strong> In a shopping application, multiple components may need access to the same information: <strong>logged-in user details, authentication token, user role, and shopping cart information</strong>. Instead of passing this through multiple component levels, Redux Toolkit provides a centralized store.</div>
+        <div class="mini-head" style="margin-top:10px">How it works</div>
+        <div class="steps-list">
+          <div><b>1</b><span>Create a Redux store.</span></div>
+          <div><b>2</b><span>Define slices for different state areas.</span></div>
+          <div><b>3</b><span>Dispatch actions when state needs to change.</span></div>
+          <div><b>4</b><span>Use selectors to read state from components.</span></div>
+          <div><b>5</b><span>React updates the UI when the relevant state changes.</span></div>
+        </div>
+        <div class="callout green" style="margin-top:9px"><strong>Industry example:</strong> When a customer logs in, their authentication information is maintained in Redux. Different components can access the logged-in user's details without repeatedly passing props.</div>
+      </div>
+      <div class="illus-frame reveal">
+        <img class="illus illus-tall" src="https://images.openai.com/static-rsc-4/RHpNkDMJh16P7jHGaEu7_ugHnQAs83TjbWrDXq2k4dwI-hQRuo2TkdfneyWugOMrJp5LbWyX38vPkF0hgLxgYawDJ_ga-w8sNPyHqsR6_UG6VOGhqEvgoqy63GScdhfRw0gjdK78nsS5RgEqIpmyGdDEogzntpZM0Bex9d1ccfCGEREH--Hu-tjIxlh06O_5?purpose=fullsize" alt="Redux Toolkit centralized store flow">
+        <div class="illus-fallback">Redux Toolkit state management diagram</div>
+        <div class="illus-cap">Store, slices, actions, and selectors</div>
+      </div>
+    </div>
+  </div><div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 15</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
+</section>
+
+<!-- 13 · 8 REACT QUERY -->
+<section class="slide" aria-label="8 Server State Management using React Query">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row reveal">
+      <div><span class="kicker"><span class="dot"></span> 08 · Server State</span><h2>Server State Management using React Query</h2><p class="subtitle">Fetch, cache, synchronize, and update API data without manual loading and refetch boilerplate.</p></div>
+      <span class="num">08 · QUERY</span>
+    </div>
+    <div class="split-code">
+      <div class="reveal">
+        <div class="card amber-top">
+          <h3>Meaning</h3>
+          <p><strong>React Query</strong>, now known as <strong>TanStack Query</strong>, is a library used to <strong>fetch, cache, synchronize, and update data received from APIs</strong>.</p>
+        </div>
+        <div class="callout coral" style="margin-top:9px"><strong>Why is it needed?</strong> React applications frequently communicate with backend APIs to retrieve products, orders, and customer information. Managing loading states, errors, caching, and refetching manually can make application code complicated. React Query simplifies this process.</div>
+        <div class="callout green" style="margin-top:9px"><strong>Industry example:</strong> When a customer opens the product page, React Query fetches products from the backend. If the customer visits the same page again, cached data can be displayed while the application checks whether fresh data is required.</div>
+      </div>
+      <div class="card teal-top reveal">
+        <div class="mini-head">How it works</div>
+        <div class="steps-list">
+          <div><b>1</b><span>React Query sends an API request.</span></div>
+          <div><b>2</b><span>Express processes the request.</span></div>
+          <div><b>3</b><span>The server retrieves data from the database.</span></div>
+          <div><b>4</b><span>The API returns the response.</span></div>
+          <div><b>5</b><span>React Query stores the result in its cache.</span></div>
+          <div><b>6</b><span>Components display the data.</span></div>
+          <div><b>7</b><span>When required, React Query refetches or updates the cached data.</span></div>
+        </div>
+      </div>
+    </div>
+  </div><div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 15</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
+</section>
+
+<!-- 14 · 8 COMPARISON -->
+<section class="slide" aria-label="Redux Toolkit vs React Query">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row reveal">
+      <div><span class="kicker"><span class="dot"></span> 08 · Comparison</span><h2>Redux Toolkit vs React Query</h2><p class="subtitle">Two complementary tools: one owns client-side state, the other owns server-side API data.</p></div>
+      <span class="num">08 · COMPARE</span>
+    </div>
+    <table class="tbl reveal"><thead><tr><th style="width:50%">Redux Toolkit</th><th>React Query</th></tr></thead><tbody>
+      <tr><td>Manages client-side state</td><td>Manages server-side state</td></tr>
+      <tr><td>Stores login information</td><td>Fetches product information</td></tr>
+      <tr><td>Manages cart state</td><td>Fetches order history</td></tr>
+      <tr><td>Handles shared UI state</td><td>Handles API caching and refetching</td></tr>
+    </tbody></table>
+    <div class="two-col reveal" style="margin-top:14px">
+      <div class="card teal-top">
+        <h3>Use Redux Toolkit for</h3>
+        <ul class="bullets">
+          <li>Logged-in user details, JWT token, and role</li>
+          <li>Shopping cart items and quantities</li>
+          <li>Shared UI state such as sidebar or filters</li>
+        </ul>
+      </div>
+      <div class="card amber-top">
+        <h3>Use React Query for</h3>
+        <ul class="bullets amber">
+          <li>Product catalogue and category lists</li>
+          <li>Customer order history and order status</li>
+          <li>Automatic caching, refetching, and error/loading states</li>
+        </ul>
+      </div>
+    </div>
+  </div><div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 15</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
+</section>
+
+<!-- 15 · 9 RXJS MEANING -->
+<section class="slide" aria-label="9 Data Streams using RxJS">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row reveal">
+      <div><span class="kicker"><span class="dot"></span> 09 · Reactive Events</span><h2>Data Streams using RxJS</h2><p class="subtitle">Working with continuous sequences of values and events over time through Observables.</p></div>
+      <span class="num">09 · RXJS</span>
+    </div>
+    <div class="two-col reveal">
+      <div class="card teal-top">
+        <h3>Meaning</h3>
+        <p><strong>RxJS</strong> stands for <strong>Reactive Extensions for JavaScript</strong>. It is a library used to work with <strong>asynchronous data streams through Observables</strong>.</p>
+        <p style="margin-top:7px">A <strong>data stream</strong> is a continuous sequence of values or events over time.</p>
+        <div class="chips" style="margin-top:10px">
+          <span class="chip teal">Observable</span><span class="chip amber">debounceTime()</span><span class="chip coral">distinctUntilChanged()</span><span class="chip green">Subscription</span>
+        </div>
+      </div>
+      <div class="card coral-top">
+        <h3>Why is it needed?</h3>
+        <p>Some application features need to respond to events as they happen, such as:</p>
+        <ul class="bullets coral">
+          <li>Searching products while typing.</li>
+          <li>Receiving order notifications.</li>
+          <li>Responding to live updates.</li>
+          <li>Processing user input efficiently.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout teal reveal" style="margin-top:12px"><strong>In the capstone:</strong> RxJS powers two reactive features &mdash; <strong>product autocomplete</strong> in the search box and <strong>live order status notifications</strong> on the dashboard.</div>
+  </div><div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 15</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
+</section>
+
+<!-- 16 · 9 RXJS EXAMPLES -->
+<section class="slide" aria-label="9 RxJS examples">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row reveal">
+      <div><span class="kicker"><span class="dot"></span> 09 · Examples</span><h2>Product Autocomplete &amp; Order Notification</h2><p class="subtitle">Two reactive features built on streams of user input and order updates.</p></div>
+      <span class="num">09 · STREAMS</span>
+    </div>
+    <div class="two-col reveal">
+      <div class="card green-top">
+        <h3>Example 1: Product Autocomplete</h3>
+        <p>When a user types a product name in the search box, the application can display matching products.</p>
+        <div class="mini-head" style="margin-top:9px">How it works</div>
+        <div class="steps-list">
+          <div><b>1</b><span>User types a character.</span></div>
+          <div><b>2</b><span>RxJS captures the input event.</span></div>
+          <div><b>3</b><span><code class="inline">debounceTime()</code> waits for a short period before processing.</span></div>
+          <div><b>4</b><span><code class="inline">distinctUntilChanged()</code> avoids repeating the same search.</span></div>
+          <div><b>5</b><span>The application sends the search request.</span></div>
+          <div><b>6</b><span>Matching products are displayed.</span></div>
+        </div>
+        <div class="callout amber" style="margin-top:9px"><strong>Industry example:</strong> A customer types <strong>"Lap"</strong> in the shopping search box. The application displays matching products such as Laptop and Laptop Bag.</div>
+      </div>
+      <div class="card amber-top">
+        <h3>Example 2: Order Notification</h3>
+        <p>RxJS can process a stream of order updates and display notifications when new updates arrive.</p>
+        <div class="mini-head" style="margin-top:9px">Reactive notification flow</div>
+        <div class="flow-rail" style="margin-top:4px">
+          <div class="flow-node"><span class="fn-num">1</span><span class="fn-t">Order status changes</span></div>
+          <div class="flow-node amber"><span class="fn-num">2</span><span class="fn-t">Update enters stream</span></div>
+          <div class="flow-node green"><span class="fn-num">3</span><span class="fn-t">Dashboard notification</span></div>
+        </div>
+        <div class="callout green" style="margin-top:12px"><strong>Industry example:</strong> When an order status changes from <strong>Confirmed</strong> to <strong>Shipped</strong>, the customer dashboard can display a notification about the update.</div>
+        <div class="chips" style="margin-top:10px">
+          <span class="chip amber">Confirmed</span><span class="chip coral">Shipped</span><span class="chip green">Delivered</span>
+        </div>
+      </div>
+    </div>
+  </div><div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 15</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
+</section>
+
+<!-- 17 · 10 ARCHITECTURE -->
+<section class="slide" aria-label="10 Overall Project Architecture">
+  <div class="sheet"><div class="sheet-inner">
+    <div class="head-row reveal">
+      <div><span class="kicker"><span class="dot"></span> 10 · Architecture</span><h2>Overall Project Architecture</h2><p class="subtitle">The complete request flow from the React interface to the databases and reactive event streams.</p></div>
+      <span class="num">10 · SYSTEM</span>
+    </div>
+    <div class="split-wide">
+      <div class="reveal">
+        <div class="mini-head">General flow</div>
+        <div class="layer-cards">
+          <div class="layer-card"><span class="lc-n">1</span><div><b>React</b><span>Provides the user interface and dashboards.</span></div></div>
+          <div class="layer-card"><span class="lc-n">2</span><div><b>Redux Toolkit</b><span>Maintains shared client-side state.</span></div></div>
+          <div class="layer-card"><span class="lc-n">3</span><div><b>React Query</b><span>Manages API data fetching and caching.</span></div></div>
+          <div class="layer-card"><span class="lc-n">4</span><div><b>Express.js</b><span>Handles backend APIs and business logic.</span></div></div>
+          <div class="layer-card"><span class="lc-n">5</span><div><b>JWT</b><span>Supports authentication.</span></div></div>
+          <div class="layer-card"><span class="lc-n">6</span><div><b>Role middleware</b><span>Controls access based on user roles.</span></div></div>
+          <div class="layer-card"><span class="lc-n">7</span><div><b>MongoDB</b><span>Stores user and product information.</span></div></div>
+          <div class="layer-card"><span class="lc-n">8</span><div><b>MySQL</b><span>Stores order information.</span></div></div>
+          <div class="layer-card"><span class="lc-n">9</span><div><b>RxJS</b><span>Handles reactive events such as autocomplete or notifications.</span></div></div>
+        </div>
+      </div>
+      <div class="illus-frame reveal">
+        <img class="illus illus-tall" src="https://images.openai.com/static-rsc-4/aa8lyRrjWUuQ_pkzQDMlyV541NaQeM34IekxbbtLud6q6B92_cMepzNFC-Jk-COO66beXxfInGzda4L6ufGFwGWnRf3s0i7yc5981iXfHrxlNocYDuy9o1NbV939pCJB8mvvyLuHRToFTQlyapUMadXIrJR6mDAxgbf2VB628jr5sXyX3UKu-sZtzZYj2bpg?purpose=fullsize" alt="Overall Shopping Management System architecture">
+        <div class="illus-fallback">Overall project architecture diagram</div>
+        <div class="illus-cap">React · Redux Toolkit · React Query · Express · JWT · RBAC · MongoDB · MySQL · RxJS</div>
+      </div>
+    </div>
+  </div><div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 15</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div></div>
+</section>
+
+<!-- 18 · CLOSING -->
+<section class="slide title" aria-label="Day 15 closing">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="partner-logo"><img src="assets/koenig-logo.svg" alt="Koenig Solutions"></div>
+      <div class="closing-hero">
+        <div>
+          <div class="reveal"><div class="title-badge"><span class="ln"></span> DAY 15 COMPLETE</div></div>
+          <div class="reveal"><h1>Every concept,<br><span class="em">one capstone.</span></h1></div>
+          <div class="reveal"><p class="closing-sub">The Shopping Management System unites secure authentication, role-based access, product CRUD, order tracking, dual dashboards, and modern state &amp; stream management.</p></div>
+          <div class="reveal closing-list">
+            <div class="closing-item"><span class="ci-n">01</span><div><b>Security first</b><span>bcrypt password hashing, JWT tokens, and Admin/User role middleware.</span></div></div>
+            <div class="closing-item"><span class="ci-n">02</span><div><b>Two databases</b><span>MongoDB for users and products; MySQL for structured order records.</span></div></div>
+            <div class="closing-item"><span class="ci-n">03</span><div><b>Role-based UI</b><span>Admin dashboard for inventory and orders; User dashboard for shopping.</span></div></div>
+            <div class="closing-item"><span class="ci-n">04</span><div><b>Modern React state</b><span>Redux Toolkit for client state, React Query for API data, RxJS for streams.</span></div></div>
+          </div>
+        </div>
+        <div class="reveal">
+          <div class="closing-check"><span>&#10003;</span></div>
+          <div class="callout" style="margin-top:18px;background:rgba(255,255,255,.08);border-left-color:#69c6f2;color:#d6e8f2"><strong style="color:#fff">Next step:</strong> implement the Shopping Management System end to end, then deploy the full-stack application.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><span class="brand-mark">M</span> MERN STACK · DAY 15</span><span class="foot-right"><img class="foot-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"><span class="page-num"></span></span></div>
+  </div>
+</section>
+
+</div>
+
+<div class="dock" role="navigation" aria-label="Slide navigation">
+  <button class="nav-btn" id="prev" type="button" aria-label="Previous slide">&#8249;</button>
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress"></div></div>
+  <span class="dock-count" id="count">01 / 01</span>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <button class="nav-btn" id="next" type="button" aria-label="Next slide">&#8250;</button>
+  <span class="hint-key"><span class="kbd">&larr;</span> <span class="kbd">&rarr;</span></span>
+</div>
+
+<script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const countEl = document.getElementById('count');
+  const fill = document.getElementById('progress');
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  const dotsWrap = document.getElementById('dots');
+  let i = 0;
+
+  slides.forEach((_, k) => {
+    const b = document.createElement('button');
+    b.className = 'dot-btn';
+    b.type = 'button';
+    b.title = 'Slide ' + (k + 1);
+    b.setAttribute('aria-label', 'Go to slide ' + (k + 1));
+    b.addEventListener('click', () => go(k));
+    dotsWrap.appendChild(b);
+  });
+  const dots = Array.from(dotsWrap.children);
+
+  function go(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => {
+      s.classList.toggle('active', k === i);
+      s.setAttribute('aria-hidden', k === i ? 'false' : 'true');
+    });
+    dots.forEach((d, k) => {
+      d.classList.toggle('active', k === i);
+      d.setAttribute('aria-current', k === i ? 'true' : 'false');
+    });
+    countEl.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+    fill.style.width = ((i + 1) / slides.length * 100) + '%';
+    slides.forEach((s, k) => {
+      const p = s.querySelector('.page-num');
+      if (p) p.textContent = String(k + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+    });
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+    const inner = slides[i].querySelector('.sheet-inner');
+    if (inner) inner.scrollTop = 0;
+  }
+
+  prev.addEventListener('click', () => go(i - 1));
+  next.addEventListener('click', () => go(i + 1));
+
+  document.addEventListener('keydown', e => {
+    const tag = ((e.target && e.target.tagName) || '').toLowerCase();
+    if (['input', 'textarea', 'button', 'select', 'a'].indexOf(tag) !== -1) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); go(i + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(i - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); go(0); }
+    else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+  });
+
+  document.querySelectorAll('[data-goto]').forEach(el => {
+    el.addEventListener('click', () => go(parseInt(el.dataset.goto, 10) - 1));
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(parseInt(el.dataset.goto, 10) - 1); }
+    });
+    if (el.classList.contains('hoverable')) { el.tabIndex = 0; el.setAttribute('role', 'button'); }
+  });
+
+  document.querySelectorAll('.illus').forEach(img => {
+    img.addEventListener('click', () => window.open(img.src, '_blank', 'noopener'));
+    img.addEventListener('error', () => {
+      const frame = img.closest('.illus-frame');
+      if (frame) frame.classList.add('img-missing');
+    });
+  });
+
+  window.copyCode = function (btn) {
+    const pre = btn.closest('.code-wrap').querySelector('pre');
+    if (!pre) return;
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+      btn.textContent = 'Select text';
+      setTimeout(() => btn.textContent = 'Copy', 1400);
+      return;
+    }
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+      const old = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = old, 1400);
+    }).catch(() => {
+      btn.textContent = 'Select text';
+      setTimeout(() => btn.textContent = 'Copy', 1400);
+    });
+  };
+
+  go(0);
+})();
+</script>
+</body>
+</html>

@@ -7,7 +7,9 @@ import { store } from './store.js'
 import { ThemeProvider } from './context/ThemeContext.jsx'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
+
 const queryClient = new QueryClient();
+
 
 
 createRoot(document.getElementById('root')).render(
@@ -15,7 +17,13 @@ createRoot(document.getElementById('root')).render(
     <BrowserRouter>    
        <ThemeProvider>         
              <QueryClientProvider client={queryClient}>
-                   <App />
+
+                  
+                           
+                           <App />
+
+                
+
               </QueryClientProvider>
        </ThemeProvider> 
     </BrowserRouter>

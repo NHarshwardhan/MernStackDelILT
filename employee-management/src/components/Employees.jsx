@@ -9,7 +9,7 @@ function Employees() {
     //   making api call
 
     const loadUsers = async () => {
-      let response = await fetch('https://jsonplaceholder.typicode.com/users')
+      let response = await fetch('https://abc-bank-api.vercel.app/api/customers')
       let data = await response.json()
 
       setUsers(data)

@@ -6,6 +6,7 @@ import PersonalDetails from "./components/PersonalDetails"
 import AddressDetails from "./components/AddressDetails"
 import AccountBalance from "./components/AccountBalance";
 import { useTheme } from "./context/ThemeContext";
+import Employees from "./components/Employees";
 
 const App = () => {
    
@@ -23,7 +24,7 @@ const App = () => {
       <Menu/>   
       <Routes>
          <Route path="/" element={<Home/>} />
-         <Route path="/employees" element={<AccountBalance/>} />
+         <Route path="/employees" element={<Employees/>} />
          <Route path="/account" element={<AccountBalance/>}/>
          
          {/* localhost:5173/employee-details/1 */}
